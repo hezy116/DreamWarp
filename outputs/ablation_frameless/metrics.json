@@ -1,0 +1,68 @@
+{
+  "teacup_mist": {
+    "M0_256p": {
+      "clip": 30.271,
+      "center_psnr": 26.35,
+      "seam_grad_ratio": 0.826
+    },
+    "M1_SwinSR": {
+      "clip": 30.065,
+      "center_psnr": 26.93,
+      "seam_grad_ratio": 1.021
+    },
+    "M2_LapPyr": {
+      "clip": 31.222,
+      "center_psnr": 22.08,
+      "seam_grad_ratio": 0.849
+    },
+    "M3_SDEdit": {
+      "clip": 30.66,
+      "center_psnr": 17.82,
+      "seam_grad_ratio": 0.972
+    }
+  },
+  "greenhouse_watches": {
+    "M0_256p": {
+      "clip": 34.44,
+      "center_psnr": 24.37,
+      "seam_grad_ratio": 0.972
+    },
+    "M1_SwinSR": {
+      "clip": 36.061,
+      "center_psnr": 23.13,
+      "seam_grad_ratio": 0.965
+    },
+    "M2_LapPyr": {
+      "clip": 35.907,
+      "center_psnr": 20.8,
+      "seam_grad_ratio": 0.872
+    },
+    "M3_SDEdit": {
+      "clip": 35.492,
+      "center_psnr": 16.0,
+      "seam_grad_ratio": 0.961
+    }
+  },
+  "stormy_ocean": {
+    "M0_256p": {
+      "clip": 30.258,
+      "center_psnr": 27.42,
+      "seam_grad_ratio": 1.014
+    },
+    "M1_SwinSR": {
+      "clip": 30.677,
+      "center_psnr": 27.46,
+      "seam_grad_ratio": 0.965
+    },
+    "M2_LapPyr": {
+      "clip": 29.716,
+      "center_psnr": 24.2,
+      "seam_grad_ratio": 0.842
+    },
+    "M3_SDEdit": {
+      "clip": 29.042,
+      "center_psnr": 19.88,
+      "seam_grad_ratio": 0.875
+    }
+  }
+}

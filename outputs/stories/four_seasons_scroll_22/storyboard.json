@@ -1,0 +1,287 @@
+{
+  "id": "four_seasons_scroll_22",
+  "title": "山河四季长卷：二十二幕东方画境",
+  "story_input": "书斋案头展开一卷青绿山水长卷，钤下朱砂印章，乘一叶木舟顺春溪桃花而入；穿过江南烟雨白莲、盛夏绿水晚霞古塔、金秋稻浪与红叶山寺；再经初冬朱红暖殿入夜霜庭、大雪木屋化作白须山翁，寒冬冰林蜕变为暖春花谷，终归画案收卷。",
+  "style": "classical Chinese landscape oil painting, mineral jade green, vermilion seal red, warm gold",
+  "causal_props": [
+    "jade ink scroll",
+    "vermilion seal",
+    "wooden skiff"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "晨光书案前画师在青绿山水长卷上落墨钤下朱砂印章",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting of an artist unrolling a luminous jade ink scroll on a wooden desk while pressing a vermilion seal beside a miniature carved wooden skiff"
+    },
+    {
+      "label": "S1",
+      "subtitle": "春风里满山细碎繁密的粉色桃花落英",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of dense tiny pink peach blossoms and soft green leaves filling the entire frame"
+    },
+    {
+      "label": "S2",
+      "subtitle": "暮色深山间亮起温暖灯火的世外木屋剪影",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a bold glowing warm wooden cottage silhouette against dark twilight hills"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座江南月洞门左别桃源灯火、右入烟雨断桥柳岸",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin circular moon gates linking a glowing cottage beside a floating wooden skiff to weeping willows on misty West Lake"
+    },
+    {
+      "label": "S4",
+      "subtitle": "细雨垂柳下撑着油纸伞的白衣女子",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a white-robed woman holding a paper umbrella under weeping willows, jade and ivory"
+    },
+    {
+      "label": "S5",
+      "subtitle": "如镜湖面盛开的洁白莲花与垂柳倒影",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of blooming white lotus flowers and willow reflections on calm mirror lake, jade and ivory"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双扇竹窗左辞白莲静水、右见盛夏青绿江流木舟",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin bamboo window frames showing white lotus reflections on the left and a wooden skiff gliding past a jade ink scroll river on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "盛夏碧水青山间顺流而下的一叶木舟",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a lone wooden skiff drifting along a summer emerald river canyon, jade and sunset amber"
+    },
+    {
+      "label": "S8",
+      "subtitle": "夕阳晚霞映照的江岸古塔与飞檐",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of an ancient riverside pagoda silhouetted against glowing sunset clouds, jade and sunset amber"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双面画屏左收江岸古塔、右展金秋层叠稻浪梯田",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin silk folding screens stamped with a vermilion seal bridging a sunset pagoda beside golden autumn terraced rice fields"
+    },
+    {
+      "label": "S10",
+      "subtitle": "秋阳照耀下金色起伏的丰收稻浪梯田",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of golden terraced autumn rice fields glowing in harvest sunlight, amber and crimson"
+    },
+    {
+      "label": "S11",
+      "subtitle": "枫叶云海环抱的山巅古刹飞檐",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a crimson maple hilltop temple nestled in swirling autumn clouds, amber and crimson"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双扇朱漆廊门左别秋山古刹、右入初冬暖灯大殿",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin red lacquer doors bridging an autumn mountain temple on the left into a warm lantern palace hall marked by a vermilion seal on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "初冬白昼里朱红柱廊与金色暖灯大殿",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a bright sunlit crimson hall with vermilion wooden pillars and warm gold lanterns"
+    },
+    {
+      "label": "S14",
+      "subtitle": "寒夜微霜降临后的暗夜红檐寂静空庭",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a dark midnight frost courtyard with silver mist and dim red timber eaves"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双格雕花木窗左映夜霜空庭、右望大雪静谧山村",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin carved wooden windows connecting a midnight frost courtyard to a snow-covered alpine village beside a parked wooden skiff"
+    },
+    {
+      "label": "S16",
+      "subtitle": "银装素裹的雪山松林与温暖灯火木屋",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of snow-covered wooden cottages nestled under winter pines, slate blue and snow white"
+    },
+    {
+      "label": "S17",
+      "subtitle": "慈眉善目的白须雪山老者肖像",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a wise bearded old mountain sage portrait in winter cloak, slate blue and snow white"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双扇冰霜圆窗左别白须山翁、右启蓝冰森林",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin frosted round windows linking a winter mountain sage on the left to a deep cobalt frozen forest beside a jade ink scroll on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "深冬静谧冰封的幽蓝水晶林海",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a frozen cobalt blue winter forest coated in sparkling ice crystals"
+    },
+    {
+      "label": "S20",
+      "subtitle": "冬去春来生机勃发的翠绿花谷秘境",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a lush emerald green spring valley bursting with fresh blossoms and sunlit leaves"
+    },
+    {
+      "label": "S21",
+      "subtitle": "书斋晨曦中缓缓卷拢山河长卷，案头留下一枚朱砂印章与木舟",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of soft dawn light illuminating a quiet scholar desk as the painter gently rolls up the jade ink scroll beside the vermilion seal and carved wooden skiff"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 2
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 3
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 4
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 5
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 6
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 7
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

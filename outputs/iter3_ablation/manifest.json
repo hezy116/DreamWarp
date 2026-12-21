@@ -1,0 +1,52 @@
+{
+  "id": "iter3_ablation",
+  "title": "Iteration 3 Optimized Showcase: Disjoint Prompts + Norm-Balanced Scheduling",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Iter 3 Optimized (inner_circle): dial_new",
+      "subtitle": "互斥 Prompt + 范数平衡 + 时间步调度（C=0.922, Margin=+3.28）",
+      "prompt_from": "a cozy oil painting of a wooden mountain cabin on snowy winter hills",
+      "prompt_to": "a baroque oil painting portrait of a golden owl against a dark starry night sky",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "iter3_ablation/dial_new_canonical.png",
+      "confusion_matrix": [
+        [
+          31.49,
+          28.21
+        ],
+        [
+          18.25,
+          37.29
+        ]
+      ],
+      "concealment": 0.9222,
+      "margin": 3.28,
+      "depth_texture": "iter3_ablation/dial_new_canonical_depth.png"
+    },
+    {
+      "type": "warp",
+      "title": "Iter 3 Optimized (hybrid): hybrid_new",
+      "subtitle": "互斥 Prompt + 范数平衡 + 时间步调度（C=0.751, Margin=+0.44）",
+      "prompt_from": "a richly detailed oil painting of dense tiny colorful wildflowers, green moss and small pebbles, uniform fine texture",
+      "prompt_to": "a dramatic high-contrast painting of a glowing white owl silhouette on a pitch black night background",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "iter3_ablation/hybrid_new_canonical.png",
+      "confusion_matrix": [
+        [
+          25.66,
+          25.22
+        ],
+        [
+          17.62,
+          26.25
+        ]
+      ],
+      "concealment": 0.751,
+      "margin": 0.44,
+      "depth_texture": "iter3_ablation/hybrid_new_canonical_depth.png"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "ablation": [
+    {
+      "group": "inner_circle",
+      "variant": "old",
+      "name": "dial_old",
+      "transform": "inner_circle",
+      "best_seed": 202,
+      "clip_diag": [
+        36.3,
+        37.59
+      ],
+      "concealment": 0.8988,
+      "margin": 3.69,
+      "confusion_matrix": [
+        [
+          36.3,
+          32.61
+        ],
+        [
+          22.91,
+          37.59
+        ]
+      ]
+    },
+    {
+      "group": "inner_circle",
+      "variant": "new",
+      "name": "dial_new",
+      "transform": "inner_circle",
+      "best_seed": 303,
+      "clip_diag": [
+        31.49,
+        37.29
+      ],
+      "concealment": 0.9222,
+      "margin": 3.28,
+      "confusion_matrix": [
+        [
+          31.49,
+          28.21
+        ],
+        [
+          18.25,
+          37.29
+        ]
+      ]
+    },
+    {
+      "group": "hybrid",
+      "variant": "old",
+      "name": "hybrid_old",
+      "transform": "hybrid",
+      "best_seed": 303,
+      "clip_diag": [
+        32.31,
+        24.72
+      ],
+      "concealment": 0.7596,
+      "margin": 4.47,
+      "confusion_matrix": [
+        [
+          32.31,
+          26.42
+        ],
+        [
+          20.26,
+          24.72
+        ]
+      ]
+    },
+    {
+      "group": "hybrid",
+      "variant": "new",
+      "name": "hybrid_new",
+      "transform": "hybrid",
+      "best_seed": 303,
+      "clip_diag": [
+        25.66,
+        26.25
+      ],
+      "concealment": 0.751,
+      "margin": 0.44,
+      "confusion_matrix": [
+        [
+          25.66,
+          25.22
+        ],
+        [
+          17.62,
+          26.25
+        ]
+      ]
+    }
+  ],
+  "color_transfer": "Saved color_transfer_stage6_matched.png (alpha=0.45)"
+}

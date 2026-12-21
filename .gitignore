@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+cache/
+logs/
+*.pt
+*.pth
+*.safetensors
+outputs/**/*.png
+outputs/**/*.jpg
+outputs/**/*.webp
+outputs/DreamWarp_Standalone_Demo.html
+.DS_Store
+Thumbs.db
+
+# Local environment & auto-generated Slurm wrappers
+.env
+scripts/_slurm_*.sh

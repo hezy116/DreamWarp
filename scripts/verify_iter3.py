@@ -1,0 +1,102 @@
+"""Local CPU unit tests for Iteration 3 optimizations (Lab color transfer, prompt overlap, norm balance)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from dreamwarp.color_transfer import (  # noqa: E402
+    boundary_ring_lab_match,
+    lab_to_rgb,
+    laplacian_pyramid_blend,
+    reinhard_lab_transfer,
+    rgb_to_lab,
+)
+from dreamwarp.director import StoryDirector  # noqa: E402
+from dreamwarp.if_anagrams import _balance_guidance_deltas  # noqa: E402
+
+
+def verify_color_transfer() -> None:
+    rng = np.random.default_rng(7)
+    arr = rng.integers(30, 220, size=(64, 64, 3), dtype=np.uint8)
+    rec = lab_to_rgb(rgb_to_lab(arr))
+    roundtrip_err = int(np.abs(arr.astype(np.int32) - rec.astype(np.int32)).max())
+    assert roundtrip_err <= 2, f"Lab roundtrip error too high: {roundtrip_err}"
+
+    src = Image.fromarray(np.full((64, 64, 3), [180, 120, 80], dtype=np.uint8))
+    ref = Image.fromarray(np.full((64, 64, 3), [60, 130, 200], dtype=np.uint8))
+    matched = reinhard_lab_transfer(src, ref, alpha=1.0)
+    m_arr = np.asarray(matched, dtype=np.float32)
+    dist_before = np.linalg.norm(np.array([180, 120, 80]) - np.array([60, 130, 200]))
+    dist_after = np.linalg.norm(m_arr.mean(axis=(0, 1)) - np.array([60, 130, 200]))
+    assert dist_after < dist_before * 0.2, f"Color transfer failed to shift toward ref: {dist_before} -> {dist_after}"
+    print(f"[PASS] CIE Lab roundtrip max_err={roundtrip_err}, color_dist {dist_before:.1f} -> {dist_after:.1f}")
+
+
+def verify_prompt_overlap() -> None:
+    ov_bad = StoryDirector.audit_prompt_overlap(
+        "an oil painting of a mountain cabin in autumn woods",
+        "an oil painting of a majestic owl perched in autumn woods",
+    )
+    ov_good = StoryDirector.audit_prompt_overlap(
+        "an oil painting of a cozy wooden cabin on snowy hills",
+        "an oil painting of a baroque owl portrait on dark starry night",
+    )
+    assert ov_bad > 0.20 and ov_good < ov_bad
+    ov_dup = StoryDirector.audit_prompt_overlap(
+        "an oil painting of inverted vines hanging with glowing pocket watches",
+        "an oil painting of vines hanging with glowing pocket watches in greenhouse",
+    )
+    assert ov_dup > 0.48, f"Expected high overlap > 0.48, got {ov_dup}"
+    print(f"[PASS] Prompt overlap audit: dup={ov_dup:.2f} > bad={ov_bad:.2f} > good={ov_good:.2f}")
+
+
+def verify_norm_balance() -> None:
+    d0 = torch.ones((1, 3, 16, 16)) * 2.0
+    d1 = torch.ones((1, 3, 16, 16)) * 0.5
+    b0, b1 = _balance_guidance_deltas([d0, d1])
+    n0, n1 = float(b0.norm().item()), float(b1.norm().item())
+    ratio_before = float(d0.norm().item() / d1.norm().item())
+    ratio_after = n0 / n1
+    assert ratio_after < ratio_before, f"Norm balance did not reduce skew: {ratio_before} -> {ratio_after}"
+    print(f"[PASS] Guidance norm balance ratio {ratio_before:.2f} -> {ratio_after:.2f}")
+
+
+def verify_m2_seam_helpers() -> None:
+    rng = np.random.default_rng(13)
+    in_arr = rng.integers(80, 200, size=(512, 512, 3), dtype=np.uint8)
+    out_arr = rng.integers(10, 90, size=(1024, 1024, 3), dtype=np.uint8)
+    in_pil = Image.fromarray(in_arr)
+    out_pil = Image.fromarray(out_arr)
+
+    matched = boundary_ring_lab_match(out_pil, in_pil, alpha=1.0)
+    assert matched.size == (1024, 1024)
+    m_arr = np.asarray(matched, dtype=np.float32)
+    dist_before = abs(float(out_arr.mean()) - float(in_arr.mean()))
+    dist_after = abs(float(m_arr.mean()) - float(in_arr.mean()))
+    assert dist_after < dist_before * 0.35, f"Boundary ring match did not align luminance: {dist_before} -> {dist_after}"
+
+    a_pil = Image.fromarray(rng.integers(20, 230, size=(256, 256, 3), dtype=np.uint8))
+    b_pil = Image.fromarray(rng.integers(20, 230, size=(256, 256, 3), dtype=np.uint8))
+    rec_a = laplacian_pyramid_blend(a_pil, b_pil, np.ones((256, 256), dtype=np.float32), levels=6)
+    rec_b = laplacian_pyramid_blend(a_pil, b_pil, np.zeros((256, 256), dtype=np.float32), levels=6)
+    err_a = int(np.abs(np.asarray(a_pil, dtype=np.int32) - np.asarray(rec_a, dtype=np.int32)).max())
+    err_b = int(np.abs(np.asarray(b_pil, dtype=np.int32) - np.asarray(rec_b, dtype=np.int32)).max())
+    assert err_a <= 1 and err_b <= 1, f"Laplacian pyramid identity failed: err_a={err_a}, err_b={err_b}"
+    print(f"[PASS] M2 helpers: ring_dist {dist_before:.1f} -> {dist_after:.1f}, lap_pyr_id_err=({err_a}, {err_b})")
+
+
+if __name__ == "__main__":
+    verify_color_transfer()
+    verify_m2_seam_helpers()
+    verify_prompt_overlap()
+    verify_norm_balance()
+    print("ALL ITERATION 3 UNIT TESTS PASSED.")

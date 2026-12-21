@@ -1,0 +1,121 @@
+{
+  "id": "story_golden_millet_dream",
+  "title": "枕中记：黄粱一梦",
+  "story_input": "邯郸客舍烛火摇曳，炉上黄粱微沸，书生枕着青花瓷枕沉沉入梦。转瞬身入青云宫阙，金榜朱门繁华宴饮数十年；一朝霜雪夜醒回首，炉上那锅黄米饭竟尚未熟透。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "一尊幽光流转的青花仙枕",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream/stage_0.png",
+      "inner_texture": "stories/golden_millet_dream/stage_1.png",
+      "outer_depth_texture": "stories/golden_millet_dream/stage_0_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (inner_circle)",
+      "subtitle": "黄袍华盖，登科入主巍峨金色宫阙",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/golden_millet_dream/stage_1.png",
+      "confusion_matrix": [
+        [
+          24.62,
+          16.05
+        ],
+        [
+          21.73,
+          17.99
+        ]
+      ],
+      "concealment": 0.6374,
+      "margin": -3.73,
+      "depth_texture": "stories/golden_millet_dream/stage_1_depth.png",
+      "target_texture": "stories/golden_millet_dream/stage_2.png",
+      "target_depth_texture": "stories/golden_millet_dream/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "青铜双镜照见宫阙浮华与朱红盛宴长廊",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream/stage_3.png",
+      "inner_texture": "stories/golden_millet_dream/stage_2.png",
+      "outer_depth_texture": "stories/golden_millet_dream/stage_3_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "朱门金殿昼夜笙歌的盛大宴饮",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream/stage_3.png",
+      "inner_texture": "stories/golden_millet_dream/stage_4.png",
+      "outer_depth_texture": "stories/golden_millet_dream/stage_3_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (color_invert)",
+      "subtitle": "繁华尽褪，清冷蓝夜庭院唯余微霜残烟",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/golden_millet_dream/stage_4.png",
+      "confusion_matrix": [
+        [
+          24.13,
+          22.11
+        ],
+        [
+          19.58,
+          26.27
+        ]
+      ],
+      "concealment": 0.7965,
+      "margin": 2.02,
+      "depth_texture": "stories/golden_millet_dream/stage_4_depth.png",
+      "target_texture": "stories/golden_millet_dream/stage_5.png",
+      "target_depth_texture": "stories/golden_millet_dream/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "惊醒于寒舍油灯下，炉中黄粱仍未熟透",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream/stage_6.png",
+      "inner_texture": "stories/golden_millet_dream/stage_5.png",
+      "outer_depth_texture": "stories/golden_millet_dream/stage_6_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream/stage_5_depth.png"
+    }
+  ]
+}

@@ -1,0 +1,587 @@
+"""Unified Data-Driven DreamCompiler: compiles single- or multi-core storyboards via IF + SDXL + CLIP."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any, Dict, List, Sequence, Tuple
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from .if_anagrams import (
+    HYBRID_SIGMA_64,
+    HYBRID_VIEW_SIGMA_256,
+    JIGSAW_PERM_4X4,
+    JIGSAW_ROTS_4X4,
+    QUAD_PERM_2X2,
+    QUAD_ROTS_2X2,
+    apply_pixel_transform,
+    encode_prompts_cpu,
+    gaussian_lowpass,
+    run_stage1_pixel_anagrams,
+    run_stage2_multiview_sr,
+    tensor_to_pil,
+)
+from .pixel_sr import pil_to_unit_tensor
+from .scorer import CLIPScorer
+
+ANAGRAM_OPS = {
+    "rotate180",
+    "rotate90",
+    "flip_v",
+    "color_invert",
+    "luma_invert",
+    "jigsaw",
+    "quad_swap",
+    "roll_x_half",
+    "rgb_cycle",
+    "transpose",
+    "inner_circle",
+    "concentric_rings",
+    "hybrid",
+}
+COLOR_ANAGRAM_OPS = {"color_invert", "luma_invert", "rgb_cycle"}
+
+
+def verify_core_transition_parity(
+    stage_a: Image.Image,
+    stage_b: Image.Image,
+    transform: str,
+    max_mae: float = 1.5,
+) -> Tuple[float, float]:
+    """Verify T(stage_a) matches stage_b within uint8 quantization tolerance (MAE <= max_mae/255)."""
+    t_a = pil_to_unit_tensor(stage_a)
+    if transform == "hybrid":
+        sigma = HYBRID_VIEW_SIGMA_256 * (t_a.shape[-1] / 256.0)
+        pred_pil = tensor_to_pil(gaussian_lowpass(t_a, sigma))
+    else:
+        pred_pil = tensor_to_pil(apply_pixel_transform(t_a, transform, inverse=False))
+    ref_pil = stage_b.convert("RGB").resize(pred_pil.size, Image.Resampling.LANCZOS)
+    arr_pred = np.asarray(pred_pil, dtype=np.float32)
+    arr_ref = np.asarray(ref_pil, dtype=np.float32)
+    diff = np.abs(arr_pred - arr_ref)
+    mae = float(diff.mean())
+    mx = float(diff.max())
+    assert mae <= max_mae, (
+        f"Core transition parity check failed for transform='{transform}': "
+        f"MAE={mae:.3f}/255 > {max_mae}/255 (Max={mx:.1f}/255)"
+    )
+    return mae, mx
+
+
+def _build_webgl_segment(
+    tr: Dict[str, Any],
+    idx: int,
+    s_from: Dict[str, Any],
+    s_to: Dict[str, Any],
+    story_id: str,
+) -> Dict[str, Any]:
+    t_type = tr["type"]
+    base = {
+        "title": f"{idx + 1}. {s_from['label']} → {s_to['label']} ({t_type})",
+        "subtitle": s_to.get("subtitle", ""),
+        "prompt_from": s_from["label"],
+        "prompt_to": s_to["label"],
+    }
+    if t_type in ("zoom_in", "zoom_out", "dual_portal_out", "dual_portal_in"):
+        is_in = t_type in ("zoom_in", "dual_portal_in")
+        return {
+            **base,
+            "type": "zoom_in" if is_in else "zoom_out",
+            "scale": float(tr.get("scale", 2.0)),
+            "center": tr.get("center", [0.5, 0.5]),
+            "outer_texture": f"stories/{story_id}/stage_{idx}.png" if is_in else f"stories/{story_id}/stage_{idx + 1}.png",
+            "inner_texture": f"stories/{story_id}/stage_{idx + 1}.png" if is_in else f"stories/{story_id}/stage_{idx}.png",
+        }
+    if t_type == "quad_swap":
+        return {
+            **base,
+            "type": "quad_swap",
+            "texture": f"stories/{story_id}/stage_{idx}.png",
+            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+            "jigsaw_perm": QUAD_PERM_2X2,
+            "jigsaw_rots": QUAD_ROTS_2X2,
+        }
+    if t_type == "jigsaw":
+        return {
+            **base,
+            "type": "jigsaw",
+            "texture": f"stories/{story_id}/stage_{idx}.png",
+            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+            "jigsaw_perm": JIGSAW_PERM_4X4,
+            "jigsaw_rots": JIGSAW_ROTS_4X4,
+        }
+    if t_type == "hybrid":
+        return {
+            **base,
+            "type": "warp",
+            "warp": "hybrid",
+            "strength": HYBRID_VIEW_SIGMA_256,
+            "texture": f"stories/{story_id}/stage_{idx}.png",
+            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+        }
+    strength = math.pi if t_type in ("rotate180", "inner_circle") else (math.pi / 2.0 if t_type == "rotate90" else 1.0)
+    warp_name = "rotate180" if t_type in ("rotate180", "rotate90") else t_type
+    return {
+        **base,
+        "type": "warp",
+        "warp": warp_name,
+        "strength": strength,
+        "texture": f"stories/{story_id}/stage_{idx}.png",
+        "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+    }
+
+
+def _build_contact_sheet(
+    stages: Sequence[Dict[str, Any]],
+    transitions: Sequence[Dict[str, Any]],
+    stage_imgs: Sequence[Image.Image],
+    stage_scores: Sequence[float],
+    out_path: Path,
+) -> None:
+    n = len(stages)
+    tile = 256
+    cols = 6 if n > 6 else n
+    rows = (n + cols - 1) // cols
+    row_h = tile + 56
+    sheet = Image.new("RGB", (cols * tile, rows * row_h), (15, 23, 42))
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default()
+
+    for i, (st, img, sc) in enumerate(zip(stages, stage_imgs, stage_scores)):
+        r = i // cols
+        c = i % cols
+        x0 = c * tile
+        y0 = r * row_h
+        tr_lbl = f" --[{transitions[i]['type']}]->" if i < n - 1 else ""
+        draw.text((x0 + 8, y0 + 8), f"S{i}: {st['label'][:22]}", fill=(56, 189, 248), font=font)
+        draw.text((x0 + 8, y0 + 24), f"CLIP={sc:.1f}{tr_lbl}", fill=(226, 232, 240), font=font)
+        sheet.paste(img.resize((tile, tile), Image.Resampling.LANCZOS), (x0, y0 + 48))
+
+    sheet.save(out_path)
+
+
+class DreamCompiler:
+    """Compiles multiple storyboards (with 1 or more optical illusion cores) in one GPU session."""
+
+    def __init__(self, models_root: str | Path = "~/models", device: str = "cuda") -> None:
+        self.models_root = Path(models_root).expanduser()
+        self.device = device
+        self.t5_dir = self.models_root / "t5-xxl"
+        self.if_i_dir = self.models_root / "if-i-xl"
+        self.if_ii_dir = self.models_root / "if-ii-m"
+        self.sr_dir = self.models_root / "swin2sr-x4"
+        self.sdxl_dir = self.models_root / "sdxl-inpaint"
+        self.depth_dir = self.models_root / "depth-anything-v2-small"
+
+    def compile_batch(
+        self,
+        storyboards: Sequence[Dict[str, Any]],
+        outputs_root: Path,
+        if_seeds: Sequence[int] = (101, 202, 303, 404),
+        sdxl_seeds: Sequence[int] = (701, 702),
+        t5_cache_name: str = "stage3_t5_embeds.pt",
+        enable_pixel_sr: bool = True,
+        enable_depth: bool = True,
+        enable_color_transfer: bool = True,
+        enable_op_tournament: bool = True,
+        stage2_top_k: int = 2,
+    ) -> List[Dict[str, Any]]:
+        stories_dir = outputs_root / "stories"
+        stories_dir.mkdir(parents=True, exist_ok=True)
+
+        # Collect ALL optical illusion cores across ALL storyboards
+        anagram_indices_map: Dict[str, List[int]] = {}
+        core_keys: List[str] = []
+        if_tasks: List[Dict[str, Any]] = []
+        all_if_prompts: List[str] = []
+
+        for sb in storyboards:
+            sid = sb["id"]
+            a_list = [i for i, tr in enumerate(sb["transitions"]) if tr["type"] in ANAGRAM_OPS]
+            assert len(a_list) >= 1, f"Storyboard {sid} must contain at least one anagram transition"
+            anagram_indices_map[sid] = a_list
+            for a_idx in a_list:
+                core_key = f"{sid}__core_{a_idx}"
+                core_keys.append(core_key)
+                p0 = sb["stages"][a_idx]["prompt"]
+                p1 = sb["stages"][a_idx + 1]["prompt"]
+                all_if_prompts.extend([p0, p1])
+                op0 = sb["transitions"][a_idx]["type"]
+                lock_op = bool(sb["transitions"][a_idx].get("lock_op", False))
+                if lock_op or not enable_op_tournament:
+                    cand_ops = [op0]
+                else:
+                    if op0 == "hybrid":
+                        cand_ops = ["hybrid"]
+                    elif op0 in COLOR_ANAGRAM_OPS:
+                        cand_ops = list(dict.fromkeys([op0, "luma_invert", "color_invert"]))[:2]
+                    else:
+                        pool = [op0, "rotate180", "transpose", "quad_swap", "roll_x_half"]
+                        cand_ops = list(dict.fromkeys(pool))[:3]
+
+                for op_name in cand_ops:
+                    if_tasks.append(
+                        {
+                            "name": f"{core_key}__{op_name}",
+                            "core_key": core_key,
+                            "story_id": sid,
+                            "a_idx": a_idx,
+                            "prompts": [p0, p1],
+                            "transform": op_name,
+                            "seeds": list(if_seeds),
+                        }
+                    )
+
+        # Phase A: Batched DeepFloyd IF Stage I (64x64) + Tournament Selection + Stage II (256x256)
+        cache_path = outputs_root.parent / "cache" / t5_cache_name
+        prompt_embeds = None
+        if cache_path.exists():
+            import torch
+
+            cached = torch.load(cache_path, map_location="cpu", weights_only=True)
+            if "" in cached and all(p in cached for p in all_if_prompts):
+                prompt_embeds = cached
+                print(f"[Compiler] Loaded cached T5 embeddings from {cache_path}", flush=True)
+        if prompt_embeds is None:
+            prompt_embeds = encode_prompts_cpu(all_if_prompts, self.t5_dir)
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            import torch
+
+            torch.save(prompt_embeds, cache_path)
+
+        candidates_64 = run_stage1_pixel_anagrams(
+            tasks=if_tasks,
+            prompt_embeds=prompt_embeds,
+            if_i_dir=self.if_i_dir,
+            device=self.device,
+            num_steps=50,
+            guidance_scale=10.0,
+        )
+
+        scorer = CLIPScorer(device=self.device)
+        task_map = {t["name"]: t for t in if_tasks}
+        stage2_pool: List[Dict[str, Any]] = []
+        if enable_op_tournament:
+            by_core_64: Dict[str, List[Tuple[float, Dict[str, Any]]]] = {ck: [] for ck in core_keys}
+            for item in candidates_64:
+                t_meta = task_map[item["task_name"]]
+                op_name = item["transform"]
+                x64 = item["img_64"].float()
+                v1_64 = (
+                    gaussian_lowpass(x64, HYBRID_SIGMA_64)
+                    if op_name == "hybrid"
+                    else apply_pixel_transform(x64, op_name, inverse=False)
+                )
+                v0_pil, v1_pil = tensor_to_pil(x64), tensor_to_pil(v1_64)
+                sim64 = scorer.score_matrix([v0_pil, v1_pil], item["prompts"])
+                r64 = scorer.score_realism([v0_pil, v1_pil])
+                m64 = scorer.anagram_selection_score(sim64, realism_reports=r64)
+                item["core_key"] = t_meta["core_key"]
+                item["stage1_metrics"] = m64
+                by_core_64[t_meta["core_key"]].append((m64["total"], item))
+
+            for ck in core_keys:
+                ranked = sorted(by_core_64[ck], key=lambda x: x[0], reverse=True)
+                picked = [it for _, it in ranked[: max(1, int(stage2_top_k))]]
+                stage2_pool.extend(picked)
+                summary_str = ", ".join(
+                    f"{it['transform']}@{it['seed']}(C={it['stage1_metrics']['concealment']:.2f},"
+                    f"neon={it['stage1_metrics']['max_neon_ratio']:.2f},pen={it['stage1_metrics']['realism_penalty']:.2f},tot={sc:.1f})"
+                    for sc, it in ranked[:4]
+                )
+                print(f"[Compiler Tournament 64p] {ck}: {summary_str}", flush=True)
+        else:
+            for item in candidates_64:
+                item["core_key"] = task_map[item["task_name"]]["core_key"]
+                stage2_pool.append(item)
+
+        candidates_256 = run_stage2_multiview_sr(
+            candidates_64=stage2_pool,
+            prompt_embeds=prompt_embeds,
+            if_ii_dir=self.if_ii_dir,
+            device=self.device,
+            num_steps=50,
+            guidance_scale=4.0,
+            noise_level=250,
+        )
+
+        best_if_by_task: Dict[str, Dict[str, Any]] = {}
+        core_prompts = {t["core_key"]: t["prompts"] for t in if_tasks}
+        sb_by_id = {sb["id"]: sb for sb in storyboards}
+        used_ops_by_story: Dict[str, Dict[str, int]] = {sb["id"]: {} for sb in storyboards}
+        for ck in core_keys:
+            group = [c for c in candidates_256 if c.get("core_key") == ck]
+            prompts = core_prompts[ck]
+            sid, _, idx_str = ck.rpartition("__core_")
+            story_op_counts = used_ops_by_story.get(sid, {})
+            best_item, best_metrics, best_total = None, None, -1e9
+            for item in group:
+                sim_mat = scorer.score_matrix([item["canonical_pil"], item["view1_pil"]], prompts)
+                r_rep = scorer.score_realism([item["canonical_pil"], item["view1_pil"]])
+                metrics = scorer.anagram_selection_score(sim_mat, realism_reports=r_rep)
+                div_pen = 2.5 * float(story_op_counts.get(item["transform"], 0))
+                adj_total = metrics["total"] - div_pen
+                if adj_total > best_total:
+                    best_total = adj_total
+                    best_item = item
+                    best_metrics = metrics
+            assert best_item is not None and best_metrics is not None
+            story_op_counts[best_item["transform"]] = story_op_counts.get(best_item["transform"], 0) + 1
+            best_if_by_task[ck] = {
+                "item": best_item,
+                "prompts": prompts,
+                "transform": best_item["transform"],
+                "scores": best_metrics["diag"],
+                "metrics": best_metrics,
+            }
+            sb_by_id[sid]["transitions"][int(idx_str)]["type"] = best_item["transform"]
+            print(
+                f"[Compiler IF 256p] {ck} winner={best_item['transform']}@{best_item['seed']} "
+                f"Scores={[round(s, 1) for s in best_metrics['diag']]} "
+                f"C={best_metrics['concealment']:.3f} Margin={best_metrics['margin']:.2f} "
+                f"neon={best_metrics['max_neon_ratio']:.3f} pen={best_metrics['realism_penalty']:.2f}",
+                flush=True,
+            )
+
+        # Phase A.5: Symmetric 4x Pixel-Space Super-Resolution (256 -> 1024)
+        if enable_pixel_sr and self.sr_dir.exists():
+            from .pixel_sr import PixelSuperRes
+
+            sr = PixelSuperRes(model_dir=self.sr_dir, device=self.device)
+            try:
+                for ck in core_keys:
+                    entry = best_if_by_task[ck]
+                    old_m = entry["metrics"]
+                    canon_1024, view1_1024 = sr.upscale_anagram_pair(
+                        entry["item"]["canonical_pil"],
+                        entry["transform"],
+                    )
+                    new_mat = scorer.score_matrix([canon_1024, view1_1024], entry["prompts"])
+                    new_r = scorer.score_realism([canon_1024, view1_1024])
+                    new_m = scorer.anagram_selection_score(new_mat, realism_reports=new_r)
+                    entry["canonical_1024"] = canon_1024
+                    entry["view1_1024"] = view1_1024
+                    entry["scores"] = new_m["diag"]
+                    entry["metrics"] = new_m
+                    print(
+                        f"[Compiler Swin2SR] {ck}: C {old_m['concealment']:.3f} -> {new_m['concealment']:.3f}, "
+                        f"Scores {[round(s, 1) for s in old_m['diag']]} -> {[round(s, 1) for s in new_m['diag']]}",
+                        flush=True,
+                    )
+            finally:
+                sr.unload()
+
+        # Phase B: SDXL 1024 Spatial Expansion (Bridges + Backward + Forward)
+        from .sdxl_zoom import SDXLInfiniteZoom
+
+        zoomer = SDXLInfiniteZoom(model_dir=self.sdxl_dir)
+        summaries: List[Dict[str, Any]] = []
+
+        for sb in storyboards:
+            sid = sb["id"]
+            a_list = anagram_indices_map[sid]
+            n_stages = len(sb["stages"])
+            stage_imgs: List[Image.Image | None] = [None] * n_stages
+            stage_scores: List[float] = [0.0] * n_stages
+            core_seeds: Dict[int, int] = {}
+
+            for a_idx in a_list:
+                best_if = best_if_by_task[f"{sid}__core_{a_idx}"]
+                stage_imgs[a_idx] = best_if.get("canonical_1024") or best_if["item"]["canonical_pil"].resize(
+                    (1024, 1024), Image.Resampling.LANCZOS
+                )
+                stage_imgs[a_idx + 1] = best_if.get("view1_1024") or best_if["item"]["view1_pil"].resize(
+                    (1024, 1024), Image.Resampling.LANCZOS
+                )
+                stage_scores[a_idx] = round(best_if["scores"][0], 2)
+                stage_scores[a_idx + 1] = round(best_if["scores"][1], 2)
+                core_seeds[a_idx] = best_if["item"]["seed"]
+
+            # 1. Resolve dual_portal stages connecting adjacent cores
+            for k in range(1, n_stages - 1):
+                t_prev = sb["transitions"][k - 1]
+                t_next = sb["transitions"][k]
+                if t_prev["type"] == "dual_portal_out" and t_next["type"] == "dual_portal_in":
+                    left_img = stage_imgs[k - 1]
+                    right_img = stage_imgs[k + 1]
+                    assert left_img is not None and right_img is not None
+                    prompt = sb["stages"][k]["prompt"]
+                    sc_val = float(t_prev.get("scale", 2.4))
+                    l_ctr = tuple(t_prev.get("center", [0.28, 0.5]))
+                    r_ctr = tuple(t_next.get("center", [0.72, 0.5]))
+                    best_cand, best_sc = None, -1e9
+                    for s_offset, ls in enumerate(sdxl_seeds):
+                        cand = zoomer.dual_portal_outpaint(
+                            left_img,
+                            right_img,
+                            prompt=prompt,
+                            scale=sc_val,
+                            left_center=(float(l_ctr[0]), float(l_ctr[1])),
+                            right_center=(float(r_ctr[0]), float(r_ctr[1])),
+                            seed=int(ls) + k * 29 + s_offset,
+                        )
+                        sc = scorer.score_pairs([cand], [prompt])[0]
+                        if sc > best_sc:
+                            best_sc = sc
+                            best_cand = cand
+                    assert best_cand is not None
+                    stage_imgs[k] = best_cand
+                    stage_scores[k] = round(best_sc, 2)
+                    print(f"[Compiler SDXL DualPortal] {sid} stage_{k} CLIP={best_sc:.2f}", flush=True)
+
+            # 2. Backward walk from first core -> 0
+            for idx in range(a_list[0] - 1, -1, -1):
+                if stage_imgs[idx] is not None:
+                    continue
+                tr = sb["transitions"][idx]
+                prompt = sb["stages"][idx]["prompt"]
+                ref_img = stage_imgs[idx + 1]
+                assert ref_img is not None
+                next_op = sb["transitions"][idx + 1]["type"] if idx + 1 < len(sb["transitions"]) else ""
+                is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                best_cand, best_sc, best_adj = None, -1e9, -1e9
+                for s_offset, ls in enumerate(sdxl_seeds):
+                    seed_val = int(ls) + idx * 17 + s_offset
+                    if tr["type"] == "zoom_in":
+                        cand = zoomer.outpaint_layer(
+                            ref_img,
+                            prompt=prompt,
+                            seed=seed_val,
+                            color_match=enable_color_transfer,
+                            color_match_alpha_l=0.50 if is_color_adj else None,
+                            color_match_alpha_ab=0.12 if is_color_adj else None,
+                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+                        )
+                    else:
+                        raise ValueError(f"Unsupported backward spatial op: {tr['type']}")
+                    sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                    real_pen = scorer.score_realism([cand])[0]["penalty"]
+                    adj_sc = sem_sc - 0.8 * real_pen
+                    if adj_sc > best_adj:
+                        best_adj = adj_sc
+                        best_sc = sem_sc
+                        best_cand = cand
+                assert best_cand is not None
+                stage_imgs[idx] = best_cand
+                stage_scores[idx] = round(best_sc, 2)
+                print(
+                    f"[Compiler SDXL <-] {sid} stage_{idx} ({tr['type']}, color_decouple={is_color_adj}) "
+                    f"CLIP={best_sc:.2f} adj={best_adj:.2f}",
+                    flush=True,
+                )
+
+            # 3. Forward walk from last core + 1 -> N - 1
+            for idx in range(a_list[-1] + 1, n_stages - 1):
+                if stage_imgs[idx + 1] is not None:
+                    continue
+                tr = sb["transitions"][idx]
+                prompt = sb["stages"][idx + 1]["prompt"]
+                ref_img = stage_imgs[idx]
+                assert ref_img is not None
+                prev_op = sb["transitions"][idx - 1]["type"] if idx > 0 else ""
+                is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                best_cand, best_sc, best_adj = None, -1e9, -1e9
+                for s_offset, ls in enumerate(sdxl_seeds):
+                    seed_val = int(ls) + (idx + 5) * 19 + s_offset
+                    if tr["type"] == "zoom_out":
+                        cand = zoomer.outpaint_layer(
+                            ref_img,
+                            prompt=prompt,
+                            seed=seed_val,
+                            color_match=enable_color_transfer,
+                            color_match_alpha_l=0.50 if is_color_adj else None,
+                            color_match_alpha_ab=0.12 if is_color_adj else None,
+                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+                        )
+                    else:
+                        raise ValueError(f"Unsupported forward spatial op: {tr['type']}")
+                    sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                    real_pen = scorer.score_realism([cand])[0]["penalty"]
+                    adj_sc = sem_sc - 0.8 * real_pen
+                    if adj_sc > best_adj:
+                        best_adj = adj_sc
+                        best_sc = sem_sc
+                        best_cand = cand
+                assert best_cand is not None
+                stage_imgs[idx + 1] = best_cand
+                stage_scores[idx + 1] = round(best_sc, 2)
+                print(
+                    f"[Compiler SDXL ->] {sid} stage_{idx + 1} ({tr['type']}, color_decouple={is_color_adj}) "
+                    f"CLIP={best_sc:.2f} adj={best_adj:.2f}",
+                    flush=True,
+                )
+
+            final_imgs = [img for img in stage_imgs if img is not None]
+            assert len(final_imgs) == n_stages
+            core_parity_mae: Dict[int, float] = {}
+            for a_idx in a_list:
+                op_used = sb["transitions"][a_idx]["type"]
+                p_mae, p_max = verify_core_transition_parity(final_imgs[a_idx], final_imgs[a_idx + 1], op_used)
+                core_parity_mae[a_idx] = round(p_mae, 4)
+                print(
+                    f"[Compiler Parity OK] {sid} core_{a_idx} ({op_used}): "
+                    f"MAE={p_mae:.3f}/255 Max={p_max:.1f}/255",
+                    flush=True,
+                )
+            stage_realism = scorer.score_realism(final_imgs)
+
+            # Phase C: Export package
+            story_out = stories_dir / sid
+            story_out.mkdir(parents=True, exist_ok=True)
+            for i, img in enumerate(final_imgs):
+                img.save(story_out / f"stage_{i}.png")
+
+            _build_contact_sheet(
+                sb["stages"], sb["transitions"], final_imgs, stage_scores, story_out / "contact_sheet.png"
+            )
+
+            segments = []
+            for idx, tr in enumerate(sb["transitions"]):
+                seg = _build_webgl_segment(tr, idx, sb["stages"][idx], sb["stages"][idx + 1], sid)
+                if idx in a_list:
+                    m = best_if_by_task[f"{sid}__core_{idx}"]["metrics"]
+                    seg["confusion_matrix"] = m["matrix"]
+                    seg["concealment"] = round(m["concealment"], 4)
+                    seg["margin"] = round(m["margin"], 2)
+                    seg["realism_penalty"] = round(m["realism_penalty"], 3)
+                    seg["max_neon_ratio"] = round(m["max_neon_ratio"], 4)
+                    seg["min_anchor_gap"] = round(m["min_anchor_gap"], 2)
+                segments.append(seg)
+            manifest = {
+                "id": f"story_{sid}",
+                "title": sb["title"],
+                "story_input": sb["story_input"],
+                "segments": segments,
+            }
+            (story_out / "storyboard.json").write_text(json.dumps(sb, indent=2, ensure_ascii=False), encoding="utf-8")
+            (story_out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+
+            summary = {
+                "id": sid,
+                "title": sb["title"],
+                "core_seeds": core_seeds,
+                "core_parity_mae": core_parity_mae,
+                "stage_scores": stage_scores,
+                "stage_realism": stage_realism,
+            }
+            (story_out / "metrics.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+            summaries.append(summary)
+
+        zoomer.unload()
+
+        # Phase D: Depth Anything V2 Monocular Depth Maps (always runs)
+        if enable_depth and self.depth_dir.exists():
+            from .depth import DepthEstimator, inject_depth_into_manifest
+
+            depth_est = DepthEstimator(model_dir=str(self.depth_dir), device=self.device)
+            try:
+                for sb in storyboards:
+                    created = inject_depth_into_manifest(stories_dir / sb["id"] / "manifest.json", outputs_root, depth_est)
+                    print(f"[Depth] {sb['id']}: generated {len(created)} depth maps", flush=True)
+            finally:
+                depth_est.unload()
+
+        return summaries

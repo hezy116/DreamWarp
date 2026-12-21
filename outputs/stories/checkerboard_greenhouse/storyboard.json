@@ -1,0 +1,132 @@
+{
+  "id": "checkerboard_greenhouse",
+  "title": "棋盘格温室",
+  "story_input": "我推开那扇生锈的铁门，门后没有走廊，只有一片向下延伸的棋盘格水面。我刚迈出一步，脚下的黑格突然下沉，白格则化作无数白色的蝶群轰然散开，托着我滑进了一座倒挂在天空中的玻璃温室。温室里没有土，所有的藤蔓都倒垂着生长，顶端结满发光的怀表。一只没有指针的旧表突然裂开，从中跌出一串银色的钥匙，落进我面前的茶杯里。茶水瞬间沸腾，化作浓稠的蓝雾漫过桌沿，将四周的玻璃墙壁腐蚀出无数个闪烁的星洞。",
+  "style": "surreal oil painting with luminous details, dreamlike atmosphere, rich textures",
+  "design_notes": [
+    "Use 10-stage topology with 3 cores: jigsaw for dispersing butterflies, flip_v for inverted greenhouse, color_invert for boiling blue mist and star holes.",
+    "Each core transition matches the story beat: jigsaw for black/white checkerboard transformation, flip_v for upside-down greenhouse, color_invert for tea boiling into blue mist.",
+    "Dual-portal bridges show previous and next scenes in ornate frames: twin glass arches, open split pocket watch, twin mirrors.",
+    "Zoom-in entry portal frames the rusty iron door; zoom-out enclosing object is a giant pocket watch holding the final scene."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "推开生锈铁门",
+      "prompt": "an oil painting of a massive rusty iron door slightly ajar, revealing a downward-extending checkerboard water surface instead of a corridor, framed by an ornate circular portal with intricate metalwork, surreal dreamlike atmosphere, luminous highlights"
+    },
+    {
+      "label": "S1",
+      "subtitle": "棋盘格水面",
+      "prompt": "an oil painting of a vast checkerboard water surface stretching downward into infinity, black and white squares reflecting a dim sky, ripples distorting the grid, surreal perspective, dreamlike"
+    },
+    {
+      "label": "S2",
+      "subtitle": "黑格下沉白格化蝶",
+      "prompt": "an oil painting of a checkerboard water surface where black squares are sinking and white squares are shattering into countless white butterflies that swarm upward, carrying a figure, dynamic motion, surreal"
+    },
+    {
+      "label": "S3",
+      "subtitle": "蝶群托我滑入温室",
+      "prompt": "an oil painting of a swarm of white butterflies carrying a person sliding into an upside-down glass greenhouse hanging from the sky, butterflies forming a bridge, luminous, surreal"
+    },
+    {
+      "label": "S4",
+      "subtitle": "倒挂玻璃温室",
+      "prompt": "an oil painting of an upside-down glass greenhouse suspended in the sky, vines growing downward from the ceiling, no soil, glowing pocket watches hanging at the tips of vines, surreal, dreamlike"
+    },
+    {
+      "label": "S5",
+      "subtitle": "藤蔓倒垂结满怀表",
+      "prompt": "an oil painting of inverted vines hanging from the glass roof of a greenhouse, each vine tip bearing a glowing pocket watch, soft light emanating from the watches, surreal, detailed"
+    },
+    {
+      "label": "S6",
+      "subtitle": "无指针旧表裂开",
+      "prompt": "an oil painting of an old pocket watch without hands cracking open, a stream of silver keys spilling out, glowing edges, dramatic close-up, surreal"
+    },
+    {
+      "label": "S7",
+      "subtitle": "银钥匙落入茶杯",
+      "prompt": "an oil painting of silver keys falling into a teacup on a table, tea splashing, keys glinting, surreal still life, dreamlike"
+    },
+    {
+      "label": "S8",
+      "subtitle": "茶水沸腾化蓝雾",
+      "prompt": "an oil painting of tea boiling violently in a teacup, thick blue mist overflowing the rim and spreading across the table, surreal, luminous blue vapor"
+    },
+    {
+      "label": "S9",
+      "subtitle": "蓝雾腐蚀玻璃成星洞",
+      "prompt": "an oil painting of thick blue mist corroding glass walls, creating numerous glowing star-shaped holes that twinkle with light, surreal, dreamlike, intricate details"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "description": "An ornate circular portal with rusty iron filigree frames the scene of S1 in its center, drawing the viewer into the checkerboard water surface.",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "jigsaw",
+      "description": "The checkerboard surface shatters like a jigsaw puzzle, black tiles sinking and white tiles dispersing into butterflies, transitioning from S1 to S2."
+    },
+    {
+      "type": "dual_portal_out",
+      "description": "A twin glass archway: left portal shows the butterfly swarm carrying the figure (S2), right portal shows the upside-down glass greenhouse (S4).",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "description": "The twin glass archway opens, revealing the upside-down greenhouse on the right and the butterfly swarm on the left, bridging S2 and S4.",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "description": "The scene flips vertically, turning the greenhouse upside down, transitioning from S3 to S4."
+    },
+    {
+      "type": "dual_portal_out",
+      "description": "An open split pocket watch: left half shows the inverted vines with glowing watches (S4), right half shows the cracking old watch spilling keys (S6).",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "description": "The split pocket watch opens wider, bridging the inverted vines scene and the cracking watch scene.",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "description": "Colors invert dramatically, turning the bright tea into dark blue mist, transitioning from S7 to S8."
+    },
+    {
+      "type": "zoom_out",
+      "description": "A giant pocket watch encloses the scene of S9 in its center, its hands spinning, pulling back to reveal the entire surreal journey.",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

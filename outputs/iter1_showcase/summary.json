@@ -1,0 +1,107 @@
+{
+  "tasks": [
+    {
+      "name": "dial_cabin_owl",
+      "transform": "inner_circle",
+      "best_seed": 202,
+      "clip_diag": [
+        36.3,
+        37.59
+      ],
+      "concealment": 0.8988,
+      "margin": 3.69,
+      "confusion_matrix": [
+        [
+          36.3,
+          32.61
+        ],
+        [
+          22.91,
+          37.59
+        ]
+      ]
+    },
+    {
+      "name": "rings_ship_captain",
+      "transform": "concentric_rings",
+      "best_seed": 505,
+      "clip_diag": [
+        33.57,
+        34.35
+      ],
+      "concealment": 0.6865,
+      "margin": 1.36,
+      "confusion_matrix": [
+        [
+          33.57,
+          32.21
+        ],
+        [
+          30.94,
+          34.35
+        ]
+      ]
+    },
+    {
+      "name": "hybrid_waterfall_skull",
+      "transform": "hybrid",
+      "best_seed": 202,
+      "clip_diag": [
+        31.75,
+        28.03
+      ],
+      "concealment": 0.9671,
+      "margin": 10.97,
+      "confusion_matrix": [
+        [
+          31.75,
+          20.79
+        ],
+        [
+          16.15,
+          28.03
+        ]
+      ]
+    },
+    {
+      "name": "hybrid_flowers_lion",
+      "transform": "hybrid",
+      "best_seed": 404,
+      "clip_diag": [
+        28.67,
+        26.26
+      ],
+      "concealment": 0.874,
+      "margin": 5.21,
+      "confusion_matrix": [
+        [
+          28.67,
+          21.87
+        ],
+        [
+          21.05,
+          26.26
+        ]
+      ]
+    }
+  ],
+  "old_wave_audit": {
+    "source": "dream_odyssey core_1 (wave: Lighthouse -> Starry Whale)",
+    "clip_diag": [
+      34.92,
+      36.03
+    ],
+    "concealment": 0.8202,
+    "margin": 4.08,
+    "confusion_matrix": [
+      [
+        34.92,
+        29.52
+      ],
+      [
+        31.95,
+        36.03
+      ]
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "little_prince_v5",
+  "title": "小王子：星际漫游与沙漠星光",
+  "story_input": "我站在只有两步宽的微小星球上，脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰。阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心，滑过一连串悬浮的荒凉星辰——有的星球只放得下一盏路灯，有的只够一个人不停计算星辰。最后我坠入一片金色麦浪与无垠沙漠的交界处，脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴。我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化，重新汇聚成头顶无数颗发笑的星星。",
+  "style": "oil painting, dreamy watercolor, storybook illustration",
+  "design_notes": [
+    "10-stage topology with 3 cores: CORE_1 (quad_swap), CORE_2 (concentric_rings), CORE_3 (rgb_cycle).",
+    "CORE_1 uses quad_swap to rearrange the tiny planet's surface elements (volcanoes, rose, lamp, calculator) in a cohesive 2x2 block shift.",
+    "CORE_2 uses concentric_rings to evoke the spinning dials of the lamplighter's and geographer's planets.",
+    "CORE_3 uses rgb_cycle to shift the golden wheat and desert palette into the cool blue of laughing stars.",
+    "All CORE prompts are single-subject, 10-18 words, and avoid twin-portal or mirror framing.",
+    "Bridge stages (dual_portal_out/in) describe natural twin-view compositions: open split pocket watch, twin glass arches, two swirling portals.",
+    "Zoom_in and zoom_out stages establish and expand the environment seamlessly."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "我站在两步宽的微小星球上，三座矮火山和玻璃罩红玫瑰",
+      "prompt": "an oil painting of a tiny round asteroid floating in starry space, three small smoking volcanoes and a red rose under a glass dome, a small figure standing on the edge, wide establishing view"
+    },
+    {
+      "label": "S1",
+      "subtitle": "三座矮火山与玻璃罩红玫瑰",
+      "prompt": "an oil painting of three small smoking volcanoes and a red rose under a glass dome on a tiny planet"
+    },
+    {
+      "label": "S2",
+      "subtitle": "阵风吹来，野鸟衔住披风带我离地",
+      "prompt": "an oil painting of a flock of wild birds carrying a small cloaked figure away from a tiny planet, wind blowing"
+    },
+    {
+      "label": "S3",
+      "subtitle": "滑过悬浮的荒凉星辰，有的只放得下一盏路灯",
+      "prompt": "an oil painting of a tiny planet with a single streetlamp and a lamplighter, floating in starry space"
+    },
+    {
+      "label": "S4",
+      "subtitle": "有的星球只够一个人不停计算星辰",
+      "prompt": "an oil painting of a tiny planet with a geographer at a desk, calculating stars, floating in space"
+    },
+    {
+      "label": "S5",
+      "subtitle": "我坠入金色麦浪与无垠沙漠的交界处",
+      "prompt": "an oil painting of a golden wheat field meeting an endless desert under moonlight, a small figure landing softly"
+    },
+    {
+      "label": "S6",
+      "subtitle": "脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴",
+      "prompt": "an oil painting of a desert at night, moonlight glinting on sand grains, a fox gently wagging its tail in the distance"
+    },
+    {
+      "label": "S7",
+      "subtitle": "我弯腰抚摸麦穗",
+      "prompt": "an oil painting of a small figure bending to touch golden wheat ears in a moonlit field"
+    },
+    {
+      "label": "S8",
+      "subtitle": "四周的沙漠忽然像褪色的水彩一样融化",
+      "prompt": "an oil painting of a desert melting like faded watercolor, swirling into the sky, a small figure watching"
+    },
+    {
+      "label": "S9",
+      "subtitle": "重新汇聚成头顶无数颗发笑的星星",
+      "prompt": "an oil painting of countless laughing stars gathering in the night sky above a fading desert, a small figure looking up"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 3
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

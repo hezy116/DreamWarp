@@ -1,0 +1,85 @@
+{
+  "id": "jack_and_beanstalk",
+  "title": "杰克与魔豆：云端城堡",
+  "story_input": "夜雨中小屋窗下的魔法豌豆破土而出，直入九霄云端。杰克顺着翠绿藤蔓攀上高空，发现云海之上悬浮着巨人的金色城堡。他取走金竖琴顺藤逃离，斩断魔豆后，清晨阳光照亮草地上的金蛋与家园。",
+  "style": "storybook oil painting, rich emerald and golden light, heroic fairytale",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "夜雨木窗外，魔法豌豆闪耀翠光直指云霄",
+      "prompt": "an oil painting of an open wooden cottage window during warm night rain, glowing magic green seeds sprouting upward into starry mist, cozy fairytale lighting"
+    },
+    {
+      "label": "S1",
+      "subtitle": "参天魔豆藤蔓盘旋而上，直穿云海",
+      "prompt": "an oil painting of a towering emerald beanstalk spiraling upward into luminous clouds, emerald and gold"
+    },
+    {
+      "label": "S2",
+      "subtitle": "云巅之上颠倒悬浮的巨人黄金城堡",
+      "prompt": "an oil painting of a majestic golden giant castle floating among glowing clouds, emerald and gold"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双层云拱门贯穿金色空中城堡与流光金竖琴大厅",
+      "prompt": "an oil painting of twin radiant cloud arches spanning the upper sky, giant golden castle battlements beside a gleaming harp hall bathed in sunlight"
+    },
+    {
+      "label": "S4",
+      "subtitle": "云中大厅里泛着微光的古老黄金竖琴",
+      "prompt": "an oil painting of an ornate gleaming golden harp resting on sunlit mist, warm amber and indigo"
+    },
+    {
+      "label": "S5",
+      "subtitle": "风暴云隙间倾泻而下的万千闪耀金币",
+      "prompt": "an oil painting of shimmering coins and bright sparks cascading down stormy twilight sky, warm amber and indigo"
+    },
+    {
+      "label": "S6",
+      "subtitle": "魔豆倒伏晨光草地，金色蛋辉映温暖农舍",
+      "prompt": "an oil painting of a sunlit green farmhouse meadow at dawn, felled giant vine leaves resting on grass while radiant golden eggs gleam beside the cottage"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

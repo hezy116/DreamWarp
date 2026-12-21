@@ -1,0 +1,121 @@
+{
+  "id": "story_jack_and_beanstalk",
+  "title": "杰克与魔豆：云端城堡",
+  "story_input": "夜雨中小屋窗下的魔法豌豆破土而出，直入九霄云端。杰克顺着翠绿藤蔓攀上高空，发现云海之上悬浮着巨人的金色城堡。他取走金竖琴顺藤逃离，斩断魔豆后，清晨阳光照亮草地上的金蛋与家园。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "参天魔豆藤蔓盘旋而上，直穿云海",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/jack_and_beanstalk/stage_0.png",
+      "inner_texture": "stories/jack_and_beanstalk/stage_1.png",
+      "outer_depth_texture": "stories/jack_and_beanstalk/stage_0_depth.png",
+      "inner_depth_texture": "stories/jack_and_beanstalk/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (transpose)",
+      "subtitle": "云巅之上颠倒悬浮的巨人黄金城堡",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/jack_and_beanstalk/stage_1.png",
+      "confusion_matrix": [
+        [
+          25.04,
+          16.77
+        ],
+        [
+          21.2,
+          26.59
+        ]
+      ],
+      "concealment": 0.8859,
+      "margin": 5.38,
+      "depth_texture": "stories/jack_and_beanstalk/stage_1_depth.png",
+      "target_texture": "stories/jack_and_beanstalk/stage_2.png",
+      "target_depth_texture": "stories/jack_and_beanstalk/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双层云拱门贯穿金色空中城堡与流光金竖琴大厅",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/jack_and_beanstalk/stage_3.png",
+      "inner_texture": "stories/jack_and_beanstalk/stage_2.png",
+      "outer_depth_texture": "stories/jack_and_beanstalk/stage_3_depth.png",
+      "inner_depth_texture": "stories/jack_and_beanstalk/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "云中大厅里泛着微光的古老黄金竖琴",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/jack_and_beanstalk/stage_3.png",
+      "inner_texture": "stories/jack_and_beanstalk/stage_4.png",
+      "outer_depth_texture": "stories/jack_and_beanstalk/stage_3_depth.png",
+      "inner_depth_texture": "stories/jack_and_beanstalk/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (transpose)",
+      "subtitle": "风暴云隙间倾泻而下的万千闪耀金币",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/jack_and_beanstalk/stage_4.png",
+      "confusion_matrix": [
+        [
+          18.7,
+          21.2
+        ],
+        [
+          10.52,
+          22.13
+        ]
+      ],
+      "concealment": 0.6996,
+      "margin": -2.5,
+      "depth_texture": "stories/jack_and_beanstalk/stage_4_depth.png",
+      "target_texture": "stories/jack_and_beanstalk/stage_5.png",
+      "target_depth_texture": "stories/jack_and_beanstalk/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "魔豆倒伏晨光草地，金色蛋辉映温暖农舍",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/jack_and_beanstalk/stage_6.png",
+      "inner_texture": "stories/jack_and_beanstalk/stage_5.png",
+      "outer_depth_texture": "stories/jack_and_beanstalk/stage_6_depth.png",
+      "inner_depth_texture": "stories/jack_and_beanstalk/stage_5_depth.png"
+    }
+  ]
+}

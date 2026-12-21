@@ -1,0 +1,114 @@
+{
+  "id": "iter1_showcase",
+  "title": "Iteration 1 Showcase: Inner-Circle Dial + Concentric Lock + Hybrid Frequency",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "1. Inner-Circle Dial: Autumn Cabin -> Perched Owl (R=0.42, 180 deg)",
+      "subtitle": "内圆机关转盘：外框秋林纹丝不动，中心圆盘旋转 180° 后木屋化作猫头鹰",
+      "prompt_from": "Mountain Cabin (Direct)",
+      "prompt_to": "Perched Owl (Inner Circle 180)",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "iter1_showcase/dial_cabin_owl_canonical.png",
+      "confusion_matrix": [
+        [
+          36.3,
+          32.61
+        ],
+        [
+          22.91,
+          37.59
+        ]
+      ],
+      "concealment": 0.8988,
+      "margin": 3.69,
+      "clip_diag": [
+        36.3,
+        37.59
+      ],
+      "depth_texture": "iter1_showcase/dial_cabin_owl_canonical_depth.png"
+    },
+    {
+      "type": "warp",
+      "title": "2. Concentric Vault Lock: Sailing Ship -> Sea Captain (3-Zone Spin)",
+      "subtitle": "同心圆环密码锁：内盘逆转 180°、中环顺转 90°、外浪不动，帆船重组为老船长",
+      "prompt_from": "Sailing Ship (Direct)",
+      "prompt_to": "Sea Captain (Concentric Rings)",
+      "warp": "concentric_rings",
+      "strength": 1.0,
+      "texture": "iter1_showcase/rings_ship_captain_canonical.png",
+      "confusion_matrix": [
+        [
+          33.57,
+          32.21
+        ],
+        [
+          30.94,
+          34.35
+        ]
+      ],
+      "concealment": 0.6865,
+      "margin": 1.36,
+      "clip_diag": [
+        33.57,
+        34.35
+      ],
+      "depth_texture": "iter1_showcase/rings_ship_captain_canonical_depth.png"
+    },
+    {
+      "type": "warp",
+      "title": "3. Hybrid Frequency: Forest Waterfall (Near) -> Glowing Skull (Far)",
+      "subtitle": "频域混合错觉（像素零移动）：近看是绿林瀑布细节，退远或虚焦直接浮现发光骷髅",
+      "prompt_from": "Forest Waterfall (High-Freq Near)",
+      "prompt_to": "Glowing Skull (Low-Freq Far)",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "iter1_showcase/hybrid_waterfall_skull_canonical_1024.png",
+      "confusion_matrix": [
+        [
+          30.7,
+          22.2
+        ],
+        [
+          15.71,
+          26.0
+        ]
+      ],
+      "concealment": 0.9216,
+      "margin": 8.5,
+      "clip_diag": [
+        30.7,
+        26.0
+      ],
+      "depth_texture": "iter1_showcase/hybrid_waterfall_skull_canonical_1024_depth.png"
+    },
+    {
+      "type": "warp",
+      "title": "4. Hybrid Frequency: Garden Flowers (Near) -> Golden Lion (Far)",
+      "subtitle": "频域混合错觉（像素零移动）：近看是繁花绿叶，退远或高斯低通后化作怒吼金狮",
+      "prompt_from": "Garden Flowers (High-Freq Near)",
+      "prompt_to": "Golden Lion (Low-Freq Far)",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "iter1_showcase/hybrid_flowers_lion_canonical.png",
+      "confusion_matrix": [
+        [
+          28.67,
+          21.87
+        ],
+        [
+          21.05,
+          26.26
+        ]
+      ],
+      "concealment": 0.874,
+      "margin": 5.21,
+      "clip_diag": [
+        28.67,
+        26.26
+      ],
+      "depth_texture": "iter1_showcase/hybrid_flowers_lion_canonical_depth.png"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Core scientific & image processing
+numpy>=1.24.0
+Pillow>=10.0.0
+
+# Deep learning & diffusion (required for GPU generation / Depth estimation)
+torch>=2.1.0
+diffusers>=0.27.0
+transformers>=4.38.0
+accelerate>=0.27.0
+safetensors>=0.4.2
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+
+# Optional: OpenAI-compatible client / HTTP requests for StoryDirector API
+requests>=2.31.0

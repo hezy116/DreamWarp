@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v3_village_oldman_rot180",
+  "title": "Stage 1 v3 (DeepFloyd IF): Snowy Village <-> Old Man (180\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Snowy Village <-> Old Man (180\u00b0)",
+      "prompt_from": "Snowy Mountain Village (\u03b1=0)",
+      "prompt_to": "Old Man Portrait (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_v3/village_oldman_rot180_canonical.png"
+    }
+  ]
+}

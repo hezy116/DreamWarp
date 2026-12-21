@@ -1,0 +1,85 @@
+{
+  "id": "peach_blossom_spring",
+  "title": "桃花源记：落英秘境",
+  "story_input": "武陵渔人缘溪划舟，忽逢满林落英缤纷的桃花岸，尽头山壁微露光亮。穿过窄口后，豁然开朗出炊烟袅袅的世外村落与金色梯田。渔人离开后沿着记号再寻故道，却只见云雾漫过空山幽涧，桃花源再无踪影。",
+  "style": "classical Chinese landscape ink and warm oil painting, luminous mist",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "武陵渔人缘溪划舟，两岸桃花落英漫水",
+      "prompt": "an oil painting of a lone wooden skiff gliding down a petal-strewn river toward a glowing narrow mountain cave, pink peach trees framing the rocky cliffs, misty morning light"
+    },
+    {
+      "label": "S1",
+      "subtitle": "芳草鲜美，满林繁密桃花落英掩映山谷",
+      "prompt": "an oil painting of dense pink peach blossoms and tiny green leaves filling a bright misty valley"
+    },
+    {
+      "label": "S2",
+      "subtitle": "豁然开朗，暮色山坡间亮起世外木屋灯火",
+      "prompt": "an oil painting of a glowing wooden village cottage silhouette on a dark twilight hillside"
+    },
+    {
+      "label": "S3",
+      "subtitle": "石头古桥连接隐世村舍与晨光中的金色梯田",
+      "prompt": "an oil painting of a misty stone bridge crossing a stream, cozy glowing village cottages under twilight trees, sunlit terraced fields glowing under morning mist"
+    },
+    {
+      "label": "S4",
+      "subtitle": "土地平旷，金色稻浪与温暖木檐沐浴晨晖",
+      "prompt": "an oil painting of golden terraced rice fields and warm timber eaves under amber dawn"
+    },
+    {
+      "label": "S5",
+      "subtitle": "再寻故道，空山幽涧中唯留一叶扁舟渐远",
+      "prompt": "an oil painting of a misty empty mountain gorge with a lone wooden skiff drifting in slate mist"
+    },
+    {
+      "label": "S6",
+      "subtitle": "云雾合拢群峰，唯有一片桃花随溪水飘出空山",
+      "prompt": "an oil painting of towering cloud-veiled mountain peaks closing over a quiet gorge while a fisherman watches a single pink peach petal drift away on the stream"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

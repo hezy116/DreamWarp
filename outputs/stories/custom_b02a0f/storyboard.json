@@ -1,0 +1,148 @@
+{
+  "id": "custom_b02a0f",
+  "title": "雨夜林间公交站的奇遇",
+  "story_input": "我站在昏暗寂静的林间公交站牌下，雨水顺着站牌的铁皮边缘连成细密的线，打在头顶的雨伞上发出单调的噼啪声。夜色越来越沉，前方的柏油路被树影彻底淹没，只剩两束刺眼的暖黄车灯穿透雨幕，由远及近急速放大。随着一阵低沉的呼啸，刺眼的灯光定格成一扇柔软透亮的毛绒车门。我迈步跨上车厢，窗外的漆黑暴雨在瞬间退去，变成在月光下飞速倒退的金色稻田与随风摇曳的树梢。",
+  "style": "oil painting, cinematic lighting, atmospheric, detailed brushwork",
+  "causal_props": [
+    "umbrella",
+    "bus stop sign",
+    "plush door"
+  ],
+  "design_notes": [
+    "10-stage topology with 3 core illusions (quad_swap, luma_invert, rgb_cycle) to cover all story beats.",
+    "Causal props anchor the transformation from rainy bus stop to magical bus ride.",
+    "Core stages use concise 10-22 word prompts with bold centered subjects.",
+    "Dual-portal bridges connect the core transformations naturally."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜中，我站在林间公交站牌下，雨水顺着铁皮边缘滴落，敲打着伞面。",
+      "narrative_role": "setup_action",
+      "action_beat": "主角在昏暗林间公交站牌下撑伞等车，雨水敲打伞面。",
+      "prompt": "an oil painting of a lone figure holding a dark umbrella standing under a dimly lit bus stop sign in a rainy forest at night, raindrops streaming down the metal edge of the sign, wet asphalt reflecting faint light, moody atmosphere, detailed brushwork"
+    },
+    {
+      "label": "S1",
+      "subtitle": "夜色深沉，树影吞没道路，两束暖黄车灯穿透雨幕急速放大。",
+      "narrative_role": "core_trigger",
+      "action_beat": "车灯由远及近，成为视觉焦点。",
+      "prompt": "an oil painting of two bright warm yellow headlights piercing through heavy rain and darkness on a forest road, trees silhouetted, light beams expanding rapidly, dramatic contrast, centered composition"
+    },
+    {
+      "label": "S2",
+      "subtitle": "车灯定格成一扇柔软透亮的毛绒车门，我迈步跨入。",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "车灯转化为毛绒车门，主角跨入。",
+      "prompt": "an oil painting of a glowing plush door with soft texture standing alone in the rainy forest, warm light emanating from within, a figure stepping through, magical transformation, centered"
+    },
+    {
+      "label": "S3",
+      "subtitle": "穿过车门，我踏入车厢，窗外暴雨瞬间退去。",
+      "narrative_role": "causal_bridge",
+      "action_beat": "主角进入车厢，窗外景象开始变化。",
+      "prompt": "an oil painting of a bus interior with a figure stepping in, through the windows a stormy night is fading into a moonlit landscape, twin glass arches framing the transition, warm interior light"
+    },
+    {
+      "label": "S4",
+      "subtitle": "窗外，漆黑暴雨被月光下的金色稻田取代。",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "暴雨退去，金色稻田出现。",
+      "prompt": "an oil painting of a golden rice field under moonlight seen through a bus window, rain droplets evaporating, dark storm clouds receding, bright warm colors, centered view"
+    },
+    {
+      "label": "S5",
+      "subtitle": "稻田飞速倒退，树梢随风摇曳。",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "金色稻田和树梢在月光下快速后退。",
+      "prompt": "an oil painting of a moonlit golden rice field and swaying treetops rushing past a bus window, motion blur, warm golden hues, serene night sky, centered composition"
+    },
+    {
+      "label": "S6",
+      "subtitle": "车厢内，我望着窗外流动的月光田野。",
+      "narrative_role": "causal_bridge",
+      "action_beat": "主角在车厢内欣赏窗外景色。",
+      "prompt": "an oil painting of a passenger inside a bus looking out at a moonlit golden rice field, twin windows showing the passing landscape, soft interior glow, peaceful expression"
+    },
+    {
+      "label": "S7",
+      "subtitle": "月光洒满稻田，树影婆娑，如波浪般起伏。",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "月光下稻田如波浪起伏。",
+      "prompt": "an oil painting of a vast golden rice field under bright moonlight, waves of grain rippling, treetops swaying gently, serene and magical atmosphere, centered"
+    },
+    {
+      "label": "S8",
+      "subtitle": "公交车继续前行，金色田野无尽延伸。",
+      "narrative_role": "resolution_action",
+      "action_beat": "公交车驶向远方，田野延伸。",
+      "prompt": "an oil painting of a bus driving through an endless golden rice field under moonlight, headlights illuminating the path, treetops lining the road, sense of journey and wonder"
+    },
+    {
+      "label": "S9",
+      "subtitle": "我靠在窗边，雨伞已收起，心中充满宁静。",
+      "narrative_role": "resolution_action",
+      "action_beat": "主角收起雨伞，享受宁静旅程。",
+      "prompt": "an oil painting of a person sitting by a bus window, umbrella folded beside them, gazing at the moonlit golden fields passing by, peaceful smile, warm interior light, detailed brushwork"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

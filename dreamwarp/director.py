@@ -1,0 +1,452 @@
+"""Story Director: LLM-driven multi-core visual-anagram storyboard choreography & validation."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+ANAGRAM_OPS = {
+    "rotate180",
+    "rotate90",
+    "flip_v",
+    "color_invert",
+    "luma_invert",
+    "jigsaw",
+    "quad_swap",
+    "roll_x_half",
+    "rgb_cycle",
+    "transpose",
+    "inner_circle",
+    "concentric_rings",
+    "hybrid",
+}
+SPATIAL_OPS = {"zoom_in", "zoom_out", "dual_portal_out", "dual_portal_in"}
+
+
+class StoryDirector:
+    """Generates and validates 4/7/10-stage zero-pan storyboard.json specs via LLM API."""
+
+    @staticmethod
+    def resolve_llm_config(
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
+        use_local_key: bool = True,
+    ) -> Dict[str, Any]:
+        """Resolve LLM credentials from explicit args -> env vars -> local ~/.claude/settings.json."""
+        k = (api_key or "").strip()
+        if k:
+            return {
+                "api_key": k,
+                "base_url": (base_url or "https://api.deepseek.com/v1").strip().rstrip("/"),
+                "model": (model or "deepseek-chat").strip(),
+                "source": "custom",
+            }
+        env_k = (os.environ.get("LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY") or "").strip()
+        if env_k:
+            return {
+                "api_key": env_k,
+                "base_url": (base_url or os.environ.get("LLM_BASE_URL") or "https://api.deepseek.com/v1").strip().rstrip("/"),
+                "model": (model or os.environ.get("LLM_MODEL") or "deepseek-chat").strip(),
+                "source": "env",
+            }
+        if use_local_key:
+            claude_cfg = Path.home() / ".claude" / "settings.json"
+            if claude_cfg.exists():
+                try:
+                    data = json.loads(claude_cfg.read_text(encoding="utf-8"))
+                    tok = (data.get("env") or {}).get("ANTHROPIC_AUTH_TOKEN", "").strip()
+                    if tok:
+                        return {
+                            "api_key": tok,
+                            "base_url": (base_url or "https://api.deepseek.com/v1").strip().rstrip("/"),
+                            "model": (model or "deepseek-chat").strip(),
+                            "source": "local_settings",
+                        }
+                except Exception:
+                    pass
+        return {
+            "api_key": None,
+            "base_url": (base_url or "https://api.deepseek.com/v1").strip().rstrip("/"),
+            "model": (model or "deepseek-chat").strip(),
+            "source": "none",
+        }
+
+    @staticmethod
+    def _call_llm_json(
+        system_prompt: str,
+        user_prompt: str,
+        cfg: Dict[str, Any],
+        timeout: int = 45,
+        temperature: float = 0.35,
+    ) -> Dict[str, Any]:
+        """Call OpenAI-compatible or Anthropic-compatible endpoint and parse JSON response."""
+        api_key = cfg["api_key"]
+        base_url = cfg["base_url"].rstrip("/")
+        model = cfg["model"]
+
+        if "/anthropic" in base_url:
+            url = f"{base_url}/v1/messages"
+            payload = {
+                "model": model,
+                "max_tokens": 4096,
+                "temperature": temperature,
+                "system": system_prompt,
+                "messages": [{"role": "user", "content": user_prompt}],
+            }
+            headers = {
+                "Content-Type": "application/json",
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+            }
+            req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                resp = json.loads(r.read().decode("utf-8"))
+            blocks = [b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text"]
+            content = "\n".join(blocks).strip()
+        else:
+            url = f"{base_url}/chat/completions"
+            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
+            base_body = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": temperature,
+            }
+            try:
+                body_json = dict(base_body, response_format={"type": "json_object"})
+                req = urllib.request.Request(url, data=json.dumps(body_json).encode("utf-8"), headers=headers)
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    resp = json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code == 400:
+                    req = urllib.request.Request(url, data=json.dumps(base_body).encode("utf-8"), headers=headers)
+                    with urllib.request.urlopen(req, timeout=timeout) as r:
+                        resp = json.loads(r.read().decode("utf-8"))
+                else:
+                    raise
+            content = resp["choices"][0]["message"]["content"].strip()
+
+        content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.DOTALL).strip()
+        return json.loads(content)
+
+    @staticmethod
+    def audit_prompt_overlap(p0: str, p1: str) -> float:
+        """Compute content-word Jaccard overlap between two English prompts (excluding style stopwords)."""
+        stopwords = {
+            "a", "an", "the", "of", "in", "on", "at", "by", "to", "for", "with", "and", "or",
+            "into", "from", "onto", "oil", "painting", "style", "surreal", "dreamlike",
+            "detailed", "richly", "cohesive", "brushwork", "masterpiece", "art", "image",
+            "scene", "dramatic", "luminous", "glowing", "intricate", "bold", "high", "contrast",
+            "palette", "warm", "cool", "golden", "gold", "blue", "indigo", "light", "glow",
+            "atmosphere", "soft", "space", "sky", "night", "bright", "dark",
+        }
+        w0 = {w for w in re.findall(r"[a-z]+", (p0 or "").lower()) if len(w) > 2 and w not in stopwords}
+        w1 = {w for w in re.findall(r"[a-z]+", (p1 or "").lower()) if len(w) > 2 and w not in stopwords}
+        if not w0 or not w1:
+            return 0.0
+        return float(len(w0 & w1) / len(w0 | w1))
+
+    @staticmethod
+    def audit_narrative_coherence(sb: Dict[str, Any]) -> Dict[str, Any]:
+        """Audit opening/closing narrative richness and recurring causal-prop continuity."""
+        stages = sb.get("stages") or []
+        raw_props = sb.get("causal_props") or []
+        causal_props = [str(p).strip() for p in raw_props if str(p).strip()]
+
+        stop = {"a", "an", "the", "of", "in", "on", "at", "with", "and", "or", "to", "for"}
+        prop_tokens: List[List[str]] = []
+        for prop in causal_props:
+            toks = []
+            for w in re.findall(r"[a-z]+", prop.lower()):
+                if len(w) >= 3 and w not in stop:
+                    stem = w[:-2] if (len(w) > 4 and w.endswith("es")) else (w[:-1] if (len(w) > 3 and w.endswith("s")) else w)
+                    toks.append(stem)
+            if toks:
+                prop_tokens.append(toks)
+
+        stage_prop_hits: List[int] = []
+        for st in stages:
+            txt = (st.get("prompt") or "").lower()
+            hits = sum(1 for toks in prop_tokens if any(t in txt for t in toks))
+            stage_prop_hits.append(hits)
+
+        opening_wc = len(re.findall(r"[a-zA-Z]+", stages[0].get("prompt", ""))) if stages else 0
+        closing_wc = len(re.findall(r"[a-zA-Z]+", stages[-1].get("prompt", ""))) if stages else 0
+        has_opening_prop = bool(stage_prop_hits and stage_prop_hits[0] > 0)
+        has_closing_prop = bool(stage_prop_hits and stage_prop_hits[-1] > 0)
+        has_middle_prop = any(h > 0 for h in stage_prop_hits[1:-1]) if len(stage_prop_hits) > 2 else False
+
+        warnings: List[str] = []
+        if opening_wc < 12:
+            warnings.append(f"opening_wc={opening_wc} < 12")
+        if closing_wc < 12:
+            warnings.append(f"closing_wc={closing_wc} < 12")
+        if causal_props and not has_opening_prop:
+            warnings.append("opening stage missing causal_prop")
+        if causal_props and not (has_closing_prop or has_middle_prop):
+            warnings.append("causal_prop does not recur after opening")
+
+        return {
+            "causal_props": causal_props,
+            "stage_prop_hits": stage_prop_hits,
+            "opening_wc": opening_wc,
+            "closing_wc": closing_wc,
+            "has_opening_prop": has_opening_prop,
+            "has_closing_prop": has_closing_prop,
+            "has_middle_prop": has_middle_prop,
+            "warnings": warnings,
+        }
+
+    @staticmethod
+    def validate_storyboard(
+        sb: Dict[str, Any],
+        expected_stages: Optional[int] = None,
+        require_narrative_metadata: bool = False,
+    ) -> Dict[str, Any]:
+        """Validate storyboard structure, English prompts, prompt disjointness, and DreamCompiler reachability."""
+        if not isinstance(sb, dict):
+            raise ValueError("Storyboard must be a JSON object")
+        for key in ("id", "title", "stages", "transitions"):
+            if key not in sb:
+                raise ValueError(f"Storyboard missing required key: {key}")
+        stages = sb["stages"]
+        transitions = sb["transitions"]
+        if not isinstance(stages, list) or len(stages) < 2:
+            raise ValueError("Storyboard must have at least 2 stages")
+        if expected_stages is not None and len(stages) != expected_stages:
+            raise ValueError(f"Expected exactly {expected_stages} stages, got {len(stages)}")
+        if not isinstance(transitions, list) or len(transitions) != len(stages) - 1:
+            raise ValueError(f"Expected {len(stages) - 1} transitions, got {len(transitions)}")
+        for i, st in enumerate(stages):
+            for k in ("label", "subtitle", "prompt"):
+                if not st.get(k):
+                    raise ValueError(f"Stage {i} missing non-empty '{k}'")
+            if re.search(r"[\u4e00-\u9fff]", st["prompt"]):
+                raise ValueError(f"Stage {i} prompt must be pure English (found Chinese chars): {st['prompt']}")
+
+        valid_ops = ANAGRAM_OPS | SPATIAL_OPS
+        a_list: List[int] = []
+        for i, tr in enumerate(transitions):
+            op = tr.get("type")
+            if op not in valid_ops:
+                raise ValueError(f"Transition {i} has unsupported operator: {op}")
+            if op in ANAGRAM_OPS:
+                a_list.append(i)
+            elif op in ("zoom_in", "zoom_out"):
+                tr.setdefault("scale", 2.0)
+                tr.setdefault("center", [0.5, 0.5])
+            elif op == "dual_portal_out":
+                tr.setdefault("scale", 2.4)
+                tr.setdefault("center", [0.28, 0.5])
+            elif op == "dual_portal_in":
+                tr.setdefault("scale", 2.4)
+                tr.setdefault("center", [0.72, 0.5])
+
+        if not a_list:
+            raise ValueError("Storyboard must include at least one optical illusion (anagram) transition")
+
+        for idx in range(a_list[0]):
+            if transitions[idx]["type"] != "zoom_in":
+                raise ValueError(f"Pre-core transition {idx} must be zoom_in, got {transitions[idx]['type']}")
+        for idx in range(a_list[-1] + 1, len(transitions)):
+            if transitions[idx]["type"] != "zoom_out":
+                raise ValueError(f"Post-core transition {idx} must be zoom_out, got {transitions[idx]['type']}")
+        for c_i in range(len(a_list) - 1):
+            a1, a2 = a_list[c_i], a_list[c_i + 1]
+            if a2 != a1 + 3:
+                raise ValueError(f"Adjacent anagram cores at {a1} and {a2} must be separated by dual_portal_out+dual_portal_in")
+            t1, t2 = transitions[a1 + 1]["type"], transitions[a1 + 2]["type"]
+            if not (t1 == "dual_portal_out" and t2 == "dual_portal_in"):
+                raise ValueError(f"Bridge between core {a1} and {a2} must be dual_portal_out+dual_portal_in, got {t1}+{t2}")
+
+        for a_idx in a_list:
+            for c_i in (a_idx, a_idx + 1):
+                c_prompt = stages[c_i]["prompt"]
+                wc = len(re.findall(r"[a-zA-Z]+", c_prompt))
+                if wc > 32:
+                    raise ValueError(
+                        f"Core stage {c_i} prompt is too long/complex ({wc} words > 32); "
+                        "simplify to ONE iconic foreground subject in 10-18 words."
+                    )
+                low_p = c_prompt.lower()
+                if any(bad in low_p for bad in ("twin ", "on the left", "on the right", "two portals")):
+                    raise ValueError(
+                        f"Core stage {c_i} must NOT describe twin portals; move portal framing to bridge stages only."
+                    )
+            ov = StoryDirector.audit_prompt_overlap(stages[a_idx]["prompt"], stages[a_idx + 1]["prompt"])
+            if ov > 0.28:
+                raise ValueError(
+                    f"Core {a_idx} prompts share too many subject nouns (overlap={ov:.2f} > 0.28); "
+                    "View 0 and View 1 MUST depict completely different iconic subjects matching each stage's Chinese subtitle!"
+                )
+
+        if require_narrative_metadata:
+            props = sb.get("causal_props")
+            if not isinstance(props, list) or not (1 <= len(props) <= 4):
+                raise ValueError("Storyboard must define causal_props (list of 1-4 English physical prop phrases)")
+            for p_item in props:
+                if not isinstance(p_item, str) or not p_item.strip() or re.search(r"[\u4e00-\u9fff]", p_item):
+                    raise ValueError(f"causal_props entries must be non-empty pure English strings: {p_item!r}")
+
+            valid_roles = {
+                "setup_action",
+                "core_trigger",
+                "core_metamorphosis",
+                "causal_bridge",
+                "resolution_action",
+            }
+            for i, st in enumerate(stages):
+                role = st.get("narrative_role")
+                if role not in valid_roles:
+                    raise ValueError(f"Stage {i} missing valid narrative_role in {sorted(valid_roles)}: {role!r}")
+
+            audit = StoryDirector.audit_narrative_coherence(sb)
+            if audit["opening_wc"] < 12:
+                raise ValueError(
+                    f"Opening stage S0 is too sparse ({audit['opening_wc']} words < 12); "
+                    "include character, concrete verb/action, and causal prop."
+                )
+            if audit["closing_wc"] < 12:
+                raise ValueError(
+                    f"Closing stage S_last is too sparse ({audit['closing_wc']} words < 12); "
+                    "include character, resolution action, and causal prop."
+                )
+            if not audit["has_opening_prop"]:
+                raise ValueError("Opening stage S0 must introduce at least one recurring prop from causal_props.")
+            if not (audit["has_closing_prop"] or audit["has_middle_prop"]):
+                raise ValueError("At least one causal_prop must recur in middle or closing stages for story continuity.")
+
+        return sb
+
+    @staticmethod
+    def _detect_operator(text: str, preferred_op: str | None = None) -> str:
+        if preferred_op and preferred_op != "auto" and preferred_op in ANAGRAM_OPS:
+            return preferred_op
+        lower = text.lower()
+        rules = [
+            ("hybrid", ["远近", "退远", "虚焦", "模糊", "频域", "眯眼", "hybrid", "blur", "squint"]),
+            ("rgb_cycle", ["渐变", "色相", "四季", "褪色", "水彩", "融化", "rgb_cycle", "hue"]),
+            ("luma_invert", ["熄灯", "明暗", "余晖", "入夜", "暮色", "luma_invert", "candlelight"]),
+            ("color_invert", ["反相", "负片", "黑白", "冰火", "昼夜", "熔岩", "火山", "invert", "negative"]),
+            ("quad_swap", ["重组", "滑块", "象限", "飞鸟", "升空", "quad_swap", "shatter"]),
+            ("roll_x_half", ["卷轴", "长卷", "横移", "地平线", "滑过", "roll_x_half", "scroll"]),
+            ("transpose", ["对角", "折叠", "翻折", "transpose", "fold"]),
+            ("jigsaw", ["4x4", "拼图块", "jigsaw"]),
+            ("concentric_rings", ["同心", "圆环", "密码", "星盘", "齿轮", "concentric", "rings", "lock"]),
+            ("inner_circle", ["转盘", "圆盘", "机关", "表盘", "dial", "inner_circle"]),
+            ("flip_v", ["倒影", "镜面", "水面", "镜像", "flip", "reflection"]),
+        ]
+        for op, kws in rules:
+            if any(k in lower for k in kws):
+                return op
+        return "rotate180"
+
+    @staticmethod
+    def choreograph(
+        story_text: str,
+        story_id: str | None = None,
+        preferred_op: str | None = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+        model: Optional[str] = None,
+        use_local_key: bool = True,
+        target_stages: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Choreograph an arbitrary user story into a validated 4/7/10/13/16/22-stage storyboard via LLM API."""
+        text = (story_text or "").strip()
+        if not text:
+            raise ValueError("请输入一段故事描述。")
+
+        short_hash = hashlib.md5(text.encode("utf-8")).hexdigest()[:6]
+        sid = re.sub(r"[^a-zA-Z0-9_]+", "_", (story_id or f"custom_{short_hash}")).strip("_").lower()
+
+        cfg = StoryDirector.resolve_llm_config(
+            api_key=api_key, base_url=base_url, model=model, use_local_key=use_local_key
+        )
+        if not cfg["api_key"]:
+            raise ValueError(
+                "未配置 LLM API Key。请在网页端「故事导演 → API 设置」中填写 DeepSeek / OpenAI 兼容 API，"
+                "或设置环境变量 LLM_API_KEY。"
+            )
+
+        sys_prompt = (
+            "You are DreamWarp Story Director, choreographing Chinese/English stories into a visual-anagram storyboard JSON.\n"
+            "CRITICAL: Cover 100% of the user's story beats from start to end without dropping scenes!\n"
+            "Allowed topologies (3*K + 1 stages for K optical-illusion cores: pick 4, 7, 10, 13, 16, or 22 stages):\n"
+            "  - 4 stages (1 core): transitions = [zoom_in, CORE_1, zoom_out]\n"
+            "  - 7 stages (2 cores): transitions = [zoom_in, CORE_1, dual_portal_out, dual_portal_in, CORE_2, zoom_out]\n"
+            "  - 10+ stages (K cores): zoom_in -> CORE_1 -> (dual_portal_out -> dual_portal_in -> CORE_k) x (K-1) -> zoom_out\n"
+            "  - Diversify CORE_k operators across cores in long stories (avoid repeating the same operator consecutively).\n"
+            "Each CORE_k.type MUST be one of: quad_swap, roll_x_half, transpose, rgb_cycle, luma_invert, rotate180, flip_v, inner_circle, concentric_rings, color_invert, hybrid. Avoid brittle 4x4 'jigsaw' unless the user explicitly demands 16-piece tiling.\n"
+            "Operator selection guide:\n"
+            "  - quad_swap: 2x2 sliding block rearrangement — clean, cohesive large-region transformation (preferred over jigsaw).\n"
+            "  - roll_x_half: horizontal panoramic scroll transition across continuous horizons or moving journeys.\n"
+            "  - transpose: crisp diagonal fold inversion between complementary silhouettes.\n"
+            "  - rgb_cycle: smooth hue/palette transformation (e.g. fiery red/gold <-> emerald green/blue) without harsh negative look.\n"
+            "  - luma_invert: orthogonal Householder luminance reflection — flips bright day/sunlight <-> dark night while PRESERVING natural warm/red/blue hues (preferred over color_invert for indoor architecture!).\n"
+            "  - flip_v: water reflections, upside-down hanging gardens/greenhouses, mirror planes.\n"
+            "  - rotate180: turning upside down, character/scene inversion.\n"
+            "  - color_invert: bright-to-dark negative shift; restrict strictly to pale-blue/ivory sky <-> deep-indigo/amber night and avoid large-area crimson/emerald.\n"
+            "  - inner_circle / concentric_rings: mechanical clocks, pocket watches, dials, spinning portals.\n"
+            "  - hybrid: dense fine textures hiding a bold iconic silhouette when blurred/viewed from afar.\n"
+            "Prompt & Narrative Layering Rules:\n"
+            "  - First plan `causal_props`: 1-3 recurring English physical props/motifs (e.g. [\"porcelain pillow\", \"millet pot\"]) that anchor story cause-and-effect from start to end.\n"
+            "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action} and optional `action_beat` (concise Chinese cause-effect note).\n"
+            "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
+            "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
+            "  - Every stage.prompt MUST be pure English ('an oil painting of ...'), NEVER include Chinese characters in prompt.\n"
+            "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
+            "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns.\n"
+            "  - PALETTE PHYSICS RULE: Spatial permutation operators (quad_swap, roll_x_half, transpose, rotate180, flip_v, inner_circle, concentric_rings) preserve pixel RGB histograms — View 0 and View 1 MUST share a harmonious unified color palette! Only color operators change palettes (luma_invert flips bright <-> dark while preserving hue; rgb_cycle shifts warm red/gold <-> green/blue; color_invert flips negative).\n"
+            "  - NEVER mention twin portals, mirrors framing two views, or circular borders inside CORE_k prompts (S_a / S_{a+1}).\n"
+            "  - HYBRID RULE: When CORE_k is 'hybrid', View 0 (high-freq near) MUST be uniform fine-grained texture (e.g. tiny wildflowers, dense moss, pebbles, leaves) with NO giant single foreground silhouette; View 1 (low-freq far) MUST be a bold iconic silhouette on a dark background.\n"
+            "  - For dual_portal bridge stage S_k (between S_{k-1} and S_{k+1}), describe a natural twin-view composition (e.g. twin glass arches, open split pocket watch, twin mirrors, or two swirling portals) bridging S_{k-1} on the left and S_{k+1} on the right inside S_k.prompt.\n"
+            "Return valid JSON ONLY with keys: {id, title, story_input, style, causal_props:[str], design_notes:[str], stages:[{label,subtitle,narrative_role,action_beat,prompt}], transitions:[{type, ...}]}."
+        )
+        if target_stages is not None:
+            resolved_stages = int(target_stages)
+        else:
+            n_sent = len([s for s in re.split(r"[。！？；\n.!?;]+", text) if s.strip()])
+            if len(text) >= 260 or n_sent >= 9:
+                resolved_stages = 22
+            elif len(text) >= 180 or n_sent >= 6:
+                resolved_stages = 13
+            elif len(text) >= 110 or n_sent >= 4:
+                resolved_stages = 10
+            elif len(text) >= 55 or n_sent >= 2:
+                resolved_stages = 7
+            else:
+                resolved_stages = 4
+
+        pref_hint = preferred_op if (preferred_op and preferred_op != "auto") else "auto (choose best per core)"
+        user_prompt = (
+            f"Story ID: {sid}\n"
+            f"Required stage count: EXACTLY {resolved_stages} stages (do not compress into fewer stages!)\n"
+            f"Preferred operator hint: {pref_hint}\n"
+            f"User story:\n{text}"
+        )
+        last_err: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                prompt_to_send = user_prompt if attempt == 0 else (
+                    f"{user_prompt}\n\nPrevious JSON failed validation with error: {last_err}. Fix it and return valid JSON only."
+                )
+                parsed = StoryDirector._call_llm_json(sys_prompt, prompt_to_send, cfg)
+                parsed["id"] = sid
+                parsed["story_input"] = text
+                parsed.setdefault("style", "oil painting")
+                return StoryDirector.validate_storyboard(
+                    parsed, expected_stages=resolved_stages, require_narrative_metadata=True
+                )
+            except Exception as exc:
+                last_err = exc
+        raise ValueError(f"LLM storyboard generation failed after retries: {last_err}")

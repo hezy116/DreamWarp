@@ -1,0 +1,64 @@
+{
+  "id": "story_starry_owl_watch",
+  "title": "《推开星象书房的圆形拱窗，看见...》",
+  "story_input": "推开星象书房的圆形拱窗，看见彩蝶与繁花盛开的翠绿花园，退远虚焦竟浮现暗夜中发光的纯白猫头鹰，最后镜头拉远封存在书桌上的古老怀表里。",
+  "segments": [
+    {
+      "title": "1. Entry Portal → Core View A (zoom_in)",
+      "subtitle": "第二幕：看见彩蝶与繁花盛开的翠绿花园",
+      "prompt_from": "Entry Portal",
+      "prompt_to": "Core View A",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/starry_owl_watch/stage_0.png",
+      "inner_texture": "stories/starry_owl_watch/stage_1.png",
+      "outer_depth_texture": "stories/starry_owl_watch/stage_0_depth.png",
+      "inner_depth_texture": "stories/starry_owl_watch/stage_1_depth.png"
+    },
+    {
+      "title": "2. Core View A → Core View B (hybrid) (hybrid)",
+      "subtitle": "第三幕：退远虚焦竟浮现暗夜中发光的纯白猫头鹰",
+      "prompt_from": "Core View A",
+      "prompt_to": "Core View B (hybrid)",
+      "type": "warp",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "stories/starry_owl_watch/stage_1.png",
+      "confusion_matrix": [
+        [
+          32.05,
+          22.72
+        ],
+        [
+          21.39,
+          23.53
+        ]
+      ],
+      "concealment": 0.7921,
+      "margin": 2.14,
+      "depth_texture": "stories/starry_owl_watch/stage_1_depth.png",
+      "target_texture": "stories/starry_owl_watch/stage_2.png",
+      "target_depth_texture": "stories/starry_owl_watch/stage_2_depth.png"
+    },
+    {
+      "title": "3. Core View B (hybrid) → Closing Reveal (zoom_out)",
+      "subtitle": "第四幕：最后镜头拉远封存在书桌上的古老怀表里",
+      "prompt_from": "Core View B (hybrid)",
+      "prompt_to": "Closing Reveal",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/starry_owl_watch/stage_3.png",
+      "inner_texture": "stories/starry_owl_watch/stage_2.png",
+      "outer_depth_texture": "stories/starry_owl_watch/stage_3_depth.png",
+      "inner_depth_texture": "stories/starry_owl_watch/stage_2_depth.png"
+    }
+  ]
+}

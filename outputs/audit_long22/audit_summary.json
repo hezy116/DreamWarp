@@ -1,0 +1,147 @@
+[
+  {
+    "id": "clockwork_odyssey_22",
+    "title": "时空怀表：二十二幕奇幻漫游",
+    "stages": 22,
+    "segments": 21,
+    "core_ops": [
+      "rotate180",
+      "rotate180",
+      "transpose",
+      "hybrid",
+      "color_invert",
+      "quad_swap",
+      "luma_invert"
+    ],
+    "unique_ops": 6,
+    "repeated_ops": {
+      "rotate180": 2
+    },
+    "min_margin": -2.33,
+    "neg_margin_count": 1,
+    "min_concealment": 0.678,
+    "max_core_neon": 0.2443,
+    "max_stage_neon": 0.2443,
+    "max_bridge_lab_jump": 9.03,
+    "avg_bridge_lab_jump": 6.4,
+    "min_stage_clip": 13.74,
+    "avg_stage_clip": 22.43
+  },
+  {
+    "id": "four_seasons_scroll_22",
+    "title": "山河四季长卷：二十二幕东方画境",
+    "stages": 22,
+    "segments": 21,
+    "core_ops": [
+      "hybrid",
+      "rotate180",
+      "rotate180",
+      "quad_swap",
+      "color_invert",
+      "rotate180",
+      "rgb_cycle"
+    ],
+    "unique_ops": 5,
+    "repeated_ops": {
+      "rotate180": 3
+    },
+    "min_margin": -3.38,
+    "neg_margin_count": 2,
+    "min_concealment": 0.594,
+    "max_core_neon": 0.2372,
+    "max_stage_neon": 0.2372,
+    "max_bridge_lab_jump": 9.54,
+    "avg_bridge_lab_jump": 4.8,
+    "min_stage_clip": 13.61,
+    "avg_stage_clip": 22.91
+  },
+  {
+    "id": "custom_b02a0f",
+    "title": "雨夜林间公交站的奇遇",
+    "stages": 10,
+    "segments": 9,
+    "core_ops": [
+      "quad_swap",
+      "luma_invert",
+      "rgb_cycle"
+    ],
+    "unique_ops": 3,
+    "repeated_ops": {},
+    "min_margin": -0.23,
+    "neg_margin_count": 1,
+    "min_concealment": 0.504,
+    "max_core_neon": 0.1203,
+    "max_stage_neon": 0.1203,
+    "max_bridge_lab_jump": 7.06,
+    "avg_bridge_lab_jump": 6.57,
+    "min_stage_clip": 21.21,
+    "avg_stage_clip": 24.13
+  },
+  {
+    "id": "encanto_living_tiles",
+    "title": "魔法满屋：活砖阶梯与晚风山谷",
+    "stages": 7,
+    "segments": 6,
+    "core_ops": [
+      "quad_swap",
+      "quad_swap"
+    ],
+    "unique_ops": 1,
+    "repeated_ops": {
+      "quad_swap": 2
+    },
+    "min_margin": 3.03,
+    "neg_margin_count": 0,
+    "min_concealment": 0.768,
+    "max_core_neon": 0.0,
+    "max_stage_neon": 0.0,
+    "max_bridge_lab_jump": 4.47,
+    "avg_bridge_lab_jump": 4.47,
+    "min_stage_clip": 20.53,
+    "avg_stage_clip": 24.6
+  },
+  {
+    "id": "finding_nemo_escape",
+    "title": "海底总动员：气泡诊所与珊瑚海",
+    "stages": 7,
+    "segments": 6,
+    "core_ops": [
+      "hybrid",
+      "color_invert"
+    ],
+    "unique_ops": 2,
+    "repeated_ops": {},
+    "min_margin": 3.58,
+    "neg_margin_count": 0,
+    "min_concealment": 0.854,
+    "max_core_neon": 0.4868,
+    "max_stage_neon": 0.4868,
+    "max_bridge_lab_jump": 8.94,
+    "avg_bridge_lab_jump": 8.94,
+    "min_stage_clip": 15.16,
+    "avg_stage_clip": 19.37
+  },
+  {
+    "id": "toy_story_paper_plane",
+    "title": "玩具总动员：地板攀绳与纸飞机飞翔",
+    "stages": 7,
+    "segments": 6,
+    "core_ops": [
+      "quad_swap",
+      "quad_swap"
+    ],
+    "unique_ops": 1,
+    "repeated_ops": {
+      "quad_swap": 2
+    },
+    "min_margin": 4.09,
+    "neg_margin_count": 0,
+    "min_concealment": 0.864,
+    "max_core_neon": 0.0093,
+    "max_stage_neon": 0.026,
+    "max_bridge_lab_jump": 3.19,
+    "avg_bridge_lab_jump": 3.19,
+    "min_stage_clip": 20.81,
+    "avg_stage_clip": 26.88
+  }
+]

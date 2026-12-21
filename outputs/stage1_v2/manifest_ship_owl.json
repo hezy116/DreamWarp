@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v2_ship_owl_rot180",
+  "title": "Stage 1 v2: Sailing Ship <-> Snowy Owl (180\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Sailing Ship <-> Snowy Owl (180\u00b0)",
+      "prompt_from": "Sailing Ship (\u03b1=0)",
+      "prompt_to": "Snowy Owl (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_v2/ship_owl_rot180_canonical.png"
+    }
+  ]
+}

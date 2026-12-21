@@ -1,0 +1,38 @@
+{
+  "village_sage_rot180": {
+    "seed0_scores": [
+      31.57,
+      27.75
+    ],
+    "best_seed": 33,
+    "best_scores": [
+      33.58,
+      29.84
+    ],
+    "best_balanced": 28.72
+  },
+  "ship_owl_rot180": {
+    "seed0_scores": [
+      24.77,
+      38.49
+    ],
+    "best_seed": 55,
+    "best_scores": [
+      32.41,
+      30.06
+    ],
+    "best_balanced": 29.35
+  },
+  "cabin_boat_rot90": {
+    "seed0_scores": [
+      28.07,
+      32.25
+    ],
+    "best_seed": 44,
+    "best_scores": [
+      30.67,
+      29.74
+    ],
+    "best_balanced": 29.47
+  }
+}

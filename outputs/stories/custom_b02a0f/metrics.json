@@ -1,0 +1,98 @@
+{
+  "id": "custom_b02a0f",
+  "title": "雨夜林间公交站的奇遇",
+  "core_seeds": {
+    "1": 202,
+    "4": 404,
+    "7": 101
+  },
+  "core_parity_mae": {
+    "1": 0.6047,
+    "4": 0.4516,
+    "7": 0.3362
+  },
+  "stage_scores": [
+    23.48,
+    21.92,
+    22.11,
+    21.4,
+    27.91,
+    25.02,
+    30.63,
+    21.21,
+    23.48,
+    24.16
+  ],
+  "stage_realism": [
+    {
+      "pos": 12.0,
+      "neg": 5.5,
+      "anchor_gap": 6.5,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.77,
+      "neg": 8.07,
+      "anchor_gap": 5.7,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.91,
+      "neg": 5.68,
+      "anchor_gap": 8.23,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.04,
+      "neg": 2.72,
+      "anchor_gap": 12.32,
+      "neon_ratio": 0.0056,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.72,
+      "neg": 7.7,
+      "anchor_gap": 9.02,
+      "neon_ratio": 0.0196,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.34,
+      "neg": 5.56,
+      "anchor_gap": 10.77,
+      "neon_ratio": 0.0223,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.87,
+      "neg": 4.0,
+      "anchor_gap": 10.87,
+      "neon_ratio": 0.0157,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.97,
+      "neg": 8.93,
+      "anchor_gap": 5.04,
+      "neon_ratio": 0.1203,
+      "penalty": 1.689
+    },
+    {
+      "pos": 14.75,
+      "neg": 7.11,
+      "anchor_gap": 7.64,
+      "neon_ratio": 0.001,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.94,
+      "neg": 6.97,
+      "anchor_gap": 7.97,
+      "neon_ratio": 0.0007,
+      "penalty": 0.0
+    }
+  ]
+}

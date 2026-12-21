@@ -1,0 +1,104 @@
+{
+  "demos": [
+    {
+      "id": "story_four_seasons_scroll_22",
+      "label": "超长史诗 22 幕：《山河四季长卷：二十二幕东方画境》(7核心·春夏秋冬)",
+      "manifest": "stories/four_seasons_scroll_22/manifest.json"
+    },
+    {
+      "id": "story_clockwork_odyssey_22",
+      "label": "超长史诗 22 幕：《时空怀表：二十二幕奇幻漫游》(7核心·怀表齿轮→归途)",
+      "manifest": "stories/clockwork_odyssey_22/manifest.json"
+    },
+    {
+      "id": "story_custom_b02a0f",
+      "label": "网页端长篇 10 幕：《雨夜林间公交站的奇遇》(quad_swap + luma_invert + rgb_cycle)",
+      "manifest": "stories/custom_b02a0f/manifest.json"
+    },
+    {
+      "id": "story_encanto_living_tiles",
+      "label": "经典测试 v7：《魔法满屋：活砖阶梯与晚风山谷》(双 quad_swap · 叙事分层)",
+      "manifest": "stories/encanto_living_tiles/manifest.json"
+    },
+    {
+      "id": "story_finding_nemo_escape",
+      "label": "经典测试 v7：《海底总动员：气泡诊所与珊瑚海》(Hybrid + 反相)",
+      "manifest": "stories/finding_nemo_escape/manifest.json"
+    },
+    {
+      "id": "story_toy_story_paper_plane",
+      "label": "经典测试 v7：《玩具总动员：地板攀绳与纸飞机飞翔》(双 quad_swap · 叙事分层)",
+      "manifest": "stories/toy_story_paper_plane/manifest.json"
+    },
+    {
+      "id": "story_white_snake_west_lake",
+      "label": "经典新编 v6：《白蛇传：断桥烟雨与金山潮涌》(对角翻折 + 正交亮度反相)",
+      "manifest": "stories/white_snake_west_lake/manifest.json"
+    },
+    {
+      "id": "story_golden_millet_dream_planB",
+      "label": "经典新编 v6：《枕中记：黄粱一梦》(正交亮度反相 luma_invert)",
+      "manifest": "stories/golden_millet_dream_planB/manifest.json"
+    },
+    {
+      "id": "story_peach_blossom_spring",
+      "label": "经典新编：《桃花源记：落英秘境》(Hybrid + 对角翻折)",
+      "manifest": "stories/peach_blossom_spring/manifest.json"
+    },
+    {
+      "id": "story_jack_and_beanstalk",
+      "label": "经典新编：《杰克与魔豆：云端城堡》(双对角翻折)",
+      "manifest": "stories/jack_and_beanstalk/manifest.json"
+    },
+    {
+      "id": "story_golden_millet_dream",
+      "label": "旧版对比：《枕中记：黄粱一梦》(原版未加护栏 color_invert 对比)",
+      "manifest": "stories/golden_millet_dream/manifest.json"
+    },
+    {
+      "id": "story_up_floating_house",
+      "label": "经典新编：《飞屋奇遇：云巅瀑布》(180°颠倒 + Hybrid)",
+      "manifest": "stories/up_floating_house/manifest.json"
+    },
+    {
+      "id": "story_spirited_away",
+      "label": "经典新编：《千与千寻：油屋与海原电车》(反相 + 180°颠倒)",
+      "manifest": "stories/spirited_away/manifest.json"
+    },
+    {
+      "id": "story_little_prince_v5",
+      "label": "新版 v5：小王子：星际漫游与沙漠星光 (多算子赛马·SigLIP·M2无缝)",
+      "manifest": "stories/little_prince_v5/manifest.json"
+    },
+    {
+      "id": "story_custom_f58b0b",
+      "label": "旧版展示：小王子：星辰与玫瑰的归途 (保留对比)",
+      "manifest": "stories/custom_f58b0b/manifest.json"
+    },
+    {
+      "id": "iter1_showcase",
+      "label": "精选算子库：频域瀑布骷髅 + 同心圆环船长 + 繁花金狮",
+      "manifest": "iter1_showcase/manifest.json"
+    },
+    {
+      "id": "iter3_ablation",
+      "label": "Iter 3 优化消融：互斥内圆转盘 + 频域混合 (POM + X-Ray)",
+      "manifest": "iter3_ablation/manifest.json"
+    },
+    {
+      "id": "story_checkerboard_greenhouse",
+      "label": "AI 故事长篇：《棋盘格温室》(10幕·3核心·2.5D视差)",
+      "manifest": "stories/checkerboard_greenhouse/manifest.json"
+    },
+    {
+      "id": "story_starry_owl_watch",
+      "label": "AI 故事短篇：《星夜怀表》(4幕·频域混合·2.5D视差)",
+      "manifest": "stories/starry_owl_watch/manifest.json"
+    },
+    {
+      "id": "stage1_v3_village_oldman",
+      "label": "经典视觉错觉：雪山村落 ↔ 老人肖像 (Rotate 180°)",
+      "manifest": "stage1_v3/manifest_village_oldman.json"
+    }
+  ]
+}

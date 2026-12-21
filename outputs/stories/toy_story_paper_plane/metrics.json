@@ -1,0 +1,72 @@
+{
+  "id": "toy_story_paper_plane",
+  "title": "玩具总动员：地板攀绳与纸飞机飞翔",
+  "core_seeds": {
+    "1": 404,
+    "4": 404
+  },
+  "core_parity_mae": {
+    "1": 0.6559,
+    "4": 0.0817
+  },
+  "stage_scores": [
+    26.43,
+    27.35,
+    29.82,
+    31.41,
+    25.16,
+    20.81,
+    27.16
+  ],
+  "stage_realism": [
+    {
+      "pos": 13.59,
+      "neg": 2.84,
+      "anchor_gap": 10.74,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.51,
+      "neg": 8.3,
+      "anchor_gap": 4.21,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.0,
+      "neg": 6.59,
+      "anchor_gap": 6.41,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.35,
+      "neg": 5.42,
+      "anchor_gap": 8.93,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.36,
+      "neg": 7.53,
+      "anchor_gap": 1.83,
+      "neon_ratio": 0.0093,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.05,
+      "neg": 12.6,
+      "anchor_gap": -0.55,
+      "neon_ratio": 0.0093,
+      "penalty": 2.456
+    },
+    {
+      "pos": 11.81,
+      "neg": 4.12,
+      "anchor_gap": 7.7,
+      "neon_ratio": 0.026,
+      "penalty": 0.0
+    }
+  ]
+}

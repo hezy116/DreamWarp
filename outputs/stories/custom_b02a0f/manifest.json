@@ -1,0 +1,197 @@
+{
+  "id": "story_custom_b02a0f",
+  "title": "雨夜林间公交站的奇遇",
+  "story_input": "我站在昏暗寂静的林间公交站牌下，雨水顺着站牌的铁皮边缘连成细密的线，打在头顶的雨伞上发出单调的噼啪声。夜色越来越沉，前方的柏油路被树影彻底淹没，只剩两束刺眼的暖黄车灯穿透雨幕，由远及近急速放大。随着一阵低沉的呼啸，刺眼的灯光定格成一扇柔软透亮的毛绒车门。我迈步跨上车厢，窗外的漆黑暴雨在瞬间退去，变成在月光下飞速倒退的金色稻田与随风摇曳的树梢。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "夜色深沉，树影吞没道路，两束暖黄车灯穿透雨幕急速放大。",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_0.png",
+      "inner_texture": "stories/custom_b02a0f/stage_1.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_0_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "车灯定格成一扇柔软透亮的毛绒车门，我迈步跨入。",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "quad_swap",
+      "texture": "stories/custom_b02a0f/stage_1.png",
+      "target_texture": "stories/custom_b02a0f/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          21.92,
+          19.6
+        ],
+        [
+          20.42,
+          22.11
+        ]
+      ],
+      "concealment": 0.6603,
+      "margin": 1.69,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 5.7,
+      "depth_texture": "stories/custom_b02a0f/stage_1_depth.png",
+      "target_depth_texture": "stories/custom_b02a0f/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "穿过车门，我踏入车厢，窗外暴雨瞬间退去。",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_3.png",
+      "inner_texture": "stories/custom_b02a0f/stage_2.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_3_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "窗外，漆黑暴雨被月光下的金色稻田取代。",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_3.png",
+      "inner_texture": "stories/custom_b02a0f/stage_4.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_3_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "稻田飞速倒退，树梢随风摇曳。",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/custom_b02a0f/stage_4.png",
+      "target_texture": "stories/custom_b02a0f/stage_5.png",
+      "confusion_matrix": [
+        [
+          27.91,
+          26.04
+        ],
+        [
+          24.62,
+          25.02
+        ]
+      ],
+      "concealment": 0.5878,
+      "margin": 0.41,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0223,
+      "min_anchor_gap": 9.02,
+      "depth_texture": "stories/custom_b02a0f/stage_4_depth.png",
+      "target_depth_texture": "stories/custom_b02a0f/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "车厢内，我望着窗外流动的月光田野。",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_6.png",
+      "inner_texture": "stories/custom_b02a0f/stage_5.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_6_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "月光洒满稻田，树影婆娑，如波浪般起伏。",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_6.png",
+      "inner_texture": "stories/custom_b02a0f/stage_7.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_6_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (rgb_cycle)",
+      "subtitle": "公交车继续前行，金色田野无尽延伸。",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "rgb_cycle",
+      "strength": 1.0,
+      "texture": "stories/custom_b02a0f/stage_7.png",
+      "target_texture": "stories/custom_b02a0f/stage_8.png",
+      "confusion_matrix": [
+        [
+          21.21,
+          21.45
+        ],
+        [
+          23.15,
+          23.48
+        ]
+      ],
+      "concealment": 0.5037,
+      "margin": -0.23,
+      "realism_penalty": 1.689,
+      "max_neon_ratio": 0.1203,
+      "min_anchor_gap": 5.03,
+      "depth_texture": "stories/custom_b02a0f/stage_7_depth.png",
+      "target_depth_texture": "stories/custom_b02a0f/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (zoom_out)",
+      "subtitle": "我靠在窗边，雨伞已收起，心中充满宁静。",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/custom_b02a0f/stage_9.png",
+      "inner_texture": "stories/custom_b02a0f/stage_8.png",
+      "outer_depth_texture": "stories/custom_b02a0f/stage_9_depth.png",
+      "inner_depth_texture": "stories/custom_b02a0f/stage_8_depth.png"
+    }
+  ]
+}

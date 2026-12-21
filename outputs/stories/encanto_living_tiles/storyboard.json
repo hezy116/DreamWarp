@@ -1,0 +1,97 @@
+{
+  "id": "encanto_living_tiles",
+  "title": "魔法满屋：活砖阶梯与晚风山谷",
+  "story_input": "我站在门廊的红砖地上，脚下的地砖微微震动，像琴键一样一排排整齐地向上翻折、错位。墙上的彩色瓷砖顺着裂缝滑落，在半空中排成一条悬浮的石阶。我踏上阶梯向上奔跑，身后的客厅木梁如风琴般折叠收拢，屋顶的瓦片向两侧滑开，露出被夕阳染成橘红色的天空。等我跑完最后一级，悬空的砖石在同一瞬间轻轻落回原位，在脚下拼出一条通往山谷的鹅卵石小径，四周原本紧闭的木窗全部敞开，灌满了山间的晚风。",
+  "style": "warm storybook oil painting, terracotta red, hand-painted ceramic mosaic, golden sunset",
+  "causal_props": [
+    "painted ceramic tiles",
+    "terracotta roof tiles",
+    "wooden windows"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "门廊红砖微微震动如琴键翻折，墙面彩色瓷砖滑落半空",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting of a vibrant Colombian casita porch where red brick floor tiles ripple upward like piano keys while colorful painted ceramic tiles slide off the plaster wall into midair under warm afternoon light"
+    },
+    {
+      "label": "S1",
+      "subtitle": "门廊红砖与彩绘瓷砖整齐错位翻折",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of colorful painted ceramic tiles and red porch bricks tilting upward in rhythmic golden sunlight, terracotta and sunset amber"
+    },
+    {
+      "label": "S2",
+      "subtitle": "悬浮半空旋转延伸的彩砖石阶",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a floating spiral staircase made of hovering stone steps climbing into warm glowing dust, terracotta and sunset amber"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双扇雕花木拱门连起向上奔跑的悬浮石阶与折叠收拢的客厅木梁",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin carved wooden casita arches framing a floating stone staircase on the left and folding accordion timber rafters beneath parting terracotta roof tiles on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "屋顶赤陶瓦片向两侧滑开，露出橘红色夕阳天空",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of parting terracotta roof tiles opening wide to reveal a glowing orange sunset sky, warm amber and valley twilight"
+    },
+    {
+      "label": "S5",
+      "subtitle": "悬空砖石落回脚下，拼出通往山谷的鹅卵石小径",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a winding cobblestone footpath leading down into a lush twilight mountain valley, warm amber and valley twilight"
+    },
+    {
+      "label": "S6",
+      "subtitle": "四周木窗全部敞开，山间晚风吹拂着通往山谷的鹅卵石小径与安详古宅",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of wide open wooden windows around a glowing hillside house as evening valley breeze sweeps across a finished cobblestone path of settled painted ceramic tiles and terracotta roof tiles toward sunset peaks"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

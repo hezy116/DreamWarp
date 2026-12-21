@@ -1,0 +1,85 @@
+{
+  "id": "spirited_away",
+  "title": "千与千寻：油屋与海原电车",
+  "story_input": "穿过幽静红砖隧道与青苔石阶，荒废的古镇悄然苏醒。夜幕降临，空无一人的红木桥化作灯火通明的巍峨油屋；天际泛白，红色海上列车驶过如镜的海原，白龙在落日云海间翻腾护送。",
+  "style": "luminous anime-inspired oil painting, crimson lacquer and twilight ocean blue",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "走出红色古旧隧道，青苔石阶通向神秘小镇",
+      "prompt": "an oil painting of looking out from an ancient red brick tunnel onto mossy stone steps and overgrown lantern shrines warmed by afternoon mist"
+    },
+    {
+      "label": "S1",
+      "subtitle": "晨光微雾下空荡寂静的朱红木桥",
+      "prompt": "an oil painting of a sunlit empty red wooden bridge and misty hills under a bright pale sky"
+    },
+    {
+      "label": "S2",
+      "subtitle": "夜色合拢，万盏灯笼点亮百丈金色油屋",
+      "prompt": "an oil painting of a glowing golden bathhouse tower lit by countless lanterns in deep indigo night"
+    },
+    {
+      "label": "S3",
+      "subtitle": "朱红桥廊连起灯火油屋与夕照如镜的广阔海原",
+      "prompt": "an oil painting of ornate vermilion bridge arches overlooking glowing night lanterns beside a vast tranquil twilight ocean reflecting sunset skies"
+    },
+    {
+      "label": "S4",
+      "subtitle": "红色复古电车安静滑过如镜海面",
+      "prompt": "an oil painting of a vintage red train gliding across a calm mirror sea under sunset glow, crimson and blue"
+    },
+    {
+      "label": "S5",
+      "subtitle": "云海余晖里凌空盘旋的修长白龙",
+      "prompt": "an oil painting of a majestic white dragon coiling gracefully through swirling dusk haze, crimson and blue"
+    },
+    {
+      "label": "S6",
+      "subtitle": "海天尽头晚霞漫卷，海上电车驶向辽阔归途",
+      "prompt": "an oil painting of an endless shallow mirror ocean painted in golden sunset and twilight blue while the crimson sea train glides smoothly toward distant stars"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

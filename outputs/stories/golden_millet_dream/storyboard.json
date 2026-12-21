@@ -1,0 +1,85 @@
+{
+  "id": "golden_millet_dream",
+  "title": "枕中记：黄粱一梦",
+  "story_input": "邯郸客舍烛火摇曳，炉上黄粱微沸，书生枕着青花瓷枕沉沉入梦。转瞬身入青云宫阙，金榜朱门繁华宴饮数十年；一朝霜雪夜醒回首，炉上那锅黄米饭竟尚未熟透。",
+  "style": "classical Chinese silk-palette oil painting, warm candle gold vs indigo frost",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "邯郸客舍微光中，黄粱犹在炉火之上，书生倦卧",
+      "prompt": "an oil painting of a warm candlelit ancient Handan inn with a steaming clay pot of yellow millet on the stove, a scholar resting his head on a porcelain pillow"
+    },
+    {
+      "label": "S1",
+      "subtitle": "一尊幽光流转的青花仙枕",
+      "prompt": "an oil painting of an ornate ceramic pillow glowing softly in warm candlelight, deep indigo and warm gold"
+    },
+    {
+      "label": "S2",
+      "subtitle": "黄袍华盖，登科入主巍峨金色宫阙",
+      "prompt": "an oil painting of a grand golden imperial palace pavilion under hanging silk lanterns, deep indigo and warm gold"
+    },
+    {
+      "label": "S3",
+      "subtitle": "青铜双镜照见宫阙浮华与朱红盛宴长廊",
+      "prompt": "an oil painting of twin ornate bronze mirrors framing silk palace screens, imperial golden rooftops turning into a lavish crimson feast hall"
+    },
+    {
+      "label": "S4",
+      "subtitle": "朱门金殿昼夜笙歌的盛大宴饮",
+      "prompt": "an oil painting of a radiant crimson imperial banquet hall filled with bright celebratory lanterns"
+    },
+    {
+      "label": "S5",
+      "subtitle": "繁华尽褪，清冷蓝夜庭院唯余微霜残烟",
+      "prompt": "an oil painting of a quiet moonlit courtyard with fading blue incense smoke and silver frost"
+    },
+    {
+      "label": "S6",
+      "subtitle": "惊醒于寒舍油灯下，炉中黄粱仍未熟透",
+      "prompt": "an oil painting of an awakening scholar sitting upright inside the humble Handan inn under soft dawn light while the pot of yellow millet still steams unfinished"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

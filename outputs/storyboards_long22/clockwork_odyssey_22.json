@@ -1,0 +1,287 @@
+{
+  "id": "clockwork_odyssey_22",
+  "title": "时空怀表：二十二幕奇幻漫游",
+  "story_input": "学者在书桌微光下用银钥匙旋开古铜怀表，表盘裂变出旋转星象齿轮；齿轮推开悬浮书架与彩砖阶梯，通往倒悬玻璃花房与镜面雪湖；微弱萤火野花中浮现暗夜白猫头鹰，指引他步入暖金烛火宫阙与星霜空庭；再从深海古老沉船跃升云端黄金飞船，最终穿越晨雾灯塔与星空归门，在书桌晨光下合拢怀表。",
+  "style": "luminous storybook oil painting, antique brass, starry indigo, warm candlelight",
+  "causal_props": [
+    "brass pocket watch",
+    "silver key",
+    "starry compass"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "学者在书桌烛火下用银钥匙旋开古老古铜怀表",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting of a scholar sitting at an oak desk turning a silver key inside an open brass pocket watch beside a glowing starry compass under warm candlelight"
+    },
+    {
+      "label": "S1",
+      "subtitle": "嵌满刻度与罗马数字的古铜怀表表盘",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of an ornate antique brass pocket watch dial with Roman numerals, deep indigo and warm gold"
+    },
+    {
+      "label": "S2",
+      "subtitle": "旋转咬合的金色星象齿轮与银色指针",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of interlocking golden celestial gears spinning around a silver key axis, deep indigo and warm gold"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双圆形铜框左接星象齿轮、右启悬浮书房书架",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin circular brass portals where a spinning brass pocket watch gear opens into floating library bookshelves beside a glowing starry compass"
+    },
+    {
+      "label": "S4",
+      "subtitle": "半空中漂浮错落的古老木质书架",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of floating wooden library bookshelves drifting in warm dust, warm ochre and amber"
+    },
+    {
+      "label": "S5",
+      "subtitle": "螺旋攀升的暖金彩砖空中阶梯",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a spiraling stone staircase climbing through glowing clouds, warm ochre and amber"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双座石拱门左出空中阶梯、右望镜面雪山冰湖",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin stone archways guiding a traveler holding a silver key from floating stairs toward a mirror alpine lake beneath a glass conservatory"
+    },
+    {
+      "label": "S7",
+      "subtitle": "倒映雪峰与冷杉的平静镜面高山湖泊",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of snow peaks mirrored across a tranquil alpine lake, crystal cyan and ivory"
+    },
+    {
+      "label": "S8",
+      "subtitle": "倒悬于云端之上的水晶玻璃花房",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of an upside-down crystal glass greenhouse hanging in sky mist, crystal cyan and ivory"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双面琉璃窗左辞倒悬花房、右入暗夜萤火草坡",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin stained glass windows linking an inverted glass conservatory on the left to a wildflower meadow lit by a starry compass on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "近看细碎繁密野花与点点金色萤火",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of thousands of tiny wildflowers and glowing golden fireflies filling dark grass"
+    },
+    {
+      "label": "S11",
+      "subtitle": "远观暗夜森林间发光的纯白猫头鹰剪影",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a bold glowing white owl silhouette against deep midnight forest"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双扇雕花木门左别白枭夜林、右入朱红金灯宫殿",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin carved wooden doors bridging a midnight owl forest beside a radiant crimson lantern palace hall guided by a brass pocket watch"
+    },
+    {
+      "label": "S13",
+      "subtitle": "昼日辉煌的朱红宫殿长廊与金灯",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a sunlit crimson imperial palace corridor with glowing gold lanterns and vermilion pillars"
+    },
+    {
+      "label": "S14",
+      "subtitle": "暗夜霜雪覆满空庭的静谧红檐回廊",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a quiet dark midnight courtyard with silver frost mist and glowing red eaves"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双座古铜圆镜左映霜雪空庭、右通幽蓝深海沉船",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin bronze mirrors reflecting a frost courtyard on the left and a sunken wooden galleon beside a silver key on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "深海蓝雾中静卧的古老木质沉船",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a sunken wooden galleon resting on seabed sand, deep ocean blue and gold"
+    },
+    {
+      "label": "S17",
+      "subtitle": "穿行于金色云海间的飞翔蒸汽飞船",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a soaring golden airship gliding above sunlit clouds, deep ocean blue and gold"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双扇舷窗左眺云端飞船、右现晨雾海岸灯塔",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin brass portholes framing a soaring airship on the left and a pale misty lighthouse beside a starry compass on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "浅蓝晨雾与银白海浪环绕的孤独灯塔",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a lonely coastal lighthouse surrounded by pale blue morning mist and bright silver waves"
+    },
+    {
+      "label": "S20",
+      "subtitle": "深靛夜空下暖金星光点亮的归途拱门",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a warm golden starlight archway glowing inside a deep indigo midnight sky"
+    },
+    {
+      "label": "S21",
+      "subtitle": "晨光洒满书桌，学者合拢怀表与银钥匙归于平静",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of morning sunlight streaming across an oak desk as a scholar gently closes the brass pocket watch beside the silver key and starry compass"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 2
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 3
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 4
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 5
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 6
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 7
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "white_snake_west_lake",
+  "title": "白蛇传：断桥烟雨与金山潮涌",
+  "story_input": "三月西湖烟雨朦胧，白衣女子撑着油纸伞走过青石断桥，水中倒映柳影与莲华。转眼金山古刹钟声大作，水漫金山间银浪翻涌；雨霁风止，暮色荷塘边唯余雷峰塔静静矗立。",
+  "style": "luminous Jiangnan ink-oil painting, misty jade willow mist, warm temple gold, midnight silver waves",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "西湖烟雨朦胧，游人撑油纸伞漫步青石断桥",
+      "prompt": "an oil painting of misty West Lake in spring rain with weeping willows and a weathered stone arch bridge leading toward a sunlit lakeside pavilion"
+    },
+    {
+      "label": "S1",
+      "subtitle": "细雨垂柳下撑着油纸伞的优雅白衣女子",
+      "prompt": "an oil painting of an elegant white-robed woman holding a paper umbrella beneath weeping willows, misty jade and ivory"
+    },
+    {
+      "label": "S2",
+      "subtitle": "如镜湖水中倒映的翠柳浮萍与碧波莲花",
+      "prompt": "an oil painting of serene reflections of emerald willow branches and floating lotus blossoms on a tranquil lake, misty jade and ivory"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座江南雕花月洞门遥望西湖烟雨与金山古刹",
+      "prompt": "an oil painting of twin classical Jiangnan circular moon gates in a whitewashed garden wall framing misty West Lake willows beside a hilltop temple sanctuary"
+    },
+    {
+      "label": "S4",
+      "subtitle": "暖金烛火与朱红廊柱映照的金山寺宏伟殿堂",
+      "prompt": "an oil painting of a sunlit golden hilltop temple hall with warm vermilion eaves and glowing incense lanterns"
+    },
+    {
+      "label": "S5",
+      "subtitle": "雷雨暗夜中银白浪涛翻涌拍岸的沧江水幕",
+      "prompt": "an oil painting of towering silver-white ocean waves surging through a dark stormy midnight sea"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨霁天晴，晚霞映照西湖荷塘与远处的雷峰古塔",
+      "prompt": "an oil painting of a serene golden sunset clearing over West Lake lotus ponds with an ancient pagoda silhouetted against soft glowing clouds"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

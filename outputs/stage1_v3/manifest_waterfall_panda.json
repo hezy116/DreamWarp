@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v3_waterfall_panda_rot90",
+  "title": "Stage 1 v3 (DeepFloyd IF): Forest Waterfall <-> Giant Panda (90\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Forest Waterfall <-> Giant Panda (90\u00b0)",
+      "prompt_from": "Forest Waterfall (\u03b1=0)",
+      "prompt_to": "Giant Panda (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 1.5707963267948966,
+      "texture": "stage1_v3/waterfall_panda_rot90_canonical.png"
+    }
+  ]
+}

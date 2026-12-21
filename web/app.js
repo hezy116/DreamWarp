@@ -1,0 +1,1076 @@
+(() => {
+  const WARP_TYPE_MAP = {
+    identity: 0,
+    rotate180: 3,
+    flip_v: 4,
+    color_invert: 5,
+    inner_circle: 8,
+    concentric_rings: 9,
+    hybrid: 10,
+    roll_x_half: 11,
+    rgb_cycle: 12,
+    transpose: 13,
+    luma_invert: 14,
+  };
+
+  const canvas = document.getElementById("glCanvas");
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
+  if (!gl) {
+    alert("WebGL2 is required to run DreamWarp Viewer.");
+    return;
+  }
+
+  function compileShader(type, src) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(shader));
+    }
+    return shader;
+  }
+
+  let program;
+  try {
+    program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, window.DreamWarpShaders.VERTEX_SHADER_SRC));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, window.DreamWarpShaders.FRAGMENT_SHADER_SRC));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.useProgram(program);
+  } catch (err) {
+    console.error("WebGL2 Shader Error:", err);
+    const st = document.getElementById("stageTitle");
+    if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
+    return;
+  }
+
+  // 1x1 neutral fallback depth texture so TEXTURE2/TEXTURE3 are always complete
+  const fallbackDepthTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, fallbackDepthTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+  // Fullscreen quad buffer
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+    gl.STATIC_DRAW
+  );
+
+  // Dynamic 16-tile (96 vertices * 4 floats: x, y, u, v) buffer for Jigsaw
+  const jigsawBuf = gl.createBuffer();
+  const jigsawVerts = new Float32Array(16 * 6 * 4);
+
+  const posLoc = gl.getAttribLocation(program, "a_pos");
+  const uvLoc = gl.getAttribLocation(program, "a_uv");
+
+  const uniforms = {
+    useCustomUV: gl.getUniformLocation(program, "u_useCustomUV"),
+    parallaxOn: gl.getUniformLocation(program, "u_parallaxOn"),
+    hasDepth: gl.getUniformLocation(program, "u_hasDepth"),
+    hasTarget: gl.getUniformLocation(program, "u_hasTarget"),
+    depthPreview: gl.getUniformLocation(program, "u_depthPreview"),
+    xrayGrid: gl.getUniformLocation(program, "u_xrayGrid"),
+    parallax: gl.getUniformLocation(program, "u_parallax"),
+    tex0: gl.getUniformLocation(program, "u_tex0"),
+    tex1: gl.getUniformLocation(program, "u_tex1"),
+    depthTex0: gl.getUniformLocation(program, "u_depthTex0"),
+    depthTex1: gl.getUniformLocation(program, "u_depthTex1"),
+    mode: gl.getUniformLocation(program, "u_mode"),
+    warpType: gl.getUniformLocation(program, "u_warpType"),
+    alpha: gl.getUniformLocation(program, "u_alpha"),
+    strength: gl.getUniformLocation(program, "u_strength"),
+    zoomScale: gl.getUniformLocation(program, "u_zoomScale"),
+    zoomCenter: gl.getUniformLocation(program, "u_zoomCenter"),
+  };
+
+  // DOM elements
+  const presetSelect = document.getElementById("presetSelect");
+  const viewModeSelect = document.getElementById("viewModeSelect");
+  const parallaxBtn = document.getElementById("parallaxBtn");
+  const xrayPanel = document.getElementById("xrayPanel");
+  const directorBtn = document.getElementById("directorBtn");
+  const directorDrawer = document.getElementById("directorDrawer");
+  const apiServerHint = document.getElementById("apiServerHint");
+  const apiProviderSelect = document.getElementById("apiProviderSelect");
+  const apiBaseUrl = document.getElementById("apiBaseUrl");
+  const apiModel = document.getElementById("apiModel");
+  const apiKeyInput = document.getElementById("apiKeyInput");
+  const testApiBtn = document.getElementById("testApiBtn");
+  const apiStatusText = document.getElementById("apiStatusText");
+  const storyInput = document.getElementById("storyInput");
+  const opSelect = document.getElementById("opSelect");
+  const choreographBtn = document.getElementById("choreographBtn");
+  const compileStoryBtn = document.getElementById("compileStoryBtn");
+  const downloadSbBtn = document.getElementById("downloadSbBtn");
+  const directorStatus = document.getElementById("directorStatus");
+  const directorPreview = document.getElementById("directorPreview");
+
+  const referenceCard = document.getElementById("referenceCard");
+  const refImg = document.getElementById("refImg");
+  const refTitle = document.getElementById("refTitle");
+  const segmentBadge = document.getElementById("segmentBadge");
+  const stageTitle = document.getElementById("stageTitle");
+  const storySubtitle = document.getElementById("storySubtitle");
+  const stagePrompts = document.getElementById("stagePrompts");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const timelineSlider = document.getElementById("timelineSlider");
+  const tValue = document.getElementById("tValue");
+  const speedSlider = document.getElementById("speedSlider");
+  const speedValue = document.getElementById("speedValue");
+  const segmentPills = document.getElementById("segmentPills");
+
+  const textureCache = new Map();
+  let currentManifest = null;
+  let timelineT = 0;
+  let playing = false;
+  let speed = 0.30;
+  let lastFrameTime = performance.now();
+  let compareOpen = false;
+  let parallaxEnabled = true;
+  let depthPreviewEnabled = false;
+  let xrayEnabled = false;
+  let dragState = null;
+  let targetParallax = [0.0, 0.0];
+  let curParallax = [0.0, 0.0];
+  let pointerActive = false;
+  let activeChoreography = null;
+  const BUNDLE = window.DREAMWARP_BUNDLE || null;
+  let standaloneMode = Boolean(BUNDLE);
+
+  function resolveAssetUrl(relPath, bustCache = true) {
+    if (BUNDLE && BUNDLE.assets && BUNDLE.assets[relPath]) {
+      return BUNDLE.assets[relPath];
+    }
+    return bustCache ? `../outputs/${relPath}?v=${Date.now()}` : `../outputs/${relPath}`;
+  }
+
+  const MAX_CACHED_TEXTURES = 96;
+
+  function pruneTextureCache(activePaths) {
+    if (textureCache.size <= MAX_CACHED_TEXTURES) return;
+    for (const [k, entry] of textureCache.entries()) {
+      if (textureCache.size <= MAX_CACHED_TEXTURES) break;
+      if (activePaths.has(k)) continue;
+      if (entry && entry.tex) gl.deleteTexture(entry.tex);
+      textureCache.delete(k);
+    }
+  }
+
+  function loadTexture(relPath) {
+    if (textureCache.has(relPath)) {
+      const hit = textureCache.get(relPath);
+      textureCache.delete(relPath);
+      textureCache.set(relPath, hit);
+      return Promise.resolve(hit);
+    }
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const src = resolveAssetUrl(relPath, true);
+      if (!src.startsWith("data:")) {
+        img.crossOrigin = "anonymous";
+      }
+      img.onload = () => {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        const entry = { tex, src: img.src };
+        textureCache.set(relPath, entry);
+        resolve(entry);
+      };
+      img.onerror = () => reject(new Error(`Failed to load texture: ${relPath}`));
+      img.src = src;
+    });
+  }
+
+  function smoothstep(x) {
+    const c = Math.max(0, Math.min(1, x));
+    return c * c * (3 - 2 * c);
+  }
+
+  function getSegmentAndLocalAlpha(t) {
+    const segs = currentManifest.segments;
+    const maxT = segs.length;
+    const clamped = Math.max(0, Math.min(maxT, t));
+    let idx = Math.floor(clamped);
+    if (idx >= segs.length) idx = segs.length - 1;
+    const localU = clamped - idx;
+    return { idx, seg: segs[idx], localU };
+  }
+
+  function updateHUD(idx, seg, localU) {
+    const total = currentManifest.segments.length;
+    segmentBadge.textContent = `Stage ${idx + 1}/${total + 1} · Seg ${idx + 1}/${total} · ${seg.type.toUpperCase()} · α=${localU.toFixed(2)}`;
+    stageTitle.textContent = seg.title || currentManifest.title;
+    storySubtitle.textContent = seg.subtitle || "";
+    stagePrompts.textContent = `${seg.prompt_from || ""}  →  ${seg.prompt_to || ""}`;
+    tValue.textContent = timelineT.toFixed(2);
+    timelineSlider.value = String(timelineT);
+
+    const pills = segmentPills.querySelectorAll(".seg-pill");
+    pills.forEach((p, i) => {
+      const wasActive = p.classList.contains("active");
+      p.classList.toggle("active", i === idx);
+      if (i === idx && !wasActive) {
+        p.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    });
+
+    if (compareOpen) {
+      const refPath = seg.inner_texture || seg.right_texture || seg.texture;
+      const fullRef = resolveAssetUrl(refPath, false);
+      if (refImg.dataset.path !== refPath) {
+        refImg.dataset.path = refPath;
+        refImg.src = fullRef;
+        refTitle.textContent = seg.inner_texture || seg.right_texture ? "Target Stage" : "Canonical Base Image (α = 0)";
+      }
+    }
+
+    if (xrayEnabled) {
+      const opKey = seg.warp || seg.type;
+      const formulas = {
+        inner_circle: "R(θ) for r ≤ 0.42 · outer fixed",
+        concentric_rings: "in: +180° · mid: -90° · out: 0°",
+        hybrid: "G_σ(I_low) + (I_high - G_σ(I_high))",
+        jigsaw: "4×4 derangement + 90°·k_i",
+        quad_swap: "2×2 quadrant permutation (det J = 1)",
+        roll_x_half: "u' = (u + 0.5) mod 1 (periodic roll)",
+        rgb_cycle: "(R, G, B)' = (G, B, R) (channel cycle)",
+        transpose: "(x', y') = (y, x) (diagonal fold)",
+        rotate180: "x' = -x, y' = -y (det J = 1)",
+        flip_v: "y' = 1 - y (mirror plane)",
+        color_invert: "I' = 1 - I (pixel involution)",
+        luma_invert: "x' = x - 2·mean(x)·1 (Householder luma)",
+        zoom_in: "POM 8-step + 9-ch SDXL zoom",
+        zoom_out: "POM 8-step + DoF outpaint",
+      };
+      let html = `<div class="xray-formula">OP: ${opKey} | ${formulas[opKey] || "Exact Bijection"}</div>`;
+      if (typeof seg.concealment === "number") {
+        html += `<div>Concealment <strong>C = ${seg.concealment.toFixed(3)}</strong> · Margin <strong>Δ = ${seg.margin ?? "-"}</strong></div>`;
+      } else {
+        html += `<div>2.5D POM Ray-Marching (8 steps) · α = ${localU.toFixed(2)}</div>`;
+      }
+      if (Array.isArray(seg.confusion_matrix)) {
+        html += `<table class="xray-matrix"><tr><th></th><th>P0</th><th>P1</th></tr>`;
+        seg.confusion_matrix.forEach((row, r) => {
+          html += `<tr><th>V${r}</th>` + row.map((v, c) => `<td class="${r === c ? "xray-diag" : "xray-off"}">${Number(v).toFixed(1)}</td>`).join("") + `</tr>`;
+        });
+        html += `</table>`;
+      }
+      xrayPanel.innerHTML = html;
+    }
+  }
+
+  function bindFullscreenQuad(useParallax) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.disableVertexAttribArray(uvLoc);
+    gl.uniform1i(uniforms.useCustomUV, 0);
+    gl.uniform1i(uniforms.parallaxOn, useParallax ? 1 : 0);
+    return 6;
+  }
+
+  function bindDepthPair(d0Path, d1Path) {
+    const d0 = d0Path ? textureCache.get(d0Path) : null;
+    const d1 = d1Path ? textureCache.get(d1Path) : null;
+    const hasD = d0 ? 1 : 0;
+    gl.uniform1i(uniforms.hasDepth, hasD);
+    gl.uniform1i(uniforms.depthPreview, depthPreviewEnabled ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, d0 ? d0.tex : fallbackDepthTex);
+    gl.uniform1i(uniforms.depthTex0, 2);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, (d1 || d0) ? (d1 || d0).tex : fallbackDepthTex);
+    gl.uniform1i(uniforms.depthTex1, 3);
+    return hasD === 1;
+  }
+
+  function drawJigsaw(seg, alpha) {
+    const perm = seg.jigsaw_perm;
+    const rots = seg.jigsaw_rots;
+    const nTiles = perm.length;
+    const grid = Math.round(Math.sqrt(nTiles));
+    const stepUV = 1.0 / grid;
+    const stepNDC = 2.0 / grid;
+    let ptr = 0;
+
+    for (let dst = 0; dst < nTiles; dst++) {
+      const src = perm[dst];
+      const sr = Math.floor(src / grid);
+      const sc = src % grid;
+      const dr = Math.floor(dst / grid);
+      const dc = dst % grid;
+
+      // Staggered tile motion
+      const stagger = ((src * 7 + dst * 3) % nTiles) / nTiles * 0.25;
+      const localA = smoothstep((alpha - stagger) / 0.75);
+
+      // UV corners of source tile
+      const u0 = sc * stepUV;
+      const u1 = (sc + 1) * stepUV;
+      const v0 = sr * stepUV;
+      const v1 = (sr + 1) * stepUV;
+
+      // Center in NDC [-1, 1] (top-left (-1, +1), bottom-right (+1, -1))
+      const sx = -1.0 + (sc + 0.5) * stepNDC;
+      const sy = 1.0 - (sr + 0.5) * stepNDC;
+      const dx = -1.0 + (dc + 0.5) * stepNDC;
+      const dy = 1.0 - (dr + 0.5) * stepNDC;
+
+      const cx = sx + (dx - sx) * localA;
+      const cy = sy + (dy - sy) * localA + Math.sin(localA * Math.PI) * 0.08;
+      const scale = 1.0 - 0.14 * Math.sin(localA * Math.PI);
+      const half = (stepNDC * 0.5) * scale;
+
+      // CW rotation by rots[dst] * 90 deg -> in NDC (y-up) angle is negative
+      const ang = -localA * rots[dst] * (Math.PI * 0.5);
+      const c = Math.cos(ang);
+      const s = Math.sin(ang);
+
+      const corners = [
+        [-half, half, u0, v0],
+        [half, half, u1, v0],
+        [-half, -half, u0, v1],
+        [half, -half, u1, v1],
+      ];
+      const tris = [0, 2, 1, 1, 2, 3];
+      for (const idx of tris) {
+        const [lx, ly, u, v] = corners[idx];
+        jigsawVerts[ptr++] = cx + (lx * c - ly * s);
+        jigsawVerts[ptr++] = cy + (lx * s + ly * c);
+        jigsawVerts[ptr++] = u;
+        jigsawVerts[ptr++] = v;
+      }
+    }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, jigsawBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, jigsawVerts.subarray(0, ptr), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(uvLoc);
+    gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 16, 8);
+    gl.uniform1i(uniforms.useCustomUV, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, nTiles * 6);
+  }
+
+  function render() {
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) {
+      return;
+    }
+    const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
+    const easedAlpha = smoothstep(localU);
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.02, 0.03, 0.07, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const isGeomWarp = seg.type !== "zoom" && seg.type !== "zoom_in" && seg.type !== "zoom_out" && seg.type !== "jigsaw" && seg.type !== "quad_swap" && seg.warp !== "hybrid" && seg.warp !== "color_invert" && seg.warp !== "luma_invert" && seg.warp !== "rgb_cycle";
+    const isZoom = seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out";
+    const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
+    gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
+    gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
+
+    if (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out") {
+      const hasD = bindDepthPair(seg.outer_depth_texture, seg.inner_depth_texture);
+      const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
+      const e0 = textureCache.get(seg.outer_texture);
+      const e1 = textureCache.get(seg.inner_texture);
+      if (!e0 || !e1) return;
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, e0.tex);
+      gl.uniform1i(uniforms.tex0, 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, e1.tex);
+      gl.uniform1i(uniforms.tex1, 1);
+
+      gl.uniform1i(uniforms.hasTarget, 0);
+      gl.uniform1i(uniforms.mode, 1);
+      gl.uniform1f(uniforms.alpha, seg.type === "zoom_out" ? 1.0 - easedAlpha : easedAlpha);
+      gl.uniform1f(uniforms.zoomScale, seg.scale || 2.0);
+      const ctr = seg.center || [0.5, 0.5];
+      gl.uniform2f(uniforms.zoomCenter, ctr[0], ctr[1]);
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    } else if (seg.type === "jigsaw" || seg.type === "quad_swap") {
+      bindDepthPair(null, seg.target_depth_texture);
+      gl.uniform1i(uniforms.parallaxOn, 0);
+      const e0 = textureCache.get(seg.texture);
+      if (!e0) return;
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, e0.tex);
+      gl.uniform1i(uniforms.tex0, 0);
+
+      const eTgt = seg.target_texture ? textureCache.get(seg.target_texture) : null;
+      if (eTgt) {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, eTgt.tex);
+        gl.uniform1i(uniforms.tex1, 1);
+      }
+      gl.uniform1i(uniforms.hasTarget, eTgt ? 1 : 0);
+      gl.uniform1f(uniforms.alpha, easedAlpha);
+      gl.uniform1i(uniforms.mode, 2);
+      drawJigsaw(seg, localU);
+    } else {
+      const hasD = bindDepthPair(seg.depth_texture, seg.target_depth_texture);
+      const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
+      const e0 = textureCache.get(seg.texture);
+      if (!e0) return;
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, e0.tex);
+      gl.uniform1i(uniforms.tex0, 0);
+
+      const eTgt = seg.target_texture ? textureCache.get(seg.target_texture) : null;
+      if (eTgt) {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, eTgt.tex);
+        gl.uniform1i(uniforms.tex1, 1);
+      }
+      gl.uniform1i(uniforms.hasTarget, eTgt ? 1 : 0);
+      gl.uniform1i(uniforms.mode, 0);
+      gl.uniform1i(uniforms.warpType, WARP_TYPE_MAP[seg.warp] ?? 0);
+      gl.uniform1f(uniforms.alpha, easedAlpha);
+      gl.uniform1f(uniforms.strength, seg.strength ?? 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    }
+
+    updateHUD(idx, seg, localU);
+  }
+
+  async function selectManifest(manifestPath) {
+    let manifest;
+    if (BUNDLE && BUNDLE.manifests && BUNDLE.manifests[manifestPath]) {
+      manifest = BUNDLE.manifests[manifestPath];
+    } else {
+      const resp = await fetch(`../outputs/${manifestPath}?v=${Date.now()}`);
+      manifest = await resp.json();
+    }
+
+    const toLoad = new Set();
+    for (const seg of manifest.segments) {
+      for (const k of [
+        "texture",
+        "target_texture",
+        "outer_texture",
+        "inner_texture",
+        "left_texture",
+        "right_texture",
+        "depth_texture",
+        "target_depth_texture",
+        "outer_depth_texture",
+        "inner_depth_texture",
+        "left_depth_texture",
+        "right_depth_texture",
+      ]) {
+        if (seg[k]) toLoad.add(seg[k]);
+      }
+    }
+    await Promise.all([...toLoad].map(loadTexture));
+    pruneTextureCache(toLoad);
+
+    currentManifest = manifest;
+    timelineT = 0;
+    timelineSlider.max = String(manifest.segments.length);
+    timelineSlider.value = "0";
+
+    segmentPills.innerHTML = "";
+    manifest.segments.forEach((seg, i) => {
+      const btn = document.createElement("button");
+      btn.className = "seg-pill";
+      btn.textContent = seg.title || `${i + 1}. ${seg.type}`;
+      btn.onclick = () => {
+        playing = false;
+        playBtn.textContent = "▶ 自动穿行";
+        timelineT = i;
+        render();
+      };
+      segmentPills.appendChild(btn);
+    });
+
+    render();
+  }
+
+  let apiBackendAvailable = false;
+  let compilePollTimer = null;
+
+  const PROVIDER_PRESETS = {
+    local_deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", useLocal: true },
+    deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat", useLocal: false },
+    openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", useLocal: false },
+    qwen: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-plus", useLocal: false },
+    custom: { baseUrl: "", model: "", useLocal: false },
+  };
+
+  function getApiPayload() {
+    const prov = apiProviderSelect.value;
+    const customKey = apiKeyInput.value.trim();
+    return {
+      api_key: customKey || null,
+      base_url: apiBaseUrl.value.trim() || "https://api.deepseek.com/v1",
+      model: apiModel.value.trim() || "deepseek-chat",
+      use_local_key: prov === "local_deepseek" && !customKey,
+    };
+  }
+
+  function saveApiPrefs() {
+    try {
+      localStorage.setItem(
+        "dreamwarp_api_cfg",
+        JSON.stringify({
+          provider: apiProviderSelect.value,
+          baseUrl: apiBaseUrl.value,
+          model: apiModel.value,
+          apiKey: apiKeyInput.value,
+        })
+      );
+    } catch (_) {}
+  }
+
+  function loadApiPrefs() {
+    try {
+      const raw = localStorage.getItem("dreamwarp_api_cfg");
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      if (cfg.provider && PROVIDER_PRESETS[cfg.provider]) apiProviderSelect.value = cfg.provider;
+      if (cfg.baseUrl) apiBaseUrl.value = cfg.baseUrl;
+      if (cfg.model) apiModel.value = cfg.model;
+      if (cfg.apiKey) apiKeyInput.value = cfg.apiKey;
+    } catch (_) {}
+  }
+
+  function setDirectorStatus(msg, isErr = false) {
+    directorStatus.textContent = msg;
+    directorStatus.classList.remove("hidden", "err");
+    if (isErr) directorStatus.classList.add("err");
+  }
+
+  function renderEditableStoryboard(sb) {
+    activeChoreography = sb;
+    const stages = sb.stages || [];
+    const transitions = sb.transitions || [];
+    directorPreview.innerHTML = "";
+
+    stages.forEach((st, i) => {
+      const card = document.createElement("div");
+      card.className = "dir-stage-card";
+
+      const head = document.createElement("div");
+      head.className = "dir-stage-head";
+      head.textContent = `S${i} · ${st.label || "Stage"}`;
+      card.appendChild(head);
+
+      const sub = document.createElement("div");
+      sub.className = "dir-stage-sub";
+      sub.textContent = st.subtitle || "";
+      card.appendChild(sub);
+
+      const ta = document.createElement("textarea");
+      ta.className = "dir-prompt-edit";
+      ta.rows = 3;
+      ta.value = st.prompt || "";
+      ta.addEventListener("input", () => {
+        activeChoreography.stages[i].prompt = ta.value;
+      });
+      card.appendChild(ta);
+
+      directorPreview.appendChild(card);
+
+      if (i < transitions.length) {
+        const opSpan = document.createElement("span");
+        opSpan.className = "dir-op";
+        opSpan.style.alignSelf = "center";
+        opSpan.textContent = `──[${String(transitions[i].type || "").toUpperCase()}]──▶`;
+        directorPreview.appendChild(opSpan);
+      }
+    });
+
+    if (Array.isArray(sb.design_notes) && sb.design_notes.length > 0) {
+      const notes = document.createElement("div");
+      notes.className = "dir-notes";
+      notes.textContent = `设计说明：${sb.design_notes.join(" | ")}`;
+      directorPreview.appendChild(notes);
+    }
+  }
+
+  function enableStandaloneModeUi() {
+    apiBackendAvailable = false;
+    standaloneMode = true;
+    const localOpt = apiProviderSelect.querySelector('option[value="local_deepseek"]');
+    if (localOpt) {
+      localOpt.disabled = true;
+      localOpt.hidden = true;
+    }
+    if (apiProviderSelect.value === "local_deepseek") {
+      apiProviderSelect.value = "deepseek";
+      apiBaseUrl.value = PROVIDER_PRESETS.deepseek.baseUrl;
+      apiModel.value = PROVIDER_PRESETS.deepseek.model;
+    }
+    apiStatusText.textContent = "离线单文件模式（填自己的 Key 可体验 AI 分镜）";
+    apiStatusText.className = "api-status ok";
+    apiServerHint.textContent = "全部 12 组作品与 WebGL2/2.5D/X-Ray 已离线内嵌；填写自己的 API Key 可在线体验 AI 分镜并导出 JSON";
+  }
+
+  async function callDirectLLM(messages, maxTokens = 2200) {
+    const payload = getApiPayload();
+    const apiKey = (payload.api_key || "").trim();
+    if (!apiKey) {
+      throw new Error("请先填写你自己的 API Key（离线包不包含作者密钥）");
+    }
+    const baseUrl = (payload.base_url || "https://api.deepseek.com/v1").replace(/\/+$/, "");
+    const model = payload.model || "deepseek-chat";
+    const resp = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: 0.5,
+        max_tokens: maxTokens,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+      throw new Error(msg);
+    }
+    const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (!content) {
+      throw new Error("API 未返回有效文本内容");
+    }
+    return content;
+  }
+
+  function extractJsonObject(text) {
+    const cleaned = String(text || "").replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start === -1 || end === -1 || end <= start) {
+      throw new Error("模型返回中未找到有效 JSON 对象");
+    }
+    return JSON.parse(cleaned.slice(start, end + 1));
+  }
+
+  async function detectBackendApi() {
+    if (BUNDLE && location.protocol === "file:") {
+      enableStandaloneModeUi();
+      return;
+    }
+    try {
+      const resp = await fetch("/api/config", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      apiBackendAvailable = true;
+      if (data.has_local_key) {
+        apiStatusText.textContent = "已检测到本机 DeepSeek API";
+        apiStatusText.className = "api-status ok";
+      } else {
+        apiStatusText.textContent = "请填写 API Key";
+        apiStatusText.className = "api-status";
+      }
+    } catch (_) {
+      if (BUNDLE) {
+        enableStandaloneModeUi();
+        return;
+      }
+      apiBackendAvailable = false;
+      apiStatusText.textContent = "纯静态模式（请用 serve_web.py 启动）";
+      apiStatusText.className = "api-status err";
+      apiServerHint.textContent = "提示：请使用 python DreamWarp/scripts/serve_web.py 启动以启用 AI 分镜与一键集群生成";
+    }
+  }
+
+  async function choreographStory(text) {
+    const cleanText = (text || "").trim();
+    if (!cleanText) {
+      setDirectorStatus("请先输入一段故事描述。", true);
+      return;
+    }
+    if (!apiBackendAvailable && !standaloneMode) {
+      setDirectorStatus("当前为纯静态 http.server 模式，请改用 python DreamWarp/scripts/serve_web.py 启动后使用 AI 分镜。", true);
+      return;
+    }
+    choreographBtn.disabled = true;
+    choreographBtn.textContent = "⏳ AI 编排中...";
+    setDirectorStatus("正在调用 LLM 分析故事全部情节与视错觉算子拓扑...");
+    try {
+      let sb;
+      if (apiBackendAvailable) {
+        const resp = await fetch("/api/choreograph", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            story: cleanText,
+            preferred_op: opSelect.value,
+            ...getApiPayload(),
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
+        sb = data.storyboard;
+      } else {
+        const pref = opSelect.value;
+        const sysPrompt = [
+          "You are the DreamWarp Optical Story Director.",
+          "Return ONLY valid JSON with keys: id (snake_case), title (Chinese), style (English), causal_props (1-3 recurring English physical prop phrases),",
+          "stages ([{label, subtitle, narrative_role, prompt}]), transitions ([{type, core?, scale?, center?}]), design_notes (string[]).",
+          "Choose 4 stages (1 core), 7 stages (2 cores), or 10 stages (3 cores) matching story length.",
+          "Core transition operators must be chosen from:",
+          "quad_swap, roll_x_half, rgb_cycle, transpose, luma_invert, rotate180, flip_v, color_invert, inner_circle, concentric_rings, hybrid, jigsaw.",
+          "Topology for 7 stages: zoom_in -> core1 -> dual_portal_out(scale 2.4, center [0.28,0.5]) -> dual_portal_in(scale 2.4, center [0.72,0.5]) -> core2 -> zoom_out.",
+          "Put characters + concrete verbs/actions + causal_props in SDXL stages (S0, dual_portal bridges, S_last, 16-40 words). Keep core stage prompts concise (10-22 words, single iconic causal prop/subject).",
+          pref && pref !== "auto" ? `Prefer using operator '${pref}' for the primary core transition.` : "",
+        ].filter(Boolean).join(" ");
+        const raw = await callDirectLLM(
+          [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: cleanText },
+          ],
+          2200
+        );
+        sb = extractJsonObject(raw);
+        if (!sb || !Array.isArray(sb.stages) || !Array.isArray(sb.transitions)) {
+          throw new Error("分镜 JSON 缺少 stages 或 transitions 字段");
+        }
+        if (!sb.id) sb.id = `custom_${Date.now().toString(36)}`;
+        if (!sb.title) sb.title = "自定义梦境剧本";
+      }
+      renderEditableStoryboard(sb);
+      if (standaloneMode && !apiBackendAvailable) {
+        setDirectorStatus(`分镜编排完成：共 ${sb.stages.length} 幕（可直接微调英文 Prompt，并点击「⬇ 导出 JSON」保存剧本）。`);
+      } else {
+        setDirectorStatus(`分镜编排完成：共 ${sb.stages.length} 幕（可直接微调下方英文 Prompt，再点击「提交集群 GPU 生成」）。`);
+      }
+    } catch (err) {
+      setDirectorStatus(`编排失败：${err.message}`, true);
+    } finally {
+      choreographBtn.disabled = false;
+      choreographBtn.textContent = "✨ AI 智能分镜";
+    }
+  }
+
+  async function refreshIndexAndSelect(targetManifest = null) {
+    let idx;
+    if (BUNDLE && BUNDLE.index) {
+      idx = BUNDLE.index;
+    } else {
+      const resp = await fetch(`../outputs/index.json?v=${Date.now()}`);
+      idx = await resp.json();
+    }
+    presetSelect.innerHTML = "";
+    for (const item of idx.demos) {
+      const opt = document.createElement("option");
+      opt.value = item.manifest;
+      opt.textContent = item.label;
+      presetSelect.appendChild(opt);
+    }
+    const chosen = targetManifest || (idx.demos[0] && idx.demos[0].manifest) || "stage0_test/manifest.json";
+    presetSelect.value = chosen;
+    await selectManifest(chosen);
+  }
+
+  function animate(now) {
+    const dt = (now - lastFrameTime) / 1000.0;
+    lastFrameTime = now;
+    let dirty = false;
+
+    if (!pointerActive) {
+      targetParallax[0] = 0.0;
+      targetParallax[1] = 0.0;
+    }
+    const dx = targetParallax[0] - curParallax[0];
+    const dy = targetParallax[1] - curParallax[1];
+    if (Math.abs(dx) > 1e-4 || Math.abs(dy) > 1e-4) {
+      curParallax[0] += dx * 0.14;
+      curParallax[1] += dy * 0.14;
+      dirty = true;
+    }
+
+    if (playing && currentManifest) {
+      const maxT = currentManifest.segments.length;
+      timelineT += dt * speed;
+      if (timelineT >= maxT) {
+        timelineT = 0;
+      }
+      dirty = true;
+    }
+    if (dirty && currentManifest) {
+      render();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!currentManifest) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
+    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+    const { seg } = getSegmentAndLocalAlpha(timelineT);
+    const isPolar = ["inner_circle", "concentric_rings", "rotate180", "rotate90"].includes(seg.warp || seg.type);
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    dragState = {
+      isPolar,
+      lastAngle: Math.atan2(ny, nx),
+      lastX: e.clientX,
+      width: Math.max(rect.width, 1),
+    };
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
+    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+    pointerActive = true;
+    targetParallax[0] = nx;
+    targetParallax[1] = -ny;
+
+    if (dragState && currentManifest) {
+      const maxT = currentManifest.segments.length;
+      if (dragState.isPolar) {
+        const ang = Math.atan2(ny, nx);
+        let dAng = ang - dragState.lastAngle;
+        if (dAng > Math.PI) dAng -= 2 * Math.PI;
+        if (dAng < -Math.PI) dAng += 2 * Math.PI;
+        dragState.lastAngle = ang;
+        timelineT = Math.max(0, Math.min(maxT, timelineT + Math.abs(dAng) / Math.PI * (dAng >= 0 ? 1 : -1)));
+      } else {
+        const dx = e.clientX - dragState.lastX;
+        dragState.lastX = e.clientX;
+        timelineT = Math.max(0, Math.min(maxT, timelineT + (dx / dragState.width) * 1.8));
+      }
+      render();
+    }
+  });
+
+  canvas.addEventListener("pointerup", () => { dragState = null; });
+  canvas.addEventListener("pointercancel", () => { dragState = null; });
+
+  canvas.addEventListener("pointerleave", () => {
+    pointerActive = false;
+    targetParallax[0] = 0.0;
+    targetParallax[1] = 0.0;
+  });
+
+  parallaxBtn.addEventListener("click", () => {
+    parallaxEnabled = !parallaxEnabled;
+    parallaxBtn.textContent = parallaxEnabled ? "2.5D 视差: 开" : "2.5D 视差: 关";
+    if (!parallaxEnabled) {
+      curParallax = [0.0, 0.0];
+      targetParallax = [0.0, 0.0];
+    }
+    render();
+  });
+
+  viewModeSelect.addEventListener("change", () => {
+    const mode = viewModeSelect.value;
+    compareOpen = mode === "compare";
+    depthPreviewEnabled = mode === "depth";
+    xrayEnabled = mode === "xray";
+    referenceCard.classList.toggle("hidden", !compareOpen);
+    xrayPanel.classList.toggle("hidden", !xrayEnabled);
+    render();
+  });
+
+  // Controls
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      if (!currentManifest) return;
+      playing = false;
+      playBtn.textContent = "▶ 自动穿行";
+      const maxT = currentManifest.segments.length;
+      timelineT = Math.max(0, Math.min(maxT, timelineT + e.deltaY * 0.0012));
+      render();
+    },
+    { passive: false }
+  );
+
+  timelineSlider.addEventListener("input", (e) => {
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    timelineT = parseFloat(e.target.value);
+    render();
+  });
+
+  speedSlider.addEventListener("input", (e) => {
+    speed = parseFloat(e.target.value);
+    speedValue.textContent = `${speed.toFixed(2)}x`;
+  });
+
+  playBtn.addEventListener("click", () => {
+    playing = !playing;
+    playBtn.textContent = playing ? "⏸ 暂停" : "▶ 自动穿行";
+  });
+
+  resetBtn.addEventListener("click", () => {
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    timelineT = 0;
+    render();
+  });
+
+  directorBtn.addEventListener("click", () => {
+    directorDrawer.classList.toggle("hidden");
+  });
+
+  apiProviderSelect.addEventListener("change", () => {
+    const p = PROVIDER_PRESETS[apiProviderSelect.value];
+    if (p && p.baseUrl) {
+      apiBaseUrl.value = p.baseUrl;
+      apiModel.value = p.model;
+    }
+    saveApiPrefs();
+  });
+  [apiBaseUrl, apiModel, apiKeyInput].forEach((el) => el.addEventListener("input", saveApiPrefs));
+
+  testApiBtn.addEventListener("click", async () => {
+    if (!apiBackendAvailable && !standaloneMode) {
+      apiStatusText.textContent = "请先用 serve_web.py 启动";
+      apiStatusText.className = "api-status err";
+      return;
+    }
+    apiStatusText.textContent = "测试中...";
+    apiStatusText.className = "api-status";
+    try {
+      if (apiBackendAvailable) {
+        const resp = await fetch("/api/test_key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getApiPayload()),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        apiStatusText.textContent = `连接成功 (${data.model}, ${data.latency_ms}ms)`;
+        apiStatusText.className = "api-status ok";
+      } else {
+        const t0 = performance.now();
+        await callDirectLLM([{ role: "user", content: "Reply OK" }], 8);
+        const ms = Math.round(performance.now() - t0);
+        apiStatusText.textContent = `连接成功 (${apiModel.value || "model"}, ${ms}ms)`;
+        apiStatusText.className = "api-status ok";
+      }
+    } catch (err) {
+      apiStatusText.textContent = `失败: ${err.message}`;
+      apiStatusText.className = "api-status err";
+    }
+  });
+
+  choreographBtn.addEventListener("click", () => {
+    choreographStory(storyInput.value);
+  });
+
+  document.querySelectorAll(".chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      storyInput.value = btn.dataset.story || "";
+      choreographStory(storyInput.value);
+    });
+  });
+
+  compileStoryBtn.addEventListener("click", async () => {
+    if (!apiBackendAvailable && standaloneMode) {
+      setDirectorStatus("当前为离线单文件展示包，无法直连校园 GPU 集群出片。可先点击「⬇ 导出 JSON」保存分镜剧本，在配置好集群环境的电脑上编译。", false);
+      return;
+    }
+    if (!apiBackendAvailable) {
+      setDirectorStatus("请改用 python DreamWarp/scripts/serve_web.py 启动以提交集群任务。", true);
+      return;
+    }
+    if (!activeChoreography) {
+      await choreographStory(storyInput.value);
+      if (!activeChoreography) return;
+    }
+    compileStoryBtn.disabled = true;
+    compileStoryBtn.textContent = "⏳ 提交中...";
+    try {
+      const resp = await fetch("/api/compile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storyboard: activeChoreography, seeds: 4 }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+      const jobId = data.job_id;
+      const sid = data.story_id;
+      setDirectorStatus(`已提交 Slurm GPU 任务 ${jobId}（故事 ID: ${sid}），每 15 秒自动刷新进度，完成后将自动拉回并播放...`);
+
+      if (compilePollTimer) clearInterval(compilePollTimer);
+      compilePollTimer = setInterval(async () => {
+        try {
+          const jr = await fetch(`/api/job/${jobId}?story_id=${encodeURIComponent(sid)}`);
+          const jd = await jr.json();
+          if (!jd.ok) return;
+          setDirectorStatus(`Slurm 任务 ${jobId} 状态：${jd.state}（故事 ID: ${sid}）`);
+          if (jd.state === "COMPLETED" && jd.pulled) {
+            clearInterval(compilePollTimer);
+            compilePollTimer = null;
+            compileStoryBtn.disabled = false;
+            compileStoryBtn.textContent = "🚀 提交集群 GPU 生成";
+            setDirectorStatus(`生成完成并已加载《${activeChoreography.title}》！`);
+            await refreshIndexAndSelect(jd.manifest);
+          } else if (["FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY"].includes(jd.state)) {
+            clearInterval(compilePollTimer);
+            compilePollTimer = null;
+            compileStoryBtn.disabled = false;
+            compileStoryBtn.textContent = "🚀 提交集群 GPU 生成";
+            setDirectorStatus(`Slurm 任务 ${jobId} 异常结束：${jd.state}`, true);
+          }
+        } catch (_) {}
+      }, 15000);
+    } catch (err) {
+      compileStoryBtn.disabled = false;
+      compileStoryBtn.textContent = "🚀 提交集群 GPU 生成";
+      setDirectorStatus(`提交失败：${err.message}`, true);
+    }
+  });
+
+  downloadSbBtn.addEventListener("click", () => {
+    if (!activeChoreography) {
+      setDirectorStatus("请先点击「AI 智能分镜」生成剧本。", true);
+      return;
+    }
+    const blob = new Blob([JSON.stringify(activeChoreography, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `storyboard_${activeChoreography.id}.json`;
+    a.click();
+  });
+
+  presetSelect.addEventListener("change", (e) => {
+    selectManifest(e.target.value).catch(console.error);
+  });
+
+  async function init() {
+    loadApiPrefs();
+    await detectBackendApi();
+    try {
+      await refreshIndexAndSelect();
+    } catch (err) {
+      await selectManifest("stage0_test/manifest.json");
+    }
+    requestAnimationFrame(animate);
+  }
+
+  init();
+})();

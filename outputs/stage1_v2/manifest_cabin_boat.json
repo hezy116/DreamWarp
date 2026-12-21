@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v2_cabin_boat_rot90",
+  "title": "Stage 1 v2: Lakeside Cabin <-> Sailboat (90\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Lakeside Cabin <-> Sailboat (90\u00b0)",
+      "prompt_from": "Lakeside Cabin (\u03b1=0)",
+      "prompt_to": "Sailboat (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 1.5707963267948966,
+      "texture": "stage1_v2/cabin_boat_rot90_canonical.png"
+    }
+  ]
+}

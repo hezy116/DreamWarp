@@ -1,0 +1,86 @@
+[
+  {
+    "name": "dial_cabin_owl",
+    "transform": "inner_circle",
+    "accepted": false,
+    "base_256_lanczos": {
+      "clip_diag": [
+        35.97,
+        37.37
+      ],
+      "concealment": 0.8885,
+      "margin": 3.26
+    },
+    "refined_1024_mvsdxl": {
+      "clip_diag": [
+        29.78,
+        35.26
+      ],
+      "concealment": 0.8225,
+      "margin": 0.38
+    }
+  },
+  {
+    "name": "rings_ship_captain",
+    "transform": "concentric_rings",
+    "accepted": false,
+    "base_256_lanczos": {
+      "clip_diag": [
+        33.43,
+        33.61
+      ],
+      "concealment": 0.6788,
+      "margin": 1.35
+    },
+    "refined_1024_mvsdxl": {
+      "clip_diag": [
+        28.73,
+        27.79
+      ],
+      "concealment": 0.7366,
+      "margin": 2.53
+    }
+  },
+  {
+    "name": "hybrid_waterfall_skull",
+    "transform": "hybrid",
+    "accepted": true,
+    "base_256_lanczos": {
+      "clip_diag": [
+        31.58,
+        27.99
+      ],
+      "concealment": 0.9688,
+      "margin": 11.14
+    },
+    "refined_1024_mvsdxl": {
+      "clip_diag": [
+        30.7,
+        26.0
+      ],
+      "concealment": 0.9216,
+      "margin": 8.5
+    }
+  },
+  {
+    "name": "hybrid_flowers_lion",
+    "transform": "hybrid",
+    "accepted": false,
+    "base_256_lanczos": {
+      "clip_diag": [
+        28.77,
+        26.37
+      ],
+      "concealment": 0.8789,
+      "margin": 5.48
+    },
+    "refined_1024_mvsdxl": {
+      "clip_diag": [
+        27.51,
+        25.51
+      ],
+      "concealment": 0.8122,
+      "margin": 4.1
+    }
+  }
+]

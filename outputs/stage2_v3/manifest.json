@@ -1,0 +1,54 @@
+{
+  "id": "stage2_v3_chain",
+  "title": "\u5e7b\u68a6\u7a7a\u95f4 DreamWarp v3 (SDXL 1024 + DeepFloyd IF): 5-Stage Dream Chain",
+  "segments": [
+    {
+      "type": "zoom",
+      "title": "1. Zoom 2x out of Cabin Window -> Moonlit Lake",
+      "prompt_from": "Cozy Cabin Window (1x)",
+      "prompt_to": "Moonlit Alpine Lake (2x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v3/scale_0.png",
+      "inner_texture": "stage2_v3/scale_1.png"
+    },
+    {
+      "type": "zoom",
+      "title": "2. Zoom 2x across Moonlit Lake -> Enchanted Forest",
+      "prompt_from": "Moonlit Alpine Lake (2x)",
+      "prompt_to": "Enchanted Forest Archway (4x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v3/scale_1.png",
+      "inner_texture": "stage2_v3/scale_2.png"
+    },
+    {
+      "type": "zoom",
+      "title": "3. Zoom 2x through Forest -> Snowy Mountain Village",
+      "prompt_from": "Enchanted Forest Archway (4x)",
+      "prompt_to": "Snowy Mountain Village (8x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v3/scale_2.png",
+      "inner_texture": "stage2_v3/scale_3.png"
+    },
+    {
+      "type": "warp",
+      "title": "4. Rotate 180\u00b0 Finale: Snowy Village -> Old Man",
+      "prompt_from": "Snowy Mountain Village (Direct)",
+      "prompt_to": "Old Man Portrait (Rotate 180\u00b0)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage2_v3/scale_3.png"
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "id": "story_clockwork_odyssey_22",
+  "title": "时空怀表：二十二幕奇幻漫游",
+  "story_input": "学者在书桌微光下用银钥匙旋开古铜怀表，表盘裂变出旋转星象齿轮；齿轮推开悬浮书架与彩砖阶梯，通往倒悬玻璃花房与镜面雪湖；微弱萤火野花中浮现暗夜白猫头鹰，指引他步入暖金烛火宫阙与星霜空庭；再从深海古老沉船跃升云端黄金飞船，最终穿越晨雾灯塔与星空归门，在书桌晨光下合拢怀表。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "嵌满刻度与罗马数字的古铜怀表表盘",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_0.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_1.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_0_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "旋转咬合的金色星象齿轮与银色指针",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/clockwork_odyssey_22/stage_1.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_2.png",
+      "confusion_matrix": [
+        [
+          25.82,
+          21.73
+        ],
+        [
+          20.85,
+          22.13
+        ]
+      ],
+      "concealment": 0.6938,
+      "margin": 1.28,
+      "realism_penalty": 1.341,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 0.38,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_1_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双圆形铜框左接星象齿轮、右启悬浮书房书架",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_3.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_2.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_3_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "半空中漂浮错落的古老木质书架",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_3.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_4.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_3_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (rotate180)",
+      "subtitle": "螺旋攀升的暖金彩砖空中阶梯",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/clockwork_odyssey_22/stage_4.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_5.png",
+      "confusion_matrix": [
+        [
+          21.02,
+          19.76
+        ],
+        [
+          17.3,
+          20.91
+        ]
+      ],
+      "concealment": 0.6859,
+      "margin": 1.26,
+      "realism_penalty": 1.097,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 0.59,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_4_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "双座石拱门左出空中阶梯、右望镜面雪山冰湖",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_6.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_5.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_6_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "倒映雪峰与冷杉的平静镜面高山湖泊",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_6.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_7.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_6_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (transpose)",
+      "subtitle": "倒悬于云端之上的水晶玻璃花房",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/clockwork_odyssey_22/stage_7.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_8.png",
+      "confusion_matrix": [
+        [
+          20.99,
+          8.14
+        ],
+        [
+          10.02,
+          16.25
+        ]
+      ],
+      "concealment": 0.9468,
+      "margin": 6.23,
+      "realism_penalty": 8.659,
+      "max_neon_ratio": 0.1633,
+      "min_anchor_gap": -3.3,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_7_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (dual_portal_out)",
+      "subtitle": "双面琉璃窗左辞倒悬花房、右入暗夜萤火草坡",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_9.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_8.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_9_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 → S10 (dual_portal_in)",
+      "subtitle": "近看细碎繁密野花与点点金色萤火",
+      "prompt_from": "S9",
+      "prompt_to": "S10",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_9.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_10.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_9_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 → S11 (hybrid)",
+      "subtitle": "远观暗夜森林间发光的纯白猫头鹰剪影",
+      "prompt_from": "S10",
+      "prompt_to": "S11",
+      "type": "warp",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "stories/clockwork_odyssey_22/stage_10.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_11.png",
+      "confusion_matrix": [
+        [
+          23.98,
+          13.79
+        ],
+        [
+          16.07,
+          13.74
+        ]
+      ],
+      "concealment": 0.678,
+      "margin": -2.33,
+      "realism_penalty": 4.772,
+      "max_neon_ratio": 0.0163,
+      "min_anchor_gap": -2.48,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_10_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 → S12 (dual_portal_out)",
+      "subtitle": "双扇雕花木门左别白枭夜林、右入朱红金灯宫殿",
+      "prompt_from": "S11",
+      "prompt_to": "S12",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_12.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_11.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_12_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_11_depth.png"
+    },
+    {
+      "title": "13. S12 → S13 (dual_portal_in)",
+      "subtitle": "昼日辉煌的朱红宫殿长廊与金灯",
+      "prompt_from": "S12",
+      "prompt_to": "S13",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_12.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_13.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_12_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_13_depth.png"
+    },
+    {
+      "title": "14. S13 → S14 (color_invert)",
+      "subtitle": "暗夜霜雪覆满空庭的静谧红檐回廊",
+      "prompt_from": "S13",
+      "prompt_to": "S14",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/clockwork_odyssey_22/stage_13.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_14.png",
+      "confusion_matrix": [
+        [
+          22.78,
+          17.81
+        ],
+        [
+          21.34,
+          24.09
+        ]
+      ],
+      "concealment": 0.7653,
+      "margin": 2.74,
+      "realism_penalty": 10.869,
+      "max_neon_ratio": 0.2443,
+      "min_anchor_gap": -3.26,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_13_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_14_depth.png"
+    },
+    {
+      "title": "15. S14 → S15 (dual_portal_out)",
+      "subtitle": "双座古铜圆镜左映霜雪空庭、右通幽蓝深海沉船",
+      "prompt_from": "S14",
+      "prompt_to": "S15",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_15.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_14.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_15_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_14_depth.png"
+    },
+    {
+      "title": "16. S15 → S16 (dual_portal_in)",
+      "subtitle": "深海蓝雾中静卧的古老木质沉船",
+      "prompt_from": "S15",
+      "prompt_to": "S16",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_15.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_16.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_15_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_16_depth.png"
+    },
+    {
+      "title": "17. S16 → S17 (quad_swap)",
+      "subtitle": "穿行于金色云海间的飞翔蒸汽飞船",
+      "prompt_from": "S16",
+      "prompt_to": "S17",
+      "type": "quad_swap",
+      "texture": "stories/clockwork_odyssey_22/stage_16.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_17.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          22.15,
+          17.81
+        ],
+        [
+          19.16,
+          23.87
+        ]
+      ],
+      "concealment": 0.8124,
+      "margin": 4.34,
+      "realism_penalty": 4.265,
+      "max_neon_ratio": 0.2006,
+      "min_anchor_gap": 1.23,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_16_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_17_depth.png"
+    },
+    {
+      "title": "18. S17 → S18 (dual_portal_out)",
+      "subtitle": "双扇舷窗左眺云端飞船、右现晨雾海岸灯塔",
+      "prompt_from": "S17",
+      "prompt_to": "S18",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_18.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_17.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_18_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_17_depth.png"
+    },
+    {
+      "title": "19. S18 → S19 (dual_portal_in)",
+      "subtitle": "浅蓝晨雾与银白海浪环绕的孤独灯塔",
+      "prompt_from": "S18",
+      "prompt_to": "S19",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_18.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_19.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_18_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_19_depth.png"
+    },
+    {
+      "title": "20. S19 → S20 (luma_invert)",
+      "subtitle": "深靛夜空下暖金星光点亮的归途拱门",
+      "prompt_from": "S19",
+      "prompt_to": "S20",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/clockwork_odyssey_22/stage_19.png",
+      "target_texture": "stories/clockwork_odyssey_22/stage_20.png",
+      "confusion_matrix": [
+        [
+          20.88,
+          16.75
+        ],
+        [
+          15.28,
+          24.4
+        ]
+      ],
+      "concealment": 0.8866,
+      "margin": 4.13,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0002,
+      "min_anchor_gap": 1.63,
+      "depth_texture": "stories/clockwork_odyssey_22/stage_19_depth.png",
+      "target_depth_texture": "stories/clockwork_odyssey_22/stage_20_depth.png"
+    },
+    {
+      "title": "21. S20 → S21 (zoom_out)",
+      "subtitle": "晨光洒满书桌，学者合拢怀表与银钥匙归于平静",
+      "prompt_from": "S20",
+      "prompt_to": "S21",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/clockwork_odyssey_22/stage_21.png",
+      "inner_texture": "stories/clockwork_odyssey_22/stage_20.png",
+      "outer_depth_texture": "stories/clockwork_odyssey_22/stage_21_depth.png",
+      "inner_depth_texture": "stories/clockwork_odyssey_22/stage_20_depth.png"
+    }
+  ]
+}

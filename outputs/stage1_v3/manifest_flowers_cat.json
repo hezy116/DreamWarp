@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v3_flowers_cat_rot180",
+  "title": "Stage 1 v3 (DeepFloyd IF): Vase of Flowers <-> Fluffy Cat (180\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Vase of Flowers <-> Fluffy Cat (180\u00b0)",
+      "prompt_from": "Vase of Flowers (\u03b1=0)",
+      "prompt_to": "Fluffy Cat (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_v3/flowers_cat_rot180_canonical.png"
+    }
+  ]
+}

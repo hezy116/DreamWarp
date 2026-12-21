@@ -1,0 +1,72 @@
+{
+  "id": "encanto_living_tiles",
+  "title": "魔法满屋：活砖阶梯与晚风山谷",
+  "core_seeds": {
+    "1": 303,
+    "4": 101
+  },
+  "core_parity_mae": {
+    "1": 0.3984,
+    "4": 0.1915
+  },
+  "stage_scores": [
+    28.96,
+    26.29,
+    27.15,
+    24.27,
+    20.53,
+    23.16,
+    21.82
+  ],
+  "stage_realism": [
+    {
+      "pos": 15.14,
+      "neg": 2.48,
+      "anchor_gap": 12.66,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.88,
+      "neg": 7.45,
+      "anchor_gap": 4.44,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.17,
+      "neg": 7.44,
+      "anchor_gap": 4.73,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.94,
+      "neg": 3.3,
+      "anchor_gap": 12.64,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.09,
+      "neg": 3.95,
+      "anchor_gap": 6.14,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.8,
+      "neg": 3.5,
+      "anchor_gap": 8.3,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.09,
+      "neg": -0.75,
+      "anchor_gap": 10.84,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "toy_story_paper_plane",
+  "title": "玩具总动员：地板攀绳与纸飞机飞翔",
+  "story_input": "我贴着冰冷的木地板，视线里只有一双双放大了数倍的棕色鞋底和如柱子般矗立的桌腿，床单边缘垂下来，像一面昏黄的幕布。随着一阵急促的脚步声远离，我顺着拖在地板上的红色毛线一路向上攀爬，桌脚渐渐被甩在下方，书桌表面的台灯、铅笔和草稿纸像平铺的沙盘一样展开。我站上窗台边缘，借着窗外吹进来的穿堂风跃上一架折叠整齐的纸飞机，整间卧室瞬间在下方倾斜、后退，窗框外的蓝天和修剪整齐的草坪顺着机翼迎面铺开。",
+  "style": "miniature scale storybook oil painting, warm bedroom wood ochre, crimson yarn, crisp paper white and sky blue",
+  "causal_props": [
+    "red yarn thread",
+    "folded paper airplane",
+    "bedroom window"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "贴着冰冷木地板仰望巨大棕色鞋底、如柱桌腿与拖地的红色毛线",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting from a tiny low floor perspective looking up at giant brown shoe soles, towering wooden table legs, a hanging cream bedsheet curtain, and a trailing red yarn thread on cold floorboards"
+    },
+    {
+      "label": "S1",
+      "subtitle": "巨大木桌腿旁垂落摇曳的鲜红毛线",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of towering wooden table legs beside a dangling crimson red yarn thread in warm room light, wood ochre and sky blue"
+    },
+    {
+      "label": "S2",
+      "subtitle": "书桌上如沙盘般铺开的发光台灯、黄色铅笔与草稿纸",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a glowing brass desk lamp, yellow wooden pencils, and scattered sketch papers on a tabletop, wood ochre and sky blue"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双重木窗画框左接缠绕红毛线的书桌沙盘、右连窗台边缘待飞的白色纸飞机",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin sunlit wooden frames showing a red yarn thread climbing onto a pencil-strewn study desk on the left and a crisp folded paper airplane perched on an open bedroom window sill on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "窗台边缘迎着穿堂风停驻的折纸白飞机",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a crisp white folded paper airplane poised on a sunlit wooden window sill, sky blue and warm sunlit cream"
+    },
+    {
+      "label": "S5",
+      "subtitle": "倾斜后退的卧室窗口外铺开的晴朗蓝天与绿草坪",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a tilted sunlit bedroom window opening onto bright blue sky and manicured green lawn, sky blue and warm sunlit cream"
+    },
+    {
+      "label": "S6",
+      "subtitle": "乘着白色纸飞机掠过倾斜后退的卧室窗口，蓝天与翠绿草坪顺着机翼迎面铺开",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of a tiny rider soaring on a white folded paper airplane gliding out past a tilting bedroom window with a trailing red yarn thread toward boundless blue sky and sunlit green backyard lawn"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

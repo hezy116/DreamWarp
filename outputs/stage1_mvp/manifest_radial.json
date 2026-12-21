@@ -1,0 +1,15 @@
+{
+  "id": "stage1_radial",
+  "title": "Stage 1: Cottage -> Full Moon (Radial Stretch)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Cottage -> Glowing Moon (Radial Stretch)",
+      "prompt_from": "Twilight Storybook Cottage (a=0)",
+      "prompt_to": "Luminous Golden Full Moon (a=1)",
+      "warp": "radial_stretch",
+      "strength": 1.9,
+      "texture": "stage1_mvp/radial_laplacian_canonical.png"
+    }
+  ]
+}

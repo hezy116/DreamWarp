@@ -1,0 +1,15 @@
+{
+  "id": "stage1_swirl",
+  "title": "Stage 1: Cottage -> Dreaming Child (Swirl Vortex)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Cottage -> Dreaming Child (Swirl)",
+      "prompt_from": "Illuminated Snowy Cottage (a=0)",
+      "prompt_to": "Dreaming Child Portrait (a=1)",
+      "warp": "swirl",
+      "strength": 3.141592653589793,
+      "texture": "stage1_mvp/swirl_laplacian_canonical.png"
+    }
+  ]
+}

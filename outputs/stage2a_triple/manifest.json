@@ -1,0 +1,24 @@
+{
+  "id": "stage2a_triple",
+  "title": "Stage 2A: Single-Image 3-Stage Illusion (Stress Test)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Stage 1/2: Cottage -> Golden Moon (Swirl)",
+      "prompt_from": "Illuminated Snowy Cottage (Direct)",
+      "prompt_to": "Golden Full Moon (Swirl 180\u00b0)",
+      "warp": "swirl",
+      "strength": 3.141592653589793,
+      "texture": "stage2a_triple/triple_canonical.png"
+    },
+    {
+      "type": "warp",
+      "title": "Stage 2/2: Cottage -> Dreaming Child (Rotate 180\u00b0)",
+      "prompt_from": "Illuminated Snowy Cottage (Direct)",
+      "prompt_to": "Dreaming Child Portrait (180\u00b0 Rotation)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage2a_triple/triple_canonical.png"
+    }
+  ]
+}

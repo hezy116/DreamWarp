@@ -1,0 +1,128 @@
+{
+  "id": "custom_f58b0b",
+  "title": "小王子：星辰与玫瑰的归途",
+  "story_input": "我站在只有两步宽的微小星球上，脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰。阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心，滑过一连串悬浮的荒凉星辰——有的星球只放得下一盏路灯，有的只够一个人不停计算星辰。最后我坠入一片金色麦浪与无垠沙漠的交界处，脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴。我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化，重新汇聚成头顶无数颗发笑的星星。",
+  "style": "an oil painting with rich impasto, dreamlike surrealism, warm golden and deep indigo palette, soft glowing light",
+  "design_notes": [
+    "10-stage topology with 3 cores: jigsaw for the bird migration and shattering of the tiny planet, flip_v for the desert reflection and melting, rotate180 for the inversion of stars and sand.",
+    "Core 1 (jigsaw) uses disjoint palettes: View 0 warm reds/greens (rose, volcanoes, tiny planet) vs View 1 cool blues/silvers (migrating birds, cloak, floating stars).",
+    "Core 2 (flip_v) uses disjoint palettes: View 0 golden wheat and desert vs View 1 indigo night sky with laughing stars.",
+    "Core 3 (rotate180) uses disjoint palettes: View 0 sandy desert with fox vs View 1 starry sky with inverted horizon.",
+    "Bridge stages include twin ornate circular frames (twin glass arches, split pocket watch bezels, twin brass mirrors) to connect adjacent scenes.",
+    "Zoom-in stage frames the tiny planet inside an ornate circular window; zoom-out stage encloses the starry sky inside a sculpted pocket watch bezel."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "我站在只有两步宽的微小星球上",
+      "prompt": "an oil painting of a tiny spherical planet only two steps wide, seen through an ornate circular window with brass filigree, inside the window a small figure in a flowing cloak stands on the planet's surface, three small volcanoes and a red rose under a glass dome beside them, warm golden light, soft impasto, dreamlike"
+    },
+    {
+      "label": "S1",
+      "subtitle": "脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰",
+      "prompt": "an oil painting of three small volcanoes emitting thin wisps of smoke and a single red rose enclosed in a glass dome, all on the curved surface of a tiny planet, warm reds and greens, rich impasto, glowing light, surreal"
+    },
+    {
+      "label": "S2",
+      "subtitle": "阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心",
+      "prompt": "an oil painting of a flock of migrating wild birds gripping a flowing cloak with their beaks, lifting a small figure away from a tiny planet, wind swirling, cool blues and silvers, dynamic composition, dreamlike"
+    },
+    {
+      "label": "S3",
+      "subtitle": "滑过一连串悬浮的荒凉星辰",
+      "prompt": "an oil painting of a chain of floating desolate stars and small planets, seen through twin ornate circular frames like glass arches, on the left a flock of birds carrying a cloaked figure, on the right a series of tiny planets with a single streetlamp and a solitary figure calculating stars, cool indigo and silver palette, surreal"
+    },
+    {
+      "label": "S4",
+      "subtitle": "有的星球只放得下一盏路灯，有的只够一个人不停计算星辰",
+      "prompt": "an oil painting of two tiny planets side by side: one holds only a single glowing streetlamp, the other holds a solitary figure bent over a desk calculating stars, deep blue night, soft glow, impasto, surreal"
+    },
+    {
+      "label": "S5",
+      "subtitle": "最后我坠入一片金色麦浪与无垠沙漠的交界处",
+      "prompt": "an oil painting of a vast golden wheat field meeting an endless desert, a small figure falling gently from the sky, warm golden and sandy tones, soft light, dreamlike"
+    },
+    {
+      "label": "S6",
+      "subtitle": "脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴",
+      "prompt": "an oil painting of moonlit desert sand glistening with tiny sparkles, a small fox in the distance gently wagging its tail, cool silver and warm sand colors, soft glow, impasto"
+    },
+    {
+      "label": "S7",
+      "subtitle": "我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化",
+      "prompt": "an oil painting of a figure bending to touch golden wheat ears, the surrounding desert melting like faded watercolor, colors bleeding and swirling, seen through twin brass mirrors, on the left the wheat field, on the right a starry sky forming, surreal, dreamlike"
+    },
+    {
+      "label": "S8",
+      "subtitle": "重新汇聚成头顶无数颗发笑的星星",
+      "prompt": "an oil painting of countless laughing stars in a deep indigo sky, each star with a tiny smiling face, swirling together from melting colors, cool blues and bright gold, magical, impasto"
+    },
+    {
+      "label": "S9",
+      "subtitle": "头顶无数颗发笑的星星",
+      "prompt": "an oil painting of a starry night sky filled with laughing stars, enclosed within a sculpted circular pocket watch bezel, the bezel ornate with brass details, inside the watch face the stars twinkle and smile, deep blue and gold, dreamlike, impasto"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "jigsaw",
+      "core": "CORE_1"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": "CORE_2"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": "CORE_3"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

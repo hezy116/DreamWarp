@@ -1,0 +1,41 @@
+{
+  "id": "stage2b_chain",
+  "title": "\u5e7b\u68a6\u7a7a\u95f4 DreamWarp: 4-Stage Hybrid Dream Chain",
+  "segments": [
+    {
+      "type": "zoom",
+      "title": "1. Zoom into Attic Window \u2192 Golden Moon",
+      "prompt_from": "Twilight Cottage",
+      "prompt_to": "Luminous Golden Full Moon",
+      "scale": 2.5,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2b_chain/canvas_0.png",
+      "inner_texture": "stage2b_chain/canvas_1.png"
+    },
+    {
+      "type": "warp",
+      "title": "2. Swirl Vortex \u2192 Dreaming Child",
+      "prompt_from": "Luminous Golden Full Moon",
+      "prompt_to": "Dreaming Child with Golden Lantern",
+      "warp": "swirl",
+      "strength": 3.141592653589793,
+      "texture": "stage2b_chain/canvas_1.png"
+    },
+    {
+      "type": "zoom",
+      "title": "3. Zoom into Golden Lantern \u2192 Enchanted Forest",
+      "prompt_from": "Dreaming Child with Golden Lantern",
+      "prompt_to": "Magical Enchanted Forest with Fireflies",
+      "scale": 2.5,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2b_chain/stage_2_swirled.png",
+      "inner_texture": "stage2b_chain/canvas_2.png"
+    }
+  ]
+}

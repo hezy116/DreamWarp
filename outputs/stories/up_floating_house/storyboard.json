@@ -1,0 +1,85 @@
+{
+  "id": "up_floating_house",
+  "title": "飞屋环游记：云巅瀑布",
+  "story_input": "彩色小木屋挂满成千上万只气球，冲破都市屋顶飞向蓝天。穿行于云海之上偶遇艳丽奇鸟，无数彩色气球在暮色中渐化作天堂瀑布，最终彩屋安然落在了南美高原瀑布旁的悬崖之巅。",
+  "style": "vibrant storybook oil painting, sunlit cumulus clouds, rich saturation",
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "彩屋冲破都市灰瓦屋檐，曳着气球腾空而起",
+      "prompt": "an oil painting of towering vintage city rooftops looking up as a cheerful painted wooden house lifts into the sunny sky beneath a bright canopy of balloons"
+    },
+    {
+      "label": "S1",
+      "subtitle": "万千彩色气球牵引着飞入碧空的彩绘木屋",
+      "prompt": "an oil painting of a painted wooden cottage lifted by a cluster of vibrant balloons in blue sky"
+    },
+    {
+      "label": "S2",
+      "subtitle": "穿云振翅而过的南美巨嘴绚丽大鸟",
+      "prompt": "an oil painting of an exotic toucan bird with vibrant plumage soaring across sunlit clouds in blue sky"
+    },
+    {
+      "label": "S3",
+      "subtitle": "两片晴空云窗一边翔鸟凌空、一边满空漫舞彩球",
+      "prompt": "an oil painting of twin sunlit cloud windows floating above warm golden mist, vibrant jungle bird wingbeats beside drifting rainbow balloons"
+    },
+    {
+      "label": "S4",
+      "subtitle": "近看漫天细碎缤纷的气球与柔雾云丝",
+      "prompt": "an oil painting of thousands of tiny colorful floating balloons and fine misty clouds filling the canvas"
+    },
+    {
+      "label": "S5",
+      "subtitle": "远观暮色暗崖间凌空垂落的发光天堂瀑布",
+      "prompt": "an oil painting of a bold luminous waterfall cascading down a dark cliff silhouette at dusk"
+    },
+    {
+      "label": "S6",
+      "subtitle": "金色晚霞里，小木屋静静停驻在天堂瀑布悬崖之巅",
+      "prompt": "an oil painting of golden sunset clouds illuminating the painted wooden house perched peacefully right beside thundering Paradise Falls atop a dramatic cliff"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

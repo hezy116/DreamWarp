@@ -1,0 +1,97 @@
+{
+  "id": "finding_nemo_escape",
+  "title": "海底总动员：气泡诊所与珊瑚海",
+  "story_input": "我贴在玻璃壁的内侧，眼前是一间安静干燥的牙科诊所，空气中漂浮着细小的灰尘，墙上的挂钟秒针走得又慢又响。我顺着角落里一根细小的塑料气泡管向上游动，细密的气泡在玻璃上炸开，模糊了外面锐利的桌角与白墙。随着一声闷响，我撞开顶端松动的滤网，跌入一条漆黑狭窄的金属排水管。冰凉的水流猛地推着我向前加速，管道壁上的铁锈在飞逝中连成模糊的暗红线条，尽头一道不断扩大的蔚蓝光斑猛地张开，将我直接抛进了阳光穿透、鱼群翻涌的宽阔珊瑚海。",
+  "style": "luminous cinematic oil painting, translucent aquarium turquoise vs rusty crimson iron and sunlit coral sea",
+  "causal_props": [
+    "aquarium bubble tube",
+    "metal drainpipe",
+    "coral reef"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "贴在鱼缸玻璃壁内侧，凝视安静干燥的牙科诊所、微尘与墙上挂钟",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting from inside a clear aquarium looking out through glass at a quiet dry dental clinic with floating sunlit dust motes, a slow ticking wall clock, and a plastic aquarium bubble tube in the corner"
+    },
+    {
+      "label": "S1",
+      "subtitle": "细密晶莹的气泡沿玻璃壁密集炸开",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of thousands of tiny sparkling air bubbles and fine translucent water droplets densely coating glass underwater"
+    },
+    {
+      "label": "S2",
+      "subtitle": "隔水虚焦浮现的牙科诊所白色挂钟与锐利灯光轮廓",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a bold glowing white round wall clock silhouette looming behind dark aquarium water"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双圆形舷窗左连气泡管与松动滤网、右通漆黑狭窄的金属排水管",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin circular portholes bridging a rising plastic aquarium bubble tube beside a loose filter grate on the left into a dark narrow rusty metal drainpipe rushing with cold water on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "漆黑锈红金属排水管内急流飞逝，尽头亮起光斑",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting inside a dark rusty metal drainpipe with streaking crimson iron walls rushing toward a glowing circular exit"
+    },
+    {
+      "label": "S5",
+      "subtitle": "阳光穿透、热带鱼群翻涌的宽阔珊瑚海",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an oil painting of a sunlit vibrant coral reef seabed teeming with bright tropical fish beneath shimmering ocean rays"
+    },
+    {
+      "label": "S6",
+      "subtitle": "从高处金属排水口一跃而出，投入阳光万丈、鱼群穿梭的辽阔珊瑚大海",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of a vast sunlit ocean coral reef teeming with swirling schools of colorful fish bursting free below a gleaming metal drainpipe outlet under golden sunbeams"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

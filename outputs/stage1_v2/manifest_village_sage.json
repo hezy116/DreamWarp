@@ -1,0 +1,15 @@
+{
+  "id": "stage1_v2_village_sage_rot180",
+  "title": "Stage 1 v2: Snowy Village <-> Wise Sage (180\u00b0)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Snowy Village <-> Wise Sage (180\u00b0)",
+      "prompt_from": "Snowy Village (\u03b1=0)",
+      "prompt_to": "Wise Sage (\u03b1=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_v2/village_sage_rot180_canonical.png"
+    }
+  ]
+}

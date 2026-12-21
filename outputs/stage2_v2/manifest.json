@@ -1,0 +1,54 @@
+{
+  "id": "stage2_v2_chain",
+  "title": "\u5e7b\u68a6\u7a7a\u95f4 DreamWarp v2: 5-Stage Seamless Dream Chain",
+  "segments": [
+    {
+      "type": "zoom",
+      "title": "1. Zoom 2x into Cottage Window -> Moon Lake",
+      "prompt_from": "Woodland Cottage (1x)",
+      "prompt_to": "Golden Moon over Mountain Lake (2x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v2/scale_0.png",
+      "inner_texture": "stage2_v2/scale_1.png"
+    },
+    {
+      "type": "zoom",
+      "title": "2. Zoom 2x into Moon Glow -> Enchanted Forest",
+      "prompt_from": "Golden Moon over Mountain Lake (2x)",
+      "prompt_to": "Enchanted Forest Clearing (4x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v2/scale_1.png",
+      "inner_texture": "stage2_v2/scale_2.png"
+    },
+    {
+      "type": "zoom",
+      "title": "3. Zoom 2x into Starry Vista -> Alpine Village",
+      "prompt_from": "Enchanted Forest Clearing (4x)",
+      "prompt_to": "Snowy Alpine Village (8x)",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stage2_v2/scale_2.png",
+      "inner_texture": "stage2_v2/scale_3.png"
+    },
+    {
+      "type": "warp",
+      "title": "4. Rotate 180\u00b0 Finale: Snowy Village -> Wise Sage",
+      "prompt_from": "Snowy Alpine Village (Direct)",
+      "prompt_to": "Wise Old Bearded Sage (Rotate 180\u00b0)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage2_v2/scale_3.png"
+    }
+  ]
+}

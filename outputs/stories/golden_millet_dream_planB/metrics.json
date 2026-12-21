@@ -1,0 +1,68 @@
+{
+  "id": "golden_millet_dream_planB",
+  "title": "枕中记：黄粱一梦 (方案B·正交亮度反相 luma_invert)",
+  "core_seeds": {
+    "1": 303,
+    "4": 101
+  },
+  "stage_scores": [
+    21.42,
+    28.54,
+    26.63,
+    26.09,
+    27.84,
+    26.43,
+    28.49
+  ],
+  "stage_realism": [
+    {
+      "pos": 17.85,
+      "neg": 1.77,
+      "anchor_gap": 16.09,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.39,
+      "neg": 8.91,
+      "anchor_gap": 3.48,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.1,
+      "neg": 6.48,
+      "anchor_gap": 6.62,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.86,
+      "neg": 6.94,
+      "anchor_gap": 9.92,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.98,
+      "neg": 7.75,
+      "anchor_gap": 8.23,
+      "neon_ratio": 0.0034,
+      "penalty": 0.0
+    },
+    {
+      "pos": 17.55,
+      "neg": 13.63,
+      "anchor_gap": 3.92,
+      "neon_ratio": 0.0027,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.8,
+      "neg": 10.03,
+      "anchor_gap": 6.77,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "story_golden_millet_dream_planB",
+  "title": "枕中记：黄粱一梦 (方案B·正交亮度反相 luma_invert)",
+  "story_input": "邯郸客舍烛火摇曳，炉上黄粱微沸，书生枕着青花瓷枕沉沉入梦。转瞬身入青云宫阙，金榜朱门繁华宴饮数十年；一朝霜雪夜醒回首，炉上那锅黄米饭竟尚未熟透。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "幽光流转的青花仙枕",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream_planB/stage_0.png",
+      "inner_texture": "stories/golden_millet_dream_planB/stage_1.png",
+      "outer_depth_texture": "stories/golden_millet_dream_planB/stage_0_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream_planB/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (inner_circle)",
+      "subtitle": "金榜高悬的巍峨宫阙华盖",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/golden_millet_dream_planB/stage_1.png",
+      "confusion_matrix": [
+        [
+          28.54,
+          23.9
+        ],
+        [
+          28.52,
+          26.63
+        ]
+      ],
+      "concealment": 0.5966,
+      "margin": -1.89,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 3.47,
+      "depth_texture": "stories/golden_millet_dream_planB/stage_1_depth.png",
+      "target_texture": "stories/golden_millet_dream_planB/stage_2.png",
+      "target_depth_texture": "stories/golden_millet_dream_planB/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双扇雕花朱木拱门连起金殿仙枕与灯火夜宴",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream_planB/stage_3.png",
+      "inner_texture": "stories/golden_millet_dream_planB/stage_2.png",
+      "outer_depth_texture": "stories/golden_millet_dream_planB/stage_3_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream_planB/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "朱门金殿昼夜笙歌的盛大红灯宴饮",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream_planB/stage_3.png",
+      "inner_texture": "stories/golden_millet_dream_planB/stage_4.png",
+      "outer_depth_texture": "stories/golden_millet_dream_planB/stage_3_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream_planB/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "繁华尽褪，暗夜寒舍庭院微霜残烟",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/golden_millet_dream_planB/stage_4.png",
+      "confusion_matrix": [
+        [
+          27.84,
+          21.45
+        ],
+        [
+          26.99,
+          26.43
+        ]
+      ],
+      "concealment": 0.6892,
+      "margin": -0.56,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0034,
+      "min_anchor_gap": 3.92,
+      "depth_texture": "stories/golden_millet_dream_planB/stage_4_depth.png",
+      "target_texture": "stories/golden_millet_dream_planB/stage_5.png",
+      "target_depth_texture": "stories/golden_millet_dream_planB/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "惊醒于寒舍晨光下，炉上黄粱仍未熟透",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/golden_millet_dream_planB/stage_6.png",
+      "inner_texture": "stories/golden_millet_dream_planB/stage_5.png",
+      "outer_depth_texture": "stories/golden_millet_dream_planB/stage_6_depth.png",
+      "inner_depth_texture": "stories/golden_millet_dream_planB/stage_5_depth.png"
+    }
+  ]
+}

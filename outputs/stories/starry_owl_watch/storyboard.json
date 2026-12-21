@@ -1,0 +1,49 @@
+{
+  "id": "starry_owl_watch",
+  "title": "《推开星象书房的圆形拱窗，看见...》",
+  "story_input": "推开星象书房的圆形拱窗，看见彩蝶与繁花盛开的翠绿花园，退远虚焦竟浮现暗夜中发光的纯白猫头鹰，最后镜头拉远封存在书桌上的古老怀表里。",
+  "style": "oil painting",
+  "stages": [
+    {
+      "label": "Entry Portal",
+      "subtitle": "第一幕：推开星象书房的圆形拱窗",
+      "prompt": "an oil painting of a round arched stone window, a cozy astronomical study framing colorful butterflies, vibrant blooming garden flowers, a lush emerald garden in the center, warm atmospheric lighting, cohesive oil brushwork, masterpiece"
+    },
+    {
+      "label": "Core View A",
+      "subtitle": "第二幕：看见彩蝶与繁花盛开的翠绿花园",
+      "prompt": "a richly detailed oil painting of colorful butterflies, vibrant blooming garden flowers, a lush emerald garden, intricate fine textures and foliage"
+    },
+    {
+      "label": "Core View B (hybrid)",
+      "subtitle": "第三幕：退远虚焦竟浮现暗夜中发光的纯白猫头鹰",
+      "prompt": "a dramatic high-contrast painting of a glowing white owl, a deep dark night, glowing on a dark background, bold iconic silhouette"
+    },
+    {
+      "label": "Closing Reveal",
+      "subtitle": "第四幕：最后镜头拉远封存在书桌上的古老怀表里",
+      "prompt": "an oil painting of an ornate antique brass pocket watch holding a glowing white owl, a deep dark night, glowing inside the center, cozy study table lighting, cohesive oil brushwork, masterpiece"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "story_toy_story_paper_plane",
+  "title": "玩具总动员：地板攀绳与纸飞机飞翔",
+  "story_input": "我贴着冰冷的木地板，视线里只有一双双放大了数倍的棕色鞋底和如柱子般矗立的桌腿，床单边缘垂下来，像一面昏黄的幕布。随着一阵急促的脚步声远离，我顺着拖在地板上的红色毛线一路向上攀爬，桌脚渐渐被甩在下方，书桌表面的台灯、铅笔和草稿纸像平铺的沙盘一样展开。我站上窗台边缘，借着窗外吹进来的穿堂风跃上一架折叠整齐的纸飞机，整间卧室瞬间在下方倾斜、后退，窗框外的蓝天和修剪整齐的草坪顺着机翼迎面铺开。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "巨大木桌腿旁垂落摇曳的鲜红毛线",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/toy_story_paper_plane/stage_0.png",
+      "inner_texture": "stories/toy_story_paper_plane/stage_1.png",
+      "outer_depth_texture": "stories/toy_story_paper_plane/stage_0_depth.png",
+      "inner_depth_texture": "stories/toy_story_paper_plane/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "书桌上如沙盘般铺开的发光台灯、黄色铅笔与草稿纸",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "quad_swap",
+      "texture": "stories/toy_story_paper_plane/stage_1.png",
+      "target_texture": "stories/toy_story_paper_plane/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          27.35,
+          23.26
+        ],
+        [
+          21.88,
+          29.82
+        ]
+      ],
+      "concealment": 0.8727,
+      "margin": 4.09,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.23,
+      "depth_texture": "stories/toy_story_paper_plane/stage_1_depth.png",
+      "target_depth_texture": "stories/toy_story_paper_plane/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双重木窗画框左接缠绕红毛线的书桌沙盘、右连窗台边缘待飞的白色纸飞机",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/toy_story_paper_plane/stage_3.png",
+      "inner_texture": "stories/toy_story_paper_plane/stage_2.png",
+      "outer_depth_texture": "stories/toy_story_paper_plane/stage_3_depth.png",
+      "inner_depth_texture": "stories/toy_story_paper_plane/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "窗台边缘迎着穿堂风停驻的折纸白飞机",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/toy_story_paper_plane/stage_3.png",
+      "inner_texture": "stories/toy_story_paper_plane/stage_4.png",
+      "outer_depth_texture": "stories/toy_story_paper_plane/stage_3_depth.png",
+      "inner_depth_texture": "stories/toy_story_paper_plane/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (quad_swap)",
+      "subtitle": "倾斜后退的卧室窗口外铺开的晴朗蓝天与绿草坪",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "quad_swap",
+      "texture": "stories/toy_story_paper_plane/stage_4.png",
+      "target_texture": "stories/toy_story_paper_plane/stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          25.16,
+          17.94
+        ],
+        [
+          15.5,
+          20.81
+        ]
+      ],
+      "concealment": 0.8641,
+      "margin": 5.31,
+      "realism_penalty": 2.47,
+      "max_neon_ratio": 0.0093,
+      "min_anchor_gap": -0.56,
+      "depth_texture": "stories/toy_story_paper_plane/stage_4_depth.png",
+      "target_depth_texture": "stories/toy_story_paper_plane/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "乘着白色纸飞机掠过倾斜后退的卧室窗口，蓝天与翠绿草坪顺着机翼迎面铺开",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/toy_story_paper_plane/stage_6.png",
+      "inner_texture": "stories/toy_story_paper_plane/stage_5.png",
+      "outer_depth_texture": "stories/toy_story_paper_plane/stage_6_depth.png",
+      "inner_depth_texture": "stories/toy_story_paper_plane/stage_5_depth.png"
+    }
+  ]
+}

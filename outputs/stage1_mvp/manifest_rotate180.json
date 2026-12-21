@@ -1,0 +1,15 @@
+{
+  "id": "stage1_rotate180",
+  "title": "Stage 1: Cottage -> Wise Wizard (180\u00b0 Rotation)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Cottage -> Wise Wizard (180\u00b0 Rotation)",
+      "prompt_from": "Snowy Mountain Cottage (a=0)",
+      "prompt_to": "Wise Old Wizard (a=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_mvp/rotate180_laplacian_canonical.png"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "id": "story_custom_f58b0b",
+  "title": "小王子：星辰与玫瑰的归途",
+  "story_input": "我站在只有两步宽的微小星球上，脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰。阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心，滑过一连串悬浮的荒凉星辰——有的星球只放得下一盏路灯，有的只够一个人不停计算星辰。最后我坠入一片金色麦浪与无垠沙漠的交界处，脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴。我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化，重新汇聚成头顶无数颗发笑的星星。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_0.png",
+      "inner_texture": "stories/custom_f58b0b/stage_1.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_0_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (jigsaw)",
+      "subtitle": "阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "jigsaw",
+      "texture": "stories/custom_f58b0b/stage_1.png",
+      "jigsaw_perm": [
+        5,
+        14,
+        7,
+        12,
+        15,
+        2,
+        9,
+        0,
+        11,
+        4,
+        13,
+        6,
+        3,
+        8,
+        1,
+        10
+      ],
+      "jigsaw_rots": [
+        1,
+        2,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3
+      ],
+      "confusion_matrix": [
+        [
+          31.31,
+          28.23
+        ],
+        [
+          25.9,
+          28.76
+        ]
+      ],
+      "concealment": 0.7152,
+      "margin": 2.86,
+      "depth_texture": "stories/custom_f58b0b/stage_1_depth.png",
+      "target_texture": "stories/custom_f58b0b/stage_2.png",
+      "target_depth_texture": "stories/custom_f58b0b/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "滑过一连串悬浮的荒凉星辰",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_3.png",
+      "inner_texture": "stories/custom_f58b0b/stage_2.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_3_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "有的星球只放得下一盏路灯，有的只够一个人不停计算星辰",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_3.png",
+      "inner_texture": "stories/custom_f58b0b/stage_4.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_3_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (flip_v)",
+      "subtitle": "最后我坠入一片金色麦浪与无垠沙漠的交界处",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/custom_f58b0b/stage_4.png",
+      "confusion_matrix": [
+        [
+          31.55,
+          28.43
+        ],
+        [
+          28.05,
+          30.53
+        ]
+      ],
+      "concealment": 0.7159,
+      "margin": 2.47,
+      "depth_texture": "stories/custom_f58b0b/stage_4_depth.png",
+      "target_texture": "stories/custom_f58b0b/stage_5.png",
+      "target_depth_texture": "stories/custom_f58b0b/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_6.png",
+      "inner_texture": "stories/custom_f58b0b/stage_5.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_6_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_6.png",
+      "inner_texture": "stories/custom_f58b0b/stage_7.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_6_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (rotate180)",
+      "subtitle": "重新汇聚成头顶无数颗发笑的星星",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/custom_f58b0b/stage_7.png",
+      "confusion_matrix": [
+        [
+          33.95,
+          32.13
+        ],
+        [
+          30.27,
+          32.65
+        ]
+      ],
+      "concealment": 0.663,
+      "margin": 1.82,
+      "depth_texture": "stories/custom_f58b0b/stage_7_depth.png",
+      "target_texture": "stories/custom_f58b0b/stage_8.png",
+      "target_depth_texture": "stories/custom_f58b0b/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (zoom_out)",
+      "subtitle": "头顶无数颗发笑的星星",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/custom_f58b0b/stage_9.png",
+      "inner_texture": "stories/custom_f58b0b/stage_8.png",
+      "outer_depth_texture": "stories/custom_f58b0b/stage_9_depth.png",
+      "inner_depth_texture": "stories/custom_f58b0b/stage_8_depth.png"
+    }
+  ]
+}

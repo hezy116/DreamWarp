@@ -1,0 +1,178 @@
+{
+  "id": "story_little_prince_v5",
+  "title": "小王子：星际漫游与沙漠星光",
+  "story_input": "我站在只有两步宽的微小星球上，脚下是三座随时会冒烟的矮火山和一朵裹着玻璃罩的红玫瑰。阵风吹来，一群迁徙的野鸟衔住我的披风，把我带离地心，滑过一连串悬浮的荒凉星辰——有的星球只放得下一盏路灯，有的只够一个人不停计算星辰。最后我坠入一片金色麦浪与无垠沙漠的交界处，脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴。我弯腰抚摸麦穗，四周的沙漠忽然像褪色的水彩一样融化，重新汇聚成头顶无数颗发笑的星星。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "三座矮火山与玻璃罩红玫瑰",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_0.png",
+      "inner_texture": "stories/little_prince_v5/stage_1.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "阵风吹来，野鸟衔住披风带我离地",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_v5/stage_1.png",
+      "confusion_matrix": [
+        [
+          23.15,
+          16.03
+        ],
+        [
+          20.71,
+          24.24
+        ]
+      ],
+      "concealment": 0.8277,
+      "margin": 3.53,
+      "depth_texture": "stories/little_prince_v5/stage_1_depth.png",
+      "target_texture": "stories/little_prince_v5/stage_2.png",
+      "target_depth_texture": "stories/little_prince_v5/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "滑过悬浮的荒凉星辰，有的只放得下一盏路灯",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_3.png",
+      "inner_texture": "stories/little_prince_v5/stage_2.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "有的星球只够一个人不停计算星辰",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_3.png",
+      "inner_texture": "stories/little_prince_v5/stage_4.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (transpose)",
+      "subtitle": "我坠入金色麦浪与无垠沙漠的交界处",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/little_prince_v5/stage_4.png",
+      "confusion_matrix": [
+        [
+          18.2,
+          15.5
+        ],
+        [
+          14.88,
+          20.39
+        ]
+      ],
+      "concealment": 0.7901,
+      "margin": 2.7,
+      "depth_texture": "stories/little_prince_v5/stage_4_depth.png",
+      "target_texture": "stories/little_prince_v5/stage_5.png",
+      "target_depth_texture": "stories/little_prince_v5/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "脚下的沙砾在月光下泛着微光，远处的狐狸轻轻摇了摇尾巴",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_6.png",
+      "inner_texture": "stories/little_prince_v5/stage_5.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "我弯腰抚摸麦穗",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_6.png",
+      "inner_texture": "stories/little_prince_v5/stage_7.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (color_invert)",
+      "subtitle": "四周的沙漠忽然像褪色的水彩一样融化",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_v5/stage_7.png",
+      "confusion_matrix": [
+        [
+          25.93,
+          19.88
+        ],
+        [
+          17.59,
+          25.02
+        ]
+      ],
+      "concealment": 0.8984,
+      "margin": 6.05,
+      "depth_texture": "stories/little_prince_v5/stage_7_depth.png",
+      "target_texture": "stories/little_prince_v5/stage_8.png",
+      "target_depth_texture": "stories/little_prince_v5/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (zoom_out)",
+      "subtitle": "重新汇聚成头顶无数颗发笑的星星",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5/stage_9.png",
+      "inner_texture": "stories/little_prince_v5/stage_8.png",
+      "outer_depth_texture": "stories/little_prince_v5/stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5/stage_8_depth.png"
+    }
+  ]
+}

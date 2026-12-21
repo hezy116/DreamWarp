@@ -1,0 +1,121 @@
+{
+  "id": "story_up_floating_house",
+  "title": "飞屋环游记：云巅瀑布",
+  "story_input": "彩色小木屋挂满成千上万只气球，冲破都市屋顶飞向蓝天。穿行于云海之上偶遇艳丽奇鸟，无数彩色气球在暮色中渐化作天堂瀑布，最终彩屋安然落在了南美高原瀑布旁的悬崖之巅。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "万千彩色气球牵引着飞入碧空的彩绘木屋",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/up_floating_house/stage_0.png",
+      "inner_texture": "stories/up_floating_house/stage_1.png",
+      "outer_depth_texture": "stories/up_floating_house/stage_0_depth.png",
+      "inner_depth_texture": "stories/up_floating_house/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "穿云振翅而过的南美巨嘴绚丽大鸟",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/up_floating_house/stage_1.png",
+      "confusion_matrix": [
+        [
+          24.09,
+          13.61
+        ],
+        [
+          14.12,
+          22.11
+        ]
+      ],
+      "concealment": 0.9537,
+      "margin": 7.99,
+      "depth_texture": "stories/up_floating_house/stage_1_depth.png",
+      "target_texture": "stories/up_floating_house/stage_2.png",
+      "target_depth_texture": "stories/up_floating_house/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "两片晴空云窗一边翔鸟凌空、一边满空漫舞彩球",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/up_floating_house/stage_3.png",
+      "inner_texture": "stories/up_floating_house/stage_2.png",
+      "outer_depth_texture": "stories/up_floating_house/stage_3_depth.png",
+      "inner_depth_texture": "stories/up_floating_house/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "近看漫天细碎缤纷的气球与柔雾云丝",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/up_floating_house/stage_3.png",
+      "inner_texture": "stories/up_floating_house/stage_4.png",
+      "outer_depth_texture": "stories/up_floating_house/stage_3_depth.png",
+      "inner_depth_texture": "stories/up_floating_house/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (hybrid)",
+      "subtitle": "远观暮色暗崖间凌空垂落的发光天堂瀑布",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "stories/up_floating_house/stage_4.png",
+      "confusion_matrix": [
+        [
+          22.11,
+          10.06
+        ],
+        [
+          14.18,
+          20.89
+        ]
+      ],
+      "concealment": 0.9483,
+      "margin": 6.71,
+      "depth_texture": "stories/up_floating_house/stage_4_depth.png",
+      "target_texture": "stories/up_floating_house/stage_5.png",
+      "target_depth_texture": "stories/up_floating_house/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "金色晚霞里，小木屋静静停驻在天堂瀑布悬崖之巅",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/up_floating_house/stage_6.png",
+      "inner_texture": "stories/up_floating_house/stage_5.png",
+      "outer_depth_texture": "stories/up_floating_house/stage_6_depth.png",
+      "inner_depth_texture": "stories/up_floating_house/stage_5_depth.png"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "story_white_snake_west_lake",
+  "title": "白蛇传：断桥烟雨与金山潮涌",
+  "story_input": "三月西湖烟雨朦胧，白衣女子撑着油纸伞走过青石断桥，水中倒映柳影与莲华。转眼金山古刹钟声大作，水漫金山间银浪翻涌；雨霁风止，暮色荷塘边唯余雷峰塔静静矗立。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "细雨垂柳下撑着油纸伞的优雅白衣女子",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/white_snake_west_lake/stage_0.png",
+      "inner_texture": "stories/white_snake_west_lake/stage_1.png",
+      "outer_depth_texture": "stories/white_snake_west_lake/stage_0_depth.png",
+      "inner_depth_texture": "stories/white_snake_west_lake/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (transpose)",
+      "subtitle": "如镜湖水中倒映的翠柳浮萍与碧波莲花",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/white_snake_west_lake/stage_1.png",
+      "confusion_matrix": [
+        [
+          25.6,
+          15.55
+        ],
+        [
+          16.09,
+          22.77
+        ]
+      ],
+      "concealment": 0.9363,
+      "margin": 6.67,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0305,
+      "min_anchor_gap": 8.35,
+      "depth_texture": "stories/white_snake_west_lake/stage_1_depth.png",
+      "target_texture": "stories/white_snake_west_lake/stage_2.png",
+      "target_depth_texture": "stories/white_snake_west_lake/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座江南雕花月洞门遥望西湖烟雨与金山古刹",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/white_snake_west_lake/stage_3.png",
+      "inner_texture": "stories/white_snake_west_lake/stage_2.png",
+      "outer_depth_texture": "stories/white_snake_west_lake/stage_3_depth.png",
+      "inner_depth_texture": "stories/white_snake_west_lake/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "暖金烛火与朱红廊柱映照的金山寺宏伟殿堂",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/white_snake_west_lake/stage_3.png",
+      "inner_texture": "stories/white_snake_west_lake/stage_4.png",
+      "outer_depth_texture": "stories/white_snake_west_lake/stage_3_depth.png",
+      "inner_depth_texture": "stories/white_snake_west_lake/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "雷雨暗夜中银白浪涛翻涌拍岸的沧江水幕",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/white_snake_west_lake/stage_4.png",
+      "confusion_matrix": [
+        [
+          14.46,
+          7.3
+        ],
+        [
+          12.46,
+          15.22
+        ]
+      ],
+      "concealment": 0.8065,
+      "margin": 2.76,
+      "realism_penalty": 0.469,
+      "max_neon_ratio": 0.0054,
+      "min_anchor_gap": 1.11,
+      "depth_texture": "stories/white_snake_west_lake/stage_4_depth.png",
+      "target_texture": "stories/white_snake_west_lake/stage_5.png",
+      "target_depth_texture": "stories/white_snake_west_lake/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "雨霁天晴，晚霞映照西湖荷塘与远处的雷峰古塔",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/white_snake_west_lake/stage_6.png",
+      "inner_texture": "stories/white_snake_west_lake/stage_5.png",
+      "outer_depth_texture": "stories/white_snake_west_lake/stage_6_depth.png",
+      "inner_depth_texture": "stories/white_snake_west_lake/stage_5_depth.png"
+    }
+  ]
+}

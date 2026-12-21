@@ -1,0 +1,212 @@
+{
+  "id": "story_checkerboard_greenhouse",
+  "title": "棋盘格温室",
+  "story_input": "我推开那扇生锈的铁门，门后没有走廊，只有一片向下延伸的棋盘格水面。我刚迈出一步，脚下的黑格突然下沉，白格则化作无数白色的蝶群轰然散开，托着我滑进了一座倒挂在天空中的玻璃温室。温室里没有土，所有的藤蔓都倒垂着生长，顶端结满发光的怀表。一只没有指针的旧表突然裂开，从中跌出一串银色的钥匙，落进我面前的茶杯里。茶水瞬间沸腾，化作浓稠的蓝雾漫过桌沿，将四周的玻璃墙壁腐蚀出无数个闪烁的星洞。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "棋盘格水面",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_0.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_1.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_0_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (jigsaw)",
+      "subtitle": "黑格下沉白格化蝶",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "jigsaw",
+      "texture": "stories/checkerboard_greenhouse/stage_1.png",
+      "jigsaw_perm": [
+        5,
+        14,
+        7,
+        12,
+        15,
+        2,
+        9,
+        0,
+        11,
+        4,
+        13,
+        6,
+        3,
+        8,
+        1,
+        10
+      ],
+      "jigsaw_rots": [
+        1,
+        2,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3
+      ],
+      "confusion_matrix": [
+        [
+          32.63,
+          34.71
+        ],
+        [
+          28.27,
+          33.3
+        ]
+      ],
+      "concealment": 0.5926,
+      "margin": -2.08,
+      "depth_texture": "stories/checkerboard_greenhouse/stage_1_depth.png",
+      "target_texture": "stories/checkerboard_greenhouse/stage_2.png",
+      "target_depth_texture": "stories/checkerboard_greenhouse/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "蝶群托我滑入温室",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_3.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_2.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_3_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "倒挂玻璃温室",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_3.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_4.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_3_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (flip_v)",
+      "subtitle": "藤蔓倒垂结满怀表",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/checkerboard_greenhouse/stage_4.png",
+      "confusion_matrix": [
+        [
+          33.87,
+          38.84
+        ],
+        [
+          33.01,
+          37.29
+        ]
+      ],
+      "concealment": 0.4775,
+      "margin": -4.97,
+      "depth_texture": "stories/checkerboard_greenhouse/stage_4_depth.png",
+      "target_texture": "stories/checkerboard_greenhouse/stage_5.png",
+      "target_depth_texture": "stories/checkerboard_greenhouse/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "无指针旧表裂开",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_6.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_5.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_6_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "银钥匙落入茶杯",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_6.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_7.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_6_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (color_invert)",
+      "subtitle": "茶水沸腾化蓝雾",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/checkerboard_greenhouse/stage_7.png",
+      "confusion_matrix": [
+        [
+          35.47,
+          31.98
+        ],
+        [
+          36.73,
+          37.88
+        ]
+      ],
+      "concealment": 0.6579,
+      "margin": 1.16,
+      "depth_texture": "stories/checkerboard_greenhouse/stage_7_depth.png",
+      "target_texture": "stories/checkerboard_greenhouse/stage_8.png",
+      "target_depth_texture": "stories/checkerboard_greenhouse/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (zoom_out)",
+      "subtitle": "蓝雾腐蚀玻璃成星洞",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/checkerboard_greenhouse/stage_9.png",
+      "inner_texture": "stories/checkerboard_greenhouse/stage_8.png",
+      "outer_depth_texture": "stories/checkerboard_greenhouse/stage_9_depth.png",
+      "inner_depth_texture": "stories/checkerboard_greenhouse/stage_8_depth.png"
+    }
+  ]
+}

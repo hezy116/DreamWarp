@@ -1,0 +1,121 @@
+# DreamWarp（幻梦空间）项目演进全史 — PPT 汇报素材版
+
+> 一句话定位：**像素空间多视图视错觉生成 + 无边框空间外绘 + 60fps 2.5D WebGL2 故事互动影院**（CS172 Final Project）
+
+---
+
+## 总览页：六阶段演进路线与核心成果指标
+
+```mermaid
+flowchart LR
+  S1["阶段1 v1/v2→v3<br/>像素空间架构定型"] --> S2["阶段2 Iter 1<br/>强视错觉算子+隐藏度"]
+  S2 --> S3["阶段3 Iter 2/3<br/>2.5D POM+AI多核导演"]
+  S3 --> S4["阶段4 v4<br/>Swin2SR+M2无边框外绘"]
+  S4 --> S5["阶段5 v5<br/>SigLIP赛马+2.19×提速"]
+  S5 --> S6["阶段6 v6<br/>luma_invert+单文件交付"]
+```
+
+| 核心维度 | 演进成果量化指标 |
+| :--- | :--- |
+| **生成模型与超分** | DeepFloyd IF (64→256p) + **Swin2SR 4× 对称超分**（12 双射算子对称误差 `< 1e-6`） + 9-ch SDXL 1024 外绘 |
+| **视错觉算法突破** | 12 种双射算子 + 频域 Hybrid；自研正交亮度反相 **`luma_invert`**（$H^TH=I$） |
+| **语义与真实感筛选** | CLIP-B/32 → **SigLIP-Base-384** + 真实感锚点/HSV 惩罚；《枕中记》荧光伪影 **`59.32% → 0.02%`** |
+| **交互与性能工程** | Stage I Batch 零损提速 **`2.19×`**；WebGL2 缩放初始帧跳变 MAE **`20.65 → 0.22`**；单文件离线 HTML 体验 |
+
+---
+
+## Slide 1 · 阶段一（v1/v2 → v3）：从潜空间伪影到像素空间架构定型
+
+- **当时的问题**：
+  1. **v1 (SD 1.5 NFSD)**：采样经历 39 次 VAE 编解码往返，画面严重霓虹过饱和与“迷幻笔触”，旋转中间帧畸变。
+  2. **v2 (SD 1.5 潜空间)**：VAE 潜特征（`64×64×4`）不满足像素级旋转/剪切严格等变，副视角经常塌缩为抽象色块。
+  3. **工程瓶颈**：T5-XXL 在 CPU cgroup 下因线程争抢编码耗时约 25 分钟。
+- **核心改进**：
+  - 放弃潜空间，全面切换到 **DeepFloyd IF-I/II 纯像素空间多视角扩散** + **9 通道 SDXL 1024 空间外绘**。
+  - T5-XXL 改 GPU `bfloat16` 编码并释放显存（`25 min → 2 s`）。
+- **改进效果**：彻底摆脱迷幻/模糊糊画，《雪山村落 ↔ 老人》CLIP 对角分达到 **`[34.8, 34.8]`**。
+
+| v1 (SD 1.5 NFSD · 过饱和迷幻) | v2 (SD 1.5 潜空间 · 抽象糊画) | v3 (DeepFloyd IF 像素空间 · 高清写实) |
+| :---: | :---: | :---: |
+| ![v1](../outputs/stage1_mvp/stage1_contact_sheet.png) | ![v2](../outputs/stage1_v2/stage1_v2_contact_sheet.png) | ![v3](../outputs/stage1_v3/stage1_v3_contact_sheet.png) |
+
+---
+
+## Slide 2 · 阶段二（Iter 1）：破除“AI PPT 感”——强视错觉算子与隐藏度度量
+
+- **当时的问题**：
+  1. 早期 `wave` 正弦波幅太弱、`vortex` 大振幅剪切撕裂 UNet 邻域变成灰白噪点；连续推拉镜头过多显得像“AI PPT”。
+  2. 朴素 CLIP 只看正样本相似度，“背景几乎没变”也能拿高分。
+- **核心改进**：
+  - 淘汰弱算子，引入强几何/视觉算子：**`inner_circle`（内圆转盘）**、**`concentric_rings`（三环密码锁）**、**`hybrid`（CVPR 频域高斯高低通分解）**，并用双传送门实现零平移转场。
+  - `scorer.py` 引入 $K\times K$ 混淆矩阵、对称 **Concealment Score ($C$)** 与交叉间隔 **Cross-Margin ($\Delta$)**。
+- **改进效果**：`hybrid_waterfall_skull` 实现近看森林瀑布、退远/虚焦直变发光骷髅（**`C = 0.967, Δ = +10.97`**）；`rings_ship_captain` 实现帆船三环扭转重构为老船长（`C = 0.687`）。
+
+![Iter 1 精选强算子图集](../outputs/iter1_showcase/contact_sheet.png)
+
+---
+
+## Slide 3 · 阶段三（Iter 2 & 3）：2.5D POM 景深视差与 AI 多核故事导演
+
+- **当时的问题**：
+  1. 初版故事导演按标点硬截断为 4 幕且会静默回退默认图，丢失长故事后半剧情；
+  2. 共享背景词或引导步长失衡，导致一侧视角吞噬另一侧（如旧版 `dial_cabin_owl` 两侧都是猫头鹰轮廓）；
+  3. 2D 缩放缺立体感，初版顶点置换+采样模糊出现卡顿与画面“流动”错觉。
+- **核心改进**：
+  - 接入自定义 DeepSeek / OpenAI 兼容 API，解锁 **4 / 7 / 10 幕动态多核编排**与**同义词互斥审计**（`audit_prompt_overlap`）+ 引导增量 **L2 范数平衡**。
+  - 离线部署 `Depth Anything V2` 深度估计，WebGL2 升级纯片元 **8 步 POM 视差遮挡** + 鼠标直接按住拧动转盘 + **X-Ray 混淆矩阵透视面板**。
+- **改进效果**：彻底解决视角吞噬（《棋盘温室与星洞茶杯》10 幕 3 核心完整还原），WebGL2 稳定 **60fps** 无流动畸变。
+
+| Iter 3 视角互斥与范数平衡前后对比 | 10 幕 3 核心长故事《棋盘温室与星洞茶杯》 |
+| :---: | :---: |
+| ![Iter 3 Ablation](../outputs/iter3_ablation/ablation_iter3.png) | ![Checkerboard Greenhouse](../outputs/stories/checkerboard_greenhouse/contact_sheet.png) |
+
+---
+
+## Slide 4 · 阶段四（v4）：消除 256p 纹理断层与外绘边界方框
+
+- **当时的问题**：
+  1. 中心区（IF 256p 直接双三次放大）与外围区（SDXL 1024p）存在明显质感断层、明暗方块接缝；
+  2. WebGL2 `zoom_out` 初始帧因硬切换露出方形贴片边界，亮度跳变明显。
+- **核心改进**：
+  - 离线部署 **Swin2SR 4× 对称像素超分**，保证超分后依然满足精确可逆变换：$I_{1024} = \frac{1}{2}(\text{SR}(I) + T^{-1}(\text{SR}(T(I))))$；
+  - 提出 **M2 无边框外绘方案**：宽径向羽化掩膜 + 边界环带 CIE Lab 对齐 + 6 层拉普拉斯金字塔多频段融合；
+  - 修复 WebGL2 `zoom_out` 的 `coreMask` 过渡与 `boxFeather` 算法。
+- **改进效果**：四路消融（`M0 / M1 / M2 / M3`）确认 **M2 无接缝且不破坏中心保真度**；WebGL2 缩放初始帧跳变 MAE 从 **`20.65 → 0.22`**。
+
+| M0~M3 四路无边框外绘消融对比 | WebGL2 缩放初始帧方块边界与闪烁修复 |
+| :---: | :---: |
+| ![Frameless Ablation](../outputs/ablation_frameless/frameless_ablation.png) | ![Zoom Fix](../outputs/ablation_frameless/zoom_transition_fix.png) |
+
+---
+
+## Slide 5 · 阶段五（v5）：SigLIP 语义跃迁、多算子赛马与 2.19× 零损加速
+
+- **当时的问题**：CLIP ViT-B/32（224px）分辨力较弱导致部分故事（如旧版《小王子》`custom_f58b0b`）语义略显抽象；算子预先写死且较单一；多故事生成耗时偏长。
+- **核心改进**：
+  - 打分模型升级为 **`SigLIP-Base-384`**（576 tokens @ 384px）；
+  - 新增 4 个高稳定全画幅双射算子 **`quad_swap / roll_x_half / rgb_cycle / transpose`**，并上线 **Stage I 64p 多算子赛马机制**；
+  - 关掉注意力切片启用 PyTorch 2.5 原生 SDPA + 显存自适应真·Batch 并行（Stage I 提速 **`2.19×`**：`103.98s → 47.44s`，Stage II 提速 **`1.42×`**，完全零画质损失）。
+- **改进效果**：新版《小王子 v5》三核心隐匿度提升至 **`C = 0.828 / 0.790 / 0.898`**，“飞鸟离星 / 沙漠玫瑰”等故事意象清晰可辨。
+
+| v5 新增 4 大双射算子与 SigLIP 评测 | 旧版《小王子》对比 | 新版《小王子 v5》（多算子赛马 + M2 无缝） |
+| :---: | :---: | :---: |
+| ![v5 Ops](../outputs/ablation_v5/v5_ops_siglip_test.png) | ![Old Little Prince](../outputs/stories/custom_f58b0b/contact_sheet.png) | ![Little Prince v5](../outputs/stories/little_prince_v5/contact_sheet.png) |
+
+---
+
+## Slide 6 · 阶段六（v6 终版）：自研 `luma_invert` 正交算子根治“荧光蓝鬼屋”并单文件交付
+
+- **当时的问题**：《枕中记》高饱和朱红大殿经旧 `color_invert` ($1-x$) 反相后变成 **`50.21%` 荧光青像素**，外绘 Lab 色彩对齐又将其进一步染色扩展，导致结尾寒舍全屋呈现 **`59.32%` 荧光青“鬼屋”**。
+- **核心改进（最终采用方案 B）**：
+  1. **自研 Householder 正交亮度反相算子 `luma_invert`**：$T(x)=x-\frac{2}{3}(R+G+B)\mathbf{1}$（$\|H^T H - I\|_\infty = 5.30\times 10^{-8}, \det H=-1$），严格保持高斯白噪声先验，**只反转昼夜明暗、保留红/金色相**；WebGL2（`u_warpType==14`）同步实装。
+  2. **SigLIP 真实感正负锚点 + HSV 荧光惩罚**：零额外耗时淘汰畸变颜色候选图。
+  3. **外绘亮度/色度解耦**：`alpha_l = 0.50, alpha_ab = 0.12` + 环绕画布弱饱和 `0.55`，阻断反相色跨幕污染。
+  4. **单文件离线演示打包**：`export_standalone_html.py` 内嵌 14 组作品 WebP 与 WebGL2 播放器，双击 HTML 即可体验。
+- **改进效果**：
+  - 《枕中记》荧光占比：**`50.21% → 0.27%`**（S5）、**`59.32% → 0.02%`**（S6），保留朱红廊柱同时结局回归暖色调木屋（`CLIP 23.15 → 28.49`）；
+  - 新生成经典故事《白蛇传》中，`transpose` 实现“白衣持伞女子 ↔ 西湖白莲”（**`C = 0.936`**），`luma_invert` 在赛马中击败带荧光惩罚的 `color_invert`（**`C = 0.806`**）。
+
+| 《枕中记》`color_invert` 改进前后 2 行 4 列对比 | 新经典《白蛇传：断桥烟雨与金山潮涌》 |
+| :---: | :---: |
+| ![Color Invert Before After](../outputs/ablation_color_invert/comparison_grid.png) | ![White Snake](../outputs/stories/white_snake_west_lake/contact_sheet.png) |

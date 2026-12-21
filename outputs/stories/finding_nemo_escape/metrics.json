@@ -1,0 +1,72 @@
+{
+  "id": "finding_nemo_escape",
+  "title": "海底总动员：气泡诊所与珊瑚海",
+  "core_seeds": {
+    "1": 101,
+    "4": 303
+  },
+  "core_parity_mae": {
+    "1": 0.0,
+    "4": 0.5479
+  },
+  "stage_scores": [
+    15.16,
+    16.69,
+    15.81,
+    21.23,
+    18.3,
+    19.6,
+    28.77
+  ],
+  "stage_realism": [
+    {
+      "pos": 13.17,
+      "neg": 11.58,
+      "anchor_gap": 1.59,
+      "neon_ratio": 0.03,
+      "penalty": 0.0
+    },
+    {
+      "pos": 7.43,
+      "neg": 12.42,
+      "anchor_gap": -4.99,
+      "neon_ratio": 0.0873,
+      "penalty": 8.55
+    },
+    {
+      "pos": 6.91,
+      "neg": 12.65,
+      "anchor_gap": -5.74,
+      "neon_ratio": 0.0195,
+      "penalty": 8.691
+    },
+    {
+      "pos": 13.62,
+      "neg": 12.85,
+      "anchor_gap": 0.77,
+      "neon_ratio": 0.0474,
+      "penalty": 0.877
+    },
+    {
+      "pos": 11.02,
+      "neg": 18.84,
+      "anchor_gap": -7.82,
+      "neon_ratio": 0.0898,
+      "penalty": 12.019
+    },
+    {
+      "pos": 12.86,
+      "neg": 15.24,
+      "anchor_gap": -2.38,
+      "neon_ratio": 0.4868,
+      "penalty": 15.0
+    },
+    {
+      "pos": 14.04,
+      "neg": 11.02,
+      "anchor_gap": 3.02,
+      "neon_ratio": 0.1989,
+      "penalty": 3.888
+    }
+  ]
+}

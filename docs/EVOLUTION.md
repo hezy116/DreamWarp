@@ -1,10 +1,10 @@
-# DreamWarp（幻梦空间）项目演进全史 — PPT 汇报素材版
+# DreamWarp（幻梦空间）完整演进史（v1 → v8）
 
 > 一句话定位：**像素空间多视图视错觉生成 + 无边框空间外绘 + 60fps 2.5D WebGL2 故事互动影院**（CS172 Final Project）
 
 ---
 
-## 总览页：六阶段演进路线与核心成果指标
+## 总览页：七阶段演进路线与核心成果指标
 
 ```mermaid
 flowchart LR
@@ -13,14 +13,15 @@ flowchart LR
   S3 --> S4["阶段4 v4<br/>Swin2SR+M2无边框外绘"]
   S4 --> S5["阶段5 v5<br/>SigLIP赛马+2.19×提速"]
   S5 --> S6["阶段6 v6<br/>luma_invert+单文件交付"]
+  S6 --> S7["阶段7 v7/v8<br/>负Margin·零跳变·22幕长片"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
 | :--- | :--- |
-| **生成模型与超分** | DeepFloyd IF (64→256p) + **Swin2SR 4× 对称超分**（12 双射算子对称误差 `< 1e-6`） + 9-ch SDXL 1024 外绘 |
+| **生成模型与超分** | DeepFloyd IF (64→256p) + **Swin2SR 4× 对称像素超分**（12 双射算子对称误差 `< 1e-6`） + 9-ch SDXL 1024 外绘 |
 | **视错觉算法突破** | 12 种双射算子 + 频域 Hybrid；自研正交亮度反相 **`luma_invert`**（$H^TH=I$） |
-| **语义与真实感筛选** | CLIP-B/32 → **SigLIP-Base-384** + 真实感锚点/HSV 惩罚；《枕中记》荧光伪影 **`59.32% → 0.02%`** |
-| **交互与性能工程** | Stage I Batch 零损提速 **`2.19×`**；WebGL2 缩放初始帧跳变 MAE **`20.65 → 0.22`**；单文件离线 HTML 体验 |
+| **语义与真实感筛选** | CLIP-B/32 → **SigLIP-Base-384** + 真实感锚点/HSV 惩罚 + **负 Margin 强惩罚**；《枕中记》荧光伪影 **`59.32% → 0.02%`** |
+| **交互与性能工程** | Stage I Batch 零损提速 **`2.19×`**；WebGL2 缩放初始帧跳变 MAE **`20.65 → 0.22`**；`target_texture` 终态零跳变 + LRU 显存管理；单文件离线 HTML |
 
 ---
 
@@ -111,7 +112,7 @@ flowchart LR
   1. **自研 Householder 正交亮度反相算子 `luma_invert`**：$T(x)=x-\frac{2}{3}(R+G+B)\mathbf{1}$（$\|H^T H - I\|_\infty = 5.30\times 10^{-8}, \det H=-1$），严格保持高斯白噪声先验，**只反转昼夜明暗、保留红/金色相**；WebGL2（`u_warpType==14`）同步实装。
   2. **SigLIP 真实感正负锚点 + HSV 荧光惩罚**：零额外耗时淘汰畸变颜色候选图。
   3. **外绘亮度/色度解耦**：`alpha_l = 0.50, alpha_ab = 0.12` + 环绕画布弱饱和 `0.55`，阻断反相色跨幕污染。
-  4. **单文件离线演示打包**：`export_standalone_html.py` 内嵌 14 组作品 WebP 与 WebGL2 播放器，双击 HTML 即可体验。
+  4. **单文件离线演示打包**：`export_standalone_html.py` 内嵌多组作品 WebP 与 WebGL2 播放器，双击 HTML 即可体验。
 - **改进效果**：
   - 《枕中记》荧光占比：**`50.21% → 0.27%`**（S5）、**`59.32% → 0.02%`**（S6），保留朱红廊柱同时结局回归暖色调木屋（`CLIP 23.15 → 28.49`）；
   - 新生成经典故事《白蛇传》中，`transpose` 实现“白衣持伞女子 ↔ 西湖白莲”（**`C = 0.936`**），`luma_invert` 在赛马中击败带荧光惩罚的 `color_invert`（**`C = 0.806`**）。
@@ -119,3 +120,18 @@ flowchart LR
 | 《枕中记》`color_invert` 改进前后 2 行 4 列对比 | 新经典《白蛇传：断桥烟雨与金山潮涌》 |
 | :---: | :---: |
 | ![Color Invert Before After](../outputs/ablation_color_invert/comparison_grid.png) | ![White Snake](../outputs/stories/white_snake_west_lake/contact_sheet.png) |
+
+---
+
+## Slide 7 · 阶段七（v7 / v8）：语义隔离强化、终态零跳变与 22 幕超长故事
+
+- **当时的问题**：
+  1. 部分视错觉作品虽对角分数尚可，但出现**双语义分离度不足**（负 Margin，变换后图像与原描述分反超目标描述）；
+  2. WebGL2 中核心变换终态与下一段 `stage_2.png` 切换时存在细微跳变；
+  3. 22 幕超长故事中同故事核心算子容易重复扎堆（如 `rotate180` / `quad_swap` 连用），且前端多胶囊换行拥挤、跨 20 组作品切换存在纹理显存堆积。
+- **核心改进**：
+  1. **`scorer.py` 负 Margin 强惩罚**：对变换后语义与原描述混淆的候选施加强惩罚，显著压低双语义黏连样本的入选率。
+  2. **WebGL2 `target_texture` 终态零跳变融合 + 编译期断言**：在 `shader.js` 与 `app.js` 中对终态纹理做平滑过渡融合，彻底消除段间切换闪烁。
+  3. **`director.py` 叙事分层与因果信物约束 + 22 幕扩展**：将动态编排扩展至 **4 / 7 / 10 / 13 / 16 / 22 幕**，在分镜阶段保留核心动作与因果信物。
+  4. **长故事算子多样性正则与显存管理**：`compiler.py` 对同故事重复算子施加 `-2.5` 惩罚；`app.js` 新增 `pruneTextureCache`（LRU 上限 96 张纹理并调用 `gl.deleteTexture` 回收显存）与单行横向滚动胶囊条；`export_standalone_html.py` 支持 `--rgb-max-size 768` 自适应压缩。
+- **相关实测报告**：详见 [long_story_audit_and_improvements.md](long_story_audit_and_improvements.md)。

@@ -1,13 +1,13 @@
 # 幻梦空间 DreamWarp — 故事驱动的交互式多视角视错觉与 2.5D 景深渲染系统
 
 > **CS172 Computer Vision I Final Project**  
-> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，构建了一套集**像素空间多视角扩散生成**、**Concealment 混淆矩阵防坍塌筛选**、**SDXL 1024 空间无缝扩展与精修**、**Depth Anything V2 单目 2.5D 视差景深**与 **60fps WebGL2 交互播放器**于一体的完整计算机视觉系统。
+> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，构建了一套集**像素空间多视角扩散生成**、**SigLIP-384 多算子赛马与负 Margin 筛选**、**Swin2SR 4× 对称超分**、**SDXL M2 无边框外绘**、**Depth Anything V2 2.5D POM 景深**与 **60fps WebGL2 交互播放器**于一体的完整计算机视觉系统。
 
 ---
 
-## 一、项目简介与系统架构
+## 一、项目简介与核心架构
 
-DreamWarp 旨在解决传统扩散模型生成图“只能看、不能变”的局限，将**数学双射视错觉（Visual Anagrams）**、**频域感知分解（Hybrid Frequency）**、**多尺度空间穿越（Infinite Zoom / Dual Portal）**与 **2.5D 深度视差网格（Depth-Displaced Mesh）**统一到同一条数据驱动管线中：
+DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法连续叙事”的局限，将**数学双射视错觉（Visual Anagrams）**、**频域感知分解（Hybrid Frequency）**、**无边框多尺度空间穿越（Zoom / Dual Portal）**与 **2.5D 视差遮挡网格（POM）**统一到同一条数据驱动管线中：
 
 ```text
   中文 / 英文故事文本
@@ -15,124 +15,94 @@ DreamWarp 旨在解决传统扩散模型生成图“只能看、不能变”的�
          ▼
   [StoryDirector]  (dreamwarp/director.py)
   ├─ 支持 LLM_API_KEY (OpenAI 兼容接口) 或零 API 双语词库自动分镜
+  ├─ 4 / 7 / 10 / 13 / 16 / 22 幕动态编排 + 叙事因果信物约束 + Prompt 互斥审计
          │  输出标准化 storyboard.json
          ▼
   [DeepFloyd IF Stage I (64×64) + Stage II (256×256)]  (dreamwarp/if_anagrams.py)
-  ├─ 在像素空间对 K 个视图同步施加精确双射/频域分解去噪，彻底避免 VAE 插值模糊
+  ├─ 纯像素空间同步施加 12 种双射算子 / 自研正交 luma_invert / 频域 hybrid
+  ├─ 原生 SDPA + 显存自适应真·Batch 并行（Stage I 提速 2.19×，零画质损失）
          │
          ▼
-  [CLIP ViT-B/32 Concealment 混淆矩阵筛选]  (dreamwarp/scorer.py)
-  ├─ 计算 K×K 交叉相似度矩阵、对称 Concealment Score (C) 与 Cross-Margin (Δ)
+  [SigLIP-Base-384 赛马筛选 & 护栏]  (dreamwarp/scorer.py)
+  ├─ K×K 混淆矩阵、对称 Concealment Score (C)、负 Margin 强惩罚
+  ├─ 真实感正负锚点 + HSV 荧光惩罚 + 同故事算子多样性正则
          │
          ▼
-  [SDXL 1.0 Inpaint 空间衔接 & CIE Lab 色彩对齐]  (dreamwarp/sdxl_zoom.py, color_transfer.py)
-  ├─ 9 通道 Inpaint 实现 zoom_in / zoom_out / dual_portal 无缝外绘
-  ├─ 纯 NumPy CIE Lab Reinhard 色彩统计对齐，消除跨模型色调跳变
+  [Swin2SR 4× 对称像素超分 & SDXL M2 无边框外绘]  (pixel_sr.py, sdxl_zoom.py, color_transfer.py)
+  ├─ 双向对称超分融合：0.5 * (SR(I) + T⁻¹(SR(T(I))))（误差 < 1e-6）
+  ├─ 9 通道 SDXL Inpaint + CIE Lab 亮度/色度解耦对齐 + 6 层拉普拉斯金字塔 M2 融合
          │
          ▼
-  [Depth Anything V2 Small 单目深度估计]  (dreamwarp/depth.py)
-  ├─ 生成平滑 512×512 深度图并自动注入 manifest.json
-         │
-         ▼
-  [60fps WebGL2 2.5D 视差交互播放器]  (web/index.html, shader.js, app.js)
-  └─ 96×96 深度置换 3D 视差网格 · 穿框 DoF 景深虚化 · 实时深度预览 · 故事导演面板
+  [Depth Anything V2 & 60fps WebGL2 2.5D 播放器]  (dreamwarp/depth.py, web/)
+  └─ 8 步 POM 视差遮挡 · target_texture 终态零跳变融合 · LRU 纹理显存管理 · X-Ray 透视
 ```
 
 ---
 
-## 二、核心功能与算法实现方式
+## 二、核心技术亮点
 
-### 1. 像素空间多视角扩散与精确算子库（`dreamwarp/if_anagrams.py`）
-* **为什么采用像素空间 DeepFloyd IF**：早期实验（v1/v2）使用 SD 1.5 Latent 空间扩散时，VAE 解码会破坏旋转/拼图/波浪后的像素等变性，导致副视角模糊或出现怪异笔触；切换到像素空间 `IF-I-XL (64×64)` + `IF-II-M (256×256)` + `T5-XXL (GPU bf16 缓存)` 后，所有像素级变换都严格可逆（`det J = 1`）。
-* **支持 $K \ge 2$ 任意多视角联合去噪**：在每一步逆扩散采样中，将噪声图 $x_t$ 分别通过正向算子 $T_k(x_t)$ 送入 UNet 计算条件/无条件噪声估计，再通过逆算子 $T_k^{-1}(\hat{\epsilon}_k)$ 映射回标准空间加权平均。
-* **已实现的 8 种核心视错觉算子**：
-  * **刚体与镜像双射**：`rotate180`（180° 倒置）、`rotate90`（90° 旋转）、`flip_v`（水平轴 3D 镜像翻转）、`color_invert`（色彩负片反相 $-x$）。
-  * **分区几何重构双射（`max_err = 0.00e+00`）**：
-    * `jigsaw`：确定性 $4\times 4$ 无不动点错排 + 单块 90° 旋转拼图重组；
-    * `inner_circle`（$R = 0.42$）：外框景物保持静止，仅中心圆形机关转盘旋转 180°；
-    * `concentric_rings`（$R_1 = 0.27, R_2 = 0.46$）：同心三环密码锁——内盘逆转 180°、中环顺转 90°、外框静止（GLSL 与 PyTorch 坐标等价误差 `2.98e-08`）。
-  * **频域分解算子（零像素移动）**：`hybrid`——基于可分离反射填充高斯低通滤波器 $G_\sigma$，在每步去噪中按 $\epsilon_{\text{comb}} = G_\sigma(\epsilon_{\text{low}}) + (\epsilon_{\text{high}} - G_\sigma(\epsilon_{\text{high}}))$ 合成高频近景与低频远景，实现“近看是 A、退远或高斯虚焦直接变为 B”。
-
-### 2. Concealment 混淆矩阵防坍塌筛选（`dreamwarp/scorer.py`）
-* **解决的问题**：单纯使用配对 CLIP 相似度会导致“两帧长得几乎一样、靠共同背景同时骗高分”的伪样本入选。
-* **实现方法**：使用本地离线 CLIP ViT-B/32 计算 $K \times K$ 相似度矩阵 $S_{ij} = 100 \cdot \cos(E_{\text{img}}(v_i), E_{\text{txt}}(p_j))$，并计算：
-  * **对称 Concealment Score**：$C = \frac{1}{2K}\left(\sum_i \text{softmax}(S_{i,:}/\tau)_i + \sum_j \text{softmax}(S_{:,j}/\tau)_j\right) \in [0, 1]$（$\tau = 3.0$）；
-  * **Cross-Margin**：$\Delta = \min_i (S_{ii} - \max_{j\ne i} S_{ij})$；
-  * **联合目标**：$\text{score} = \text{balanced}(S_{\text{diag}}) + 12.0 \cdot C + 0.5 \cdot \min(\Delta, 10.0)$。
-
-### 3. 空间无缝衔接与色彩对齐（`dreamwarp/sdxl_zoom.py`、`dreamwarp/color_transfer.py`）
-* **9 通道 SDXL 1.0 Inpainting 外绘**：
-  * `outpaint_layer`（`zoom_in` / `zoom_out`）：将核心画面嵌入 1024 画布中心，用模糊环境外延 + 圆角方形渐变掩码消除方形接缝；
-  * `dual_portal_outpaint`：在 `(0.28, 0.5)` 与 `(0.72, 0.5)` 同步嵌入双圆窗/双镜/双页魔法书（`scale=2.4`），实现零平移双通道镜头穿梭。
-* **CIE Lab Reinhard 色彩对齐（`color_transfer.py`）**：
-  * 统计参考画作在 CIE Lab 空间（$L^*$ 亮度、$a^*/b^*$ 冷暖色调）的均值与标准差，对 SDXL 外绘层做 38% 轻柔对齐，消除跨模型色调跳变。
-
-### 4. 单目深度估计与 WebGL2 2.5D 视差引擎（`dreamwarp/depth.py`、`web/`）
-* **离线深度生成（`DepthEstimator`）**：使用 `Depth Anything V2 Small` 对画作估计相对深度，经 `[2%, 98%]` 分位数鲁棒归一化与 `radius=2.0` 高斯平滑后保存为 `*_depth.png`，自动注入 `manifest.json`。
-* **WebGL2 2.5D 渲染管线（`web/shader.js` & `web/app.js`）**：
-  * **96×96 深度置换网格**：顶点着色器通过 `textureLod(u_depthTex0, baseUV, 0.0).r` 采样深度并结合边缘保护 `edgeGuard`，随鼠标移动呈现平滑 3D 立体浮雕视差；
-  * **穿越景深（DoF）与加速推近**：`zoom_in` / `zoom_out` 穿窗或穿镜时，前景框体顶点获得更大径向位移并叠加 5-tap 景深散景虚化；
-  * **实操功能**：支持顶部 **`2.5D 视差`** 开关、**`深度预览`**（Turbo 伪彩色深度缓冲实时查看）、**`对比视图`**、滚轮/滑块单步精调与分段胶囊快速跳转。
-
-### 5. 任意文字故事自动编排（`dreamwarp/director.py`、`dreamwarp/compiler.py`、`scripts/text_to_dream.py`）
-* 支持两种剧本解析方式：
-  1. 配置 `LLM_API_KEY`（OpenAI 兼容接口）由大模型按视觉构图原则编排 4 幕零平移分镜；
-  2. 零 API 离线双语解析器（分句、算子关键词路由 + 80+ 词条中英视觉短语词库），自动匹配 `hybrid` / `color_invert` / `concentric_rings` / `inner_circle` 等算子约束的英文 Prompt，校验通过后自动上传集群编译并回传注册到网页。
+1. **像素空间多视角扩散与自研正交 `luma_invert`（`dreamwarp/if_anagrams.py`）**
+   - 直接在 `DeepFloyd IF` 像素空间对 $K \ge 2$ 视图同步去噪，避免潜空间 VAE 非等变导致的副视角模糊。
+   - 涵盖 `rotate180`、`rotate90`、`flip_v`、`quad_swap`、`roll_x_half`、`rgb_cycle`、`transpose`、`jigsaw`、`inner_circle`、`concentric_rings`、`hybrid`（频域高低通分解）以及自研 **Householder 正交亮度反相算子 `luma_invert`**（$\|H^T H - I\|_\infty < 10^{-7}$），只翻转昼夜明暗而保留物体色相，彻底根治传统 `1-x` 反相带来的荧光青伪影。
+2. **SigLIP-Base-384 多算子赛马与负 Margin 强惩罚（`dreamwarp/scorer.py`）**
+   - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**，并对双语义黏连（负 Margin）和过度荧光（HSV 惩罚）施加强惩罚，Stage I 64p 自动进行多算子赛马择优。
+3. **Swin2SR 对称超分与 M2 无边框外绘（`dreamwarp/pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
+   - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
+4. **WebGL2 2.5D POM 交互播放器与显存管理（`web/shader.js`、`web/app.js`）**
+   - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层、单行滚动胶囊条与 **LRU 96 纹理显存回收**。
+5. **AI 故事导演与单文件离线打包（`dreamwarp/director.py`、`scripts/export_standalone_html.py`）**
+   - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 
 ---
 
-## 三、项目目录结构与实测成果
+## 三、代表性量化成果
 
-### 目录结构
+| 作品 / 实验 | 算子与技术要点 | 核心实测指标 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `hybrid_waterfall_skull` | `hybrid` + 1024p 精修 | `C = 0.967`, `Margin = +10.97` | 近看瀑布森林，退远/虚焦浮现发光骷髅 |
+| M2 无边框外绘与缩放修复 | 6 层拉普拉斯 + `coreMask` | 初始帧跳变 MAE **`20.65 → 0.22`** | 消除缩放方框边界与跨幕色温跳变 |
+| Stage I 推理并行加速 | 原生 SDPA + 自适应 Batch | Stage I 提速 **`2.19×`** | `103.98s → 47.44s`，零画质损失 |
+| 《枕中记》终版（Plan B） | `luma_invert` + 护栏 | 荧光占比 **`59.32% → 0.02%`** | 保留朱红与暖木色调，CLIP `23.15 → 28.49` |
+| 《白蛇传》 | `transpose` + `luma_invert` | `transpose C = 0.936`, `luma C = 0.806` | 白衣女子 ↔ 西湖白莲；断桥昼夜无荧光转换 |
+| 22 幕超长故事 | `four_seasons_scroll_22` 等 | 22 幕 / 7 核心 / 算子多样性正则 | 端到端自动编排与 WebGL2 LRU 流畅播放 |
+
+---
+
+## 四、目录结构
+
 ```text
 DreamWarp/
 ├── dreamwarp/
-│   ├── if_anagrams.py      # DeepFloyd IF K-view 像素扩散 + 精确算子/频域分解 + 范数平衡调度
-│   ├── scorer.py           # 离线 CLIP ViT-B/32 K×K 混淆矩阵与 Concealment 打分
-│   ├── sdxl_zoom.py        # 9 通道 SDXL 1.0 Inpaint (Zoom / DualPortal)
-│   ├── color_transfer.py   # 纯 NumPy CIE Lab Reinhard 色彩统计对齐
+│   ├── if_anagrams.py      # DeepFloyd IF 像素扩散、12 双射算子、luma_invert 与 hybrid
+│   ├── scorer.py           # SigLIP-384 / CLIP K×K 混淆矩阵、负 Margin 与 HSV 护栏
+│   ├── pixel_sr.py         # Swin2SR 4× 对称像素超分融合
+│   ├── sdxl_zoom.py        # 9 通道 SDXL 1.0 Inpaint 与 M2 无边框外绘
+│   ├── color_transfer.py   # 纯 NumPy CIE Lab 解耦色彩对齐
 │   ├── depth.py            # Depth Anything V2 离线深度估计与 Manifest 注入
-│   ├── director.py         # 故事导演 (LLM API 分镜解析、Prompt 互斥校验与拓扑校验)
-│   └── compiler.py         # 数据驱动多核故事批量编译器
+│   ├── director.py         # 故事导演 (4–22 幕分镜、因果约束与 Prompt 互斥校验)
+│   └── compiler.py         # 多核故事批量编译器与算子多样性正则
 ├── scripts/
 │   ├── serve_web.py        # 本地 WebGL2 + Story Director API 服务
-│   ├── text_to_dream.py    # 本地一键“文字故事 -> Slurm 编译 -> 拉回并注册网页”工具
+│   ├── text_to_dream.py    # 本地“文字故事 -> Slurm 编译 -> 拉回注册”脚本
 │   ├── compile_storyboard.py # 集群单剧本编译入口
-│   ├── verify_iter1_ops.py / verify_iter3.py # 本地 CPU 单元测试
-│   └── run_iter1_bench.py / run_iter3_ablation.py # 基准与消融脚本
-├── web/
-│   ├── index.html          # 精简播放器界面与 Story Director 抽屉
-│   ├── shader.js           # GLSL ES 3.00 2.5D POM 视差 + 全部活跃算子 + X-Ray 网格
-│   ├── app.js              # WebGL2 渲染循环、鼠标直控拧动、视图模式与交互控制
-│   └── style.css           # 深色毛玻璃 UI 样式
-├── outputs/
-│   ├── index.json          # 精选 5 组代表作索引
-│   ├── iter1_showcase/     # 精选算子展示（瀑布骷髅、同心圆环船长等）
-│   ├── iter3_ablation/     # Iter 3 优化消融展示
-│   ├── stage1_v3/          # 经典雪山村落 <-> 老人肖像
-│   └── stories/            # checkerboard_greenhouse, starry_owl_watch 等
-├── ROADMAP.md              # 阶段开发进度与迭代路线图
-└── README.md               # 本文档（项目介绍与运行手册）
+│   ├── export_standalone_html.py # 单文件离线 HTML 演示打包脚本
+│   └── verify_iter1_ops.py / verify_iter3.py # 本地 CPU 数学与算子单元测试
+├── web/                    # WebGL2 播放器前端 (index.html, shader.js, app.js, style.css)
+├── docs/                   # 架构指南 HTML 与专题技术报告
+├── outputs/                # 故事配置、指标 JSON 与索引（渲染大图在 GitHub Releases）
+├── .env.example            # 环境变量配置模板
+├── requirements.txt        # Python 依赖清单
+└── README.md               # 本文档
 ```
-
-### 代表性作品与定量指标
-
-| 作品 / 实验 | 算子组合 | 核心实测指标 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `hybrid_waterfall_skull` (`iter1_showcase`) | `hybrid` + 1024p 精修 | CLIP `[30.7, 26.0]`, **`C=0.922`**, **`Margin=+8.50`** | 近看森林瀑布，退远/虚焦浮现发光骷髅（256p 基线 `C=0.969`） |
-| `rings_ship_captain` (`iter1_showcase`) | `concentric_rings` | CLIP `[33.6, 34.4]`, `C=0.687`, `Margin=+1.36` | 同心圆环旋转将帆船重组为老船长 |
-| `starry_owl_watch` (`Text-to-Dream`) | `zoom_in` → `hybrid` → `zoom_out` | CLIP `[32.0, 32.1, 23.5, 28.8]`, `C=0.792` | 中文一句话自动生成 4 幕完整场景 |
-| `exp_a_triple` (单图 $K=3$) | `Direct` → `wave` → `rotate180` | CLIP `[30.0, 31.7, 31.8]` | 单张画布同时承载雪山村落、破浪帆船、老人肖像 |
-| `dream_odyssey` (10 幕零平移) | `zoom` + `wave` + `dual_portal` + `color_invert` | `color_invert` `[35.4, 34.8]`, `wave` `[34.4, 36.4]` | 0 次平移完成 10 幕串联（含 `vortex` 过强失真对照） |
 
 ---
 
-## 四、运行方法与操作指南
+## 五、快速上手与运行指南
 
-### 1. 本地启动 WebGL2 交互播放器（推荐：含网页端自定义 API 与一键编排）
+### 1. 本地启动 WebGL2 交互播放器
 ```bash
 # 克隆仓库并安装依赖
-git clone <your-repo-url> DreamWarp
+git clone https://github.com/hezy116/DreamWarp.git
 cd DreamWarp
 pip install -r requirements.txt
 
@@ -142,35 +112,17 @@ cp .env.example .env
 # 启动本地 WebGL2 + Story Director 服务
 python scripts/serve_web.py
 ```
-（若仅需纯静态浏览已生成作品，也可用 `python -m http.server 8000`。）
-* 打开浏览器访问 `http://localhost:8000/web/`（若刚更新过代码，按 `Ctrl + F5` 强制刷新缓存）。
-* **离线完整演示包**：仓库仅托管源码与文档；包含全部实测高清渲染图的单文件独立播放器 `DreamWarp_Standalone_Demo.html` 请前往 GitHub **Releases** 下载，下载后直接用浏览器打开即可零配置体验。
-* **网页端自定义 API 与故事导演**：点击顶部 **`🎬 故事导演`**，可在 **`API 设置`** 中选择本机 DeepSeek 或填写自定义 OpenAI/DeepSeek/通义接口，输入任意长故事后点击 **`✨ AI 智能分镜`**，可直接在页面上微调每幕英文 Prompt 并点击 **`🚀 提交集群 GPU 生成`**。
-* **交互方式**：
-  * 顶部下拉框切换作品（推荐优先体验 `Text-to-Dream`、`Iter 1 (CV Upgrade)`、`Zero-Pan Epic`）；
-  * 在画布上移动鼠标即可体验 **2.5D 深度视差**；
-  * 点击 **`▶ 自动穿行`** 或使用鼠标滚轮/底部滑块逐帧观察形变过程；
-  * 点击 **`深度预览: 关`** 可实时查看单目深度缓冲，点击 **`对比视图: 关`** 可并排对比基准视图。
+* 打开浏览器访问 `http://localhost:8000/web/`（更新代码后按 `Ctrl + F5` 强刷）。
+* **离线完整演示包**：仓库仅托管源码、配置与文档；包含全部高清渲染图层的单文件独立播放器 `DreamWarp_Standalone_Demo.html` 请前往 GitHub **Releases** 下载，下载后直接用浏览器打开即可零配置体验。
 
-### 2. 通过任意文字故事自动生成新场景（方案 A）
+### 2. 通过任意文字故事自动生成新场景
 ```bash
-# 1) 仅在本地试运行分镜解析与英文 Prompt 生成（不占用 GPU）
+# 1) 本地试运行分镜解析与英文 Prompt 生成（不占用 GPU）
 python scripts/text_to_dream.py "推开星象书房的圆形拱窗，看见翠绿瀑布森林，退远虚焦化作发光骷髅，最后拉远收进怀表。" --op hybrid --dry-run
 
-# 2) 一键提交集群 GPU 编译并自动拉回注册到 outputs/index.json
-# （需先通过环境变量或 .env 配置 DREAMWARP_SSH_HOST / DREAMWARP_SSH_PORT 等）
+# 2) 一键提交集群 GPU 编译并自动拉回注册到 outputs/index.json（需先在 .env 配置 DREAMWARP_SSH_*）
 python scripts/text_to_dream.py "你的任意中文故事..." --op auto
-
-# 3) 若希望后台排队而不阻塞当前终端，可先 --no-wait 提交，完成后再 --pull 拉回
-python scripts/text_to_dream.py "你的故事..." --id my_dream --no-wait
-python scripts/text_to_dream.py --pull my_dream
 ```
-* 可选配置大模型编排（否则自动使用内置零 API 双语解析器）：
-  ```bash
-  export LLM_API_KEY="your-api-key"
-  export LLM_BASE_URL="https://api.deepseek.com"
-  export LLM_MODEL="deepseek-chat"
-  ```
 
 ### 3. 本地 CPU 数学与算子单元测试
 ```bash
@@ -179,25 +131,17 @@ python scripts/verify_iter3.py
 ```
 
 ### 4. 集群离线 GPU 环境说明
-* **计算节点无外网**：所有 Slurm 任务脚本均需设置 `HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`、`OMP_NUM_THREADS=4`，并根据所在集群修改 `scripts/slurm_*.sh` 中的 `--partition` 或在 `.env` 中配置 `DREAMWARP_SLURM_*`。
-* **集群离线模型目录（`~/models/`）**：
-  * `~/models/t5-xxl`（T5-v1.1-XXL bf16）
-  * `~/models/if-i-xl`（DeepFloyd IF-I-XL-v1.0）
-  * `~/models/if-ii-m`（DeepFloyd IF-II-M-v1.0）
-  * `~/models/sdxl-inpaint`（SDXL 1.0 Inpainting fp16）
-  * `~/models/depth-anything-v2-small`（Depth Anything V2 Small）
-  * `~/models/clip-vit-base-patch32`（CLIP ViT-B/32）
+* 计算节点无外网时，请在 Slurm 脚本中保持 `HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`、`OMP_NUM_THREADS=4`，并根据集群情况调整 `scripts/slurm_*.sh` 或 `.env` 中的 `DREAMWARP_SLURM_*`。
+* 离线模型默认加载自 `~/models/`（`t5-xxl`、`if-i-xl`、`if-ii-m`、`sdxl-inpaint`、`depth-anything-v2-small`、`clip-vit-base-patch32` 等）。
 
 ---
 
-## 五、协作开发与文档索引
+## 六、团队协作与文档索引
 
-### 团队协作规范
-1. **分支与 PR**：请从 `main` 拉取功能分支（如 `feat/new-operator`），提交 PR 前请确保通过 `scripts/verify_iter1_ops.py`、`scripts/verify_iter3.py` 及 `node --check web/app.js web/shader.js`。
-2. **大文件与密钥**：切勿提交 `.env`、个人 API Key、大型模型权重（`*.pt`/`*.safetensors`）或生成图（`outputs/**/*.png`），这些均已加入 `.gitignore`。
-
-### 相关文档与架构指南
-* 交互式架构与原理解析（推荐新人首先阅读）：[docs/DreamWarp_Architecture_Guide.html](docs/DreamWarp_Architecture_Guide.html)
-* 核心优化空间大白话原理解析：[OPTIMIZATION_GUIDE.md](OPTIMIZATION_GUIDE.md)
-* 项目从 Day 1 到 Iteration 3 的完整演进与踩坑记录：[EVOLUTION_HISTORY.md](EVOLUTION_HISTORY.md)
-* 阶段开发进度与待办清单：[ROADMAP.md](ROADMAP.md)
+* **分支与 PR**：请从 `main` 拉取功能分支，提交 PR 前请确认通过 `verify_iter1_ops.py`、`verify_iter3.py` 及 `node --check web/app.js web/shader.js`。
+* **大文件与密钥**：切勿提交 `.env`、个人 API Key、模型权重（`*.pt`/`*.safetensors`）或生成图（`outputs/**/*.png`）。
+* **深度文档索引**：
+  * 交互式架构与原理解析（推荐新人首先阅读）：[docs/DreamWarp_Architecture_Guide.html](docs/DreamWarp_Architecture_Guide.html)
+  * 项目完整演进史（v1 → v8）：[docs/EVOLUTION.md](docs/EVOLUTION.md)
+  * 正交亮度反相 `luma_invert` 与色彩护栏专题报告：[docs/color_invert_improvement_report.md](docs/color_invert_improvement_report.md)
+  * 10–22 幕超长故事审计与改进报告：[docs/long_story_audit_and_improvements.md](docs/long_story_audit_and_improvements.md)

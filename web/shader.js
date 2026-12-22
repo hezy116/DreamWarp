@@ -46,6 +46,7 @@ uniform int u_hasTarget;
 uniform int u_depthPreview;
 uniform int u_parallaxOn;
 uniform int u_xrayGrid;
+uniform int u_monumentLight;
 uniform vec2 u_parallax;
 uniform float u_alpha;
 uniform float u_strength;
@@ -106,7 +107,20 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
   if (u_depthPreview == 1 && u_hasDepth == 1) {
     return vec4(turboDepthColor(texture(dTex, pomUV).r), 1.0);
   }
-  return texture(tex, pomUV);
+  vec4 col = texture(tex, pomUV);
+  if (u_monumentLight == 1 && u_hasDepth == 1) {
+    float eps = 1.0 / 256.0;
+    float dL = texture(dTex, clamp(pomUV - vec2(eps, 0.0), 0.0, 1.0)).r;
+    float dR = texture(dTex, clamp(pomUV + vec2(eps, 0.0), 0.0, 1.0)).r;
+    float dU = texture(dTex, clamp(pomUV - vec2(0.0, eps), 0.0, 1.0)).r;
+    float dD = texture(dTex, clamp(pomUV + vec2(0.0, eps), 0.0, 1.0)).r;
+    vec3 norm = normalize(vec3((dL - dR) * 5.0, (dU - dD) * 5.0, 1.0));
+    vec3 lightDir = normalize(vec3(-0.35 + u_parallax.x * 0.85, 0.45 + u_parallax.y * 0.85, 0.82));
+    float ndl = max(dot(norm, lightDir), 0.0);
+    float rim = pow(1.0 - max(norm.z, 0.0), 1.6) * 0.22;
+    col.rgb = clamp(col.rgb * (0.84 + 0.28 * ndl) + vec3(1.0, 0.94, 0.85) * (rim * ndl), 0.0, 1.0);
+  }
+  return col;
 }
 
 vec4 lockToTarget(vec4 col) {

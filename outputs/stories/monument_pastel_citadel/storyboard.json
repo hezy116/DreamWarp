@@ -1,0 +1,103 @@
+{
+  "id": "monument_pastel_citadel",
+  "title": "纪念碑谷：潮汐回廊与星辰方尖碑",
+  "story_input": "玫瑰石英拱门前，几何行者手捧发光的星辰立方体立于薄荷色水渠旁。阶梯庭院在对角折展中化作横跨粉彩水面的几何引水桥。穿过双座玫瑰石英拱门，白昼奶霜色方尖碑城堡在昼夜明暗翻转间化作午夜靛蓝与暖桃窗格的星辰城堡。黎明微光中，行者站在玫瑰石英拱门前捧着星辰立方体望向静谧方尖碑。",
+  "style": "Monument Valley isometric geometric architectural illustration, matte rose pink, mint teal, midnight indigo",
+  "causal_props": [
+    "celestial cube",
+    "rose quartz gate"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "行者捧着发光星辰立方体站在玫瑰石英拱门前的薄荷水渠旁",
+      "narrative_role": "setup_action",
+      "action_beat": "行者携星辰立方体立于玫瑰石英门前",
+      "prompt": "an isometric Monument Valley architectural illustration of a tiny minimalist figure holding a glowing celestial cube beside a rose quartz gate and calm mint water canal"
+    },
+    {
+      "label": "S1",
+      "subtitle": "层叠错落的玫瑰粉阶梯庭院与几何石阶",
+      "narrative_role": "core_trigger",
+      "action_beat": "玫瑰粉庭院进入对角线折展",
+      "prompt": "a pastel isometric illustration of tiered rose pink courtyards and diagonal stone steps, mint and peach"
+    },
+    {
+      "label": "S2",
+      "subtitle": "斜角翻折化作横跨薄荷水面的几何引水高架桥",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "对角折展化作薄荷几何引水桥",
+      "prompt": "a minimalist geometric papercraft view of a mint teal aqueduct bridge over calm water, mint and peach"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座玫瑰石英拱门左接薄荷引水桥，右连奶霜方尖碑与星辰立方体",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双玫瑰门衔接引水桥与方尖碑",
+      "prompt": "an isometric Monument Valley architectural illustration of twin rose quartz gates framing a mint aqueduct bridge on the left and a sunlit cream obelisk beside a celestial cube on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光沐浴的奶霜色与暖桃色几何方尖碑城堡",
+      "narrative_role": "core_trigger",
+      "action_beat": "白昼粉彩城堡进入正交亮度反相",
+      "prompt": "a pastel isometric illustration of a bright sunlit cream and peach citadel"
+    },
+    {
+      "label": "S5",
+      "subtitle": "昼夜明暗翻转，化作靛蓝夜空下亮起暖桃窗灯的星辰城堡",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "昼夜反相化作午夜星辰方尖碑",
+      "prompt": "a minimalist geometric night view of a dark indigo obelisk fortress with glowing windows"
+    },
+    {
+      "label": "S6",
+      "subtitle": "黎明微光中行者站在敞开的玫瑰石英拱门前，手捧星辰立方体望向城堡",
+      "narrative_role": "resolution_action",
+      "action_beat": "行者捧星辰立方体望向午夜城堡",
+      "prompt": "an isometric Monument Valley architectural illustration of the tiny minimalist figure holding the celestial cube before an open rose quartz gate overlooking the glowing obelisk citadel"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

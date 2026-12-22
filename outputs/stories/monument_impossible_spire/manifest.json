@@ -1,0 +1,128 @@
+{
+  "id": "story_monument_impossible_spire",
+  "title": "纪念碑谷：不可能尖塔与回声阶梯",
+  "theme": "monument",
+  "story_input": "白冠几何行者站在柔和珊瑚粉的等轴测高塔露台前，仰望悬浮的不可能阶梯与粉彩拱门。转动同心石盘机关，珊瑚粉高塔与错位阶梯重组为倒悬的几何神庙拱门。穿过两座圆拱粉彩回廊，薰衣草石柱与悬浮立方体在四象限滑块移动中拼出金色几何亭台与螺旋阶梯。行者佩戴白冠站在敞开的粉彩拱门前，静望悬浮回廊恢复宁静。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "等轴测珊瑚粉高塔与错位旋转的不可能几何阶梯",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_impossible_spire/stage_0.png",
+      "inner_texture": "stories/monument_impossible_spire/stage_1.png",
+      "outer_depth_texture": "stories/monument_impossible_spire/stage_0_depth.png",
+      "inner_depth_texture": "stories/monument_impossible_spire/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "同心石盘转动，重组为倒悬于粉彩空中的神庙拱门",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/monument_impossible_spire/stage_1.png",
+      "target_texture": "stories/monument_impossible_spire/stage_2.png",
+      "confusion_matrix": [
+        [
+          25.16,
+          17.3
+        ],
+        [
+          22.12,
+          25.01
+        ]
+      ],
+      "concealment": 0.8295,
+      "margin": 2.88,
+      "realism_penalty": 3.3,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -1.25,
+      "depth_texture": "stories/monument_impossible_spire/stage_1_depth.png",
+      "target_depth_texture": "stories/monument_impossible_spire/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座圆拱粉彩门廊左连倒悬神庙，右接薰衣草石柱与白冠圣坛",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_impossible_spire/stage_3.png",
+      "inner_texture": "stories/monument_impossible_spire/stage_2.png",
+      "outer_depth_texture": "stories/monument_impossible_spire/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_impossible_spire/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "薰衣草紫石柱与漂浮几何立方体构成的静谧悬桥",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_impossible_spire/stage_3.png",
+      "inner_texture": "stories/monument_impossible_spire/stage_4.png",
+      "outer_depth_texture": "stories/monument_impossible_spire/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_impossible_spire/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (transpose)",
+      "subtitle": "象限滑块移动，拼出沐浴暖阳的金色几何亭台与螺旋阶梯",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/monument_impossible_spire/stage_4.png",
+      "target_texture": "stories/monument_impossible_spire/stage_5.png",
+      "confusion_matrix": [
+        [
+          27.76,
+          24.54
+        ],
+        [
+          26.4,
+          29.88
+        ]
+      ],
+      "concealment": 0.7435,
+      "margin": 3.22,
+      "realism_penalty": 7.162,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -4.47,
+      "depth_texture": "stories/monument_impossible_spire/stage_4_depth.png",
+      "target_depth_texture": "stories/monument_impossible_spire/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "行者佩戴白冠立于敞开的粉彩拱门前，静望金色几何亭台",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_impossible_spire/stage_6.png",
+      "inner_texture": "stories/monument_impossible_spire/stage_5.png",
+      "outer_depth_texture": "stories/monument_impossible_spire/stage_6_depth.png",
+      "inner_depth_texture": "stories/monument_impossible_spire/stage_5_depth.png"
+    }
+  ]
+}

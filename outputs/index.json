@@ -1,6 +1,16 @@
 {
   "demos": [
     {
+      "id": "story_monument_impossible_spire",
+      "label": "阶段 B 纪念碑谷 v11：《纪念碑谷：不可能尖塔与回声阶梯》(2.5D光影·机关磁吸·八音盒)",
+      "manifest": "stories/monument_impossible_spire/manifest.json"
+    },
+    {
+      "id": "story_monument_pastel_citadel",
+      "label": "阶段 B 纪念碑谷 v11：《纪念碑谷：潮汐回廊与星辰方尖碑》(QuadSwap+昼夜方尖碑)",
+      "manifest": "stories/monument_pastel_citadel/manifest.json"
+    },
+    {
       "id": "story_starlight_hourglass",
       "label": "阶段 A 粒子转场 v10：《星砂沙漏：流金沙漠与银河蝶群》(65k发光灰尘·Hybrid+Luma)",
       "manifest": "stories/starlight_hourglass/manifest.json"

@@ -399,6 +399,7 @@ class StoryDirector:
         model: Optional[str] = None,
         use_local_key: bool = True,
         target_stages: Optional[int] = None,
+        style_preset: str = "oil_painting",
     ) -> Dict[str, Any]:
         """Choreograph an arbitrary user story into a validated 4/7/10/13/16/22-stage storyboard via LLM API."""
         text = (story_text or "").strip()
@@ -467,10 +468,18 @@ class StoryDirector:
             else:
                 resolved_stages = 4
 
+        style_hint = (
+            "MONUMENT VALLEY STYLE: Use clean matte pastel isometric architectural illustration (soft coral, cream, "
+            "lavender, mint-teal, Escher impossible staircases, geometric arches and minimalist silhouettes; avoid "
+            "realistic oil-painting skin textures).\n"
+            if style_preset == "monument_valley"
+            else ""
+        )
         pref_hint = preferred_op if (preferred_op and preferred_op != "auto") else "auto (choose best per core)"
         user_prompt = (
             f"Story ID: {sid}\n"
             f"Required stage count: EXACTLY {resolved_stages} stages (do not compress into fewer stages!)\n"
+            f"{style_hint}"
             f"Preferred operator hint: {pref_hint}\n"
             f"User story:\n{text}"
         )

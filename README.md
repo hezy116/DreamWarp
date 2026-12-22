@@ -50,7 +50,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
    - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
 4. **WebGL2 2.5D POM 交互播放器、电影化字幕与 Story DAG（`web/shader.js`、`app.js`）**
    - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层与 **LRU 96 纹理显存回收**；
-   - 新增 **电影宽银幕字幕与节奏停顿**、**4 种实时 WebGL2 转场**（`ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**65,536 颗 GPU 发光灰尘粉碎重组粒子转场**（`dust_vortex` 星河漩涡 / `dust_wind` 流体晚风 / `dust_implode` 奇点爆发，支持鼠标实时拨动）与 **Story DAG 多结局分支交互**。
+   - 新增 **电影宽银幕字幕与节奏停顿**、**4 种实时 WebGL2 转场**（`ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**65,536 颗 GPU 发光灰尘粉碎重组粒子转场**（`dust_vortex` 星河漩涡 / `dust_wind` 流体晚风 / `dust_implode` 奇点爆发，支持鼠标实时拨动）、**纪念碑谷主题套件**（`u_monumentLight` 2.5D 深度法线动态阳光 + 极简机械转柄 + 弹簧磁吸 + Web Audio 五声音阶八音盒音效）与 **Story DAG 多结局分支交互**。
 5. **AI 故事导演与单文件离线打包（`dreamwarp/director.py`、`scripts/export_standalone_html.py`）**
    - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 
@@ -69,6 +69,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 | 四层防残缺人体护栏 | `lighthouse_keeper_v8` | 7 幕 **`anatomy_penalty = 0.0`** | 含人物核心自动限制为安全整图算子，零肢体截断 |
 | 交互分支与新转场 | `lighthouse_branching_dag` | 9 节点 / **3 结局** / 4 种新转场 | 支持双门热区抉择与电影宽银幕字幕 |
 | 65k 发光灰尘粒子转场 | `starlight_hourglass` / `ember_phoenix_lantern` | **`65,536` 粒子** / 3 种 3D 轨迹 | 深度引导剥离 + 鼠标实时引力漩涡拨动 |
+| 纪念碑谷主题套件 | `monument_impossible_spire` / `monument_pastel_citadel` | **`C = 0.830 / 0.964`** | 等轴测无恐怖谷几何建筑 + 2.5D 法线阳光 + 八音盒磁吸 |
 
 ---
 

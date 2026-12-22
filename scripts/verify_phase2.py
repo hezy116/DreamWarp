@@ -84,6 +84,7 @@ def verify_web_contracts() -> None:
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     shader = (ROOT / "web" / "shader.js").read_text(encoding="utf-8")
     particles = (ROOT / "web" / "particles.js").read_text(encoding="utf-8")
+    monument = (ROOT / "web" / "monument.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
 
     # Every getElementById in app.js must exist in index.html
@@ -93,12 +94,14 @@ def verify_web_contracts() -> None:
 
     # Shader transition codes 20..23 and u_mode == 3
     assert "u_mode == 3" in shader
+    assert "u_monumentLight" in shader
     for code in ("20", "21", "22", "23"):
         assert f"u_warpType == {code}" in shader or f"u_warpType == 23" in shader
     assert "window.DreamParticleMorph" in particles
-    assert "particles.js" in html
+    assert "window.DreamMonumentKit" in monument
+    assert "particles.js" in html and "monument.js" in html
 
-    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, DreamParticleMorph)")
+    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, Particle+Monument)")
 
 
 def verify_http_smoke() -> None:
@@ -120,6 +123,7 @@ def verify_http_smoke() -> None:
             "/web/index.html",
             "/web/shader.js",
             "/web/particles.js",
+            "/web/monument.js",
             "/web/app.js",
             "/web/style.css",
             "/outputs/index.json",
@@ -130,7 +134,7 @@ def verify_http_smoke() -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
-    print(f"[PASS] Local HTTP smoke test passed on port {port} (7/7 endpoints HTTP 200)")
+    print(f"[PASS] Local HTTP smoke test passed on port {port} (8/8 endpoints HTTP 200)")
 
 
 if __name__ == "__main__":

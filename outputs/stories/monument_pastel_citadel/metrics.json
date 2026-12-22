@@ -1,0 +1,86 @@
+{
+  "id": "monument_pastel_citadel",
+  "title": "纪念碑谷：潮汐回廊与星辰方尖碑",
+  "core_seeds": {
+    "1": 303,
+    "4": 101
+  },
+  "core_parity_mae": {
+    "1": 0.0339,
+    "4": 0.0993
+  },
+  "stage_scores": [
+    30.48,
+    27.62,
+    25.13,
+    27.35,
+    24.46,
+    24.49,
+    23.35
+  ],
+  "stage_realism": [
+    {
+      "pos": 6.06,
+      "neg": 8.47,
+      "anchor_gap": -2.41,
+      "anatomy_gap": 9.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0259,
+      "penalty": 4.688
+    },
+    {
+      "pos": 6.91,
+      "neg": 13.21,
+      "anchor_gap": -6.31,
+      "anatomy_gap": 10.44,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1294,
+      "penalty": 11.313
+    },
+    {
+      "pos": 6.06,
+      "neg": 13.38,
+      "anchor_gap": -7.32,
+      "anatomy_gap": 11.36,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1294,
+      "penalty": 12.522
+    },
+    {
+      "pos": 5.41,
+      "neg": 8.12,
+      "anchor_gap": -2.71,
+      "anatomy_gap": 14.97,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0475,
+      "penalty": 5.053
+    },
+    {
+      "pos": 9.95,
+      "neg": 9.28,
+      "anchor_gap": 0.66,
+      "anatomy_gap": 11.24,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 1.003
+    },
+    {
+      "pos": 6.27,
+      "neg": 18.16,
+      "anchor_gap": -11.88,
+      "anatomy_gap": 11.42,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0703,
+      "penalty": 16.348
+    },
+    {
+      "pos": 4.08,
+      "neg": 12.34,
+      "anchor_gap": -8.26,
+      "anatomy_gap": 12.09,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0713,
+      "penalty": 12.031
+    }
+  ]
+}

@@ -17,6 +17,7 @@ flowchart LR
   S7 --> S8["阶段8 v8<br/>四层防残缺人体护栏"]
   S8 --> S9["阶段9 v9<br/>电影字幕·新转场·DAG分支"]
   S9 --> S10["阶段10 v10-A<br/>65k发光灰尘粒子转场"]
+  S10 --> S11["阶段11 v11-B<br/>纪念碑谷套件·2.5D光影"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -173,3 +174,13 @@ flowchart LR
   - 在 WebGL2 中直接渲染 **`256×256 = 65,536` 颗细碎发光粒子**，按 Depth Anything V2 深度图由近到远剥离起飞；
   - 支持 **`dust_vortex`**（星河螺旋）、**`dust_wind`**（3D 流体晚风）与 **`dust_implode`**（奇点坍缩爆发）三种轨迹，且飞行途中支持鼠标实时引力漩涡拨动。
 - **新增测试故事**：`starlight_hourglass`（《星砂沙漏》，触发 `inset=56px` 边框自缩）与 `ember_phoenix_lantern`（《余烬灯笼》，`rgb_cycle C=0.951, Margin=+6.93`）。
+
+---
+
+## Slide 11 · 阶段十一（v11-B）：纪念碑谷主题套件与 2.5D 深度法线动态阳光
+
+- **核心改进（`web/shader.js`、`web/monument.js`、`dreamwarp/director.py`）**：
+  - **2.5D 深度法线动态阳光（`u_monumentLight`）**：基于深度图中心差分实时计算表面法线，随鼠标移动带动柔和方向阳光与阶梯高光；
+  - **极简机械机关 + 弹簧磁吸 + Web Audio 八音盒音效**：拖拽旋转几何算子时触发五声音阶木琴滴答声，松手靠近端点时平滑弹簧吸附并奏响 C 大九和弦；
+  - **`StoryDirector` 等轴测风格预设（`style_preset="monument_valley"`）**：从风格上彻底消除写实人脸恐怖谷。
+- **新增测试故事**：`monument_impossible_spire`（《纪念碑谷：不可能尖塔与回声阶梯》，`rotate180 C=0.830` + `transpose C=0.743`）与 `monument_pastel_citadel`（《纪念碑谷：潮汐回廊与星辰方尖碑》，`quad_swap` + `color_invert C=0.964, Margin=+8.38`）。

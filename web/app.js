@@ -78,6 +78,7 @@
   const jigsawBuf = gl.createBuffer();
   const jigsawVerts = new Float32Array(16 * 6 * 4);
   const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
+  const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
 
   const posLoc = gl.getAttribLocation(program, "a_pos");
   const uvLoc = gl.getAttribLocation(program, "a_uv");
@@ -89,6 +90,7 @@
     hasTarget: gl.getUniformLocation(program, "u_hasTarget"),
     depthPreview: gl.getUniformLocation(program, "u_depthPreview"),
     xrayGrid: gl.getUniformLocation(program, "u_xrayGrid"),
+    monumentLight: gl.getUniformLocation(program, "u_monumentLight"),
     parallax: gl.getUniformLocation(program, "u_parallax"),
     tex0: gl.getUniformLocation(program, "u_tex0"),
     tex1: gl.getUniformLocation(program, "u_tex1"),
@@ -107,6 +109,8 @@
   const viewModeSelect = document.getElementById("viewModeSelect");
   const transitionOverrideSelect = document.getElementById("transitionOverrideSelect");
   const cinemaSubBtn = document.getElementById("cinemaSubBtn");
+  const monumentBtn = document.getElementById("monumentBtn");
+  const monumentDial = document.getElementById("monumentDial");
   const parallaxBtn = document.getElementById("parallaxBtn");
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");
@@ -157,6 +161,9 @@
   let compareOpen = false;
   let parallaxEnabled = true;
   let cinemaSubEnabled = true;
+  let monumentMode = false;
+  let springSnapTarget = null;
+  let lastTickStep = -1;
   let transitionOverride = "auto";
   let dwellRemaining = 0;
   let lastDwellSeg = -1;
@@ -248,6 +255,12 @@
     stagePrompts.textContent = `${seg.prompt_from || ""}  →  ${seg.prompt_to || ""}`;
     tValue.textContent = timelineT.toFixed(2);
     timelineSlider.value = String(timelineT);
+
+    const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
+    monumentDial.classList.toggle("hidden", !(monumentMode && isGeomDial));
+    if (monumentMode && isGeomDial) {
+      monumentDial.style.transform = `rotate(${(localU * 180).toFixed(1)}deg)`;
+    }
 
     hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
     topHudPill.classList.toggle("hidden", !cinemaSubEnabled);
@@ -434,6 +447,7 @@
     const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
     gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
+    gl.uniform1i(uniforms.monumentLight, monumentMode ? 1 : 0);
 
     const resolvedTrName = seg.type === "transition"
       ? (seg.transition || "ripple_dissolve")
@@ -603,8 +617,16 @@
     currentManifest = manifest;
     timelineT = 0;
     dwellRemaining = 0;
+    springSnapTarget = null;
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
+    if (manifest.theme === "monument") {
+      monumentMode = true;
+      monumentBtn.textContent = "🏛 纪念碑谷模式: 开";
+    } else {
+      monumentMode = false;
+      monumentBtn.textContent = "🏛 纪念碑谷模式: 关";
+    }
     timelineSlider.max = String(manifest.segments.length);
     timelineSlider.value = "0";
 
@@ -1049,6 +1071,20 @@
       dirty = true;
     }
 
+    if (springSnapTarget !== null && currentManifest) {
+      const diff = springSnapTarget - timelineT;
+      if (Math.abs(diff) < 0.004) {
+        timelineT = springSnapTarget;
+        springSnapTarget = null;
+        if (monumentKit) monumentKit.playSnapChord();
+        monumentDial.classList.add("snapped");
+        setTimeout(() => monumentDial.classList.remove("snapped"), 450);
+      } else {
+        timelineT += diff * Math.min(1.0, dt * 14.0);
+      }
+      dirty = true;
+    }
+
     if (playing && currentManifest) {
       if (dwellRemaining > 0) {
         dwellRemaining -= dt;
@@ -1146,6 +1182,14 @@
         dragState.lastX = e.clientX;
         timelineT = Math.max(0, Math.min(maxT, timelineT + (dx / dragState.width) * 1.8));
       }
+      if (monumentMode && monumentKit) {
+        const { localU } = getSegmentAndLocalAlpha(timelineT);
+        const step = Math.floor(localU * 8);
+        if (step !== lastTickStep) {
+          lastTickStep = step;
+          monumentKit.playTick(localU);
+        }
+      }
       render();
     } else if (currentManifest && !playing) {
       const { seg } = getSegmentAndLocalAlpha(timelineT);
@@ -1154,7 +1198,18 @@
     }
   });
 
-  canvas.addEventListener("pointerup", () => { dragState = null; });
+  canvas.addEventListener("pointerup", () => {
+    if (dragState && monumentMode && currentManifest) {
+      const segIdx = Math.floor(timelineT);
+      const frac = timelineT - segIdx;
+      if (frac > 0.01 && frac < 0.22) {
+        springSnapTarget = segIdx;
+      } else if (frac >= 0.62 && frac < 0.99) {
+        springSnapTarget = Math.min(currentManifest.segments.length, segIdx + 1);
+      }
+    }
+    dragState = null;
+  });
   canvas.addEventListener("pointercancel", () => { dragState = null; });
 
   canvas.addEventListener("pointerleave", () => {
@@ -1171,6 +1226,13 @@
   cinemaSubBtn.addEventListener("click", () => {
     cinemaSubEnabled = !cinemaSubEnabled;
     cinemaSubBtn.textContent = cinemaSubEnabled ? "🎞 电影字幕: 开" : "🎞 电影字幕: 关";
+    render();
+  });
+
+  monumentBtn.addEventListener("click", () => {
+    monumentMode = !monumentMode;
+    monumentBtn.textContent = monumentMode ? "🏛 纪念碑谷模式: 开" : "🏛 纪念碑谷模式: 关";
+    if (monumentMode && monumentKit) monumentKit.playSnapChord();
     render();
   });
 

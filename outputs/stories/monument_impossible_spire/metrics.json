@@ -1,0 +1,86 @@
+{
+  "id": "monument_impossible_spire",
+  "title": "纪念碑谷：不可能尖塔与回声阶梯",
+  "core_seeds": {
+    "1": 303,
+    "4": 303
+  },
+  "core_parity_mae": {
+    "1": 0.0183,
+    "4": 0.0587
+  },
+  "stage_scores": [
+    29.21,
+    25.16,
+    25.01,
+    28.32,
+    27.76,
+    29.88,
+    25.32
+  ],
+  "stage_realism": [
+    {
+      "pos": 4.41,
+      "neg": 6.58,
+      "anchor_gap": -2.17,
+      "anatomy_gap": 13.83,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 4.406
+    },
+    {
+      "pos": 4.43,
+      "neg": 4.24,
+      "anchor_gap": 0.19,
+      "anatomy_gap": 12.0,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 1.575
+    },
+    {
+      "pos": 4.94,
+      "neg": 6.19,
+      "anchor_gap": -1.25,
+      "anatomy_gap": 14.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 3.3
+    },
+    {
+      "pos": 6.87,
+      "neg": 9.7,
+      "anchor_gap": -2.84,
+      "anatomy_gap": 16.13,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 5.203
+    },
+    {
+      "pos": 7.18,
+      "neg": 11.64,
+      "anchor_gap": -4.46,
+      "anatomy_gap": 11.07,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 7.153
+    },
+    {
+      "pos": 9.0,
+      "neg": 12.45,
+      "anchor_gap": -3.45,
+      "anatomy_gap": 11.98,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 5.934
+    },
+    {
+      "pos": 9.16,
+      "neg": 11.77,
+      "anchor_gap": -2.62,
+      "anatomy_gap": 8.92,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 4.941
+    }
+  ]
+}

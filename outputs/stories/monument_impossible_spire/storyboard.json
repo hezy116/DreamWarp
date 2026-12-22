@@ -1,0 +1,103 @@
+{
+  "id": "monument_impossible_spire",
+  "title": "纪念碑谷：不可能尖塔与回声阶梯",
+  "story_input": "白冠几何行者站在柔和珊瑚粉的等轴测高塔露台前，仰望悬浮的不可能阶梯与粉彩拱门。转动同心石盘机关，珊瑚粉高塔与错位阶梯重组为倒悬的几何神庙拱门。穿过两座圆拱粉彩回廊，薰衣草石柱与悬浮立方体在四象限滑块移动中拼出金色几何亭台与螺旋阶梯。行者佩戴白冠站在敞开的粉彩拱门前，静望悬浮回廊恢复宁静。",
+  "style": "Monument Valley isometric geometric architectural illustration, matte pastel coral, lavender, cream gold",
+  "causal_props": [
+    "white geometric crown",
+    "pastel archway"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白冠行者站在珊瑚粉等轴测高塔露台，仰望悬浮不可能阶梯与粉彩拱门",
+      "narrative_role": "setup_action",
+      "action_beat": "白冠行者立于珊瑚粉几何高塔前",
+      "prompt": "an isometric Monument Valley architectural illustration of a tiny minimalist robed figure wearing a white geometric crown standing before a pastel archway and impossible coral stairs"
+    },
+    {
+      "label": "S1",
+      "subtitle": "等轴测珊瑚粉高塔与错位旋转的不可能几何阶梯",
+      "narrative_role": "core_trigger",
+      "action_beat": "珊瑚粉尖塔进入同心圆环机关",
+      "prompt": "a pastel isometric illustration of coral towers and impossible staircases, cream and lavender"
+    },
+    {
+      "label": "S2",
+      "subtitle": "同心石盘转动，重组为倒悬于粉彩空中的神庙拱门",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "圆环机关重组为倒悬神庙拱门",
+      "prompt": "a minimalist geometric papercraft view of an inverted temple archway around a stone dial, cream and lavender"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座圆拱粉彩门廊左连倒悬神庙，右接薰衣草石柱与白冠圣坛",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双粉彩拱门衔接神庙与石柱圣坛",
+      "prompt": "an isometric Monument Valley architectural illustration of twin circular pastel archways framing an inverted temple dial on the left and lavender stone columns beside a white geometric crown on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "薰衣草紫石柱与漂浮几何立方体构成的静谧悬桥",
+      "narrative_role": "core_trigger",
+      "action_beat": "薰衣草石柱悬桥进入滑块重组",
+      "prompt": "a pastel isometric illustration of lavender stone columns and floating cube bridges, warm gold and lilac"
+    },
+    {
+      "label": "S5",
+      "subtitle": "象限滑块移动，拼出沐浴暖阳的金色几何亭台与螺旋阶梯",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "滑块拼出金色几何亭台与阶梯",
+      "prompt": "a minimalist geometric papercraft view of a golden pavilion with spiral staircases, warm gold and lilac"
+    },
+    {
+      "label": "S6",
+      "subtitle": "行者佩戴白冠立于敞开的粉彩拱门前，静望金色几何亭台",
+      "narrative_role": "resolution_action",
+      "action_beat": "白冠行者立于拱门前目送几何圣殿",
+      "prompt": "an isometric Monument Valley architectural illustration of the tiny minimalist figure wearing the white geometric crown standing by an open pastel archway overlooking the golden spiral pavilion"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

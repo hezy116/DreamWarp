@@ -1,0 +1,138 @@
+{
+  "id": "story_monument_pastel_citadel",
+  "title": "纪念碑谷：潮汐回廊与星辰方尖碑",
+  "theme": "monument",
+  "story_input": "玫瑰石英拱门前，几何行者手捧发光的星辰立方体立于薄荷色水渠旁。阶梯庭院在对角折展中化作横跨粉彩水面的几何引水桥。穿过双座玫瑰石英拱门，白昼奶霜色方尖碑城堡在昼夜明暗翻转间化作午夜靛蓝与暖桃窗格的星辰城堡。黎明微光中，行者站在玫瑰石英拱门前捧着星辰立方体望向静谧方尖碑。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "层叠错落的玫瑰粉阶梯庭院与几何石阶",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_pastel_citadel/stage_0.png",
+      "inner_texture": "stories/monument_pastel_citadel/stage_1.png",
+      "outer_depth_texture": "stories/monument_pastel_citadel/stage_0_depth.png",
+      "inner_depth_texture": "stories/monument_pastel_citadel/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "斜角翻折化作横跨薄荷水面的几何引水高架桥",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "quad_swap",
+      "texture": "stories/monument_pastel_citadel/stage_1.png",
+      "target_texture": "stories/monument_pastel_citadel/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          27.62,
+          23.4
+        ],
+        [
+          27.13,
+          25.13
+        ]
+      ],
+      "concealment": 0.5808,
+      "margin": -2.0,
+      "realism_penalty": 12.527,
+      "max_neon_ratio": 0.1294,
+      "min_anchor_gap": -7.32,
+      "depth_texture": "stories/monument_pastel_citadel/stage_1_depth.png",
+      "target_depth_texture": "stories/monument_pastel_citadel/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座玫瑰石英拱门左接薄荷引水桥，右连奶霜方尖碑与星辰立方体",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_pastel_citadel/stage_3.png",
+      "inner_texture": "stories/monument_pastel_citadel/stage_2.png",
+      "outer_depth_texture": "stories/monument_pastel_citadel/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_pastel_citadel/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光沐浴的奶霜色与暖桃色几何方尖碑城堡",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_pastel_citadel/stage_3.png",
+      "inner_texture": "stories/monument_pastel_citadel/stage_4.png",
+      "outer_depth_texture": "stories/monument_pastel_citadel/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_pastel_citadel/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (color_invert)",
+      "subtitle": "昼夜明暗翻转，化作靛蓝夜空下亮起暖桃窗灯的星辰城堡",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/monument_pastel_citadel/stage_4.png",
+      "target_texture": "stories/monument_pastel_citadel/stage_5.png",
+      "confusion_matrix": [
+        [
+          24.46,
+          9.91
+        ],
+        [
+          16.44,
+          24.49
+        ]
+      ],
+      "concealment": 0.9641,
+      "margin": 8.05,
+      "realism_penalty": 16.348,
+      "max_neon_ratio": 0.0703,
+      "min_anchor_gap": -11.88,
+      "depth_texture": "stories/monument_pastel_citadel/stage_4_depth.png",
+      "target_depth_texture": "stories/monument_pastel_citadel/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "黎明微光中行者站在敞开的玫瑰石英拱门前，手捧星辰立方体望向城堡",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_pastel_citadel/stage_6.png",
+      "inner_texture": "stories/monument_pastel_citadel/stage_5.png",
+      "outer_depth_texture": "stories/monument_pastel_citadel/stage_6_depth.png",
+      "inner_depth_texture": "stories/monument_pastel_citadel/stage_5_depth.png"
+    }
+  ]
+}

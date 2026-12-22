@@ -19,6 +19,8 @@ class CLIPScorer:
 
     REALISM_POS_PROMPT = "a natural realistic harmonious classical oil painting with balanced colors"
     REALISM_NEG_PROMPT = "garish neon fluorescent cyan magenta radioactive haunted unnatural inverted color artifact"
+    ANATOMY_POS_PROMPT = "complete harmonious intact framing with well-proportioned anatomy and no cropped body parts"
+    ANATOMY_NEG_PROMPT = "headless body, cropped human torso, severed limbs, distorted creepy uncanny face, deformed anatomy, cut off person"
 
     def __init__(
         self,
@@ -202,24 +204,38 @@ class CLIPScorer:
 
     @torch.no_grad()
     def score_realism(self, images: Sequence[Image.Image]) -> List[Dict[str, float]]:
-        """Score naturalness vs neon color artifacts via SigLIP realism anchors + HSV neon ratio."""
+        """Score naturalness vs neon color artifacts and anatomy framing integrity."""
         if not images:
             return []
-        mat = self.score_matrix(images, [self.REALISM_POS_PROMPT, self.REALISM_NEG_PROMPT])
+        mat = self.score_matrix(
+            images,
+            [
+                self.REALISM_POS_PROMPT,
+                self.REALISM_NEG_PROMPT,
+                self.ANATOMY_POS_PROMPT,
+                self.ANATOMY_NEG_PROMPT,
+            ],
+        )
         reports: List[Dict[str, float]] = []
         for i, img in enumerate(images):
             pos = float(mat[i][0])
             neg = float(mat[i][1])
+            anat_pos = float(mat[i][2])
+            anat_neg = float(mat[i][3])
             anchor_gap = pos - neg
+            anatomy_gap = anat_pos - anat_neg
             neon_ratio = self.hsv_neon_ratio(img)
             anchor_pen = max(0.0, 1.5 - anchor_gap) * 1.2
             neon_pen = max(0.0, neon_ratio - 0.06) * 28.0
-            penalty = min(anchor_pen + neon_pen, 15.0)
+            anatomy_pen = max(0.0, 1.0 - anatomy_gap) * 2.2
+            penalty = min(anchor_pen + neon_pen + anatomy_pen, 18.0)
             reports.append(
                 {
                     "pos": round(pos, 2),
                     "neg": round(neg, 2),
                     "anchor_gap": round(anchor_gap, 2),
+                    "anatomy_gap": round(anatomy_gap, 2),
+                    "anatomy_penalty": round(anatomy_pen, 3),
                     "neon_ratio": round(neon_ratio, 4),
                     "penalty": round(penalty, 3),
                 }
@@ -243,10 +259,12 @@ class CLIPScorer:
             realism_penalty = max(float(r["penalty"]) for r in realism_reports)
             max_neon_ratio = max(float(r["neon_ratio"]) for r in realism_reports)
             min_anchor_gap = min(float(r["anchor_gap"]) for r in realism_reports)
+            max_anatomy_penalty = max(float(r.get("anatomy_penalty", 0.0)) for r in realism_reports)
         else:
             realism_penalty = 0.0
             max_neon_ratio = 0.0
             min_anchor_gap = 0.0
+            max_anatomy_penalty = 0.0
         margin_term = 0.5 * min(margin, 10.0) if margin >= 0.0 else 3.5 * margin
         total = balanced + 12.0 * concealment + margin_term - realism_penalty
         return {
@@ -257,6 +275,7 @@ class CLIPScorer:
             "realism_penalty": float(realism_penalty),
             "max_neon_ratio": float(max_neon_ratio),
             "min_anchor_gap": float(min_anchor_gap),
+            "max_anatomy_penalty": float(max_anatomy_penalty),
             "total": float(total),
             "matrix": [[round(float(v), 2) for v in row] for row in sim_matrix],
         }

@@ -21,7 +21,13 @@ from dreamwarp.color_transfer import (  # noqa: E402
     rgb_to_lab,
 )
 from dreamwarp.director import StoryDirector  # noqa: E402
-from dreamwarp.if_anagrams import _balance_guidance_deltas  # noqa: E402
+from dreamwarp.if_anagrams import DEFAULT_NEGATIVE_PROMPT as IF_NEG_PROMPT, _balance_guidance_deltas  # noqa: E402
+from dreamwarp.scorer import CLIPScorer  # noqa: E402
+
+try:
+    from dreamwarp.sdxl_zoom import DEFAULT_NEGATIVE_PROMPT as SDXL_NEG_PROMPT  # noqa: E402
+except ModuleNotFoundError:
+    SDXL_NEG_PROMPT = (ROOT / "dreamwarp" / "sdxl_zoom.py").read_text(encoding="utf-8")
 
 
 def verify_color_transfer() -> None:
@@ -94,9 +100,35 @@ def verify_m2_seam_helpers() -> None:
     print(f"[PASS] M2 helpers: ring_dist {dist_before:.1f} -> {dist_after:.1f}, lap_pyr_id_err=({err_a}, {err_b})")
 
 
+def verify_anatomy_safety() -> None:
+    err_slice = StoryDirector.audit_core_human_safety("quad_swap", "an oil painting of a boy climbing stairs")
+    assert err_slice is not None and "quad_swap" in err_slice
+    err_unframed = StoryDirector.audit_core_human_safety("rotate180", "an oil painting of a man standing in fog")
+    assert err_unframed is not None and "framing" in err_unframed
+    ok_bust = StoryDirector.audit_core_human_safety(
+        "rotate180", "an oil painting of a centered bust portrait of an old sailor"
+    )
+    assert ok_bust is None, f"Unexpected error for safe bust portrait: {ok_bust}"
+    ok_obj = StoryDirector.audit_core_human_safety(
+        "quad_swap", "an oil painting of antique brass gears and glowing lanterns"
+    )
+    assert ok_obj is None, f"Unexpected error for object-only core prompt: {ok_obj}"
+    assert "cropped head" in IF_NEG_PROMPT and "cropped head" in SDXL_NEG_PROMPT
+    scored = CLIPScorer.anagram_selection_score(
+        [[28.0, 12.0], [11.0, 29.0]],
+        realism_reports=[
+            {"penalty": 3.5, "neon_ratio": 0.01, "anchor_gap": 3.0, "anatomy_penalty": 3.5},
+            {"penalty": 0.0, "neon_ratio": 0.01, "anchor_gap": 3.0, "anatomy_penalty": 0.0},
+        ],
+    )
+    assert scored["max_anatomy_penalty"] == 3.5
+    print("[PASS] Anatomy safety guardrails & scorer propagation verified")
+
+
 if __name__ == "__main__":
     verify_color_transfer()
     verify_m2_seam_helpers()
     verify_prompt_overlap()
     verify_norm_balance()
+    verify_anatomy_safety()
     print("ALL ITERATION 3 UNIT TESTS PASSED.")

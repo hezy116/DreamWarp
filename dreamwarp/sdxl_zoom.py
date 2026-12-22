@@ -16,7 +16,8 @@ from .color_transfer import boundary_ring_lab_match, laplacian_pyramid_blend
 
 DEFAULT_NEGATIVE_PROMPT = (
     "blurry, distorted, ugly, square box, rectangular patch, floating sticker, "
-    "hard rectangular seam, flat solid bar, collage, split screen, text, watermark, low quality"
+    "hard rectangular seam, flat solid bar, collage, split screen, text, watermark, low quality, "
+    "cropped head, headless, severed limbs, disembodied torso, deformed hands, extra limbs, distorted creepy face"
 )
 _SINGLE_BEZEL_KWS = (
     "bezel",

@@ -22,6 +22,10 @@ RING_R1: float = 0.27
 RING_R2: float = 0.46
 HYBRID_SIGMA_64: float = 2.0
 HYBRID_VIEW_SIGMA_256: float = 6.5
+DEFAULT_NEGATIVE_PROMPT: str = (
+    "cropped head, headless, severed limbs, disembodied torso, missing arms, deformed hands, "
+    "extra limbs, distorted creepy face, uncanny valley, mutilated anatomy, cut off body at border"
+)
 
 
 def tensor_to_pil(t: torch.Tensor) -> Image.Image:
@@ -220,7 +224,11 @@ def _balance_guidance_deltas(
 
 
 @torch.no_grad()
-def encode_prompts_cpu(prompts: Sequence[str], t5_dir: str | Path) -> Dict[str, torch.Tensor]:
+def encode_prompts_cpu(
+    prompts: Sequence[str],
+    t5_dir: str | Path,
+    negative_prompt: str = DEFAULT_NEGATIVE_PROMPT,
+) -> Dict[str, torch.Tensor]:
     """Encode all unique prompts + '' using T5-XXL bf16 (on GPU when VRAM allows, else 4-thread CPU), then free T5."""
     from transformers import T5EncoderModel, T5Tokenizer
 
@@ -248,7 +256,10 @@ def encode_prompts_cpu(prompts: Sequence[str], t5_dir: str | Path) -> Dict[str, 
             text_encoder = text_encoder.to("cpu")
             print("[IF-T5] GPU OOM for T5-XXL; falling back to 4-thread CPU.", flush=True)
 
-    unique_prompts = [""] + list(dict.fromkeys(prompts))
+    base_prompts = [""]
+    if negative_prompt:
+        base_prompts.append(negative_prompt)
+    unique_prompts = list(dict.fromkeys(base_prompts + list(prompts)))
     embeds: Dict[str, torch.Tensor] = {}
     for p in unique_prompts:
         cleaned = p.lower().strip()
@@ -286,6 +297,7 @@ def run_stage1_pixel_anagrams(
     norm_balance: bool = True,
     time_schedule: bool = True,
     seed_batch_size: int | None = None,
+    negative_prompt: str = DEFAULT_NEGATIVE_PROMPT,
 ) -> List[Dict[str, Any]]:
     """Run DeepFloyd IF Stage I (64x64) K-view (K >= 2) pixel-space reverse diffusion with batched SDPA."""
     from diffusers import DDPMScheduler, UNet2DConditionModel
@@ -312,7 +324,8 @@ def run_stage1_pixel_anagrams(
     unet.eval()
 
     scheduler = DDPMScheduler.from_pretrained(if_i_path, subfolder="scheduler", local_files_only=True)
-    uncond_emb = prompt_embeds[""].to(dev)
+    uncond_key = negative_prompt if (negative_prompt and negative_prompt in prompt_embeds) else ""
+    uncond_emb = prompt_embeds[uncond_key].to(dev)
 
     results: List[Dict[str, Any]] = []
     sliced_fallback = False
@@ -451,6 +464,7 @@ def run_stage2_multiview_sr(
     guidance_scale: float = 4.0,
     noise_level: int = 250,
     norm_balance: bool = True,
+    negative_prompt: str = DEFAULT_NEGATIVE_PROMPT,
 ) -> List[Dict[str, Any]]:
     """Run DeepFloyd IF Stage II (256x256) K-view super-resolution with batched CFG+views SDPA."""
     from diffusers import DDPMScheduler, UNet2DConditionModel
@@ -471,7 +485,8 @@ def run_stage2_multiview_sr(
     img_noising_scheduler = DDPMScheduler.from_pretrained(
         if_ii_path, subfolder="image_noising_scheduler", local_files_only=True
     )
-    uncond_emb = prompt_embeds[""].to(dev)
+    uncond_key = negative_prompt if (negative_prompt and negative_prompt in prompt_embeds) else ""
+    uncond_emb = prompt_embeds[uncond_key].to(dev)
     noise_lvl_t = torch.tensor([noise_level], device=dev, dtype=torch.long)
 
     enriched: List[Dict[str, Any]] = []

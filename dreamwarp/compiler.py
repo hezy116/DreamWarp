@@ -10,7 +10,9 @@ from typing import Any, Dict, List, Sequence, Tuple
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from .director import HUMAN_SUBJECT_RE, PATCH_SLICING_OPS  # noqa: E402
 from .if_anagrams import (
+    DEFAULT_NEGATIVE_PROMPT,
     HYBRID_SIGMA_64,
     HYBRID_VIEW_SIGMA_256,
     JIGSAW_PERM_4X4,
@@ -211,10 +213,26 @@ class DreamCompiler:
                 all_if_prompts.extend([p0, p1])
                 op0 = sb["transitions"][a_idx]["type"]
                 lock_op = bool(sb["transitions"][a_idx].get("lock_op", False))
+                has_human = bool(HUMAN_SUBJECT_RE.search(p0) or HUMAN_SUBJECT_RE.search(p1))
                 if lock_op or not enable_op_tournament:
                     cand_ops = [op0]
                 else:
-                    if op0 == "hybrid":
+                    if has_human:
+                        if op0 == "hybrid":
+                            cand_ops = ["hybrid"]
+                        elif op0 in COLOR_ANAGRAM_OPS:
+                            cand_ops = list(dict.fromkeys([op0, "luma_invert"]))[:2]
+                        else:
+                            pool = [
+                                op for op in [op0, "rotate180", "flip_v", "luma_invert"] if op not in PATCH_SLICING_OPS
+                            ]
+                            cand_ops = list(dict.fromkeys(pool))[:3] or ["rotate180"]
+                        print(
+                            f"[Compiler Anatomy Guard] Core {core_key} contains human subject -> "
+                            f"restricted tournament ops to {cand_ops}",
+                            flush=True,
+                        )
+                    elif op0 == "hybrid":
                         cand_ops = ["hybrid"]
                     elif op0 in COLOR_ANAGRAM_OPS:
                         cand_ops = list(dict.fromkeys([op0, "luma_invert", "color_invert"]))[:2]
@@ -242,11 +260,13 @@ class DreamCompiler:
             import torch
 
             cached = torch.load(cache_path, map_location="cpu", weights_only=True)
-            if "" in cached and all(p in cached for p in all_if_prompts):
+            if "" in cached and DEFAULT_NEGATIVE_PROMPT in cached and all(p in cached for p in all_if_prompts):
                 prompt_embeds = cached
                 print(f"[Compiler] Loaded cached T5 embeddings from {cache_path}", flush=True)
         if prompt_embeds is None:
-            prompt_embeds = encode_prompts_cpu(all_if_prompts, self.t5_dir)
+            prompt_embeds = encode_prompts_cpu(
+                all_if_prompts, self.t5_dir, negative_prompt=DEFAULT_NEGATIVE_PROMPT
+            )
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             import torch
 
@@ -259,6 +279,7 @@ class DreamCompiler:
             device=self.device,
             num_steps=50,
             guidance_scale=10.0,
+            negative_prompt=DEFAULT_NEGATIVE_PROMPT,
         )
 
         scorer = CLIPScorer(device=self.device)
@@ -306,6 +327,7 @@ class DreamCompiler:
             num_steps=50,
             guidance_scale=4.0,
             noise_level=250,
+            negative_prompt=DEFAULT_NEGATIVE_PROMPT,
         )
 
         best_if_by_task: Dict[str, Dict[str, Any]] = {}

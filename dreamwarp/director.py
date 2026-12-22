@@ -27,6 +27,19 @@ ANAGRAM_OPS = {
     "hybrid",
 }
 SPATIAL_OPS = {"zoom_in", "zoom_out", "dual_portal_out", "dual_portal_in"}
+PATCH_SLICING_OPS = {"quad_swap", "jigsaw", "inner_circle", "concentric_rings", "roll_x_half", "transpose"}
+HUMAN_SUBJECT_RE = re.compile(
+    r"\b(person|people|human|man|woman|boy|girl|child|kid|lady|gentleman|prince|princess|"
+    r"scholar|traveler|wanderer|sailor|captain|old man|elder|figure|body|torso|hand|hands|"
+    r"arm|arms|leg|legs|feet|foot|face|portrait|dancer|knight|hero|heroine|maiden|monk|"
+    r"wizard|witch|queen|king|villager|artisan|pilot|chef|musician)\b",
+    re.IGNORECASE,
+)
+SAFE_HUMAN_FRAMING_RE = re.compile(
+    r"\b(centered bust portrait|head-and-shoulders portrait|full-body distant silhouette|"
+    r"distant silhouette|tiny distant silhouette|full figure silhouette)\b",
+    re.IGNORECASE,
+)
 
 
 class StoryDirector:
@@ -154,6 +167,25 @@ class StoryDirector:
         if not w0 or not w1:
             return 0.0
         return float(len(w0 & w1) / len(w0 | w1))
+
+    @staticmethod
+    def audit_core_human_safety(op: str, prompt: str) -> Optional[str]:
+        """Ensure slicing/dial core ops exclude humans and whole-frame ops enforce safe human framing."""
+        if not HUMAN_SUBJECT_RE.search(prompt or ""):
+            return None
+        if op in PATCH_SLICING_OPS:
+            return (
+                f"slicing/dial/scroll operator '{op}' must NOT depict humans or body parts; "
+                "move character acting to SDXL stages (S0/bridges/S_last), use objects/architecture/"
+                "nature/animals in core stages, or use whole-frame rotate180/flip_v/hybrid."
+            )
+        if not SAFE_HUMAN_FRAMING_RE.search(prompt or ""):
+            return (
+                f"core operator '{op}' depicts a human subject without safe framing; explicitly include "
+                "'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette' "
+                "so heads and limbs are never cropped at borders."
+            )
+        return None
 
     @staticmethod
     def audit_narrative_coherence(sb: Dict[str, Any]) -> Dict[str, Any]:
@@ -325,6 +357,13 @@ class StoryDirector:
             if not (audit["has_closing_prop"] or audit["has_middle_prop"]):
                 raise ValueError("At least one causal_prop must recur in middle or closing stages for story continuity.")
 
+            for a_idx in a_list:
+                core_op = transitions[a_idx]["type"]
+                for c_i in (a_idx, a_idx + 1):
+                    err = StoryDirector.audit_core_human_safety(core_op, stages[c_i]["prompt"])
+                    if err:
+                        raise ValueError(f"Core stage {c_i}: {err}")
+
         return sb
 
     @staticmethod
@@ -403,6 +442,7 @@ class StoryDirector:
             "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action} and optional `action_beat` (concise Chinese cause-effect note).\n"
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
             "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
+            "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
             "  - Every stage.prompt MUST be pure English ('an oil painting of ...'), NEVER include Chinese characters in prompt.\n"
             "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
             "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns.\n"

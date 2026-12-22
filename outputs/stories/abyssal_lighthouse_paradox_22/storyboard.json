@@ -1,0 +1,293 @@
+{
+  "id": "abyssal_lighthouse_paradox_22",
+  "title": "深海灯塔：沉没游轮与雾中回信",
+  "style": "oil painting",
+  "story_input": "暴风雨夜，守塔人手持琥珀信号灯与黄铜罗盘望向海面幽灵灯塔。昼夜翻转映出沉没游轮舞厅，镜面翻转化作珊瑚水下长廊，内圆罗盘旋出深海秘钥，四宫格拼接出古旧航海图，色相流转唤醒深海鲸歌，对角折展打开暗门，远近虚焦浮现迷雾中的真实归途。守塔人点亮琥珀灯指引游轮返航。",
+  "causal_props": [
+    "amber signal lantern",
+    "brass sea compass"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "守塔人举起琥珀信号灯与黄铜罗盘站在狂风骤雨的礁石灯塔前",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting of a lighthouse keeper raising a glowing amber signal lantern and brass sea compass on stormy coastal rocks"
+    },
+    {
+      "label": "S1",
+      "subtitle": "白昼海雾中静静伫立的洁白石砌海岸灯塔",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a bright white stone coastal lighthouse under pale morning mist"
+    },
+    {
+      "label": "S2",
+      "subtitle": "昼夜明暗翻转，灯塔化作深海幽暗水底燃烧金灯的沉没殿堂",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a moody painting of a dark midnight sunken ballroom glowing with golden chandeliers"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双扇舷窗左映沉没舞厅，右连平静海面与琥珀信号灯",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin brass portholes showing a sunken golden ballroom on the left and a tranquil twilight ocean reflecting an amber signal lantern on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "月光下平静海面矗立着古老的海港石拱门",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of an ancient harbor stone archway standing over calm moonlit sea"
+    },
+    {
+      "label": "S5",
+      "subtitle": "水面倒影上下翻转，化作倒垂生长的发光深海珊瑚长廊",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a vivid artwork of an inverted glowing coral reef cavern hanging beneath indigo waves"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双面海镜左映珊瑚长廊，右连黄铜罗盘台与海图",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin sea mirrors showing an inverted coral cavern on the left and a wooden ship helm holding a brass sea compass on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "船长室中央镶嵌着精密的铜制航海罗盘转盘",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of an ornate brass mariner compass dial set inside oak timber"
+    },
+    {
+      "label": "S8",
+      "subtitle": "内圆转盘旋动，罗盘化作指向归途的星象六分仪",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a detailed artwork of a golden celestial sextant surrounded by sapphire star charts"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双扇木窗左映星象六分仪，右连四格石板壁画与信号灯",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin oak shutters showing a celestial sextant on the left and a four-tile stone sea chart beside an amber signal lantern on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "四块被海水侵蚀的古老航海石板散落在礁石上",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of four weathered stone nautical map tablets resting on coastal slate"
+    },
+    {
+      "label": "S11",
+      "subtitle": "四宫格滑块拼合，石板拼出指引深海秘境的完整金线海图",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a rich illustration of an illuminated golden parchment treasure map pinned to dark oak"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双扇铁门左映金线海图，右连炽红火山海沟与黄铜罗盘",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin iron bulkhead doors showing a golden treasure map on the left and a crimson underwater volcanic vent beside a brass sea compass on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "深海热泉旁涌动着炽热红金色的海底熔岩气泡",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a fiery crimson and gold underwater volcanic vent glowing in darkness"
+    },
+    {
+      "label": "S14",
+      "subtitle": "色相流转，炽热海沟化作幽蓝发光水母与鲸群游弋的静谧冰海",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a serene artwork of luminous sapphire jellyfish drifting beneath icy emerald sea caves"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双扇水晶窗左映幽蓝水母海，右连斜向海蚀石阶与信号灯",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin crystal windows showing sapphire jellyfish on the left and a diagonal sea-cliff staircase with an amber signal lantern on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "斜向攀升的海蚀悬崖石阶通往灯塔顶层露台",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a diagonal stone sea-cliff staircase winding past misty granite arches"
+    },
+    {
+      "label": "S17",
+      "subtitle": "对角折展，石阶化作珍藏历代航海信件的灯塔密室",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a warm artwork of a symmetrical mahogany chartroom filled with sealed glass bottles"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双扇塔窗左映瓶中信密室，右连漫天野花礁石与黄铜罗盘",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin lighthouse windows showing a mahogany bottle archive on the left and dense coastal moss wildflowers beside a brass sea compass on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "近看布满细碎海苔、贝壳与白色野花的海岸礁石纹理",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of dense uniform texture of tiny coastal moss pebbles shells and wildflowers"
+    },
+    {
+      "label": "S20",
+      "subtitle": "退远虚焦，礁石竟化作在迷雾中破浪归来的纯白游轮剪影",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a dramatic silhouette of a glowing white ocean liner emerging from dark midnight fog"
+    },
+    {
+      "label": "S21",
+      "subtitle": "晨曦驱散海雾，守塔人高举琥珀信号灯与罗盘迎回失散游轮",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of a lighthouse keeper holding a glowing amber signal lantern and brass sea compass on a sunlit cliff balcony welcoming a returning ship"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 7,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 10,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 13,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 16,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 19,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

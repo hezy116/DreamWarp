@@ -1,6 +1,31 @@
 {
   "demos": [
     {
+      "id": "story_chronos_clocktower_mystery_22",
+      "label": "史诗解谜 22幕 v3.0：《零点钟楼：逆流时砂与双生真凶》(7核心·跨支线线索·4结局)",
+      "manifest": "stories/chronos_clocktower_mystery_22/manifest.json"
+    },
+    {
+      "id": "story_monument_echoes_of_babel_22",
+      "label": "史诗纪念碑谷 22幕 v3.0：《巴别回声塔与遗忘之冠》(7核心·跨支线线索·4结局)",
+      "manifest": "stories/monument_echoes_of_babel_22/manifest.json"
+    },
+    {
+      "id": "story_abyssal_lighthouse_paradox_22",
+      "label": "史诗解谜 22幕 v3.0：《深海灯塔：沉没游轮与雾中回信》(7核心·跨支线线索·4结局)",
+      "manifest": "stories/abyssal_lighthouse_paradox_22/manifest.json"
+    },
+    {
+      "id": "story_ink_scroll_nine_realms_22",
+      "label": "史诗解谜 22幕 v3.0：《山海长卷：墨龙觉醒与九重梦境》(7核心·跨支线线索·4结局)",
+      "manifest": "stories/ink_scroll_nine_realms_22/manifest.json"
+    },
+    {
+      "id": "story_monument_glass_dreamscape_22",
+      "label": "史诗纪念碑谷 22幕 v3.0：《琉璃梦境与逆重力学院》(7核心·跨支线线索·4结局)",
+      "manifest": "stories/monument_glass_dreamscape_22/manifest.json"
+    },
+    {
       "id": "story_monument_clockwork_garden",
       "label": "纪念碑谷优化 v2.4：《纪念碑谷：星盘花钟与回廊暗门》(花钟转盘+折纸水渠·三结局DAG)",
       "manifest": "stories/monument_clockwork_garden/manifest.json"

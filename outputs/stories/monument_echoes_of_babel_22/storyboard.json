@@ -1,0 +1,294 @@
+{
+  "id": "monument_echoes_of_babel_22",
+  "title": "纪念碑谷：巴别回声塔与遗忘之冠",
+  "style": "monument_valley",
+  "story_input": "白袍行者手捧金色回声王冠踏上巴别粉彩阶梯。180度倒转将日晷塔化作云海飞鸟，四宫格砖石拼合出棱镜神殿，水面翻转显露倒悬水渠，对角折展打开星辰回廊，昼夜反转唤醒午夜方碑，内圆齿轮转动天文星盘，全景卷轴驶过云端轻舟。行者戴上回声王冠立于神殿露台。",
+  "causal_props": [
+    "golden echo crown",
+    "coral prism key"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍行者手捧金色回声王冠站在粉彩巴别阶梯拱门前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure holding a golden echo crown and coral prism key before a Babel staircase arch, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "悬浮在粉彩云海中的珊瑚红几何日晷高塔",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a tall coral-red sundial spire rising above cream clouds"
+    },
+    {
+      "label": "S2",
+      "subtitle": "180度倒转，日晷塔化作逆风翱翔的白色折纸群鸟",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of white origami birds gliding through lavender sky arches"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座云海拱门左映折纸群鸟，右连四方石阵与回声王冠",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin cloud arches framing origami birds on the left and a four-block stone court holding a golden echo crown on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "四块悬浮在浅海上的薄荷绿几何石桥方阵",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of four mint-green geometric stone blocks over calm water"
+    },
+    {
+      "label": "S5",
+      "subtitle": "四宫格滑移重组，拼出金顶璀璨的琉璃棱镜神殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a luminous golden prism temple flanked by ivory pillars"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双座海蓝拱门左映棱镜神殿，右连镜面浅池与珊瑚棱镜",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin aquamarine arches framing a golden prism temple on the left and a tranquil reflecting pool with a coral prism key on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "清澈薄荷水池上方矗立着粉彩双子纪念碑",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of pink monument towers standing above a calm turquoise pool"
+    },
+    {
+      "label": "S8",
+      "subtitle": "水面倒影上下翻转，化作倒垂天际的螺旋悬空水渠",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of an inverted cream waterfall aqueduct hanging from pastel arches"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双座粉彩水门左映倒悬水渠，右连斜向迷宫阶梯与回声王冠",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin pastel watergates framing an inverted aqueduct on the left and a diagonal staircase maze with a golden echo crown on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "斜向交错延伸的珊瑚色不可能回廊阶梯",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a diagonal coral impossible staircase corridor with sunny walls"
+    },
+    {
+      "label": "S11",
+      "subtitle": "对角折展，回廊化作对称展开的薰衣草星辰书库",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a symmetrical lavender celestial library lined with ivory bookshelves"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双座象牙拱门左映星辰书库，右连白昼方碑与珊瑚棱镜",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin ivory arches framing a lavender celestial library on the left and a sunlit white obelisk with a coral prism key on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "白昼晴空下纯洁闪耀的象牙白几何观测方碑",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a bright white ivory observatory obelisk under pale clouds"
+    },
+    {
+      "label": "S14",
+      "subtitle": "昼夜明暗翻转，化作繁星与金灯照亮的午夜圣殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a midnight deep-indigo sanctuary glowing with golden lantern arches"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双座星夜拱门左映午夜圣殿，右连星盘花钟与回声王冠",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin indigo arches framing a midnight sanctuary on the left and a circular brass astrolabe plinth with a golden echo crown on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "圣殿地面镶嵌着精密的金色天文星盘圆环",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a circular golden astronomical dial inlaid on dark stone"
+    },
+    {
+      "label": "S17",
+      "subtitle": "内圆转盘旋动，中心升起通往高塔之巅的几何光柱",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a radiant turquoise crystal beacon spire inside concentric rings"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双座水晶拱门左映光柱尖塔，右连海上长堤与珊瑚棱镜",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin crystal arches framing a turquoise beacon spire on the left and a horizon sea causeway with a coral prism key on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "粉彩海天一线上静静排列着等待启航的石柱长堤",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a quiet coastal stone causeway stretching along calm waves"
+    },
+    {
+      "label": "S20",
+      "subtitle": "全景卷轴横移，金色云端轻舟载着王冠缓缓驶过地平线",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a golden origami boat sailing across pastel horizon arches"
+    },
+    {
+      "label": "S21",
+      "subtitle": "行者头戴金色回声王冠立于巴别露台，俯瞰重连的云海圣殿",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure wearing a golden echo crown and holding a coral prism key on a serene Babel cloud terrace"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 7,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 10,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 13,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 16,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "roll_x_half",
+      "core": 19,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "theme": "monument"
+}

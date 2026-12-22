@@ -1,0 +1,294 @@
+{
+  "id": "monument_glass_dreamscape_22",
+  "title": "纪念碑谷：琉璃梦境与逆重力学院",
+  "style": "monument_valley",
+  "story_input": "白袍学徒怀抱琉璃天球仪踏入逆重力学院大门。三环密码锁开启悬浮图书馆，对角折展切出粉彩实验塔，四宫格砖石拼合出重力水渠，昼夜反转点亮星象天文台，水面翻转连接倒悬礼堂，180度倒转将雕塑化作飞鸟，内圆齿轮开启梦境核心。学徒手持天球仪立于学院之巅。",
+  "causal_props": [
+    "glass celestial sphere",
+    "lavender tuning fork"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍学徒怀抱琉璃天球仪站在逆重力学院的薰衣草拱门前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed student holding a glass celestial sphere and lavender tuning fork before an inverted academy arch, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "学院正门中央镶嵌着三重同心旋转的粉彩星盘锁",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a triple concentric pastel brass ring lock on cream stone"
+    },
+    {
+      "label": "S2",
+      "subtitle": "三环反向旋开，中心化作旋转悬浮的金色天体模型",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a glowing golden planetarium orb inside turquoise arches"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座粉彩拱门左映金色天体，右连斜向实验高塔与天球仪",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin pastel arches framing a golden planetarium orb on the left and a diagonal coral staircase tower with a glass celestial sphere on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "斜向交错延伸的珊瑚色学院实验阶梯高塔",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a diagonal coral staircase tower with sunlit arches"
+    },
+    {
+      "label": "S5",
+      "subtitle": "对角折展，高塔化作对称展开的薄荷绿琉璃温室",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a symmetrical mint-green glass conservatory with ivory pillars"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双座玻璃拱门左映琉璃温室，右连四方石桥与薰衣草音叉",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin glass arches framing a mint conservatory on the left and four floating cream stone blocks with a lavender tuning fork on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "四块悬浮在学院中庭上空的奶油色几何石块",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of four floating cream and pink stone blocks"
+    },
+    {
+      "label": "S8",
+      "subtitle": "四宫格滑块拼合，重组为流水潺潺的逆重力天桥水渠",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a grand turquoise aqueduct bridge with golden waterwheels"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双座水渠拱门左映天桥水渠，右连白昼天文台与天球仪",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin aqueduct arches framing a turquoise waterwheel bridge on the left and a sunlit white observatory dome with a glass celestial sphere on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "白昼阳光下纯白与淡紫交织的学院天文穹顶",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a bright white and lavender observatory dome under sunlight"
+    },
+    {
+      "label": "S11",
+      "subtitle": "昼夜明暗翻转，化作漂浮金色星座的午夜星象学院",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a midnight deep-indigo celestial hall glowing with golden stars"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双座星夜拱门左映星象学院，右连倒影浅池与薰衣草音叉",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin indigo arches framing a midnight star hall on the left and a calm reflecting pool beside a lavender tuning fork on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "平静浅海上方矗立着珊瑚色几何礼堂拱门",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of coral geometric auditorium arches above calm turquoise water"
+    },
+    {
+      "label": "S14",
+      "subtitle": "水面倒影上下翻转，礼堂化作倒垂天际的云端圣殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of an inverted cream and lavender sky cathedral hanging downward"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双座云梯拱门左映倒悬圣殿，右连金色雕塑塔与天球仪",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin cloud arches framing an inverted cathedral on the left and a golden geometric sculpture spire with a glass celestial sphere on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "学院广场中央矗立着金色几何折纸雕塑尖塔",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a tall golden origami sculpture spire on cream plinth"
+    },
+    {
+      "label": "S17",
+      "subtitle": "180度倒转，雕塑化作展翅飞越粉彩拱门的白色千纸鹤",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of white paper cranes soaring past lavender sky bridges"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双座学院拱门左映飞翔纸鹤，右连内圆梦境核心与音叉",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric illustration of twin academy arches framing soaring paper cranes on the left and an ornate circular dream core dial with a lavender tuning fork on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "学院之巅镶嵌着静止的薄荷色琉璃梦境转盘",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a mint-green circular glass dial inlaid on ivory terrace"
+    },
+    {
+      "label": "S20",
+      "subtitle": "内圆转盘旋动，中心升起绽放星辉的永恒水晶树",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher artwork of a glowing crystal tree blooming inside golden rings"
+    },
+    {
+      "label": "S21",
+      "subtitle": "学徒手捧琉璃天球仪与音叉立于学院之巅，开启逆重力永恒梦境",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed student holding a glass celestial sphere and lavender tuning fork atop a serene academy cloud terrace"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "concentric_rings",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 7,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 10,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 13,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 16,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 19,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "theme": "monument"
+}

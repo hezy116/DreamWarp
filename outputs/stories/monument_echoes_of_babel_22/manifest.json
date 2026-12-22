@@ -1,0 +1,685 @@
+{
+  "id": "story_monument_echoes_of_babel_22",
+  "title": "纪念碑谷：巴别回声塔与遗忘之冠",
+  "story_input": "白袍行者手捧金色回声王冠踏上巴别粉彩阶梯。180度倒转将日晷塔化作云海飞鸟，四宫格砖石拼合出棱镜神殿，水面翻转显露倒悬水渠，对角折展打开星辰回廊，昼夜反转唤醒午夜方碑，内圆齿轮转动天文星盘，全景卷轴驶过云端轻舟。行者戴上回声王冠立于神殿露台。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "悬浮在粉彩云海中的珊瑚红几何日晷高塔",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_0.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_1.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_0_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "180度倒转，日晷塔化作逆风翱翔的白色折纸群鸟",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/monument_echoes_of_babel_22/stage_1.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_2.png",
+      "confusion_matrix": [
+        [
+          25.59,
+          22.88
+        ],
+        [
+          17.31,
+          24.7
+        ]
+      ],
+      "concealment": 0.8049,
+      "margin": 2.7,
+      "realism_penalty": 5.775,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -3.31,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_1_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座云海拱门左映折纸群鸟，右连四方石阵与回声王冠",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_3.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_2.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "四块悬浮在浅海上的薄荷绿几何石桥方阵",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_3.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_4.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (quad_swap)",
+      "subtitle": "四宫格滑移重组，拼出金顶璀璨的琉璃棱镜神殿",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "quad_swap",
+      "texture": "stories/monument_echoes_of_babel_22/stage_4.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          26.09,
+          18.27
+        ],
+        [
+          19.54,
+          27.46
+        ]
+      ],
+      "concealment": 0.9296,
+      "margin": 7.81,
+      "realism_penalty": 9.642,
+      "max_neon_ratio": 0.2336,
+      "min_anchor_gap": -2.48,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_4_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "双座海蓝拱门左映棱镜神殿，右连镜面浅池与珊瑚棱镜",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_6.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_5.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_6_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "清澈薄荷水池上方矗立着粉彩双子纪念碑",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_6.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_7.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_6_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (flip_v)",
+      "subtitle": "水面倒影上下翻转，化作倒垂天际的螺旋悬空水渠",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/monument_echoes_of_babel_22/stage_7.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_8.png",
+      "confusion_matrix": [
+        [
+          24.13,
+          17.98
+        ],
+        [
+          26.76,
+          28.79
+        ]
+      ],
+      "concealment": 0.7042,
+      "margin": 2.03,
+      "realism_penalty": 10.828,
+      "max_neon_ratio": 0.0459,
+      "min_anchor_gap": -7.52,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_7_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (dual_portal_out)",
+      "subtitle": "双座粉彩水门左映倒悬水渠，右连斜向迷宫阶梯与回声王冠",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_9.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_8.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_9_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 → S10 (dual_portal_in)",
+      "subtitle": "斜向交错延伸的珊瑚色不可能回廊阶梯",
+      "prompt_from": "S9",
+      "prompt_to": "S10",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_9.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_10.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_9_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 → S11 (transpose)",
+      "subtitle": "对角折展，回廊化作对称展开的薰衣草星辰书库",
+      "prompt_from": "S10",
+      "prompt_to": "S11",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/monument_echoes_of_babel_22/stage_10.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_11.png",
+      "confusion_matrix": [
+        [
+          23.09,
+          16.28
+        ],
+        [
+          27.88,
+          22.9
+        ]
+      ],
+      "concealment": 0.5337,
+      "margin": -4.98,
+      "realism_penalty": 9.422,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -6.35,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_10_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 → S12 (dual_portal_out)",
+      "subtitle": "双座象牙拱门左映星辰书库，右连白昼方碑与珊瑚棱镜",
+      "prompt_from": "S11",
+      "prompt_to": "S12",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_12.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_11.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_12_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_11_depth.png"
+    },
+    {
+      "title": "13. S12 → S13 (dual_portal_in)",
+      "subtitle": "白昼晴空下纯洁闪耀的象牙白几何观测方碑",
+      "prompt_from": "S12",
+      "prompt_to": "S13",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_12.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_13.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_12_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_13_depth.png"
+    },
+    {
+      "title": "14. S13 → S14 (luma_invert)",
+      "subtitle": "昼夜明暗翻转，化作繁星与金灯照亮的午夜圣殿",
+      "prompt_from": "S13",
+      "prompt_to": "S14",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/monument_echoes_of_babel_22/stage_13.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_14.png",
+      "confusion_matrix": [
+        [
+          23.95,
+          21.51
+        ],
+        [
+          16.16,
+          25.77
+        ]
+      ],
+      "concealment": 0.8475,
+      "margin": 2.44,
+      "realism_penalty": 4.537,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -2.28,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_13_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_14_depth.png"
+    },
+    {
+      "title": "15. S14 → S15 (dual_portal_out)",
+      "subtitle": "双座星夜拱门左映午夜圣殿，右连星盘花钟与回声王冠",
+      "prompt_from": "S14",
+      "prompt_to": "S15",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_15.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_14.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_15_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_14_depth.png"
+    },
+    {
+      "title": "16. S15 → S16 (dual_portal_in)",
+      "subtitle": "圣殿地面镶嵌着精密的金色天文星盘圆环",
+      "prompt_from": "S15",
+      "prompt_to": "S16",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_15.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_16.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_15_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_16_depth.png"
+    },
+    {
+      "title": "17. S16 → S17 (inner_circle)",
+      "subtitle": "内圆转盘旋动，中心升起通往高塔之巅的几何光柱",
+      "prompt_from": "S16",
+      "prompt_to": "S17",
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/monument_echoes_of_babel_22/stage_16.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_17.png",
+      "confusion_matrix": [
+        [
+          16.38,
+          23.3
+        ],
+        [
+          16.31,
+          24.26
+        ]
+      ],
+      "concealment": 0.5273,
+      "margin": -6.92,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.4932,
+      "min_anchor_gap": -4.46,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_16_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_17_depth.png"
+    },
+    {
+      "title": "18. S17 → S18 (dual_portal_out)",
+      "subtitle": "双座水晶拱门左映光柱尖塔，右连海上长堤与珊瑚棱镜",
+      "prompt_from": "S17",
+      "prompt_to": "S18",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_18.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_17.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_18_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_17_depth.png"
+    },
+    {
+      "title": "19. S18 → S19 (dual_portal_in)",
+      "subtitle": "粉彩海天一线上静静排列着等待启航的石柱长堤",
+      "prompt_from": "S18",
+      "prompt_to": "S19",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_18.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_19.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_18_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_19_depth.png"
+    },
+    {
+      "title": "20. S19 → S20 (roll_x_half)",
+      "subtitle": "全景卷轴横移，金色云端轻舟载着王冠缓缓驶过地平线",
+      "prompt_from": "S19",
+      "prompt_to": "S20",
+      "type": "warp",
+      "warp": "roll_x_half",
+      "strength": 1.0,
+      "texture": "stories/monument_echoes_of_babel_22/stage_19.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_20.png",
+      "confusion_matrix": [
+        [
+          21.67,
+          22.09
+        ],
+        [
+          23.03,
+          27.43
+        ]
+      ],
+      "concealment": 0.6304,
+      "margin": -0.42,
+      "realism_penalty": 8.563,
+      "max_neon_ratio": 0.2741,
+      "min_anchor_gap": -0.64,
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_19_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_20_depth.png"
+    },
+    {
+      "title": "21. S20 → S21 (zoom_out)",
+      "subtitle": "行者头戴金色回声王冠立于巴别露台，俯瞰重连的云海圣殿",
+      "prompt_from": "S20",
+      "prompt_to": "S21",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_echoes_of_babel_22/stage_21.png",
+      "inner_texture": "stories/monument_echoes_of_babel_22/stage_20.png",
+      "outer_depth_texture": "stories/monument_echoes_of_babel_22/stage_21_depth.png",
+      "inner_depth_texture": "stories/monument_echoes_of_babel_22/stage_20_depth.png"
+    },
+    {
+      "title": "终章一 · 群鸟越过巴别塔 (色块OT粒子)",
+      "subtitle": "发光粉彩微尘飞舞化作翱翔天际的白色折纸群鸟",
+      "prompt_from": "S21",
+      "prompt_to": "S2",
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/monument_echoes_of_babel_22/stage_21.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_2.png",
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_21_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_2_depth.png"
+    },
+    {
+      "title": "终章二 · 琉璃棱镜的重塑 (点击琉璃彩砖)",
+      "subtitle": "点击敲碎粉彩彩砖，拼出璀璨的金顶棱镜神殿",
+      "prompt_from": "S21",
+      "prompt_to": "S5",
+      "type": "transition",
+      "transition": "mosaic_flip",
+      "texture": "stories/monument_echoes_of_babel_22/stage_21.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_5.png",
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_21_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_5_depth.png"
+    },
+    {
+      "title": "终章三 · 倒悬水渠的回响 (2.5D景深层剥离)",
+      "subtitle": "前景粉彩石壁剥离，露出倒悬天际的螺旋水渠",
+      "prompt_from": "S21",
+      "prompt_to": "S8",
+      "type": "transition",
+      "transition": "depth_peel",
+      "texture": "stories/monument_echoes_of_babel_22/stage_21.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_8.png",
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_21_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_8_depth.png"
+    },
+    {
+      "title": "真结局 · 巴别云端轻舟启航 (色块OT粒子)",
+      "subtitle": "云海微尘化作金色轻舟，载着回声王冠驶过地平线",
+      "prompt_from": "S21",
+      "prompt_to": "S20",
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/monument_echoes_of_babel_22/stage_21.png",
+      "target_texture": "stories/monument_echoes_of_babel_22/stage_20.png",
+      "depth_texture": "stories/monument_echoes_of_babel_22/stage_21_depth.png",
+      "target_depth_texture": "stories/monument_echoes_of_babel_22/stage_20_depth.png"
+    }
+  ],
+  "interaction_mode": "freeform",
+  "theme": "monument",
+  "dag": {
+    "start": "n0",
+    "nodes": {
+      "n0": {
+        "segment": 0,
+        "title": "序幕 · 启程",
+        "next": "n1"
+      },
+      "n1": {
+        "segment": 1,
+        "title": "核心一 · 初窥异象",
+        "next": "n2"
+      },
+      "n2": {
+        "segment": 2,
+        "title": "双界之门 I",
+        "next": "n3"
+      },
+      "n3": {
+        "segment": 3,
+        "title": "踏入回廊",
+        "next": "n4"
+      },
+      "n4": {
+        "segment": 4,
+        "title": "核心二 · 真相初现",
+        "next": "n5"
+      },
+      "n5": {
+        "segment": 5,
+        "title": "分叉一 · 双线抉择",
+        "prompt": "金顶棱镜神殿分出两道回廊：左侧通往水面倒影池，右侧通往斜向迷宫书库",
+        "choices": [
+          {
+            "label": "支线 A · 探查薄荷倒影水渠",
+            "region": [
+              0.26,
+              0.48
+            ],
+            "next": "a6"
+          },
+          {
+            "label": "支线 B · 攀登斜向星辰书库",
+            "region": [
+              0.74,
+              0.48
+            ],
+            "next": "b9"
+          }
+        ]
+      },
+      "a6": {
+        "segment": 6,
+        "title": "支线 A · 线索追迹",
+        "next": "a7"
+      },
+      "a7": {
+        "segment": 7,
+        "title": "核心三 · 秘境显现",
+        "next": "a8"
+      },
+      "a8": {
+        "segment": 8,
+        "title": "获线索 · 倒悬水渠波纹匙",
+        "grants_clue": {
+          "id": "babel_aqueduct_key",
+          "label": "倒悬水渠波纹匙"
+        },
+        "next": "n14"
+      },
+      "b9": {
+        "segment": 9,
+        "title": "支线 B · 逆向潜入",
+        "next": "b10"
+      },
+      "b10": {
+        "segment": 10,
+        "title": "核心四 · 对角折展",
+        "next": "b11"
+      },
+      "b11": {
+        "segment": 11,
+        "title": "深层秘道",
+        "next": "b12"
+      },
+      "b12": {
+        "segment": 12,
+        "title": "核心五 · 颠倒真容",
+        "next": "b13"
+      },
+      "b13": {
+        "segment": 13,
+        "title": "获线索 · 薰衣草星辰古卷",
+        "grants_clue": {
+          "id": "babel_star_tome",
+          "label": "薰衣草星辰古卷"
+        },
+        "next": "n14"
+      },
+      "n14": {
+        "segment": 14,
+        "title": "双线合流 · 暗涌",
+        "next": "n15"
+      },
+      "n15": {
+        "segment": 15,
+        "title": "终局前夜",
+        "next": "n16"
+      },
+      "n16": {
+        "segment": 16,
+        "title": "核心六 · 剧变时刻",
+        "next": "n17"
+      },
+      "n17": {
+        "segment": 17,
+        "title": "最终密门",
+        "next": "n18"
+      },
+      "n18": {
+        "segment": 18,
+        "title": "门后回响",
+        "next": "n19"
+      },
+      "n19": {
+        "segment": 19,
+        "title": "核心七 · 终极觉醒",
+        "next": "n20"
+      },
+      "n20": {
+        "segment": 20,
+        "title": "终章抉择 · 四重命运",
+        "prompt": "立于巴别云海露台，用回声王冠开启四重建筑终章",
+        "choices": [
+          {
+            "label": "化作白纸群鸟 · 归返云海",
+            "region": [
+              0.22,
+              0.44
+            ],
+            "next": "end_1"
+          },
+          {
+            "label": "重构四方石阵 · 棱镜神殿",
+            "region": [
+              0.78,
+              0.44
+            ],
+            "next": "end_2"
+          },
+          {
+            "label": "凭「水渠波纹匙」 · 永昼水城",
+            "region": [
+              0.34,
+              0.72
+            ],
+            "requires_clue": "babel_aqueduct_key",
+            "locked_hint": "需先在支线 A 找到「倒悬水渠波纹匙」解锁",
+            "next": "end_3"
+          },
+          {
+            "label": "凭「星辰古卷」 · 真相终局",
+            "region": [
+              0.66,
+              0.72
+            ],
+            "requires_clue": "babel_star_tome",
+            "locked_hint": "需先在支线 B 找到「薰衣草星辰古卷」解锁",
+            "next": "end_4"
+          }
+        ]
+      },
+      "end_1": {
+        "segment": 21,
+        "ending": true,
+        "ending_title": "结局一 · 群鸟越过巴别塔",
+        "ending_summary": "星尘凝聚成白色折纸群鸟，载着遗忘之冠飞向无尽粉彩天际。"
+      },
+      "end_2": {
+        "segment": 22,
+        "ending": true,
+        "ending_title": "结局二 · 琉璃棱镜的重塑",
+        "ending_summary": "你敲碎露台砖石，金顶棱镜神殿在浅海波光中重新矗立。"
+      },
+      "end_3": {
+        "segment": 23,
+        "ending": true,
+        "ending_title": "结局三 · 倒悬水渠的回响",
+        "ending_summary": "波纹匙唤醒了沉睡的空中水渠，粉彩水门重新奏响五声音阶。"
+      },
+      "end_4": {
+        "segment": 24,
+        "ending": true,
+        "ending_title": "真结局 · 巴别云端轻舟启航",
+        "ending_summary": "凭借星辰古卷的指引，行者戴上回声王冠乘金色轻舟驶向永恒云海彼岸！"
+      }
+    }
+  }
+}

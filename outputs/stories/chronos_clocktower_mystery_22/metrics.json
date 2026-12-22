@@ -1,0 +1,246 @@
+{
+  "id": "chronos_clocktower_mystery_22",
+  "title": "零点钟楼：逆流时砂与双生真凶",
+  "core_seeds": {
+    "1": 202,
+    "4": 101,
+    "7": 101,
+    "10": 101,
+    "13": 202,
+    "16": 101,
+    "19": 101
+  },
+  "core_parity_mae": {
+    "1": 0.2977,
+    "4": 0.4242,
+    "7": 0.1635,
+    "10": 0.25,
+    "13": 0.433,
+    "16": 0.4294,
+    "19": 0.2578
+  },
+  "stage_scores": [
+    22.84,
+    21.89,
+    19.52,
+    28.6,
+    21.96,
+    18.66,
+    29.7,
+    13.77,
+    21.88,
+    28.09,
+    15.02,
+    19.66,
+    30.16,
+    25.34,
+    18.13,
+    29.74,
+    24.9,
+    25.55,
+    22.09,
+    25.37,
+    25.71,
+    18.48
+  ],
+  "stage_realism": [
+    {
+      "pos": 10.49,
+      "neg": 3.64,
+      "anchor_gap": 6.85,
+      "anatomy_gap": 7.49,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.5,
+      "neg": 4.17,
+      "anchor_gap": 5.33,
+      "anatomy_gap": 10.39,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.77,
+      "neg": 4.85,
+      "anchor_gap": 4.92,
+      "anatomy_gap": 9.38,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.9,
+      "neg": 4.46,
+      "anchor_gap": 9.44,
+      "anatomy_gap": 10.73,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0025,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.2,
+      "neg": 7.01,
+      "anchor_gap": 5.2,
+      "anatomy_gap": 8.46,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0067,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.95,
+      "neg": 9.02,
+      "anchor_gap": 2.93,
+      "anatomy_gap": 8.72,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0108,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.8,
+      "neg": 4.25,
+      "anchor_gap": 9.55,
+      "anatomy_gap": 12.0,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0008,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.17,
+      "neg": 8.7,
+      "anchor_gap": 7.47,
+      "anatomy_gap": 9.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0067,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.73,
+      "neg": 9.65,
+      "anchor_gap": 6.09,
+      "anatomy_gap": 10.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0067,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.2,
+      "neg": 6.84,
+      "anchor_gap": 5.36,
+      "anatomy_gap": 13.8,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.83,
+      "neg": 2.94,
+      "anchor_gap": 6.89,
+      "anatomy_gap": 15.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0003,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.8,
+      "neg": 5.17,
+      "anchor_gap": 4.63,
+      "anatomy_gap": 14.59,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0003,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.33,
+      "neg": 6.36,
+      "anchor_gap": 9.97,
+      "anatomy_gap": 16.7,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.31,
+      "neg": 8.51,
+      "anchor_gap": 4.8,
+      "anatomy_gap": 12.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.84,
+      "neg": 8.38,
+      "anchor_gap": 5.46,
+      "anatomy_gap": 7.09,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.13,
+      "neg": 14.02,
+      "anchor_gap": 1.11,
+      "anatomy_gap": 8.23,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.059,
+      "penalty": 0.464
+    },
+    {
+      "pos": 8.98,
+      "neg": 14.21,
+      "anchor_gap": -5.23,
+      "anatomy_gap": 7.09,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.242,
+      "penalty": 13.168
+    },
+    {
+      "pos": 10.92,
+      "neg": 6.96,
+      "anchor_gap": 3.96,
+      "anatomy_gap": 8.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.93,
+      "neg": 7.31,
+      "anchor_gap": 5.61,
+      "anatomy_gap": 16.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 0.0
+    },
+    {
+      "pos": 7.41,
+      "neg": 7.75,
+      "anchor_gap": -0.34,
+      "anatomy_gap": 9.18,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0019,
+      "penalty": 2.203
+    },
+    {
+      "pos": 6.88,
+      "neg": 6.88,
+      "anchor_gap": 0.0,
+      "anatomy_gap": 11.79,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0019,
+      "penalty": 1.8
+    },
+    {
+      "pos": 12.44,
+      "neg": 9.3,
+      "anchor_gap": 3.14,
+      "anatomy_gap": 11.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0009,
+      "penalty": 0.0
+    }
+  ]
+}

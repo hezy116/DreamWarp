@@ -1,0 +1,293 @@
+{
+  "id": "ink_scroll_nine_realms_22",
+  "title": "山海长卷：墨龙觉醒与九重梦境",
+  "style": "oil painting",
+  "story_input": "画师执青玉毛笔与朱砂印章立于山水画卷前。卷轴横移展开千里青绿山河，水面倒影翻转浮现云中仙阁，昼夜反转唤醒月夜墨龙，对角折展劈开剑峰峡谷，四宫格拼合出九重丹霞宫阙，色相流转染透四时红枫，180度倒转揭晓卷中仙鹤真身。画师落印封卷，山海重归宁静。",
+  "causal_props": [
+    "jade calligraphy brush",
+    "vermilion seal stamp"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "画师手持青玉毛笔与朱砂印章立于展开的山水画案前",
+      "narrative_role": "setup_action",
+      "prompt": "a mineral-green and ink landscape painting of a scholar holding a jade calligraphy brush and vermilion seal stamp before an unrolled mountain scroll"
+    },
+    {
+      "label": "S1",
+      "subtitle": "晨雾缭绕的千里青绿山水与孤舟江面长卷",
+      "narrative_role": "core_trigger",
+      "prompt": "a mineral-green landscape painting of misty emerald peaks and a lone wooden skiff"
+    },
+    {
+      "label": "S2",
+      "subtitle": "全景卷轴横移，山河尽头显现飞瀑流泉与朱红古亭",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a classical ink artwork of cascading mountain waterfalls beside a vermilion cliff pavilion"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双扇雕花屏风左映飞瀑古亭，右连镜面仙湖与青玉毛笔",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin carved screens showing a waterfall pavilion on the left and a tranquil jade lake with a jade calligraphy brush on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "如镜般平静的翠绿山谷湖面与古松石桥",
+      "narrative_role": "core_trigger",
+      "prompt": "a classical landscape painting of pine trees and stone arch over a mirror lake"
+    },
+    {
+      "label": "S5",
+      "subtitle": "水面倒影上下翻转，化作倒悬九霄的云中白玉仙阁",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an ethereal ink artwork of an inverted white jade palace floating among sky clouds"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双面云镜左映白玉仙阁，右连白昼丹崖与朱砂印章",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin cloud mirrors showing an inverted jade palace on the left and sunlit snowy mountain cliffs with a vermilion seal stamp on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "白昼晴雪覆盖的洁白玉山与苍翠松林",
+      "narrative_role": "core_trigger",
+      "prompt": "a bright landscape painting of sunlit white snow peaks and pale emerald valleys"
+    },
+    {
+      "label": "S8",
+      "subtitle": "昼夜明暗翻转，化作金鳞墨龙盘踞的星夜幽谷",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a dramatic dark ink painting of a glowing golden dragon coiled in midnight sky"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双扇月门左映星夜墨龙，右连斜向剑峰石阶与青玉毛笔",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin moon gates showing a midnight golden dragon on the left and a diagonal stone mountain trail with a jade calligraphy brush on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "斜向直插云霄的剑峰古道与石阶栈桥",
+      "narrative_role": "core_trigger",
+      "prompt": "a landscape painting of a diagonal granite mountain path ascending through bamboo mist"
+    },
+    {
+      "label": "S11",
+      "subtitle": "对角折展，山道化作藏经秘阁的对称朱漆书廊",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a rich ink artwork of a symmetrical vermilion lacquer library filled with ancient scrolls"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双扇檀木窗左映朱漆书廊，右连四方八卦石坛与朱砂印章",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin sandalwood windows showing a vermilion scroll library on the left and a four-tile stone courtyard with a vermilion seal stamp on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "四块铭刻山海符文的青石板镇守着九重入口",
+      "narrative_role": "core_trigger",
+      "prompt": "a landscape painting of four carved slate stone tablets inlaid in a temple courtyard"
+    },
+    {
+      "label": "S14",
+      "subtitle": "四宫格滑块重组，石板拼出云海之上的九重丹霞仙宫",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a vivid classical artwork of a grand tiered cinnabar palace floating above golden clouds"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双座彩绘拱门左映丹霞仙宫，右连秋日红枫林与青玉毛笔",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin painted arches showing a cinnabar cloud palace on the left and blazing autumn maple trees with a jade calligraphy brush on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "炽热秋风中层林尽染的朱红枫叶古道",
+      "narrative_role": "core_trigger",
+      "prompt": "a vivid painting of fiery red maple leaves blanketing an ancient stone bridge"
+    },
+    {
+      "label": "S17",
+      "subtitle": "色彩流转，红枫化作幽蓝冰瀑与翠竹掩映的空灵雪境",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a serene ink artwork of sapphire ice waterfalls and emerald bamboo under twilight"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双扇竹窗左映冰瀑雪境，右连孤峰古松与朱砂印章",
+      "narrative_role": "causal_bridge",
+      "prompt": "a mineral-green painting of twin bamboo windows showing sapphire ice falls on the left and an upright cliff pine holding a vermilion seal stamp on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "悬崖绝壁上倒映在溪流中的苍劲古松",
+      "narrative_role": "core_trigger",
+      "prompt": "a classical ink painting of a gnarled pine tree clinging to an upright granite cliff"
+    },
+    {
+      "label": "S20",
+      "subtitle": "180度倒转，古松枝干化作展翅直上九天的丹顶仙鹤",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an elegant ink artwork of a centered white crane spreading wings across golden clouds"
+    },
+    {
+      "label": "S21",
+      "subtitle": "画师提笔落印于山水画案，九重山海化作一卷流光长画",
+      "narrative_role": "resolution_action",
+      "prompt": "a mineral-green and ink landscape painting of a scholar stamping a vermilion seal stamp with a jade calligraphy brush beside a serene mountain pavilion"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "roll_x_half",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 7,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 10,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 13,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 16,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 19,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

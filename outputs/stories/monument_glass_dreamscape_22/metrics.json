@@ -1,0 +1,246 @@
+{
+  "id": "monument_glass_dreamscape_22",
+  "title": "纪念碑谷：琉璃梦境与逆重力学院",
+  "core_seeds": {
+    "1": 101,
+    "4": 202,
+    "7": 202,
+    "10": 202,
+    "13": 202,
+    "16": 202,
+    "19": 101
+  },
+  "core_parity_mae": {
+    "1": 0.0578,
+    "4": 0.0111,
+    "7": 0.0188,
+    "10": 0.4153,
+    "13": 0.0079,
+    "16": 0.0275,
+    "19": 0.0271
+  },
+  "stage_scores": [
+    20.67,
+    24.87,
+    23.48,
+    26.51,
+    27.07,
+    27.01,
+    31.52,
+    23.21,
+    28.26,
+    29.85,
+    26.68,
+    27.07,
+    27.65,
+    25.02,
+    23.62,
+    26.7,
+    28.73,
+    27.12,
+    28.23,
+    26.07,
+    27.54,
+    24.35
+  ],
+  "stage_realism": [
+    {
+      "pos": 3.33,
+      "neg": 6.59,
+      "anchor_gap": -3.26,
+      "anatomy_gap": 11.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0206,
+      "penalty": 5.709
+    },
+    {
+      "pos": 6.02,
+      "neg": 10.22,
+      "anchor_gap": -4.2,
+      "anatomy_gap": 11.39,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2452,
+      "penalty": 12.02
+    },
+    {
+      "pos": 5.83,
+      "neg": 9.59,
+      "anchor_gap": -3.77,
+      "anatomy_gap": 10.73,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2452,
+      "penalty": 11.504
+    },
+    {
+      "pos": 7.56,
+      "neg": 11.39,
+      "anchor_gap": -3.83,
+      "anatomy_gap": 11.23,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0735,
+      "penalty": 6.773
+    },
+    {
+      "pos": 5.7,
+      "neg": 12.47,
+      "anchor_gap": -6.78,
+      "anatomy_gap": 9.71,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0455,
+      "penalty": 9.933
+    },
+    {
+      "pos": 6.03,
+      "neg": 11.72,
+      "anchor_gap": -5.69,
+      "anatomy_gap": 11.95,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0455,
+      "penalty": 8.625
+    },
+    {
+      "pos": 5.6,
+      "neg": 9.52,
+      "anchor_gap": -3.92,
+      "anatomy_gap": 17.94,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.001,
+      "penalty": 6.506
+    },
+    {
+      "pos": 5.11,
+      "neg": 9.89,
+      "anchor_gap": -4.78,
+      "anatomy_gap": 13.67,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 7.537
+    },
+    {
+      "pos": 5.34,
+      "neg": 8.52,
+      "anchor_gap": -3.18,
+      "anatomy_gap": 18.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 5.616
+    },
+    {
+      "pos": 3.69,
+      "neg": 13.91,
+      "anchor_gap": -10.23,
+      "anatomy_gap": 15.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0031,
+      "penalty": 14.072
+    },
+    {
+      "pos": 5.14,
+      "neg": 13.63,
+      "anchor_gap": -8.49,
+      "anatomy_gap": 12.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0005,
+      "penalty": 11.991
+    },
+    {
+      "pos": 5.55,
+      "neg": 15.13,
+      "anchor_gap": -9.58,
+      "anatomy_gap": 10.55,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0003,
+      "penalty": 13.294
+    },
+    {
+      "pos": 4.55,
+      "neg": 14.36,
+      "anchor_gap": -9.81,
+      "anatomy_gap": 11.5,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3318,
+      "penalty": 18.0
+    },
+    {
+      "pos": 2.95,
+      "neg": 8.59,
+      "anchor_gap": -5.64,
+      "anatomy_gap": 14.45,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3876,
+      "penalty": 17.741
+    },
+    {
+      "pos": 3.8,
+      "neg": 8.52,
+      "anchor_gap": -4.73,
+      "anatomy_gap": 16.56,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3876,
+      "penalty": 16.644
+    },
+    {
+      "pos": 7.22,
+      "neg": 9.84,
+      "anchor_gap": -2.62,
+      "anatomy_gap": 14.39,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2253,
+      "penalty": 9.568
+    },
+    {
+      "pos": 5.46,
+      "neg": 8.98,
+      "anchor_gap": -3.52,
+      "anatomy_gap": 9.08,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0168,
+      "penalty": 6.028
+    },
+    {
+      "pos": 6.58,
+      "neg": 10.11,
+      "anchor_gap": -3.53,
+      "anatomy_gap": 8.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0168,
+      "penalty": 6.037
+    },
+    {
+      "pos": 6.98,
+      "neg": 10.61,
+      "anchor_gap": -3.62,
+      "anatomy_gap": 15.61,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 6.15
+    },
+    {
+      "pos": 4.38,
+      "neg": 11.98,
+      "anchor_gap": -7.61,
+      "anatomy_gap": 14.18,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 10.931
+    },
+    {
+      "pos": 6.6,
+      "neg": 9.56,
+      "anchor_gap": -2.96,
+      "anatomy_gap": 13.58,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 5.353
+    },
+    {
+      "pos": 5.77,
+      "neg": 6.05,
+      "anchor_gap": -0.29,
+      "anatomy_gap": 14.89,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 2.147
+    }
+  ]
+}

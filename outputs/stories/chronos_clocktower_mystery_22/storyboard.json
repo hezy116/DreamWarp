@@ -1,0 +1,293 @@
+{
+  "id": "chronos_clocktower_mystery_22",
+  "title": "零点钟楼：逆流时砂与双生真凶",
+  "style": "oil painting",
+  "story_input": "零点钟声敲响，侦探手持黄铜沙漏与银质钥匙登上雾夜钟楼。转动内圆齿轮表盘，怀表化作猫头鹰徽记。昼夜翻转揭示暗室案卷，四宫格滑块拼出双生兄弟合照，对角折展露出密道机关，180度倒转揭开钟摆后的真凶面具，色彩流转点燃赤红警铃，同心圆锁打开尘封密室。侦探手持沙漏与银钥匙立于晨光钟楼，揭晓双生阴谋。",
+  "causal_props": [
+    "brass hourglass",
+    "silver cipher key"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "侦探手持黄铜沙漏与银质密码钥匙踏入雾夜钟楼大厅",
+      "narrative_role": "setup_action",
+      "prompt": "an oil painting of a detective holding a glowing brass hourglass and silver cipher key entering a foggy Victorian clocktower hall at midnight"
+    },
+    {
+      "label": "S1",
+      "subtitle": "钟楼大厅中央镶嵌着刻满罗马数字的黄铜怀表表盘",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of an ornate brass pocket watch dial with Roman numerals and golden gears"
+    },
+    {
+      "label": "S2",
+      "subtitle": "内圆转盘旋动，表盘化作银色齿轮间振翅的猫头鹰徽记",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a detailed painting of a nocturnal silver owl emblem spreading wings inside copper machinery"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双面怀表镜左映猫头鹰徽记，右连日光档案室与黄铜沙漏",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin brass mirror frames showing a silver owl emblem on the left and a sunlit detective archive with a brass hourglass on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光照耀着堆满白色卷宗的钟楼调查档案室",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a bright sunlit wooden archive room stacked with white case files"
+    },
+    {
+      "label": "S5",
+      "subtitle": "昼夜明暗翻转，档案室化作烛火摇曳的午夜密谋暗室",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a moody painting of a midnight obsidian study lit by warm amber candles and shadows"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双扇彩绘玻璃门左映午夜暗室，右连铜板密码壁与银钥匙",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin stained-glass doors showing a candlelit midnight study on the left and a four-panel copper cipher wall with a silver cipher key on the right"
+    },
+    {
+      "label": "S7",
+      "subtitle": "四块铭刻齿轮密码的青铜壁板封锁着钟楼密道",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of four engraved bronze cipher stone tablets arranged in a square vault"
+    },
+    {
+      "label": "S8",
+      "subtitle": "四宫格滑块重组，壁板拼出被撕裂的红衣双生家族肖像",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a rich artwork of a crimson velvet antique mansion hallway framed by golden candelabras"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双面走廊镜左映红丝绒宅邸长廊，右连几何铁桥与黄铜沙漏",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin ornate corridor mirrors showing a crimson velvet hallway on the left and a diagonal iron staircase with a brass hourglass on the right"
+    },
+    {
+      "label": "S10",
+      "subtitle": "斜向延伸的铁艺旋转阶梯通往钟楼顶层机房",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a diagonal iron spiral staircase ascending past sunlit glass windows"
+    },
+    {
+      "label": "S11",
+      "subtitle": "对角折展，阶梯化作藏匿银质密码钥匙的机关蓝图",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a detailed illustration of a symmetrical crimson mechanical blueprint vault with brass levers"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双扇铁窗左映机关蓝图库，右连悬垂巨型钟摆与银钥匙",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin iron arches showing a mechanical blueprint vault on the left and a swinging golden pendulum with a silver cipher key on the right"
+    },
+    {
+      "label": "S13",
+      "subtitle": "钟楼核心悬垂着刻满星象的巨大金色钟摆",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a giant golden pendulum suspended beneath stone gothic arches"
+    },
+    {
+      "label": "S14",
+      "subtitle": "180度倒转，钟摆化作戴着羽饰面具的神秘幕后黑手",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a dramatic painting of an antique Venetian masquerade mask resting on dark velvet"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双面菱花镜左映天鹅绒假面，右连幽蓝蒸汽锅炉与黄铜沙漏",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin diamond mirrors showing a velvet masquerade mask on the left and a sapphire steam boiler room with a brass hourglass on the right"
+    },
+    {
+      "label": "S16",
+      "subtitle": "幽蓝冷光笼罩着停止运转的冰冷蒸汽机房",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a cold sapphire-blue steam engine chamber with frost pipes"
+    },
+    {
+      "label": "S17",
+      "subtitle": "色彩流转，机房化作炽红警铃大作的金色熔炉大厅",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a vivid artwork of a blazing crimson and gold furnace hall with glowing embers"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双扇铜闸左映炽红熔炉，右连三重同心圆密室门与银钥匙",
+      "narrative_role": "causal_bridge",
+      "prompt": "an oil painting of twin copper gates showing a blazing furnace hall on the left and a triple-ring bronze vault door with a silver cipher key on the right"
+    },
+    {
+      "label": "S19",
+      "subtitle": "三重同心青铜密码锁紧闭着顶楼最后的真相密室",
+      "narrative_role": "core_trigger",
+      "prompt": "an oil painting of a triple concentric bronze vault lock engraved with arcane symbols"
+    },
+    {
+      "label": "S20",
+      "subtitle": "三环反向旋开，显露出守护时间源泉的金色星象时间核心",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a rich artwork of a radiant golden celestial astrolabe core framed by sapphire starlight"
+    },
+    {
+      "label": "S21",
+      "subtitle": "晨光穿透钟楼穹顶，侦探手持沙漏与银钥匙封存双生谜案",
+      "narrative_role": "resolution_action",
+      "prompt": "an oil painting of a detective holding a brass hourglass and silver cipher key beside an open clocktower balcony at golden dawn"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 7,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 10,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 13,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 16,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "concentric_rings",
+      "core": 19,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

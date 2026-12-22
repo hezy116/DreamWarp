@@ -1,0 +1,246 @@
+{
+  "id": "abyssal_lighthouse_paradox_22",
+  "title": "深海灯塔：沉没游轮与雾中回信",
+  "core_seeds": {
+    "1": 202,
+    "4": 202,
+    "7": 101,
+    "10": 101,
+    "13": 101,
+    "16": 202,
+    "19": 101
+  },
+  "core_parity_mae": {
+    "1": 0.4152,
+    "4": 0.2368,
+    "7": 0.2233,
+    "10": 0.2005,
+    "13": 0.2725,
+    "16": 0.272,
+    "19": 0.0
+  },
+  "stage_scores": [
+    26.09,
+    19.05,
+    12.59,
+    26.2,
+    21.41,
+    19.04,
+    30.23,
+    19.79,
+    23.02,
+    28.41,
+    25.52,
+    21.01,
+    26.48,
+    19.35,
+    23.03,
+    26.65,
+    23.02,
+    14.7,
+    25.91,
+    18.54,
+    9.08,
+    22.15
+  ],
+  "stage_realism": [
+    {
+      "pos": 15.5,
+      "neg": 5.06,
+      "anchor_gap": 10.44,
+      "anatomy_gap": 11.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.87,
+      "neg": 10.55,
+      "anchor_gap": 4.32,
+      "anatomy_gap": 10.06,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0009,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.94,
+      "neg": 12.95,
+      "anchor_gap": 0.99,
+      "anatomy_gap": 8.17,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0024,
+      "penalty": 0.614
+    },
+    {
+      "pos": 16.21,
+      "neg": 8.68,
+      "anchor_gap": 7.53,
+      "anatomy_gap": 15.09,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0282,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.97,
+      "neg": 10.45,
+      "anchor_gap": 3.52,
+      "anatomy_gap": 12.46,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1638,
+      "penalty": 2.908
+    },
+    {
+      "pos": 13.52,
+      "neg": 13.4,
+      "anchor_gap": 0.12,
+      "anatomy_gap": 9.99,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1638,
+      "penalty": 4.567
+    },
+    {
+      "pos": 11.47,
+      "neg": 5.83,
+      "anchor_gap": 5.64,
+      "anatomy_gap": 13.44,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.102,
+      "penalty": 1.175
+    },
+    {
+      "pos": 6.56,
+      "neg": 6.57,
+      "anchor_gap": -0.01,
+      "anatomy_gap": 15.37,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 1.809
+    },
+    {
+      "pos": 7.0,
+      "neg": 5.83,
+      "anchor_gap": 1.17,
+      "anatomy_gap": 14.44,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.394
+    },
+    {
+      "pos": 13.65,
+      "neg": 4.08,
+      "anchor_gap": 9.57,
+      "anatomy_gap": 13.15,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.92,
+      "neg": 6.79,
+      "anchor_gap": 5.13,
+      "anatomy_gap": 9.81,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0097,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.54,
+      "neg": 7.2,
+      "anchor_gap": 2.34,
+      "anatomy_gap": 9.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0097,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.62,
+      "neg": 14.19,
+      "anchor_gap": 0.44,
+      "anatomy_gap": 11.12,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0977,
+      "penalty": 2.331
+    },
+    {
+      "pos": 10.61,
+      "neg": 16.93,
+      "anchor_gap": -6.32,
+      "anatomy_gap": 6.12,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1276,
+      "penalty": 11.277
+    },
+    {
+      "pos": 9.9,
+      "neg": 20.62,
+      "anchor_gap": -10.73,
+      "anatomy_gap": 5.74,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0762,
+      "penalty": 15.126
+    },
+    {
+      "pos": 15.58,
+      "neg": 11.91,
+      "anchor_gap": 3.67,
+      "anatomy_gap": 12.85,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0284,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.74,
+      "neg": 8.34,
+      "anchor_gap": 6.39,
+      "anatomy_gap": 10.25,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.07,
+      "penalty": 0.28
+    },
+    {
+      "pos": 15.16,
+      "neg": 10.47,
+      "anchor_gap": 4.69,
+      "anatomy_gap": 10.21,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.07,
+      "penalty": 0.28
+    },
+    {
+      "pos": 16.49,
+      "neg": 6.7,
+      "anchor_gap": 9.8,
+      "anatomy_gap": 11.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1894,
+      "penalty": 3.624
+    },
+    {
+      "pos": 13.85,
+      "neg": 9.14,
+      "anchor_gap": 4.71,
+      "anatomy_gap": 8.92,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.192,
+      "penalty": 3.697
+    },
+    {
+      "pos": 10.31,
+      "neg": 9.31,
+      "anchor_gap": 1.0,
+      "anatomy_gap": 7.25,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0677,
+      "penalty": 0.815
+    },
+    {
+      "pos": 9.8,
+      "neg": 3.92,
+      "anchor_gap": 5.88,
+      "anatomy_gap": 9.03,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0813,
+      "penalty": 0.596
+    }
+  ]
+}

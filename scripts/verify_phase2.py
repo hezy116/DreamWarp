@@ -35,6 +35,11 @@ def verify_dag_manifest() -> None:
         "mirror_clock_labyrinth",
         "monument_sky_sanctuary",
         "monument_clockwork_garden",
+        "chronos_clocktower_mystery_22",
+        "monument_echoes_of_babel_22",
+        "abyssal_lighthouse_paradox_22",
+        "ink_scroll_nine_realms_22",
+        "monument_glass_dreamscape_22",
     ]
     for slug in dag_ids:
         _verify_single_dag_manifest(slug)

@@ -1,6 +1,31 @@
 {
   "demos": [
     {
+      "id": "story_monument_clockwork_garden",
+      "label": "纪念碑谷优化 v2.4：《纪念碑谷：星盘花钟与回廊暗门》(花钟转盘+折纸水渠·三结局DAG)",
+      "manifest": "stories/monument_clockwork_garden/manifest.json"
+    },
+    {
+      "id": "story_monument_prism_lighthouse",
+      "label": "纪念碑谷优化 v2.4：《纪念碑谷：棱镜灯塔与昼夜潮汐》(QuadSwap方尖碑+昼夜潮汐)",
+      "manifest": "stories/monument_prism_lighthouse/manifest.json"
+    },
+    {
+      "id": "story_little_prince_monument",
+      "label": "童话纪念碑谷版 v2.4：《小王子：玫瑰星球与星海群鸟》(等轴测玫瑰+午夜星殿)",
+      "manifest": "stories/little_prince_monument/manifest.json"
+    },
+    {
+      "id": "story_jack_beanstalk_monument",
+      "label": "童话纪念碑谷版 v2.4：《杰克与魔豆：云梯藤塔与天空巨堡》(云梯倒影+四宫格天堡)",
+      "manifest": "stories/jack_beanstalk_monument/manifest.json"
+    },
+    {
+      "id": "story_spirited_away_monument",
+      "label": "童话纪念碑谷版 v2.4：《千与千寻：汤屋红桥与水上电车》(汤屋昼夜+海上电车卷轴)",
+      "manifest": "stories/spirited_away_monument/manifest.json"
+    },
+    {
       "id": "story_mirror_clock_labyrinth",
       "label": "阶段 C 自由交互 v12：《镜钟迷宫：白昼书房与星海秘门》(魔镜透视·画笔圈门·三结局DAG)",
       "manifest": "stories/mirror_clock_labyrinth/manifest.json"

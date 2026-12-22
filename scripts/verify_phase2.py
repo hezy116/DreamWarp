@@ -34,6 +34,7 @@ def verify_dag_manifest() -> None:
         "lighthouse_branching_dag",
         "mirror_clock_labyrinth",
         "monument_sky_sanctuary",
+        "monument_clockwork_garden",
     ]
     for slug in dag_ids:
         _verify_single_dag_manifest(slug)

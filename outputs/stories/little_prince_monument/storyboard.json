@@ -1,0 +1,99 @@
+{
+  "id": "little_prince_monument",
+  "title": "纪念碑谷版·小王子：玫瑰星球与星海群鸟",
+  "style": "monument_valley",
+  "theme": "monument",
+  "story_input": "披着金色围巾的小王子提着玻璃灯笼站在粉彩火山台阶上。星球倒转 180 度，玻璃罩中的红玫瑰化作云海间翱翔的纸鹤群鸟。穿过双座星象拱门，白昼洁白几何方碑在明暗翻转中化作深邃夜空下的金色行星神殿。小王子站在星海露台守护玻璃罩里的玫瑰。",
+  "causal_props": [
+    "glass rose dome",
+    "golden starlight scarf"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "小王子戴着金色围巾站在粉彩小行星的几何火山阶梯上",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny figure wearing a golden starlight scarf beside a glass rose dome on a pastel asteroid terrace with geometric volcanoes, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "晶莹玻璃罩中静静绽放的珊瑚红几何玫瑰",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a glowing coral-red rose inside a glass dome on an ivory pedestal"
+    },
+    {
+      "label": "S2",
+      "subtitle": "180度倒转，玻璃玫瑰化作振翅飞向星空的纸鹤群鸟",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of white origami birds soaring upward above lavender cloud arches and turquoise sky"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座星象拱门左映飞鸟云阶，右连白昼方碑与玫瑰玻璃罩",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric architectural illustration of twin lavender celestial arches framing soaring origami birds on the left and a sunlit white obelisk holding a glass rose dome on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光下纯白与薄荷绿交错的几何观测台",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a bright white and mint geometric observatory tower under pale sunlit clouds, Monument Valley style"
+    },
+    {
+      "label": "S5",
+      "subtitle": "明暗翻转，化作漂浮金色行星的午夜星海神殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a midnight deep-indigo celestial temple with glowing golden planet rings and starry arches"
+    },
+    {
+      "label": "S6",
+      "subtitle": "小王子站在星海露台与金色围巾相伴守护玻璃玫瑰",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny figure in a golden starlight scarf standing on a starry terrace protecting a glowing glass rose dome, Monument Valley style"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

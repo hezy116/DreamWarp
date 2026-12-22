@@ -1,0 +1,99 @@
+{
+  "id": "monument_clockwork_garden",
+  "title": "纪念碑谷：星盘花钟与回廊暗门",
+  "style": "monument_valley",
+  "theme": "monument",
+  "story_input": "白袍行者手捧黄铜星盘花钟站在薄荷绿几何花坛前。转动星盘内圆机关，珊瑚花瓣化作悬浮的象牙天文齿轮塔。穿过双座薰衣草拱门，粉彩折纸水渠在对角折展中化作倒悬的金色阶梯迷宫。行者立于回廊露台手握星盘花钟，开启通往云端花园的暗门。",
+  "causal_props": [
+    "brass astrolabe flower clock",
+    "pastel origami aqueduct"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍行者手捧黄铜星盘花钟站在薄荷绿几何花坛前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure holding a brass astrolabe flower clock before a mint-green geometric terrace garden and coral archway, Monument Valley aesthetic, clean matte shading"
+    },
+    {
+      "label": "S1",
+      "subtitle": "花坛中央镶嵌着绽放的珊瑚色几何花钟表盘",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of symmetrical coral botanical petals forming a garden flower clock on warm cream tile"
+    },
+    {
+      "label": "S2",
+      "subtitle": "内圆转盘旋动，花钟化作悬浮象牙天文齿轮塔",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "a minimalist pastel isometric architectural illustration of a floating ivory astronomical gear spire with golden rings above turquoise clouds"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座薰衣草拱门左映天文齿轮塔，右连粉彩折纸水渠与花钟",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric architectural illustration of twin lavender stone arches framing a floating ivory astronomical gear tower on the left and a pastel origami aqueduct carrying a brass astrolabe flower clock on the right, clean geometric shadows"
+    },
+    {
+      "label": "S4",
+      "subtitle": "粉彩折纸水渠与薄荷色阶梯在日光下缓缓流淌",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a diagonal origami aqueduct with mint waterfall canals and coral cubes"
+    },
+    {
+      "label": "S5",
+      "subtitle": "对角折展，水渠重组为倒悬的金色阶梯迷宫",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of an inverted golden impossible staircase labyrinth with lavender pillars and ivory arches"
+    },
+    {
+      "label": "S6",
+      "subtitle": "行者立于回廊露台手握星盘花钟，开启云端花园暗门",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure holding a brass astrolabe flower clock on a serene cloud-terrace balcony beside a pastel origami aqueduct and open golden doorway"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

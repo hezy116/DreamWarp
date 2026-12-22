@@ -1,0 +1,86 @@
+{
+  "id": "monument_clockwork_garden",
+  "title": "纪念碑谷：星盘花钟与回廊暗门",
+  "core_seeds": {
+    "1": 202,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0102,
+    "4": 0.0012
+  },
+  "stage_scores": [
+    28.76,
+    25.26,
+    22.32,
+    29.32,
+    24.74,
+    24.79,
+    25.82
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.55,
+      "neg": 4.67,
+      "anchor_gap": 0.88,
+      "anatomy_gap": 12.47,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.75
+    },
+    {
+      "pos": 6.32,
+      "neg": 6.78,
+      "anchor_gap": -0.46,
+      "anatomy_gap": 10.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 2.353
+    },
+    {
+      "pos": 5.95,
+      "neg": 6.06,
+      "anchor_gap": -0.11,
+      "anatomy_gap": 10.73,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 1.931
+    },
+    {
+      "pos": 3.64,
+      "neg": 10.48,
+      "anchor_gap": -6.84,
+      "anatomy_gap": 14.82,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0005,
+      "penalty": 10.003
+    },
+    {
+      "pos": 5.62,
+      "neg": 12.16,
+      "anchor_gap": -6.54,
+      "anatomy_gap": 8.17,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 9.642
+    },
+    {
+      "pos": 3.66,
+      "neg": 10.72,
+      "anchor_gap": -7.06,
+      "anatomy_gap": 11.74,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 10.275
+    },
+    {
+      "pos": 7.11,
+      "neg": 13.8,
+      "anchor_gap": -6.69,
+      "anatomy_gap": 12.92,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 9.825
+    }
+  ]
+}

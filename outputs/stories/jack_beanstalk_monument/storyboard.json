@@ -1,0 +1,99 @@
+{
+  "id": "jack_beanstalk_monument",
+  "title": "纪念碑谷版·杰克与魔豆：云梯藤塔与天空巨堡",
+  "style": "monument_valley",
+  "theme": "monument",
+  "story_input": "白袍少年杰克手捧发光翡翠魔豆站在粉彩农舍拱门前。镜面翻转间，翡翠豆苗倒映成直通云霄的螺旋藤蔓阶梯。穿过双座云海拱门，四块悬浮天桥石块滑移重组为巍峨的金色天空巨堡。杰克怀抱金色竖琴立于云端阶梯回望大地。",
+  "causal_props": [
+    "emerald magic bean",
+    "golden cloud harp"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "杰克手捧翡翠魔豆站在粉彩农舍的几何拱门前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny robed boy holding a glowing emerald magic bean before a pastel cottage archway and stone terrace, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "薄荷色水池上方破土而出的几何翡翠藤蔓塔",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a symmetrical mint-green geometric vine spire rising above a calm turquoise reflecting pool, Monument Valley style"
+    },
+    {
+      "label": "S2",
+      "subtitle": "水面倒影上下翻转，藤塔化作倒垂云海的天空阶梯",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of an inverted cream and lavender cloud staircase hanging downward from bright sky arches"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座云海拱门左映云梯倒影，右连悬浮天桥与翡翠魔豆",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric architectural illustration of twin cream cloud arches framing an inverted cloud staircase on the left and floating coral sky bridges holding an emerald magic bean on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "四块粉彩几何石桥在云端交错悬浮",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of four floating coral and cream geometric stone bridge blocks suspended in pastel clouds, Monument Valley style"
+    },
+    {
+      "label": "S5",
+      "subtitle": "四宫格滑块拼合，重组为巍峨的金色天空巨堡",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a grand golden and ivory sky castle citadel with impossible staircases and emerald spire"
+    },
+    {
+      "label": "S6",
+      "subtitle": "杰克怀抱金色竖琴与翡翠魔豆立于云端回廊",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny robed boy carrying a golden cloud harp beside an emerald magic bean on a high pastel sky terrace"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

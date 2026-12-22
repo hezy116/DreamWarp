@@ -1,0 +1,99 @@
+{
+  "id": "monument_prism_lighthouse",
+  "title": "纪念碑谷：棱镜灯塔与昼夜潮汐",
+  "style": "monument_valley",
+  "theme": "monument",
+  "story_input": "白袍行者举起琉璃棱镜站在粉彩海岸灯塔的阶梯前。四宫格砖石滑移重组，白昼珊瑚灯塔化作旋转的几何方尖碑。穿过双座海蓝石拱门，明媚日光下的浅海阶梯在昼夜翻转中化作星辉映照的午夜潮汐圣殿。行者立于塔顶平台手捧琉璃棱镜，守望温柔的星海潮汐。",
+  "causal_props": [
+    "crystal prism lantern",
+    "tidal coral staircase"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍行者举起琉璃棱镜站在粉彩海岸灯塔阶梯前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure raising a crystal prism lantern before a tidal coral staircase leading to a pastel coastal lighthouse, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "白昼阳光下由四块珊瑚砖拼合的几何灯塔塔身",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a coral and cream lighthouse tower built from interlocking stone blocks"
+    },
+    {
+      "label": "S2",
+      "subtitle": "滑块换位重组，灯塔化作悬浮旋转的棱镜方尖碑",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a floating turquoise crystal prism obelisk surrounded by glowing lavender arches"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座海蓝石拱门左映棱镜方尖碑，右连浅海阶梯与琉璃灯笼",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric architectural illustration of twin aquamarine arches framing a floating crystal obelisk on the left and a sunlit tidal coral staircase with a crystal prism lantern on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "明媚白昼下泛着薄荷波光的浅海几何阶梯露台",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a sunlit cream and mint coastal staircase terrace over calm bright turquoise water, Monument Valley style"
+    },
+    {
+      "label": "S5",
+      "subtitle": "昼夜明暗翻转，化作星辉点点的午夜潮汐圣殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a midnight deep-indigo sanctuary pavilion with glowing golden lantern arches over dark starry sea"
+    },
+    {
+      "label": "S6",
+      "subtitle": "行者立于塔顶平台手捧琉璃棱镜，守望星海潮汐",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed figure holding a glowing crystal prism lantern atop a starry midnight terrace beside a tidal coral staircase"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

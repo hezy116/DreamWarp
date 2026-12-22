@@ -1,0 +1,86 @@
+{
+  "id": "monument_prism_lighthouse",
+  "title": "纪念碑谷：棱镜灯塔与昼夜潮汐",
+  "core_seeds": {
+    "1": 101,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0746,
+    "4": 0.3957
+  },
+  "stage_scores": [
+    23.6,
+    24.23,
+    23.82,
+    22.16,
+    20.64,
+    20.48,
+    19.14
+  ],
+  "stage_realism": [
+    {
+      "pos": 4.02,
+      "neg": 12.55,
+      "anchor_gap": -8.52,
+      "anatomy_gap": 14.84,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.576,
+      "penalty": 18.0
+    },
+    {
+      "pos": 4.88,
+      "neg": 14.89,
+      "anchor_gap": -10.02,
+      "anatomy_gap": 14.05,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4371,
+      "penalty": 18.0
+    },
+    {
+      "pos": 7.25,
+      "neg": 18.14,
+      "anchor_gap": -10.89,
+      "anatomy_gap": 10.95,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4371,
+      "penalty": 18.0
+    },
+    {
+      "pos": 6.39,
+      "neg": 10.7,
+      "anchor_gap": -4.3,
+      "anatomy_gap": 11.31,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4204,
+      "penalty": 17.056
+    },
+    {
+      "pos": 6.96,
+      "neg": 6.65,
+      "anchor_gap": 0.31,
+      "anatomy_gap": 11.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3726,
+      "penalty": 10.177
+    },
+    {
+      "pos": 8.82,
+      "neg": 9.72,
+      "anchor_gap": -0.9,
+      "anatomy_gap": 12.48,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4592,
+      "penalty": 14.055
+    },
+    {
+      "pos": 2.44,
+      "neg": 5.79,
+      "anchor_gap": -3.35,
+      "anatomy_gap": 16.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3083,
+      "penalty": 12.776
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "story_little_prince_monument",
+  "title": "纪念碑谷版·小王子：玫瑰星球与星海群鸟",
+  "story_input": "披着金色围巾的小王子提着玻璃灯笼站在粉彩火山台阶上。星球倒转 180 度，玻璃罩中的红玫瑰化作云海间翱翔的纸鹤群鸟。穿过双座星象拱门，白昼洁白几何方碑在明暗翻转中化作深邃夜空下的金色行星神殿。小王子站在星海露台守护玻璃罩里的玫瑰。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "晶莹玻璃罩中静静绽放的珊瑚红几何玫瑰",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_monument/stage_0.png",
+      "inner_texture": "stories/little_prince_monument/stage_1.png",
+      "outer_depth_texture": "stories/little_prince_monument/stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_monument/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "180度倒转，玻璃玫瑰化作振翅飞向星空的纸鹤群鸟",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_monument/stage_1.png",
+      "target_texture": "stories/little_prince_monument/stage_2.png",
+      "confusion_matrix": [
+        [
+          26.66,
+          14.69
+        ],
+        [
+          19.88,
+          22.03
+        ]
+      ],
+      "concealment": 0.8701,
+      "margin": 2.16,
+      "realism_penalty": 13.909,
+      "max_neon_ratio": 0.2762,
+      "min_anchor_gap": -5.05,
+      "depth_texture": "stories/little_prince_monument/stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_monument/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座星象拱门左映飞鸟云阶，右连白昼方碑与玫瑰玻璃罩",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_monument/stage_3.png",
+      "inner_texture": "stories/little_prince_monument/stage_2.png",
+      "outer_depth_texture": "stories/little_prince_monument/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_monument/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光下纯白与薄荷绿交错的几何观测台",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_monument/stage_3.png",
+      "inner_texture": "stories/little_prince_monument/stage_4.png",
+      "outer_depth_texture": "stories/little_prince_monument/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_monument/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "明暗翻转，化作漂浮金色行星的午夜星海神殿",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_monument/stage_4.png",
+      "target_texture": "stories/little_prince_monument/stage_5.png",
+      "confusion_matrix": [
+        [
+          17.48,
+          24.95
+        ],
+        [
+          12.66,
+          27.99
+        ]
+      ],
+      "concealment": 0.6595,
+      "margin": -7.46,
+      "realism_penalty": 4.707,
+      "max_neon_ratio": 0.0708,
+      "min_anchor_gap": -2.17,
+      "depth_texture": "stories/little_prince_monument/stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_monument/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "小王子站在星海露台与金色围巾相伴守护玻璃玫瑰",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_monument/stage_6.png",
+      "inner_texture": "stories/little_prince_monument/stage_5.png",
+      "outer_depth_texture": "stories/little_prince_monument/stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_monument/stage_5_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

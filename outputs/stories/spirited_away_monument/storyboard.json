@@ -1,0 +1,99 @@
+{
+  "id": "spirited_away_monument",
+  "title": "纪念碑谷版·千与千寻：汤屋红桥与水上电车",
+  "style": "monument_valley",
+  "theme": "monument",
+  "story_input": "白袍少女手提暖光纸灯笼站在珊瑚红木桥与水天拱门前。白昼的珊瑚汤屋在明暗翻转间点亮千盏暖灯化作午夜汤屋圣殿。穿过双座红漆拱门，星夜下的海面石柱长廊随着全景卷轴横移，驶来一列通往云海彼岸的粉彩水上电车。少女持电车车票立于水上站台守望。",
+  "causal_props": [
+    "red paper lantern",
+    "pastel train ticket"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍少女手提红纸灯笼站在珊瑚红木桥与浅海拱门前",
+      "narrative_role": "setup_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed girl holding a glowing red paper lantern on a coral-red arched bridge over calm mint water, Monument Valley style"
+    },
+    {
+      "label": "S1",
+      "subtitle": "白昼阳光下层叠错落的珊瑚红与象牙白几何汤屋",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric illustration of a sunlit coral-red and ivory tiered wooden pavilion over bright turquoise sea waves"
+    },
+    {
+      "label": "S2",
+      "subtitle": "昼夜明暗翻转，点亮万盏暖灯的深邃午夜汤屋圣殿",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a midnight deep-indigo lantern shrine glowing with warm golden windows under starry night sky"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座红漆拱门左映午夜汤屋，右连浅海铁道与红纸灯笼",
+      "narrative_role": "causal_bridge",
+      "prompt": "a minimalist pastel isometric architectural illustration of twin coral-red arches framing a glowing midnight bathhouse on the left and a tranquil sea railway with a red paper lantern on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "薄荷海面上延伸向远方的几何石柱与水上铁道",
+      "narrative_role": "core_trigger",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tranquil horizon sea railway with cream stone pillars and mint-turquoise waves, Monument Valley style"
+    },
+    {
+      "label": "S5",
+      "subtitle": "全景卷轴横移，粉彩水上电车正缓缓驶过海平线",
+      "narrative_role": "core_metamorphosis",
+      "prompt": "an isometric matte Escher illustration of a pastel coral and cream water train gliding along a horizon track under twilight arches"
+    },
+    {
+      "label": "S6",
+      "subtitle": "少女手持电车车票与红纸灯笼立于水上站台守望",
+      "narrative_role": "resolution_action",
+      "prompt": "a minimalist pastel isometric architectural illustration of a tiny white-robed girl holding a pastel train ticket and a red paper lantern on an isometric sea railway platform"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "roll_x_half",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

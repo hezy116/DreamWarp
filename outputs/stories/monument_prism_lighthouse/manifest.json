@@ -1,0 +1,138 @@
+{
+  "id": "story_monument_prism_lighthouse",
+  "title": "纪念碑谷：棱镜灯塔与昼夜潮汐",
+  "story_input": "白袍行者举起琉璃棱镜站在粉彩海岸灯塔的阶梯前。四宫格砖石滑移重组，白昼珊瑚灯塔化作旋转的几何方尖碑。穿过双座海蓝石拱门，明媚日光下的浅海阶梯在昼夜翻转中化作星辉映照的午夜潮汐圣殿。行者立于塔顶平台手捧琉璃棱镜，守望温柔的星海潮汐。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "白昼阳光下由四块珊瑚砖拼合的几何灯塔塔身",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_prism_lighthouse/stage_0.png",
+      "inner_texture": "stories/monument_prism_lighthouse/stage_1.png",
+      "outer_depth_texture": "stories/monument_prism_lighthouse/stage_0_depth.png",
+      "inner_depth_texture": "stories/monument_prism_lighthouse/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "滑块换位重组，灯塔化作悬浮旋转的棱镜方尖碑",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "quad_swap",
+      "texture": "stories/monument_prism_lighthouse/stage_1.png",
+      "target_texture": "stories/monument_prism_lighthouse/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          24.23,
+          20.7
+        ],
+        [
+          15.56,
+          23.82
+        ]
+      ],
+      "concealment": 0.8475,
+      "margin": 3.52,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.4371,
+      "min_anchor_gap": -10.9,
+      "depth_texture": "stories/monument_prism_lighthouse/stage_1_depth.png",
+      "target_depth_texture": "stories/monument_prism_lighthouse/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座海蓝石拱门左映棱镜方尖碑，右连浅海阶梯与琉璃灯笼",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/monument_prism_lighthouse/stage_3.png",
+      "inner_texture": "stories/monument_prism_lighthouse/stage_2.png",
+      "outer_depth_texture": "stories/monument_prism_lighthouse/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_prism_lighthouse/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "明媚白昼下泛着薄荷波光的浅海几何阶梯露台",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/monument_prism_lighthouse/stage_3.png",
+      "inner_texture": "stories/monument_prism_lighthouse/stage_4.png",
+      "outer_depth_texture": "stories/monument_prism_lighthouse/stage_3_depth.png",
+      "inner_depth_texture": "stories/monument_prism_lighthouse/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "昼夜明暗翻转，化作星辉点点的午夜潮汐圣殿",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/monument_prism_lighthouse/stage_4.png",
+      "target_texture": "stories/monument_prism_lighthouse/stage_5.png",
+      "confusion_matrix": [
+        [
+          20.64,
+          12.84
+        ],
+        [
+          16.58,
+          20.48
+        ]
+      ],
+      "concealment": 0.8596,
+      "margin": 3.9,
+      "realism_penalty": 14.055,
+      "max_neon_ratio": 0.4592,
+      "min_anchor_gap": -0.9,
+      "depth_texture": "stories/monument_prism_lighthouse/stage_4_depth.png",
+      "target_depth_texture": "stories/monument_prism_lighthouse/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "行者立于塔顶平台手捧琉璃棱镜，守望星海潮汐",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_prism_lighthouse/stage_6.png",
+      "inner_texture": "stories/monument_prism_lighthouse/stage_5.png",
+      "outer_depth_texture": "stories/monument_prism_lighthouse/stage_6_depth.png",
+      "inner_depth_texture": "stories/monument_prism_lighthouse/stage_5_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

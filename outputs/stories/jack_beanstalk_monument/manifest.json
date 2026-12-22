@@ -1,0 +1,138 @@
+{
+  "id": "story_jack_beanstalk_monument",
+  "title": "纪念碑谷版·杰克与魔豆：云梯藤塔与天空巨堡",
+  "story_input": "白袍少年杰克手捧发光翡翠魔豆站在粉彩农舍拱门前。镜面翻转间，翡翠豆苗倒映成直通云霄的螺旋藤蔓阶梯。穿过双座云海拱门，四块悬浮天桥石块滑移重组为巍峨的金色天空巨堡。杰克怀抱金色竖琴立于云端阶梯回望大地。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "薄荷色水池上方破土而出的几何翡翠藤蔓塔",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/jack_beanstalk_monument/stage_0.png",
+      "inner_texture": "stories/jack_beanstalk_monument/stage_1.png",
+      "outer_depth_texture": "stories/jack_beanstalk_monument/stage_0_depth.png",
+      "inner_depth_texture": "stories/jack_beanstalk_monument/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (flip_v)",
+      "subtitle": "水面倒影上下翻转，藤塔化作倒垂云海的天空阶梯",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/jack_beanstalk_monument/stage_1.png",
+      "target_texture": "stories/jack_beanstalk_monument/stage_2.png",
+      "confusion_matrix": [
+        [
+          25.23,
+          18.58
+        ],
+        [
+          22.49,
+          23.13
+        ]
+      ],
+      "concealment": 0.7471,
+      "margin": 0.64,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.2265,
+      "min_anchor_gap": -9.69,
+      "depth_texture": "stories/jack_beanstalk_monument/stage_1_depth.png",
+      "target_depth_texture": "stories/jack_beanstalk_monument/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座云海拱门左映云梯倒影，右连悬浮天桥与翡翠魔豆",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/jack_beanstalk_monument/stage_3.png",
+      "inner_texture": "stories/jack_beanstalk_monument/stage_2.png",
+      "outer_depth_texture": "stories/jack_beanstalk_monument/stage_3_depth.png",
+      "inner_depth_texture": "stories/jack_beanstalk_monument/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "四块粉彩几何石桥在云端交错悬浮",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/jack_beanstalk_monument/stage_3.png",
+      "inner_texture": "stories/jack_beanstalk_monument/stage_4.png",
+      "outer_depth_texture": "stories/jack_beanstalk_monument/stage_3_depth.png",
+      "inner_depth_texture": "stories/jack_beanstalk_monument/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (quad_swap)",
+      "subtitle": "四宫格滑块拼合，重组为巍峨的金色天空巨堡",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "quad_swap",
+      "texture": "stories/jack_beanstalk_monument/stage_4.png",
+      "target_texture": "stories/jack_beanstalk_monument/stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          19.93,
+          20.95
+        ],
+        [
+          14.75,
+          19.39
+        ]
+      ],
+      "concealment": 0.6156,
+      "margin": -1.02,
+      "realism_penalty": 5.334,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -2.95,
+      "depth_texture": "stories/jack_beanstalk_monument/stage_4_depth.png",
+      "target_depth_texture": "stories/jack_beanstalk_monument/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "杰克怀抱金色竖琴与翡翠魔豆立于云端回廊",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/jack_beanstalk_monument/stage_6.png",
+      "inner_texture": "stories/jack_beanstalk_monument/stage_5.png",
+      "outer_depth_texture": "stories/jack_beanstalk_monument/stage_6_depth.png",
+      "inner_depth_texture": "stories/jack_beanstalk_monument/stage_5_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

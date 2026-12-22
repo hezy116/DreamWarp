@@ -1,0 +1,86 @@
+{
+  "id": "little_prince_monument",
+  "title": "纪念碑谷版·小王子：玫瑰星球与星海群鸟",
+  "core_seeds": {
+    "1": 202,
+    "4": 101
+  },
+  "core_parity_mae": {
+    "1": 0.0051,
+    "4": 0.4543
+  },
+  "stage_scores": [
+    29.68,
+    26.66,
+    22.03,
+    31.18,
+    17.48,
+    27.99,
+    22.49
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.77,
+      "neg": 8.73,
+      "anchor_gap": -2.97,
+      "anatomy_gap": 6.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3039,
+      "penalty": 12.191
+    },
+    {
+      "pos": 5.65,
+      "neg": 9.9,
+      "anchor_gap": -4.25,
+      "anatomy_gap": 8.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 12.953
+    },
+    {
+      "pos": 6.32,
+      "neg": 11.37,
+      "anchor_gap": -5.05,
+      "anatomy_gap": 7.23,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 13.909
+    },
+    {
+      "pos": 6.7,
+      "neg": 10.77,
+      "anchor_gap": -4.07,
+      "anatomy_gap": 16.4,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1843,
+      "penalty": 10.164
+    },
+    {
+      "pos": 8.54,
+      "neg": 7.58,
+      "anchor_gap": 0.96,
+      "anatomy_gap": 13.7,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0686,
+      "penalty": 0.888
+    },
+    {
+      "pos": 8.42,
+      "neg": 10.59,
+      "anchor_gap": -2.16,
+      "anatomy_gap": 10.94,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0708,
+      "penalty": 4.698
+    },
+    {
+      "pos": 5.95,
+      "neg": 7.11,
+      "anchor_gap": -1.16,
+      "anatomy_gap": 14.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0102,
+      "penalty": 3.197
+    }
+  ]
+}

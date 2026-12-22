@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_lighthouse_keeper_v8",
+      "label": "防残缺人体测试 v8：《暴风雨灯塔：守望者与金色航船》(四层人体护栏)",
+      "manifest": "stories/lighthouse_keeper_v8/manifest.json"
+    },
+    {
       "id": "story_four_seasons_scroll_22",
       "label": "超长史诗 22 幕：《山河四季长卷：二十二幕东方画境》(7核心·春夏秋冬)",
       "manifest": "stories/four_seasons_scroll_22/manifest.json"

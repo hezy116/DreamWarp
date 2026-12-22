@@ -1,0 +1,86 @@
+{
+  "id": "lighthouse_keeper_v8",
+  "title": "暴风雨灯塔：守望者与金色航船",
+  "core_seeds": {
+    "1": 202,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.2101,
+    "4": 0.2565
+  },
+  "stage_scores": [
+    17.75,
+    18.88,
+    25.87,
+    25.66,
+    26.09,
+    26.68,
+    26.4
+  ],
+  "stage_realism": [
+    {
+      "pos": 14.59,
+      "neg": 5.98,
+      "anchor_gap": 8.61,
+      "anatomy_gap": 4.7,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0082,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.18,
+      "neg": 8.08,
+      "anchor_gap": 6.11,
+      "anatomy_gap": 4.59,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0007,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.71,
+      "neg": 8.28,
+      "anchor_gap": 5.43,
+      "anatomy_gap": 6.59,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0007,
+      "penalty": 0.0
+    },
+    {
+      "pos": 17.23,
+      "neg": 8.11,
+      "anchor_gap": 9.12,
+      "anatomy_gap": 9.99,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0104,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.22,
+      "neg": 10.5,
+      "anchor_gap": 4.72,
+      "anatomy_gap": 9.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0379,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.3,
+      "neg": 5.91,
+      "anchor_gap": 9.39,
+      "anatomy_gap": 12.45,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0379,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.38,
+      "neg": 2.95,
+      "anchor_gap": 13.43,
+      "anatomy_gap": 12.48,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0254,
+      "penalty": 0.0
+    }
+  ]
+}

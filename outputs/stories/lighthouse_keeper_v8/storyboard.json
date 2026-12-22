@@ -1,0 +1,103 @@
+{
+  "id": "lighthouse_keeper_v8",
+  "title": "暴风雨灯塔：守望者与金色航船",
+  "story_input": "暴风雨夜，老灯塔守望者提着发光的铜灯站在石砌阳台上，脚边放着古老的航海罗盘。灯光倒映间，守望者沧桑的面容化作劈开黑夜的高耸灯塔光束。穿过两扇拱形石窗，桌上发光的古铜航海灯在错落光影中重组为驶过星夜海浪的金色帆船。黎明降临，守望者站在敞开的灯塔窗前手握铜灯与罗盘，目送帆船远航。",
+  "style": "luminous storybook oil painting, deep stormy navy, warm brass lantern gold",
+  "causal_props": [
+    "brass lantern",
+    "nautical compass"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "暴风雨夜，老灯塔守望者提着发光铜灯站在石砌阳台上，脚边放着航海罗盘",
+      "narrative_role": "setup_action",
+      "action_beat": "守望者携铜灯与罗盘出场",
+      "prompt": "an oil painting of a weathered old lighthouse keeper holding a glowing brass lantern on a stormy stone balcony beside an antique nautical compass under dark rain clouds"
+    },
+    {
+      "label": "S1",
+      "subtitle": "灯光映照下守望者沧桑坚毅的居中头像",
+      "narrative_role": "core_trigger",
+      "action_beat": "守望者居中肖像进入颠倒视错觉",
+      "prompt": "an oil painting of a centered bust portrait of a weathered old lighthouse keeper with a white beard in warm lantern light, deep navy and gold"
+    },
+    {
+      "label": "S2",
+      "subtitle": "倒置化作劈开黑夜风浪的高耸石砌灯塔与金色光柱",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "颠倒后化作灯塔光柱",
+      "prompt": "an oil painting of a towering coastal stone lighthouse shining a radiant beam over midnight waves, deep navy and gold"
+    },
+    {
+      "label": "S3",
+      "subtitle": "两扇拱形石窗左映高耸灯塔，右连桌上的古铜航海灯与罗盘",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双拱窗衔接灯塔与室内铜灯罗盘",
+      "prompt": "an oil painting of twin arched stone windows framing a coastal lighthouse in storm waves on the left and a glowing brass lantern beside an antique nautical compass on an oak desk on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "暗夜木桌上静置发光的古铜航海提灯",
+      "narrative_role": "core_trigger",
+      "action_beat": "古铜航海灯进入四象限重组",
+      "prompt": "an oil painting of an ornate antique brass nautical lantern glowing warmly on dark oak, amber gold and midnight blue"
+    },
+    {
+      "label": "S5",
+      "subtitle": "光影错落重组为驶过星夜海浪的金色帆船",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "铜灯重组为星夜金色帆船",
+      "prompt": "an oil painting of a majestic golden sailing ship gliding across starry ocean swells, amber gold and midnight blue"
+    },
+    {
+      "label": "S6",
+      "subtitle": "黎明降临，守望者站在敞开的灯塔窗前手握铜灯与罗盘，目送帆船远航",
+      "narrative_role": "resolution_action",
+      "action_beat": "守望者携铜灯与罗盘目送帆船破晓远航",
+      "prompt": "an oil painting of the old lighthouse keeper standing by an open dawn lighthouse window holding the glowing brass lantern and nautical compass while watching the golden sailing ship sail toward the bright horizon"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

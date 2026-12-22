@@ -14,6 +14,7 @@ flowchart LR
   S4 --> S5["阶段5 v5<br/>SigLIP赛马+2.19×提速"]
   S5 --> S6["阶段6 v6<br/>luma_invert+单文件交付"]
   S6 --> S7["阶段7 v7/v8<br/>负Margin·零跳变·22幕长片"]
+  S7 --> S8["阶段8 v8<br/>四层防残缺人体护栏"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -135,3 +136,18 @@ flowchart LR
   3. **`director.py` 叙事分层与因果信物约束 + 22 幕扩展**：将动态编排扩展至 **4 / 7 / 10 / 13 / 16 / 22 幕**，在分镜阶段保留核心动作与因果信物。
   4. **长故事算子多样性正则与显存管理**：`compiler.py` 对同故事重复算子施加 `-2.5` 惩罚；`app.js` 新增 `pruneTextureCache`（LRU 上限 96 张纹理并调用 `gl.deleteTexture` 回收显存）与单行横向滚动胶囊条；`export_standalone_html.py` 支持 `--rgb-max-size 768` 自适应压缩。
 - **相关实测报告**：详见 [long_story_audit_and_improvements.md](long_story_audit_and_improvements.md)。
+
+---
+
+## Slide 8 · 阶段八（v8）：四层防残缺人体护栏与集群实测
+
+- **当时的问题**：当核心视错觉图包含人物时，切块/转盘/平移算子（如 `quad_swap`、`jigsaw`、`inner_circle`、`transpose`）容易在边界截断头部或四肢，且 `64×64` 阶段缺少负向解剖引导与人体畸形淘汰机制，导致变换前后出现不完整、瘆人的人体。
+- **核心改进（四层联动防护）**：
+  1. **分镜与构图隔离（`director.py`）**：`audit_core_human_safety` 强制人物表演留在 SDXL 1024p 叙事幕；切块/转盘/平移类核心算子禁止出现人物；整图核心算子出现人物时必须显式约束为 `centered bust portrait`、`head-and-shoulders portrait` 或 `full-body distant silhouette`。
+  2. **赛马算子池护栏（`compiler.py`）**：检测到核心幕含人物词时，自动将 Stage I 赛马池限制在安全整图算子（`rotate180` / `flip_v` / `luma_invert` / `hybrid`）。
+  3. **扩散负向解剖保护（`if_anagrams.py` / `sdxl_zoom.py`）**：将 IF 无条件引导与 SDXL 默认负向提示升级为包含 `cropped head, headless, severed limbs, disembodied torso, distorted creepy face`。
+  4. **SigLIP 畸形人体淘汰（`scorer.py`）**：`score_realism` 新增 `ANATOMY_POS_PROMPT` / `ANATOMY_NEG_PROMPT` 对照并计入 `anatomy_penalty`。
+- **集群实测结果（`lighthouse_keeper_v8`，Slurm Job `1155016`）**：
+  - `[Compiler Anatomy Guard]` 成功将含人物核心 `core_1` 限制在 `['rotate180', 'flip_v', 'luma_invert']`；
+  - 7 个阶段全部取得 **`anatomy_penalty = 0.0`**（`anatomy_gap = 4.59 ~ 12.48`，`neon_ratio <= 0.0379`）；
+  - `core_4`（`transpose@202`）取得 `C = 0.861, Margin = +2.82`，全片零肢体截断或畸形。

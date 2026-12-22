@@ -44,8 +44,8 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 1. **像素空间多视角扩散与自研正交 `luma_invert`（`dreamwarp/if_anagrams.py`）**
    - 直接在 `DeepFloyd IF` 像素空间对 $K \ge 2$ 视图同步去噪，避免潜空间 VAE 非等变导致的副视角模糊。
    - 涵盖 `rotate180`、`rotate90`、`flip_v`、`quad_swap`、`roll_x_half`、`rgb_cycle`、`transpose`、`jigsaw`、`inner_circle`、`concentric_rings`、`hybrid`（频域高低通分解）以及自研 **Householder 正交亮度反相算子 `luma_invert`**（$\|H^T H - I\|_\infty < 10^{-7}$），只翻转昼夜明暗而保留物体色相，彻底根治传统 `1-x` 反相带来的荧光青伪影。
-2. **SigLIP-Base-384 多算子赛马与负 Margin 强惩罚（`dreamwarp/scorer.py`）**
-   - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**，并对双语义黏连（负 Margin）和过度荧光（HSV 惩罚）施加强惩罚，Stage I 64p 自动进行多算子赛马择优。
+2. **SigLIP-Base-384 多算子赛马、负 Margin 强惩罚与四层防残缺人体护栏（`dreamwarp/scorer.py`、`director.py`、`compiler.py`）**
+   - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**，并对双语义黏连（负 Margin）、过度荧光（HSV 惩罚）与残缺人体/畸形解剖（`ANATOMY_POS/NEG_PROMPT`）施加强惩罚；分镜与编译器联动禁止切块/转盘算子切割人体。
 3. **Swin2SR 对称超分与 M2 无边框外绘（`dreamwarp/pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
    - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
 4. **WebGL2 2.5D POM 交互播放器与显存管理（`web/shader.js`、`web/app.js`）**
@@ -65,6 +65,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 | 《枕中记》终版（Plan B） | `luma_invert` + 护栏 | 荧光占比 **`59.32% → 0.02%`** | 保留朱红与暖木色调，CLIP `23.15 → 28.49` |
 | 《白蛇传》 | `transpose` + `luma_invert` | `transpose C = 0.936`, `luma C = 0.806` | 白衣女子 ↔ 西湖白莲；断桥昼夜无荧光转换 |
 | 22 幕超长故事 | `four_seasons_scroll_22` 等 | 22 幕 / 7 核心 / 算子多样性正则 | 端到端自动编排与 WebGL2 LRU 流畅播放 |
+| 四层防残缺人体护栏 | `lighthouse_keeper_v8` | 7 幕 **`anatomy_penalty = 0.0`** | 含人物核心自动限制为安全整图算子，零肢体截断 |
 
 ---
 

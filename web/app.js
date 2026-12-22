@@ -79,9 +79,6 @@
   const jigsawVerts = new Float32Array(16 * 6 * 4);
   const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
   const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
-  const freeformInteract = (window.DreamFreeformInteract && interactCanvas)
-    ? new window.DreamFreeformInteract(interactCanvas, monumentKit)
-    : null;
 
   const posLoc = gl.getAttribLocation(program, "a_pos");
   const uvLoc = gl.getAttribLocation(program, "a_uv");
@@ -119,6 +116,9 @@
   const monumentBtn = document.getElementById("monumentBtn");
   const monumentDial = document.getElementById("monumentDial");
   const interactCanvas = document.getElementById("interactCanvas");
+  const freeformInteract = (window.DreamFreeformInteract && interactCanvas)
+    ? new window.DreamFreeformInteract(interactCanvas, monumentKit)
+    : null;
   const parallaxBtn = document.getElementById("parallaxBtn");
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");

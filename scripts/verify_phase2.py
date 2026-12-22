@@ -114,7 +114,20 @@ def verify_web_contracts() -> None:
     assert "window.DreamFreeformInteract" in freeform
     assert "particles.js" in html and "monument.js" in html and "freeform.js" in html
 
-    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, Particle+Monument+Freeform)")
+    # Static TDZ check for top-level 2-space-indented const/let declarations in app.js
+    app_lines = app_js.splitlines()
+    decls = {}
+    for ln_no, line in enumerate(app_lines, 1):
+        m = re.match(r"^  (?:const|let)\s+([A-Za-z_$][\w$]*)\s*=", line)
+        if m:
+            decls[m.group(1)] = ln_no
+    for name, dline in decls.items():
+        pat = re.compile(r"\b" + re.escape(name) + r"\b")
+        for ln_no, line in enumerate(app_lines[: dline - 1], 1):
+            if re.match(r"^  \S", line) and pat.search(line):
+                raise AssertionError(f"TDZ error in app.js: '{name}' used at line {ln_no} before declaration at line {dline}")
+
+    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, Particle+Monument+Freeform, 0 TDZ)")
 
 
 def verify_http_smoke() -> None:

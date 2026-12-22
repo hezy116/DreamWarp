@@ -818,3 +818,40 @@ select {
   0%, 100% { box-shadow: 0 0 12px rgba(253, 230, 138, 0.25); }
   50% { box-shadow: 0 0 22px rgba(125, 211, 252, 0.55); }
 }
+
+.clue-tray {
+  position: absolute;
+  left: 14px;
+  bottom: 92px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 72%;
+  pointer-events: none;
+}
+
+.clue-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fef3c7;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  box-shadow: 0 0 12px rgba(253, 230, 138, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.dag-hotspot.locked,
+.btn.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.dag-hotspot.unlocked-secret,
+.btn.unlocked-secret {
+  border-color: #fde68a;
+  box-shadow: 0 0 16px rgba(253, 230, 138, 0.55);
+}

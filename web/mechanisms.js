@@ -234,23 +234,29 @@
         const r = this.mech.op === "concentric_rings" ? W * 0.27 : (this.mech.op === "inner_circle" ? W * 0.42 : W * 0.34);
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+        ctx.lineWidth = 5.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.85)";
         ctx.setLineDash([8, 6]);
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Progress arc
+        // Progress arc (starts at 3 o'clock so handle never collides with top cue pill)
         if (u > 0.01) {
           ctx.beginPath();
-          ctx.arc(cx, cy, r, -Math.PI * 0.5, -Math.PI * 0.5 + u * Math.PI);
-          ctx.strokeStyle = "rgba(125, 211, 252, 0.92)";
-          ctx.lineWidth = 4;
+          ctx.arc(cx, cy, r, 0, u * Math.PI);
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.95)";
+          ctx.lineWidth = 4.5;
           ctx.stroke();
         }
 
         // Golden rotary peg
-        const theta = -Math.PI * 0.5 + u * Math.PI;
+        const theta = u * Math.PI;
         const px = cx + Math.cos(theta) * r;
         const py = cy + Math.sin(theta) * r;
         ctx.beginPath();

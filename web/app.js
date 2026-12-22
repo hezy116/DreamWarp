@@ -168,6 +168,7 @@
   const hudOverlay = document.getElementById("hudOverlay");
   const topHudPill = document.getElementById("topHudPill");
   const interactCue = document.getElementById("interactCue");
+  const clueTray = document.getElementById("clueTray");
   const cinemaBar = document.getElementById("cinemaBar");
   const cinemaBeat = document.getElementById("cinemaBeat");
   const cinemaText = document.getElementById("cinemaText");
@@ -830,14 +831,18 @@
         currentNodeId: manifest.dag.start,
         history: [manifest.dag.start],
         promptShownForNode: null,
+        discoveredClues: new Map(),
       };
       const startNode = manifest.dag.nodes[manifest.dag.start];
       if (startNode && typeof startNode.segment === "number") {
         timelineT = startNode.segment;
       }
+      grantNodeClue(startNode);
+      updateClueTray();
       hideDagOverlay();
     } else {
       dagState = null;
+      updateClueTray();
       hideDagOverlay();
     }
 
@@ -1143,6 +1148,37 @@
     await selectManifest(chosen);
   }
 
+  function updateClueTray() {
+    if (!clueTray) return;
+    if (!dagState || !dagState.discoveredClues || dagState.discoveredClues.size === 0) {
+      clueTray.classList.add("hidden");
+      clueTray.innerHTML = "";
+      return;
+    }
+    clueTray.classList.remove("hidden");
+    clueTray.innerHTML = "";
+    for (const label of dagState.discoveredClues.values()) {
+      const b = document.createElement("span");
+      b.className = "clue-badge";
+      b.textContent = `🔑 ${label}`;
+      clueTray.appendChild(b);
+    }
+  }
+
+  function grantNodeClue(node) {
+    if (!node || !node.grants_clue || !dagState || !dagState.discoveredClues) return;
+    const { id, label } = node.grants_clue;
+    if (!id || dagState.discoveredClues.has(id)) return;
+    dagState.discoveredClues.set(id, label || id);
+    if (monumentKit) monumentKit.playSnapChord();
+    updateClueTray();
+  }
+
+  function isChoiceUnlocked(ch) {
+    if (!ch || !ch.requires_clue) return true;
+    return Boolean(dagState && dagState.discoveredClues && dagState.discoveredClues.has(ch.requires_clue));
+  }
+
   function syncStateAfterSeek(newT) {
     waitingForInteract = null;
     lastDwellSeg = -1;
@@ -1194,6 +1230,7 @@
     dagState.currentNodeId = nextNodeId;
     dagState.history.push(nextNodeId);
     dagState.promptShownForNode = null;
+    grantNodeClue(nextNode);
     hideDagOverlay();
     timelineT = typeof nextNode.segment === "number" ? nextNode.segment : 0;
     dwellRemaining = 0.6;
@@ -1226,6 +1263,7 @@
 
   function showDagPromptForNode(node) {
     if (!node) return;
+    grantNodeClue(node);
     dagState.promptShownForNode = dagState.currentNodeId;
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
@@ -1234,11 +1272,15 @@
     if (isFreeformNode && freeformInteract) {
       dagOverlay.classList.add("hidden");
       dagOverlay.innerHTML = "";
+      const unlocked = node.choices.filter(isChoiceUnlocked);
+      const locked = node.choices.filter((c) => !isChoiceUnlocked(c));
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
-      cinemaText.textContent = "按住右键用魔镜自由探索 · 松开魔镜悬停光点 1.2s 或左键画圈进入分支（也可按 1/2/3 键）";
+      cinemaText.textContent = locked.length > 0
+        ? `按住右键用魔镜探索 · ${locked[0].locked_hint || "还有隐藏暗门待其他支线线索解锁"}`
+        : "按住右键用魔镜自由探索 · 松开魔镜悬停光点 1.2s 或左键画圈进入分支（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
       setCueText("🔦 分支抉择 · 右键魔镜探索（不计时），松开悬停 1.2s 或左键画圈开传送门！", true, false, -1);
-      freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
+      freeformInteract.setChoices(unlocked, (ch) => chooseDagBranch(ch.next));
       render();
       return;
     }
@@ -1255,12 +1297,16 @@
     if (Array.isArray(node.choices) && node.choices.length > 0) {
       node.choices.forEach((ch, idx) => {
         if (Array.isArray(ch.region) && ch.region.length === 2) {
+          const unlocked = isChoiceUnlocked(ch);
           const hs = document.createElement("button");
-          hs.className = "dag-hotspot";
+          hs.className = "dag-hotspot" + (!unlocked ? " locked" : (ch.requires_clue ? " unlocked-secret" : ""));
           hs.style.left = `${ch.region[0] * 100}%`;
           hs.style.top = `${ch.region[1] * 100}%`;
-          hs.textContent = `[${idx + 1}] ${ch.label}`;
-          hs.onclick = () => chooseDagBranch(ch.next);
+          hs.disabled = !unlocked;
+          hs.textContent = unlocked
+            ? `[${idx + 1}] ${ch.requires_clue ? "✨ " : ""}${ch.label}`
+            : `🔒 ${ch.locked_hint || ch.label}`;
+          if (unlocked) hs.onclick = () => chooseDagBranch(ch.next);
           dagOverlay.appendChild(hs);
         }
       });
@@ -1294,10 +1340,14 @@
       actions.appendChild(btnRestart);
     } else if (Array.isArray(node.choices)) {
       node.choices.forEach((ch, idx) => {
+        const unlocked = isChoiceUnlocked(ch);
         const b = document.createElement("button");
-        b.className = idx === 0 ? "btn primary" : "btn secondary";
-        b.textContent = `[${idx + 1}] ${ch.label}`;
-        b.onclick = () => chooseDagBranch(ch.next);
+        b.className = (idx === 0 ? "btn primary" : "btn secondary") + (!unlocked ? " locked" : (ch.requires_clue ? " unlocked-secret" : ""));
+        b.disabled = !unlocked;
+        b.textContent = unlocked
+          ? `[${idx + 1}] ${ch.requires_clue ? "✨ " : ""}${ch.label}`
+          : `🔒 ${ch.locked_hint || ch.label}`;
+        if (unlocked) b.onclick = () => chooseDagBranch(ch.next);
         actions.appendChild(b);
       });
     }
@@ -1374,6 +1424,7 @@
             const nxt = currentManifest.dag.nodes[node.next];
             dagState.currentNodeId = node.next;
             dagState.history.push(node.next);
+            grantNodeClue(nxt);
             timelineT = nxt && typeof nxt.segment === "number" ? nxt.segment : 0;
             dwellRemaining = cinemaSubEnabled ? 0.75 : 0;
           } else {
@@ -1633,7 +1684,7 @@
     if (!node || !Array.isArray(node.choices)) return;
     if (dagOverlay.classList.contains("hidden") && (!interactCanvas || interactCanvas.classList.contains("hidden"))) return;
     const idx = parseInt(e.key, 10) - 1;
-    if (idx >= 0 && idx < node.choices.length) {
+    if (idx >= 0 && idx < node.choices.length && isChoiceUnlocked(node.choices[idx])) {
       chooseDagBranch(node.choices[idx].next);
     }
   });
@@ -1870,10 +1921,33 @@
   async function init() {
     loadApiPrefs();
     await detectBackendApi();
+    const qs = new URLSearchParams(window.location.search || "");
+    const demoParam = qs.get("demo");
     try {
-      await refreshIndexAndSelect();
+      await refreshIndexAndSelect(demoParam || null);
     } catch (err) {
       await selectManifest("stage0_test/manifest.json");
+    }
+    if (qs.get("mode") === "auto") {
+      interactiveMode = false;
+      playModeBtn.textContent = "🎬 自动影院";
+      playModeBtn.classList.remove("primary");
+      playModeBtn.classList.add("secondary");
+    }
+    if (qs.get("tr")) {
+      transitionOverride = qs.get("tr");
+      transitionOverrideSelect.value = transitionOverride;
+    }
+    if (qs.get("lens") === "1") {
+      magicLensMode = true;
+      magicLensBtn.textContent = "🔦 魔镜透视: 锁定开";
+    }
+    if (qs.has("t") && currentManifest) {
+      const tReq = parseFloat(qs.get("t"));
+      if (!Number.isNaN(tReq)) {
+        timelineT = Math.max(0, Math.min(currentManifest.segments.length, tReq));
+        render();
+      }
     }
     requestAnimationFrame(animate);
   }

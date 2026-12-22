@@ -2,7 +2,7 @@
   "demos": [
     {
       "id": "story_lighthouse_branching_dag",
-      "label": "交互分支 3D 演示 v9：《暴风雨灯塔：双门抉择与三结局》(DAG分支·新转场·3D漫游)",
+      "label": "交互分支演示 v9：《暴风雨灯塔：双门抉择与三结局》(DAG分支·4种新转场·电影字幕)",
       "manifest": "stories/lighthouse_branching_dag/manifest.json"
     },
     {

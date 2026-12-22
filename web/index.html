@@ -43,7 +43,6 @@
         </label>
         <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
         <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差">2.5D 视差: 开</button>
-        <button id="explore3dBtn" class="btn primary" title="将当前画面与深度图构建为可自由漫游的 3D 梦境空间">🌐 3D 探索</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
       </div>
     </header>
@@ -129,23 +128,6 @@
             <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
           </div>
           <div class="dag-overlay hidden" id="dagOverlay"></div>
-          <div class="explore3d-overlay hidden" id="explore3dOverlay">
-            <canvas id="gl3dCanvas" width="768" height="768"></canvas>
-            <div class="explore3d-top">
-              <span class="explore3d-title" id="explore3dTitle">3D 梦境空间</span>
-              <div class="explore3d-top-actions">
-                <button id="reset3dBtn" class="btn secondary">↺ 复位视角</button>
-                <button id="exit3dBtn" class="btn primary">✕ 退出 3D</button>
-              </div>
-            </div>
-            <div class="explore3d-hud">
-              <span>WASD / 方向键漫步 · 拖拽环顾 · 滚轮前后移动 · R 复位 · Esc 退出</span>
-              <div class="explore3d-sliders">
-                <label>立体景深 <input id="reliefSlider" type="range" min="0.3" max="2.2" step="0.05" value="1.15" /></label>
-                <label>梦境雾效 <input id="fogSlider" type="range" min="0.0" max="1.8" step="0.05" value="0.85" /></label>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="viewport-card reference-card hidden" id="referenceCard">
@@ -180,7 +162,6 @@
   </div>
 
   <script src="shader.js?v=v8"></script>
-  <script src="explore3d.js?v=v8"></script>
   <script src="app.js?v=v8"></script>
 </body>
 </html>

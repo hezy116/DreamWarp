@@ -102,7 +102,6 @@
   const transitionOverrideSelect = document.getElementById("transitionOverrideSelect");
   const cinemaSubBtn = document.getElementById("cinemaSubBtn");
   const parallaxBtn = document.getElementById("parallaxBtn");
-  const explore3dBtn = document.getElementById("explore3dBtn");
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");
   const topHudPill = document.getElementById("topHudPill");
@@ -111,13 +110,6 @@
   const cinemaText = document.getElementById("cinemaText");
   const cinemaHint = document.getElementById("cinemaHint");
   const dagOverlay = document.getElementById("dagOverlay");
-  const explore3dOverlay = document.getElementById("explore3dOverlay");
-  const gl3dCanvas = document.getElementById("gl3dCanvas");
-  const explore3dTitle = document.getElementById("explore3dTitle");
-  const exit3dBtn = document.getElementById("exit3dBtn");
-  const reset3dBtn = document.getElementById("reset3dBtn");
-  const reliefSlider = document.getElementById("reliefSlider");
-  const fogSlider = document.getElementById("fogSlider");
   const directorBtn = document.getElementById("directorBtn");
   const directorDrawer = document.getElementById("directorDrawer");
   const apiServerHint = document.getElementById("apiServerHint");
@@ -164,7 +156,6 @@
   let lastDwellSeg = -1;
   let lastEndDwellSeg = -1;
   let dagState = null;
-  let explore3d = null;
   let depthPreviewEnabled = false;
   let xrayEnabled = false;
   let dragState = null;
@@ -262,9 +253,9 @@
       const isMidMorph = localU > 0.18 && localU < 0.82;
       cinemaBar.classList.toggle("cinema-mid", isMidMorph);
       if (currentManifest.dag) {
-        cinemaHint.textContent = "🌿 分支剧情模式 · 到达分叉幕将弹出互动抉择 · 可随时点击「🌐 3D 探索」";
+        cinemaHint.textContent = "🌿 分支剧情模式 · 到达分叉幕将弹出互动抉择";
       } else {
-        cinemaHint.textContent = "🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差 · 点击「🌐 3D 探索」漫游";
+        cinemaHint.textContent = "🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差";
       }
     }
 
@@ -893,42 +884,6 @@
     dagOverlay.innerHTML = "";
   }
 
-  function resolveCurrentStageAssets() {
-    if (!currentManifest || !currentManifest.segments || !currentManifest.segments.length) return null;
-    const { seg, localU } = getSegmentAndLocalAlpha(timelineT);
-    const useSecond = localU >= 0.5;
-    let rgbPath;
-    let depthPath;
-    if (seg.type === "zoom_in" || seg.type === "zoom_out" || seg.type === "zoom") {
-      const showInner = (seg.type === "zoom_out") ? !useSecond : useSecond;
-      rgbPath = showInner ? (seg.inner_texture || seg.outer_texture) : (seg.outer_texture || seg.inner_texture);
-      depthPath = showInner ? (seg.inner_depth_texture || seg.outer_depth_texture) : (seg.outer_depth_texture || seg.inner_depth_texture);
-    } else {
-      rgbPath = (useSecond && seg.target_texture) ? seg.target_texture : seg.texture;
-      depthPath = (useSecond && seg.target_depth_texture) ? seg.target_depth_texture : (seg.depth_texture || seg.target_depth_texture);
-    }
-    return {
-      rgbUrl: resolveAssetUrl(rgbPath, false),
-      depthUrl: depthPath ? resolveAssetUrl(depthPath, false) : null,
-      title: seg.title || currentManifest.title,
-    };
-  }
-
-  async function openCurrentIn3D() {
-    const assets = resolveCurrentStageAssets();
-    if (!assets) return;
-    playing = false;
-    playBtn.textContent = "▶ 自动穿行";
-    if (!explore3d) {
-      explore3d = new window.DreamExplore3D(gl3dCanvas, () => {
-        explore3dOverlay.classList.add("hidden");
-      });
-    }
-    explore3dTitle.textContent = `🌐 3D 梦境漫游 · ${assets.title}`;
-    explore3dOverlay.classList.remove("hidden");
-    await explore3d.open(assets.rgbUrl, assets.depthUrl);
-  }
-
   function chooseDagBranch(nextNodeId) {
     if (!currentManifest || !currentManifest.dag || !dagState) return;
     const nextNode = currentManifest.dag.nodes[nextNodeId];
@@ -1002,18 +957,12 @@
 
     const desc = document.createElement("div");
     desc.className = "dag-card-desc";
-    desc.textContent = node.ending ? (node.ending_summary || "你已抵达本条分支线的终点，可以自由探索 3D 空间或返回上一分叉口体验不同结局。") : (node.prompt_desc || "点击画面光点或下方选项进入不同分支剧情（支持按键盘 1 / 2 键）：");
+    desc.textContent = node.ending ? (node.ending_summary || "你已抵达本条分支线的终点，可以返回上一分叉口体验不同结局或从头重温。") : (node.prompt_desc || "点击画面光点或下方选项进入不同分支剧情（支持按键盘 1 / 2 键）：");
     card.appendChild(desc);
 
     const actions = document.createElement("div");
     actions.className = "dag-actions";
     if (node.ending) {
-      const btn3d = document.createElement("button");
-      btn3d.className = "btn primary";
-      btn3d.textContent = "🌐 进入当前结局 3D 空间探索";
-      btn3d.onclick = () => openCurrentIn3D();
-      actions.appendChild(btn3d);
-
       const btnBack = document.createElement("button");
       btnBack.className = "btn secondary";
       btnBack.textContent = "↺ 返回上一分叉口重选";
@@ -1174,27 +1123,6 @@
     cinemaSubEnabled = !cinemaSubEnabled;
     cinemaSubBtn.textContent = cinemaSubEnabled ? "🎞 电影字幕: 开" : "🎞 电影字幕: 关";
     render();
-  });
-
-  explore3dBtn.addEventListener("click", () => {
-    openCurrentIn3D().catch(console.error);
-  });
-
-  exit3dBtn.addEventListener("click", () => {
-    if (explore3d) explore3d.close();
-    explore3dOverlay.classList.add("hidden");
-  });
-
-  reset3dBtn.addEventListener("click", () => {
-    if (explore3d) explore3d.resetCamera();
-  });
-
-  reliefSlider.addEventListener("input", () => {
-    if (explore3d) explore3d.setRelief(reliefSlider.value);
-  });
-
-  fogSlider.addEventListener("input", () => {
-    if (explore3d) explore3d.setFog(fogSlider.value);
   });
 
   window.addEventListener("keydown", (e) => {

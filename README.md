@@ -48,9 +48,9 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
    - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**，并对双语义黏连（负 Margin）、过度荧光（HSV 惩罚）与残缺人体/畸形解剖（`ANATOMY_POS/NEG_PROMPT`）施加强惩罚；分镜与编译器联动禁止切块/转盘算子切割人体。
 3. **Swin2SR 对称超分与 M2 无边框外绘（`dreamwarp/pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
    - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
-4. **WebGL2 2.5D POM 交互播放器、电影化字幕、Story DAG 与 3D 漫游（`web/shader.js`、`explore3d.js`、`app.js`）**
+4. **WebGL2 2.5D POM 交互播放器、电影化字幕与 Story DAG（`web/shader.js`、`app.js`）**
    - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层与 **LRU 96 纹理显存回收**；
-   - 新增 **电影宽银幕字幕与节奏停顿**、**4 种实时 WebGL2 转场**（`ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**Story DAG 多结局分支交互**，以及基于深度反投影网格 + 360° 星空粒子的 **路线 A 3D 梦境空间漫游**（`WASD` + 拖拽环顾）。
+   - 新增 **电影宽银幕字幕与节奏停顿**、**4 种实时 WebGL2 转场**（`ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）与 **Story DAG 多结局分支交互**。
 5. **AI 故事导演与单文件离线打包（`dreamwarp/director.py`、`scripts/export_standalone_html.py`）**
    - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 
@@ -67,7 +67,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 | 《白蛇传》 | `transpose` + `luma_invert` | `transpose C = 0.936`, `luma C = 0.806` | 白衣女子 ↔ 西湖白莲；断桥昼夜无荧光转换 |
 | 22 幕超长故事 | `four_seasons_scroll_22` 等 | 22 幕 / 7 核心 / 算子多样性正则 | 端到端自动编排与 WebGL2 LRU 流畅播放 |
 | 四层防残缺人体护栏 | `lighthouse_keeper_v8` | 7 幕 **`anatomy_penalty = 0.0`** | 含人物核心自动限制为安全整图算子，零肢体截断 |
-| 交互分支与 3D 探索 | `lighthouse_branching_dag` | 9 节点 / **3 结局** / 4 种新转场 | 支持双门热区抉择与 60fps 纯 WebGL2 3D 漫游 |
+| 交互分支与新转场 | `lighthouse_branching_dag` | 9 节点 / **3 结局** / 4 种新转场 | 支持双门热区抉择与电影宽银幕字幕 |
 
 ---
 

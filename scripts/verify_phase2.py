@@ -1,4 +1,4 @@
-"""Automated verification for Phase 2: Story DAG, WebGL2 transitions, DOM contracts, and 3D explorer."""
+"""Automated verification for Phase 2: Story DAG, WebGL2 transitions, and DOM contracts."""
 
 from __future__ import annotations
 
@@ -83,7 +83,6 @@ def verify_dag_manifest() -> None:
 def verify_web_contracts() -> None:
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     shader = (ROOT / "web" / "shader.js").read_text(encoding="utf-8")
-    explore3d = (ROOT / "web" / "explore3d.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
 
     # Every getElementById in app.js must exist in index.html
@@ -96,9 +95,7 @@ def verify_web_contracts() -> None:
     for code in ("20", "21", "22", "23"):
         assert f"u_warpType == {code}" in shader or f"u_warpType == 23" in shader
 
-    assert "window.DreamExplore3D" in explore3d
-    assert 'explore3d.js' in html
-    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, DreamExplore3D)")
+    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23)")
 
 
 def verify_http_smoke() -> None:
@@ -119,7 +116,6 @@ def verify_http_smoke() -> None:
         for rel in (
             "/web/index.html",
             "/web/shader.js",
-            "/web/explore3d.js",
             "/web/app.js",
             "/web/style.css",
             "/outputs/index.json",
@@ -130,7 +126,7 @@ def verify_http_smoke() -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
-    print(f"[PASS] Local HTTP smoke test passed on port {port} (7/7 endpoints HTTP 200)")
+    print(f"[PASS] Local HTTP smoke test passed on port {port} (6/6 endpoints HTTP 200)")
 
 
 if __name__ == "__main__":

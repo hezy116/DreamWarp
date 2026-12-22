@@ -95,6 +95,7 @@ def verify_web_contracts() -> None:
     shader = (ROOT / "web" / "shader.js").read_text(encoding="utf-8")
     particles = (ROOT / "web" / "particles.js").read_text(encoding="utf-8")
     transitions = (ROOT / "web" / "transitions.js").read_text(encoding="utf-8")
+    mechanisms = (ROOT / "web" / "mechanisms.js").read_text(encoding="utf-8")
     monument = (ROOT / "web" / "monument.js").read_text(encoding="utf-8")
     freeform = (ROOT / "web" / "freeform.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
@@ -113,9 +114,10 @@ def verify_web_contracts() -> None:
         assert f"u_warpType == {code}" in shader, f"Missing u_warpType == {code} in shader.js"
     assert "window.DreamParticleMorph" in particles
     assert "window.DreamFeatureTransitions" in transitions
+    assert "window.DreamOnCanvasMechanisms" in mechanisms
     assert "window.DreamMonumentKit" in monument
     assert "window.DreamFreeformInteract" in freeform
-    assert "particles.js" in html and "transitions.js" in html and "monument.js" in html and "freeform.js" in html
+    assert "particles.js" in html and "transitions.js" in html and "mechanisms.js" in html and "monument.js" in html and "freeform.js" in html
     assert shader.count("applyMagicLens(") <= 2, f"applyMagicLens must be single-exit in main() to avoid ANGLE/FXC inlining freeze"
 
     # Static TDZ check for top-level 2-space-indented const/let declarations in app.js
@@ -154,6 +156,7 @@ def verify_http_smoke() -> None:
             "/web/shader.js",
             "/web/particles.js",
             "/web/transitions.js",
+            "/web/mechanisms.js",
             "/web/monument.js",
             "/web/freeform.js",
             "/web/app.js",

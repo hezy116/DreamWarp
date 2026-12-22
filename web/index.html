@@ -47,6 +47,7 @@
             <option value="depth_dissolve">深度星尘消散 (Depth Dust)</option>
           </select>
         </label>
+        <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
         <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
         <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
         <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷机关彩蛋：画面内可拖拽的几何转盘与八音盒音效">🏛 机关彩蛋: 关</button>
@@ -141,6 +142,7 @@
             <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
           </div>
           <div class="dag-overlay hidden" id="dagOverlay"></div>
+          <canvas id="mechCanvas" class="mech-canvas hidden" width="768" height="768"></canvas>
           <canvas id="interactCanvas" class="interact-canvas hidden" width="768" height="768"></canvas>
           <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
             <svg viewBox="0 0 128 128" width="112" height="112">
@@ -188,11 +190,12 @@
     </footer>
   </div>
 
-  <script src="shader.js?v=v18"></script>
-  <script src="particles.js?v=v18"></script>
-  <script src="transitions.js?v=v18"></script>
-  <script src="monument.js?v=v18"></script>
-  <script src="freeform.js?v=v18"></script>
-  <script src="app.js?v=v18"></script>
+  <script src="shader.js?v=v19"></script>
+  <script src="particles.js?v=v19"></script>
+  <script src="transitions.js?v=v19"></script>
+  <script src="mechanisms.js?v=v19"></script>
+  <script src="monument.js?v=v19"></script>
+  <script src="freeform.js?v=v19"></script>
+  <script src="app.js?v=v19"></script>
 </body>
 </html>

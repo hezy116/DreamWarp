@@ -731,6 +731,24 @@ select {
   box-shadow: 0 0 28px rgba(253, 230, 138, 0.9);
 }
 
+.viewport-card,
+#glCanvas,
+#mechCanvas,
+#interactCanvas {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.mech-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  cursor: pointer;
+}
+
 .interact-canvas {
   position: absolute;
   inset: 0;

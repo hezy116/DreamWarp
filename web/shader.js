@@ -37,9 +37,9 @@ uniform sampler2D u_tex1;
 uniform sampler2D u_depthTex0;
 uniform sampler2D u_depthTex1;
 
-// u_mode: 0 = warp (incl. flip_v, color_invert), 1 = zoom (in/out), 2 = jigsaw tile
+// u_mode: 0 = warp (incl. flip_v, color_invert), 1 = zoom (in/out), 2 = jigsaw tile, 3 = cinema transitions (20..23)
 uniform int u_mode;
-// u_warpType: 0=identity, 3=rotate180/90, 4=flip_v, 5=color_invert, 8=inner_circle, 9=concentric_rings, 10=hybrid, 11=roll_x_half, 12=rgb_cycle, 13=transpose, 14=luma_invert
+// u_warpType: 0=identity, 3=rotate180/90, 4=flip_v, 5=color_invert, 8=inner_circle, 9=concentric_rings, 10=hybrid, 11=roll_x_half, 12=rgb_cycle, 13=transpose, 14=luma_invert, 20=ripple_dissolve, 21=page_curl, 22=light_sweep, 23=depth_dissolve
 uniform int u_warpType;
 uniform int u_hasDepth;
 uniform int u_hasTarget;
@@ -300,6 +300,85 @@ void main() {
     vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
     vec4 base = lockToTarget(col);
     outColor = vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+    return;
+  }
+
+  if (u_mode == 3) {
+    float a = clamp(u_alpha, 0.0, 1.0);
+    if (u_warpType == 20) {
+      // ripple_dissolve: radial water ripple expanding from center with specular crest
+      vec2 d = v_uv - vec2(0.5);
+      float r = length(d) / 0.7072;
+      float front = a * 1.35 - 0.15;
+      float waveEnv = exp(-pow((r - front) * 9.0, 2.0)) * sin(a * 3.14159265);
+      float ripple = sin((r - front) * 42.0) * 0.032 * waveEnv;
+      vec2 dir = r > 1e-4 ? d / length(d) : vec2(0.0);
+      vec4 c0 = sampleOut(u_tex0, u_depthTex0, clamp(v_uv + dir * ripple, 0.0, 1.0));
+      vec4 c1 = sampleOut(u_tex1, u_depthTex1, clamp(v_uv - dir * ripple * 0.45, 0.0, 1.0));
+      float mask = smoothstep(front - 0.18, front + 0.06, r);
+      vec3 col = mix(c1.rgb, c0.rgb, mask);
+      col += vec3(0.45, 0.78, 1.0) * waveEnv * 0.32;
+      outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv + dir * ripple, v_uv), 1.0);
+      return;
+    }
+
+    if (u_warpType == 21) {
+      // page_curl: 3D page-turn curl sweeping right-to-left
+      float curlX = 1.18 - a * 1.36;
+      float radius = 0.13 * sin(a * 3.14159265) + 0.025;
+      float dist = v_uv.x - curlX;
+      vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
+      if (dist > radius) {
+        float shadow = smoothstep(radius, radius + 0.22, dist);
+        vec3 col = c1.rgb * (0.35 + 0.65 * shadow);
+        outColor = vec4(overlayXrayGrid(col, v_uv, v_uv), 1.0);
+        return;
+      }
+      if (dist > 0.0) {
+        float theta = asin(clamp(dist / max(radius, 1e-4), 0.0, 1.0));
+        float arcFront = curlX + radius * theta;
+        float arcBack = curlX + radius * (3.14159265 - theta);
+        float shade = 0.55 + 0.45 * cos(theta);
+        if (arcBack <= 1.0) {
+          vec4 cBack = sampleOut(u_tex0, u_depthTex0, vec2(arcBack, v_uv.y));
+          vec3 paper = mix(cBack.rgb * 0.72, vec3(0.92, 0.89, 0.82), 0.32) * shade;
+          outColor = vec4(overlayXrayGrid(paper, vec2(arcBack, v_uv.y), v_uv), 1.0);
+          return;
+        }
+        vec4 cFront = sampleOut(u_tex0, u_depthTex0, vec2(clamp(arcFront, 0.0, 1.0), v_uv.y));
+        outColor = vec4(overlayXrayGrid(cFront.rgb * shade, vec2(arcFront, v_uv.y), v_uv), 1.0);
+        return;
+      }
+      vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
+      outColor = vec4(overlayXrayGrid(c0.rgb, v_uv, v_uv), 1.0);
+      return;
+    }
+
+    if (u_warpType == 22) {
+      // light_sweep: warm golden volumetric beam sweeping diagonally across scene
+      float diag = (v_uv.x * 0.72 + v_uv.y * 0.28);
+      float sweepPos = -0.22 + a * 1.44;
+      float beam = exp(-pow((diag - sweepPos) / 0.085, 2.0)) * sin(a * 3.14159265);
+      float reveal = 1.0 - smoothstep(sweepPos - 0.06, sweepPos + 0.08, diag);
+      vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
+      vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
+      vec3 col = mix(c0.rgb, c1.rgb, reveal) + vec3(1.0, 0.84, 0.48) * beam * 0.55;
+      outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
+      return;
+    }
+
+    // u_warpType == 23: depth_dissolve (foreground depth dissolves into glowing dust first)
+    float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
+    float n = fract(sin(dot(floor(v_uv * 220.0), vec2(12.9898, 78.233))) * 43758.5453);
+    float order = clamp((1.0 - d0) * 0.65 + n * 0.35, 0.0, 1.0);
+    float thresh = a * 1.24 - 0.12;
+    float edgeGlow = exp(-pow((order - thresh) * 14.0, 2.0)) * sin(a * 3.14159265);
+    float mask = smoothstep(thresh - 0.08, thresh + 0.08, order);
+    vec2 driftUV = clamp(v_uv + vec2(0.0, -0.025 * (1.0 - mask) * (1.0 - a)), 0.0, 1.0);
+    vec4 c0 = sampleOut(u_tex0, u_depthTex0, driftUV);
+    vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
+    vec3 col = mix(c1.rgb, c0.rgb, mask) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.65;
+    outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
     return;
   }
 

@@ -31,7 +31,19 @@
             <option value="xray">🔬 X-Ray 透视</option>
           </select>
         </label>
+        <label class="control-group">
+          <span>转场风格</span>
+          <select id="transitionOverrideSelect" title="为镜头切换或支持转场的幕应用不同 WebGL2 转场特效">
+            <option value="auto">原片默认</option>
+            <option value="ripple_dissolve">水波涟漪 (Ripple)</option>
+            <option value="page_curl">3D 书页翻折 (Page Curl)</option>
+            <option value="light_sweep">光幕扫掠 (Light Sweep)</option>
+            <option value="depth_dissolve">深度星尘消散 (Depth Dust)</option>
+          </select>
+        </label>
+        <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
         <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差">2.5D 视差: 开</button>
+        <button id="explore3dBtn" class="btn primary" title="将当前画面与深度图构建为可自由漫游的 3D 梦境空间">🌐 3D 探索</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
       </div>
     </header>
@@ -104,13 +116,36 @@
         <div class="viewport-card">
           <canvas id="glCanvas" width="768" height="768"></canvas>
           <div class="xray-panel hidden" id="xrayPanel"></div>
-          <div class="hud-overlay">
+          <div class="top-hud-pill hidden" id="topHudPill">Segment 1 / 1</div>
+          <div class="hud-overlay hidden" id="hudOverlay">
             <div class="hud-pill" id="segmentBadge">Segment 1 / 1</div>
             <div class="hud-title" id="stageTitle">Loading...</div>
             <div class="hud-subtitle" id="storySubtitle"></div>
             <div class="hud-prompts" id="stagePrompts"></div>
           </div>
-          <div class="scroll-hint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
+          <div class="cinema-bar" id="cinemaBar">
+            <div class="cinema-beat" id="cinemaBeat"></div>
+            <div class="cinema-text" id="cinemaText">Loading...</div>
+            <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
+          </div>
+          <div class="dag-overlay hidden" id="dagOverlay"></div>
+          <div class="explore3d-overlay hidden" id="explore3dOverlay">
+            <canvas id="gl3dCanvas" width="768" height="768"></canvas>
+            <div class="explore3d-top">
+              <span class="explore3d-title" id="explore3dTitle">3D 梦境空间</span>
+              <div class="explore3d-top-actions">
+                <button id="reset3dBtn" class="btn secondary">↺ 复位视角</button>
+                <button id="exit3dBtn" class="btn primary">✕ 退出 3D</button>
+              </div>
+            </div>
+            <div class="explore3d-hud">
+              <span>WASD / 方向键漫步 · 拖拽环顾 · 滚轮前后移动 · R 复位 · Esc 退出</span>
+              <div class="explore3d-sliders">
+                <label>立体景深 <input id="reliefSlider" type="range" min="0.3" max="2.2" step="0.05" value="1.15" /></label>
+                <label>梦境雾效 <input id="fogSlider" type="range" min="0.0" max="1.8" step="0.05" value="0.85" /></label>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="viewport-card reference-card hidden" id="referenceCard">
@@ -144,7 +179,8 @@
     </footer>
   </div>
 
-  <script src="shader.js?v=v7sync"></script>
-  <script src="app.js?v=v7sync"></script>
+  <script src="shader.js?v=v8"></script>
+  <script src="explore3d.js?v=v8"></script>
+  <script src="app.js?v=v8"></script>
 </body>
 </html>

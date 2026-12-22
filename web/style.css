@@ -571,3 +571,212 @@ select {
   border-color: var(--accent);
   color: var(--text);
 }
+
+/* === v8 Cinematic Subtitles, Story DAG Branching & 3D Exploration === */
+.top-hud-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.cinema-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 36px 20px 14px;
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.78) 42%, rgba(2, 6, 23, 0.94) 100%);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.cinema-bar.cinema-mid {
+  opacity: 0.42;
+}
+
+.cinema-beat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.cinema-text {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.45;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.cinema-hint {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.dag-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(circle at center, rgba(2, 6, 23, 0.32) 0%, rgba(2, 6, 23, 0.78) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+.dag-breadcrumb {
+  align-self: flex-start;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.dag-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.85);
+  background: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.dag-hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: rgba(56, 189, 248, 0.9);
+  color: #030712;
+}
+
+.dag-card {
+  margin-top: auto;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.dag-card-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.dag-card-desc {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.dag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.explore3d-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #020617;
+  display: flex;
+  flex-direction: column;
+}
+
+.explore3d-overlay canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.explore3d-overlay canvas:active {
+  cursor: grabbing;
+}
+
+.explore3d-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.explore3d-title {
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  backdrop-filter: blur(8px);
+}
+
+.explore3d-top-actions {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.explore3d-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(2, 6, 23, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  backdrop-filter: blur(8px);
+}
+
+.explore3d-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.explore3d-sliders label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

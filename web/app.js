@@ -12,6 +12,12 @@
     transpose: 13,
     luma_invert: 14,
   };
+  const TRANSITION_TYPE_MAP = {
+    ripple_dissolve: 20,
+    page_curl: 21,
+    light_sweep: 22,
+    depth_dissolve: 23,
+  };
 
   const canvas = document.getElementById("glCanvas");
   const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
@@ -93,8 +99,25 @@
   // DOM elements
   const presetSelect = document.getElementById("presetSelect");
   const viewModeSelect = document.getElementById("viewModeSelect");
+  const transitionOverrideSelect = document.getElementById("transitionOverrideSelect");
+  const cinemaSubBtn = document.getElementById("cinemaSubBtn");
   const parallaxBtn = document.getElementById("parallaxBtn");
+  const explore3dBtn = document.getElementById("explore3dBtn");
   const xrayPanel = document.getElementById("xrayPanel");
+  const hudOverlay = document.getElementById("hudOverlay");
+  const topHudPill = document.getElementById("topHudPill");
+  const cinemaBar = document.getElementById("cinemaBar");
+  const cinemaBeat = document.getElementById("cinemaBeat");
+  const cinemaText = document.getElementById("cinemaText");
+  const cinemaHint = document.getElementById("cinemaHint");
+  const dagOverlay = document.getElementById("dagOverlay");
+  const explore3dOverlay = document.getElementById("explore3dOverlay");
+  const gl3dCanvas = document.getElementById("gl3dCanvas");
+  const explore3dTitle = document.getElementById("explore3dTitle");
+  const exit3dBtn = document.getElementById("exit3dBtn");
+  const reset3dBtn = document.getElementById("reset3dBtn");
+  const reliefSlider = document.getElementById("reliefSlider");
+  const fogSlider = document.getElementById("fogSlider");
   const directorBtn = document.getElementById("directorBtn");
   const directorDrawer = document.getElementById("directorDrawer");
   const apiServerHint = document.getElementById("apiServerHint");
@@ -135,6 +158,13 @@
   let lastFrameTime = performance.now();
   let compareOpen = false;
   let parallaxEnabled = true;
+  let cinemaSubEnabled = true;
+  let transitionOverride = "auto";
+  let dwellRemaining = 0;
+  let lastDwellSeg = -1;
+  let lastEndDwellSeg = -1;
+  let dagState = null;
+  let explore3d = null;
   let depthPreviewEnabled = false;
   let xrayEnabled = false;
   let dragState = null;
@@ -212,12 +242,31 @@
 
   function updateHUD(idx, seg, localU) {
     const total = currentManifest.segments.length;
-    segmentBadge.textContent = `Stage ${idx + 1}/${total + 1} · Seg ${idx + 1}/${total} · ${seg.type.toUpperCase()} · α=${localU.toFixed(2)}`;
+    const trLabel = (seg.type === "transition" ? (seg.transition || "ripple_dissolve") : seg.type).toUpperCase();
+    const badgeStr = `Stage ${idx + 1}/${total + 1} · Seg ${idx + 1}/${total} · ${trLabel} · α=${localU.toFixed(2)}`;
+    segmentBadge.textContent = badgeStr;
+    topHudPill.textContent = badgeStr;
     stageTitle.textContent = seg.title || currentManifest.title;
     storySubtitle.textContent = seg.subtitle || "";
     stagePrompts.textContent = `${seg.prompt_from || ""}  →  ${seg.prompt_to || ""}`;
     tValue.textContent = timelineT.toFixed(2);
     timelineSlider.value = String(timelineT);
+
+    hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
+    topHudPill.classList.toggle("hidden", !cinemaSubEnabled);
+    cinemaBar.classList.toggle("hidden", !cinemaSubEnabled);
+    if (cinemaSubEnabled) {
+      const subText = seg.subtitle || seg.title || currentManifest.title;
+      cinemaBeat.textContent = seg.action_beat || seg.title || `第 ${idx + 1} 幕`;
+      cinemaText.textContent = subText;
+      const isMidMorph = localU > 0.18 && localU < 0.82;
+      cinemaBar.classList.toggle("cinema-mid", isMidMorph);
+      if (currentManifest.dag) {
+        cinemaHint.textContent = "🌿 分支剧情模式 · 到达分叉幕将弹出互动抉择 · 可随时点击「🌐 3D 探索」";
+      } else {
+        cinemaHint.textContent = "🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差 · 点击「🌐 3D 探索」漫游";
+      }
+    }
 
     const pills = segmentPills.querySelectorAll(".seg-pill");
     pills.forEach((p, i) => {
@@ -255,6 +304,10 @@
         luma_invert: "x' = x - 2·mean(x)·1 (Householder luma)",
         zoom_in: "POM 8-step + 9-ch SDXL zoom",
         zoom_out: "POM 8-step + DoF outpaint",
+        ripple_dissolve: "Radial sine wave refraction dissolve",
+        page_curl: "Cylindrical 3D page-turn curl + shadow",
+        light_sweep: "Diagonal volumetric beam reveal",
+        depth_dissolve: "Depth-ordered stardust dissolution",
       };
       let html = `<div class="xray-formula">OP: ${opKey} | ${formulas[opKey] || "Exact Bijection"}</div>`;
       if (typeof seg.concealment === "number") {
@@ -382,7 +435,36 @@
     gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
 
-    if (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out") {
+    const isCustomTransition =
+      seg.type === "transition" ||
+      (transitionOverride !== "auto" && (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out"));
+
+    if (isCustomTransition) {
+      const trName = seg.type === "transition" ? (seg.transition || "ripple_dissolve") : transitionOverride;
+      const trCode = TRANSITION_TYPE_MAP[trName] ?? 20;
+      const isZoomOut = seg.type === "zoom_out";
+      const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
+      const dstTex = isZoomOut ? (seg.outer_texture || seg.target_texture) : (seg.inner_texture || seg.target_texture);
+      const srcDepth = isZoomOut ? (seg.inner_depth_texture || seg.depth_texture) : (seg.outer_depth_texture || seg.depth_texture);
+      const dstDepth = isZoomOut ? (seg.outer_depth_texture || seg.target_depth_texture) : (seg.inner_depth_texture || seg.target_depth_texture);
+      const hasD = bindDepthPair(srcDepth, dstDepth);
+      const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
+      const e0 = textureCache.get(srcTex);
+      const e1 = textureCache.get(dstTex || srcTex);
+      if (!e0 || !e1) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, e0.tex);
+      gl.uniform1i(uniforms.tex0, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, e1.tex);
+      gl.uniform1i(uniforms.tex1, 1);
+      gl.uniform1i(uniforms.hasTarget, 1);
+      gl.uniform1i(uniforms.mode, 3);
+      gl.uniform1i(uniforms.warpType, trCode);
+      gl.uniform1f(uniforms.alpha, easedAlpha);
+      gl.uniform1f(uniforms.strength, seg.strength ?? 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    } else if (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out") {
       const hasD = bindDepthPair(seg.outer_depth_texture, seg.inner_depth_texture);
       const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
       const e0 = textureCache.get(seg.outer_texture);
@@ -484,8 +566,27 @@
 
     currentManifest = manifest;
     timelineT = 0;
+    dwellRemaining = 0;
+    lastDwellSeg = -1;
+    lastEndDwellSeg = -1;
     timelineSlider.max = String(manifest.segments.length);
     timelineSlider.value = "0";
+
+    if (manifest.dag && manifest.dag.nodes) {
+      dagState = {
+        currentNodeId: manifest.dag.start,
+        history: [manifest.dag.start],
+        promptShownForNode: null,
+      };
+      const startNode = manifest.dag.nodes[manifest.dag.start];
+      if (startNode && typeof startNode.segment === "number") {
+        timelineT = startNode.segment;
+      }
+      hideDagOverlay();
+    } else {
+      dagState = null;
+      hideDagOverlay();
+    }
 
     segmentPills.innerHTML = "";
     manifest.segments.forEach((seg, i) => {
@@ -787,6 +888,156 @@
     await selectManifest(chosen);
   }
 
+  function hideDagOverlay() {
+    dagOverlay.classList.add("hidden");
+    dagOverlay.innerHTML = "";
+  }
+
+  function resolveCurrentStageAssets() {
+    if (!currentManifest || !currentManifest.segments || !currentManifest.segments.length) return null;
+    const { seg, localU } = getSegmentAndLocalAlpha(timelineT);
+    const useSecond = localU >= 0.5;
+    let rgbPath;
+    let depthPath;
+    if (seg.type === "zoom_in" || seg.type === "zoom_out" || seg.type === "zoom") {
+      const showInner = (seg.type === "zoom_out") ? !useSecond : useSecond;
+      rgbPath = showInner ? (seg.inner_texture || seg.outer_texture) : (seg.outer_texture || seg.inner_texture);
+      depthPath = showInner ? (seg.inner_depth_texture || seg.outer_depth_texture) : (seg.outer_depth_texture || seg.inner_depth_texture);
+    } else {
+      rgbPath = (useSecond && seg.target_texture) ? seg.target_texture : seg.texture;
+      depthPath = (useSecond && seg.target_depth_texture) ? seg.target_depth_texture : (seg.depth_texture || seg.target_depth_texture);
+    }
+    return {
+      rgbUrl: resolveAssetUrl(rgbPath, false),
+      depthUrl: depthPath ? resolveAssetUrl(depthPath, false) : null,
+      title: seg.title || currentManifest.title,
+    };
+  }
+
+  async function openCurrentIn3D() {
+    const assets = resolveCurrentStageAssets();
+    if (!assets) return;
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    if (!explore3d) {
+      explore3d = new window.DreamExplore3D(gl3dCanvas, () => {
+        explore3dOverlay.classList.add("hidden");
+      });
+    }
+    explore3dTitle.textContent = `🌐 3D 梦境漫游 · ${assets.title}`;
+    explore3dOverlay.classList.remove("hidden");
+    await explore3d.open(assets.rgbUrl, assets.depthUrl);
+  }
+
+  function chooseDagBranch(nextNodeId) {
+    if (!currentManifest || !currentManifest.dag || !dagState) return;
+    const nextNode = currentManifest.dag.nodes[nextNodeId];
+    if (!nextNode) return;
+    dagState.currentNodeId = nextNodeId;
+    dagState.history.push(nextNodeId);
+    dagState.promptShownForNode = null;
+    hideDagOverlay();
+    timelineT = typeof nextNode.segment === "number" ? nextNode.segment : 0;
+    dwellRemaining = 0.6;
+    lastDwellSeg = -1;
+    lastEndDwellSeg = -1;
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
+    render();
+  }
+
+  function rewindDagBranch() {
+    if (!currentManifest || !currentManifest.dag || !dagState) return;
+    const nodes = currentManifest.dag.nodes;
+    for (let i = dagState.history.length - 2; i >= 0; i--) {
+      const nid = dagState.history[i];
+      if (nodes[nid] && Array.isArray(nodes[nid].choices) && nodes[nid].choices.length > 0) {
+        dagState.history = dagState.history.slice(0, i + 1);
+        dagState.currentNodeId = nid;
+        dagState.promptShownForNode = null;
+        timelineT = Math.min((nodes[nid].segment || 0) + 0.96, currentManifest.segments.length);
+        playing = false;
+        playBtn.textContent = "▶ 自动穿行";
+        render();
+        showDagPromptForNode(nodes[nid]);
+        return;
+      }
+    }
+  }
+
+  function showDagPromptForNode(node) {
+    if (!node) return;
+    dagState.promptShownForNode = dagState.currentNodeId;
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    dagOverlay.innerHTML = "";
+    dagOverlay.classList.remove("hidden");
+
+    const nodes = currentManifest.dag.nodes;
+    const crumb = document.createElement("div");
+    crumb.className = "dag-breadcrumb";
+    crumb.textContent = "轨迹: " + dagState.history.map((id) => (nodes[id] && nodes[id].title) || id).join(" → ");
+    dagOverlay.appendChild(crumb);
+
+    if (Array.isArray(node.choices) && node.choices.length > 0) {
+      node.choices.forEach((ch, idx) => {
+        if (Array.isArray(ch.region) && ch.region.length === 2) {
+          const hs = document.createElement("button");
+          hs.className = "dag-hotspot";
+          hs.style.left = `${ch.region[0] * 100}%`;
+          hs.style.top = `${ch.region[1] * 100}%`;
+          hs.textContent = `[${idx + 1}] ${ch.label}`;
+          hs.onclick = () => chooseDagBranch(ch.next);
+          dagOverlay.appendChild(hs);
+        }
+      });
+    }
+
+    const card = document.createElement("div");
+    card.className = "dag-card";
+    const title = document.createElement("div");
+    title.className = "dag-card-title";
+    title.textContent = node.ending ? `🏁 ${node.ending_title || node.title || "结局达成"}` : `🔀 ${node.prompt_title || "选择你的梦境路线"}`;
+    card.appendChild(title);
+
+    const desc = document.createElement("div");
+    desc.className = "dag-card-desc";
+    desc.textContent = node.ending ? (node.ending_summary || "你已抵达本条分支线的终点，可以自由探索 3D 空间或返回上一分叉口体验不同结局。") : (node.prompt_desc || "点击画面光点或下方选项进入不同分支剧情（支持按键盘 1 / 2 键）：");
+    card.appendChild(desc);
+
+    const actions = document.createElement("div");
+    actions.className = "dag-actions";
+    if (node.ending) {
+      const btn3d = document.createElement("button");
+      btn3d.className = "btn primary";
+      btn3d.textContent = "🌐 进入当前结局 3D 空间探索";
+      btn3d.onclick = () => openCurrentIn3D();
+      actions.appendChild(btn3d);
+
+      const btnBack = document.createElement("button");
+      btnBack.className = "btn secondary";
+      btnBack.textContent = "↺ 返回上一分叉口重选";
+      btnBack.onclick = () => rewindDagBranch();
+      actions.appendChild(btnBack);
+
+      const btnRestart = document.createElement("button");
+      btnRestart.className = "btn secondary";
+      btnRestart.textContent = "⏮ 从头开始";
+      btnRestart.onclick = () => selectManifest(presetSelect.value);
+      actions.appendChild(btnRestart);
+    } else if (Array.isArray(node.choices)) {
+      node.choices.forEach((ch, idx) => {
+        const b = document.createElement("button");
+        b.className = idx === 0 ? "btn primary" : "btn secondary";
+        b.textContent = `[${idx + 1}] ${ch.label}`;
+        b.onclick = () => chooseDagBranch(ch.next);
+        actions.appendChild(b);
+      });
+    }
+    card.appendChild(actions);
+    dagOverlay.appendChild(card);
+  }
+
   function animate(now) {
     const dt = (now - lastFrameTime) / 1000.0;
     lastFrameTime = now;
@@ -805,12 +1056,55 @@
     }
 
     if (playing && currentManifest) {
-      const maxT = currentManifest.segments.length;
-      timelineT += dt * speed;
-      if (timelineT >= maxT) {
-        timelineT = 0;
+      if (dwellRemaining > 0) {
+        dwellRemaining -= dt;
+      } else if (currentManifest.dag && dagState) {
+        const node = currentManifest.dag.nodes[dagState.currentNodeId];
+        const segIdx = node && typeof node.segment === "number" ? node.segment : 0;
+        const segEnd = segIdx + 1.0;
+        timelineT += dt * speed;
+        if (timelineT >= segEnd - 0.02) {
+          timelineT = segEnd - 0.001;
+          dirty = true;
+          if (node && (node.ending || (Array.isArray(node.choices) && node.choices.length > 0))) {
+            render();
+            showDagPromptForNode(node);
+            requestAnimationFrame(animate);
+            return;
+          } else if (node && node.next) {
+            const nxt = currentManifest.dag.nodes[node.next];
+            dagState.currentNodeId = node.next;
+            dagState.history.push(node.next);
+            timelineT = nxt && typeof nxt.segment === "number" ? nxt.segment : 0;
+            dwellRemaining = cinemaSubEnabled ? 0.75 : 0;
+          } else {
+            playing = false;
+            playBtn.textContent = "▶ 自动穿行";
+          }
+        } else {
+          dirty = true;
+        }
+      } else {
+        const maxT = currentManifest.segments.length;
+        const curSeg = Math.min(Math.floor(timelineT), maxT - 1);
+        if (cinemaSubEnabled && curSeg !== lastDwellSeg && (timelineT - curSeg) < 0.04) {
+          lastDwellSeg = curSeg;
+          dwellRemaining = 0.75;
+        } else {
+          timelineT += dt * speed;
+          const nextSeg = Math.floor(timelineT);
+          if (cinemaSubEnabled && nextSeg > curSeg && curSeg !== lastEndDwellSeg) {
+            lastEndDwellSeg = curSeg;
+            timelineT = Math.min(maxT, curSeg + 0.998);
+            dwellRemaining = 0.95;
+          } else if (timelineT >= maxT) {
+            timelineT = 0;
+            lastDwellSeg = -1;
+            lastEndDwellSeg = -1;
+          }
+          dirty = true;
+        }
       }
-      dirty = true;
     }
     if (dirty && currentManifest) {
       render();
@@ -869,6 +1163,48 @@
     pointerActive = false;
     targetParallax[0] = 0.0;
     targetParallax[1] = 0.0;
+  });
+
+  transitionOverrideSelect.addEventListener("change", () => {
+    transitionOverride = transitionOverrideSelect.value || "auto";
+    render();
+  });
+
+  cinemaSubBtn.addEventListener("click", () => {
+    cinemaSubEnabled = !cinemaSubEnabled;
+    cinemaSubBtn.textContent = cinemaSubEnabled ? "🎞 电影字幕: 开" : "🎞 电影字幕: 关";
+    render();
+  });
+
+  explore3dBtn.addEventListener("click", () => {
+    openCurrentIn3D().catch(console.error);
+  });
+
+  exit3dBtn.addEventListener("click", () => {
+    if (explore3d) explore3d.close();
+    explore3dOverlay.classList.add("hidden");
+  });
+
+  reset3dBtn.addEventListener("click", () => {
+    if (explore3d) explore3d.resetCamera();
+  });
+
+  reliefSlider.addEventListener("input", () => {
+    if (explore3d) explore3d.setRelief(reliefSlider.value);
+  });
+
+  fogSlider.addEventListener("input", () => {
+    if (explore3d) explore3d.setFog(fogSlider.value);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!currentManifest || !currentManifest.dag || !dagState || dagOverlay.classList.contains("hidden")) return;
+    const node = currentManifest.dag.nodes[dagState.currentNodeId];
+    if (!node || !Array.isArray(node.choices)) return;
+    const idx = parseInt(e.key, 10) - 1;
+    if (idx >= 0 && idx < node.choices.length) {
+      chooseDagBranch(node.choices[idx].next);
+    }
   });
 
   parallaxBtn.addEventListener("click", () => {

@@ -131,6 +131,7 @@
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");
   const topHudPill = document.getElementById("topHudPill");
+  const interactCue = document.getElementById("interactCue");
   const cinemaBar = document.getElementById("cinemaBar");
   const cinemaBeat = document.getElementById("cinemaBeat");
   const cinemaText = document.getElementById("cinemaText");
@@ -311,6 +312,32 @@
         cinemaHint.textContent = "🌿 按住右键用波动魔镜探查 · 到达分叉幕可圈画传送门";
       } else {
         cinemaHint.textContent = "🖱️ 拖拽拧动画面 · 按住右键唤出波动魔镜 · 鼠标晃动体验 2.5D 光影视差";
+      }
+    }
+
+    if (interactCue) {
+      const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
+      interactCue.classList.remove("hidden", "active-beat", "subtle");
+      if (activeTr === "mosaic_flip") {
+        interactCue.textContent = "🪟 可互动 · 点击画面任意处，立即从该点敲碎彩砖！";
+        interactCue.classList.add("active-beat");
+      } else if (activeTr === "paint_reveal") {
+        interactCue.textContent = "🖌 可互动 · 按住左键在画面上涂抹，亲手撕开下一幕！";
+        interactCue.classList.add("active-beat");
+      } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
+        interactCue.textContent = "✨ 可互动 · 划过拨动发光细尘 · 按住左键将粒子吸聚到指尖！";
+        interactCue.classList.add("active-beat");
+      } else if (activeTr === "depth_peel") {
+        interactCue.textContent = "🧱 可互动 · 左右晃动鼠标，往前景景深缝隙后偷看下一幕！";
+        interactCue.classList.add("active-beat");
+      } else if (isGeomDial) {
+        interactCue.textContent = monumentMode
+          ? "🏛 机关可互动 · 抓住中央金色轮盘旋转，松手磁吸对齐！"
+          : "🌀 可互动 · 按住左键拧转画面 · 按住右键随时唤出波动魔镜";
+        interactCue.classList.add("active-beat");
+      } else {
+        interactCue.textContent = "🔦 提示 · 按住鼠标右键（或 Shift）随时唤出动态水波魔镜";
+        interactCue.classList.add("subtle");
       }
     }
 
@@ -509,8 +536,8 @@
       if (!e0 || !e1) return;
       const d0Entry = srcDepth ? textureCache.get(srcDepth) : null;
       const d0Tex = d0Entry ? d0Entry.tex : fallbackDepthTex;
-      if (easedAlpha <= 0.14 || easedAlpha >= 0.86) {
-        const showTex = easedAlpha >= 0.86 ? e1.tex : e0.tex;
+      if (easedAlpha <= 0.004 || easedAlpha >= 0.996) {
+        const showTex = easedAlpha >= 0.996 ? e1.tex : e0.tex;
         const vertCount = bindFullscreenQuad(false);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, showTex);
@@ -520,8 +547,7 @@
         gl.uniform1i(uniforms.warpType, 0);
         gl.uniform1f(uniforms.alpha, 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
-      }
-      if (easedAlpha > 0.01 && easedAlpha < 0.99) {
+      } else {
         const pairKey = `${srcTex}->${dstTex || srcTex}`;
         const pairVbo = particleMorph.getPairBuffer(pairKey, e0.img, e1.img);
         particleMorph.draw(
@@ -1065,6 +1091,11 @@
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
       cinemaText.textContent = "按住右键用波动魔镜凝视线索 1.2s，或按住左键在画面上圈画传送门（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
+      if (interactCue) {
+        interactCue.classList.remove("hidden", "subtle");
+        interactCue.classList.add("active-beat");
+        interactCue.textContent = "🔦 分支抉择 · 按住右键用魔镜凝视光点 1.2s，或按住左键画圈开传送门！";
+      }
       freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
       render();
       return;
@@ -1168,13 +1199,17 @@
     }
 
     if (playing && currentManifest) {
+      const { seg: playSeg } = getSegmentAndLocalAlpha(timelineT);
+      const playTr = playSeg.type === "transition" ? playSeg.transition : transitionOverride;
+      const isInteractivePlay = ["mosaic_flip", "paint_reveal", "ot_particles", "depth_peel", "dust_vortex", "dust_wind", "dust_implode"].includes(playTr);
+      const effSpeed = isInteractivePlay ? speed * 0.65 : speed;
       if (dwellRemaining > 0) {
         dwellRemaining -= dt;
       } else if (currentManifest.dag && dagState) {
         const node = currentManifest.dag.nodes[dagState.currentNodeId];
         const segIdx = node && typeof node.segment === "number" ? node.segment : 0;
         const segEnd = segIdx + 1.0;
-        timelineT += dt * speed;
+        timelineT += dt * effSpeed;
         if (timelineT >= segEnd - 0.02) {
           timelineT = segEnd - 0.001;
           dirty = true;
@@ -1203,7 +1238,7 @@
           lastDwellSeg = curSeg;
           dwellRemaining = 0.75;
         } else {
-          timelineT += dt * speed;
+          timelineT += dt * effSpeed;
           const nextSeg = Math.floor(timelineT);
           if (cinemaSubEnabled && nextSeg > curSeg && curSeg !== lastEndDwellSeg) {
             lastEndDwellSeg = curSeg;
@@ -1245,11 +1280,16 @@
       return;
     }
     pointerDown = true;
-    const { seg } = getSegmentAndLocalAlpha(timelineT);
+    const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
     const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
     if (activeTr === "mosaic_flip" && featureTransitions) {
       featureTransitions.setEpicenter(u, v);
       if (monumentKit) monumentKit.playTick(0.8);
+      if (!playing && (localU < 0.08 || localU > 0.92)) {
+        timelineT = idx + 0.01;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+      }
       render();
       return;
     }

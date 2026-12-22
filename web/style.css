@@ -739,3 +739,44 @@ select {
   z-index: 10;
   cursor: crosshair;
 }
+
+.interact-cue {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.interact-cue.active-beat {
+  border-color: rgba(253, 230, 138, 0.85);
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(253, 230, 138, 0.35);
+  animation: cuePulse 2.0s ease-in-out infinite;
+}
+
+.interact-cue.subtle {
+  opacity: 0.78;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+@keyframes cuePulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(253, 230, 138, 0.25); }
+  50% { box-shadow: 0 0 22px rgba(125, 211, 252, 0.55); }
+}

@@ -44,6 +44,10 @@
       osc.stop(now + duration + 0.02);
     }
 
+    setMuted(m) {
+      this.muted = Boolean(m);
+    }
+
     playTick(progress = 0.5) {
       const nowMs = performance.now();
       if (nowMs - this.lastTickMs < 65) return;
@@ -56,6 +60,33 @@
     playSnapChord() {
       SNAP_CHORD_HZ.forEach((hz, i) => {
         this._playTone(hz, 0.42, 0.055, i * 0.045);
+      });
+    }
+
+    playGlassShatter() {
+      [1318.5, 1760.0, 2093.0, 1567.98].forEach((hz, i) => {
+        this._playTone(hz, 0.14, 0.04, i * 0.022);
+      });
+    }
+
+    playWaterShimmer() {
+      const nowMs = performance.now();
+      if (nowMs - this.lastTickMs < 240) return;
+      this.lastTickMs = nowMs;
+      [659.25, 987.77].forEach((hz, i) => {
+        this._playTone(hz, 0.24, 0.032, i * 0.05);
+      });
+    }
+
+    playClueChime() {
+      [783.99, 1046.5, 1318.5].forEach((hz, i) => {
+        this._playTone(hz, 0.28, 0.05, i * 0.055);
+      });
+    }
+
+    playSecretUnlock() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((hz, i) => {
+        this._playTone(hz, 0.48, 0.055, i * 0.055);
       });
     }
   }

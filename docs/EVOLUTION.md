@@ -1,4 +1,4 @@
-# DreamWarp（幻梦空间）完整演进史（v1 → v12）
+# DreamWarp（幻梦空间）完整演进史（v1 → v15）
 
 > 一句话定位：**像素空间多视图视错觉生成 + 无边框空间外绘 + 60fps 2.5D WebGL2 故事互动影院**（CS172 Final Project）
 
@@ -19,6 +19,9 @@ flowchart LR
   S9 --> S10["阶段10 v10-A<br/>65k发光灰尘粒子转场"]
   S10 --> S11["阶段11 v11-B<br/>纪念碑谷套件·2.5D光影"]
   S11 --> S12["阶段12 v12-C<br/>魔镜透视·画笔圈门"]
+  S12 --> S13["阶段13 v2.4<br/>通用画布机关·纪念碑谷童话"]
+  S13 --> S14["阶段14 v3.0<br/>5部22幕超长解谜DAG"]
+  S14 --> S15["阶段15 v3.1<br/>剧情星图·拟音音效"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -198,3 +201,34 @@ flowchart LR
 - **新增自由分支测试故事（7 幕 + 3 结局 DAG）**：
   - `mirror_clock_labyrinth`（《镜钟迷宫：白昼书房与星海秘门》，Job `1156200`，耗时 29m24s）：`inner_circle@202`（`C=0.734, Margin=+2.97`）与 `luma_invert@101`（`C=0.678`），触发 `inset=79px@512` 边框自缩，7 幕 `anatomy_penalty=0.0`，搭载 3 结局自由分支 DAG。
   - `monument_sky_sanctuary`（《纪念碑谷：浮空圣殿的三种命运》，Job `1156201`，耗时 30m16s）：`rotate180@101` 与 `transpose@202`，触发 `inset=82px@512` 边框自缩，7 幕 `anatomy_penalty=0.0`，结合纪念碑谷 2.5D 光影套件与 3 结局自由分支 DAG。
+
+---
+
+## Slide 13 · 阶段十三（v2.4）：通用画布物理机关、真粒子重组与 5 部纪念碑谷童话
+
+- **核心改进**：
+  1. **真微粒 Move / Replicate / Vanish 重组（`web/particles.js`）**：删除底图渐暗取巧，按 64 个感知色相/亮度桶精确配对像素移动、分裂复制与暗淡消散，首尾 100% 无缝微方格保亮，飞行中收细为 `1.45–2.55 px` 发光尘埃。
+  2. **通用画布物理机关（`web/mechanisms.js`）**：直接从 `manifest.json` 的算子类型自动推导 5 类画面机关（旋转/翻折/滑块/脉冲/传送门），严格分离 `🎮 互动模式` 与 `🎬 自动影院`，消除点击暂停与拖拽进度条冲突；配合右键水波魔镜、点击敲碎 `mosaic_flip` 与 `depth_peel` 景深层剥离。
+  3. **Story Director 一键纪念碑谷风格**：新增 `#stylePresetSelect`，任意中文故事均可直接生成等轴测纪念碑谷风格。
+- **新增 5 部纪念碑谷与童话测试故事（全部 7 幕 `anatomy_penalty=0.0`）**：
+  - `monument_clockwork_garden`（`1157023`）、`monument_prism_lighthouse`（`1157024`）、`little_prince_monument`（`1157025`）、`jack_beanstalk_monument`（`1157026`）、`spirited_away_monument`（`1157027`）。
+
+---
+
+## Slide 14 · 阶段十四（v3.0）：5 部 22 幕 7 核心超长解谜故事与跨支线伏笔 DAG
+
+- **核心设计**：每部作品包含 **22 幕（7 个不同视错觉核心）** + **4 结局互动尾声**，构建双分叉口、正反差平行支线与跨支线持久化线索（`grants_clue` / `requires_clue`）：回溯并探索另一支线获得伏笔信物后，可解锁第 4 个「隐藏真结局」。
+- **5 部史诗长片（Slurm `1157186..1157190` 全部 `COMPLETED`）**：
+  - `chronos_clocktower_mystery_22`（《零点钟楼：逆流时砂与双生真凶》，`1157186`，01:25:22）
+  - `monument_echoes_of_babel_22`（《纪念碑谷：巴别回声塔与遗忘之冠》，`1157187`，01:21:26）
+  - `abyssal_lighthouse_paradox_22`（《深海灯塔：沉没游轮与雾中回信》，`1157188`，01:23:47）
+  - `ink_scroll_nine_realms_22`（《山海长卷：墨龙觉醒与九重梦境》，`1157189`，01:21:20）
+  - `monument_glass_dreamscape_22`（《纪念碑谷：琉璃梦境与逆重力学院》，`1157190`，01:25:26）
+
+---
+
+## Slide 15 · 阶段十五（v3.1）：交互式剧情星图手账与 Web Audio 程序化拟音套件
+
+- **全新交互组件**：
+  1. **交互式剧情星图与线索手账（`web/storymap.js`、`#storyMapBtn`）**：实时绘制当前故事的 SVG 有向分支星座图与已收集线索手账，点击任意已探索节点即可直接回溯跳转并保留跨支线线索。
+  2. **程序化拟音音效与静音开关（`web/monument.js`、`#soundBtn`）**：新增琉璃碎裂声 `playGlassShatter`、魔镜水波共鸣 `playWaterShimmer`、线索拾取 `playClueChime` 与真结局解锁和弦 `playSecretUnlock`。

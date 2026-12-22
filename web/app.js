@@ -119,6 +119,9 @@
   const viewModeSelect = document.getElementById("viewModeSelect");
   const transitionOverrideSelect = document.getElementById("transitionOverrideSelect");
   const playModeBtn = document.getElementById("playModeBtn");
+  const storyMapBtn = document.getElementById("storyMapBtn");
+  const soundBtn = document.getElementById("soundBtn");
+  const storyMapModal = document.getElementById("storyMapModal");
   const cinemaSubBtn = document.getElementById("cinemaSubBtn");
   const magicLensBtn = document.getElementById("magicLensBtn");
   const monumentBtn = document.getElementById("monumentBtn");
@@ -127,6 +130,9 @@
   const interactCanvas = document.getElementById("interactCanvas");
   const freeformInteract = (window.DreamFreeformInteract && interactCanvas)
     ? new window.DreamFreeformInteract(interactCanvas, monumentKit)
+    : null;
+  const storyMap = (window.DreamStoryMap && storyMapModal)
+    ? new window.DreamStoryMap(storyMapModal, (nodeId) => jumpToDagNode(nodeId))
     : null;
   const onCanvasMech = (window.DreamOnCanvasMechanisms && mechCanvas)
     ? new window.DreamOnCanvasMechanisms(mechCanvas, monumentKit, {
@@ -1170,8 +1176,37 @@
     const { id, label } = node.grants_clue;
     if (!id || dagState.discoveredClues.has(id)) return;
     dagState.discoveredClues.set(id, label || id);
-    if (monumentKit) monumentKit.playSnapChord();
+    if (monumentKit) monumentKit.playClueChime();
     updateClueTray();
+  }
+
+  function jumpToDagNode(nodeId) {
+    if (!currentManifest || !currentManifest.dag || !dagState) return;
+    const targetNode = currentManifest.dag.nodes[nodeId];
+    if (!targetNode) return;
+    const idx = dagState.history.indexOf(nodeId);
+    if (idx >= 0) {
+      dagState.history = dagState.history.slice(0, idx + 1);
+    } else {
+      dagState.history.push(nodeId);
+    }
+    dagState.currentNodeId = nodeId;
+    dagState.promptShownForNode = null;
+    waitingForInteract = null;
+    hideDagOverlay();
+    timelineT = typeof targetNode.segment === "number" ? targetNode.segment : 0;
+    const minSeg = Math.floor(timelineT);
+    for (const s of [...completedInteractSegs]) {
+      if (s >= minSeg) completedInteractSegs.delete(s);
+    }
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    render();
+    if (Array.isArray(targetNode.choices) && targetNode.choices.length > 0) {
+      timelineT = Math.min(minSeg + 0.96, currentManifest.segments.length);
+      render();
+      showDagPromptForNode(targetNode);
+    }
   }
 
   function isChoiceUnlocked(ch) {
@@ -1230,6 +1265,9 @@
     dagState.currentNodeId = nextNodeId;
     dagState.history.push(nextNodeId);
     dagState.promptShownForNode = null;
+    if (nextNode.ending && monumentKit) {
+      monumentKit.playSecretUnlock();
+    }
     grantNodeClue(nextNode);
     hideDagOverlay();
     timelineT = typeof nextNode.segment === "number" ? nextNode.segment : 0;
@@ -1481,6 +1519,7 @@
       pointerActive = true;
       targetParallax[0] = nx;
       targetParallax[1] = -ny;
+      if (monumentKit) monumentKit.playWaterShimmer();
       render();
       return;
     }
@@ -1489,7 +1528,7 @@
     const activeTr = getResolvedTransition(seg);
     if (activeTr === "mosaic_flip" && featureTransitions) {
       featureTransitions.setEpicenter(u, v);
-      if (monumentKit) monumentKit.playTick(0.8);
+      if (monumentKit) monumentKit.playGlassShatter();
       completedInteractSegs.add(idx);
       waitingForInteract = null;
       if (!playing && (localU < 0.08 || localU > 0.92)) {
@@ -1654,6 +1693,23 @@
     }
     render();
   });
+
+  if (storyMapBtn && storyMap) {
+    storyMapBtn.addEventListener("click", () => {
+      storyMap.toggle(currentManifest, dagState);
+    });
+    storyMapModal.addEventListener("click", (e) => {
+      if (e.target === storyMapModal) storyMap.close();
+    });
+  }
+
+  if (soundBtn && monumentKit) {
+    soundBtn.addEventListener("click", () => {
+      monumentKit.setMuted(!monumentKit.muted);
+      soundBtn.textContent = monumentKit.muted ? "🔇 音效: 关" : "🔊 音效: 开";
+      if (!monumentKit.muted) monumentKit.playTick(0.6);
+    });
+  }
 
   cinemaSubBtn.addEventListener("click", () => {
     cinemaSubEnabled = !cinemaSubEnabled;
@@ -1941,6 +1997,9 @@
     if (qs.get("lens") === "1") {
       magicLensMode = true;
       magicLensBtn.textContent = "🔦 魔镜透视: 锁定开";
+    }
+    if (qs.get("map") === "1" && storyMap) {
+      storyMap.open(currentManifest, dagState);
     }
     if (qs.has("t") && currentManifest) {
       const tReq = parseFloat(qs.get("t"));

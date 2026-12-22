@@ -104,6 +104,7 @@ def verify_web_contracts() -> None:
     mechanisms = (ROOT / "web" / "mechanisms.js").read_text(encoding="utf-8")
     monument = (ROOT / "web" / "monument.js").read_text(encoding="utf-8")
     freeform = (ROOT / "web" / "freeform.js").read_text(encoding="utf-8")
+    storymap = (ROOT / "web" / "storymap.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
 
     # Every getElementById in app.js must exist in index.html
@@ -123,7 +124,8 @@ def verify_web_contracts() -> None:
     assert "window.DreamOnCanvasMechanisms" in mechanisms
     assert "window.DreamMonumentKit" in monument
     assert "window.DreamFreeformInteract" in freeform
-    assert "particles.js" in html and "transitions.js" in html and "mechanisms.js" in html and "monument.js" in html and "freeform.js" in html
+    assert "window.DreamStoryMap" in storymap
+    assert "particles.js" in html and "transitions.js" in html and "mechanisms.js" in html and "monument.js" in html and "freeform.js" in html and "storymap.js" in html
     assert shader.count("applyMagicLens(") <= 2, f"applyMagicLens must be single-exit in main() to avoid ANGLE/FXC inlining freeze"
 
     # Static TDZ check for top-level 2-space-indented const/let declarations in app.js
@@ -165,6 +167,7 @@ def verify_http_smoke() -> None:
             "/web/mechanisms.js",
             "/web/monument.js",
             "/web/freeform.js",
+            "/web/storymap.js",
             "/web/app.js",
             "/web/style.css",
             "/outputs/index.json",

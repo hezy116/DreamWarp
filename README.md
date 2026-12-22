@@ -50,7 +50,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
    - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
 4. **WebGL2 2.5D POM 交互播放器、电影化字幕与 Story DAG（`web/shader.js`、`app.js`）**
    - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层与 **LRU 96 纹理显存回收**；
-   - 新增 **电影宽银幕字幕与节奏停顿**、**4 种实时 WebGL2 转场**（`ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**65,536 颗 GPU 发光灰尘粉碎重组粒子转场**（`dust_vortex` 星河漩涡 / `dust_wind` 流体晚风 / `dust_implode` 奇点爆发，支持鼠标实时拨动）、**纪念碑谷主题套件**（`u_monumentLight` 2.5D 深度法线动态阳光 + 极简机械转柄 + 弹簧磁吸 + Web Audio 五声音阶八音盒音效）、**光学魔镜透视与画笔圈门自由交互**（`web/freeform.js`、`shader.js` `u_magicLens` 局部透视透镜 + 1.15s 注视充能 + 手绘套索圈画传送门，支持去按钮化 3 结局 DAG 分支）与 **Story DAG 多结局分支交互**。
+   - 新增 **电影宽银幕字幕与节奏停顿**、**画面特征互动转场**（`ot_particles` 64 桶分色 Move/Replicate/Vanish 真微粒重组 / `mosaic_flip` 点击敲碎琉璃彩砖 / `depth_peel` 2.5D 景深层剥离 + `ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**通用画布物理机关**（[mechanisms.js](web/mechanisms.js)：5 类算子自动推导旋转/翻折/滑块/脉冲/传送门机关 + `🎮 互动模式` / `🎬 自动影院` 严格分离）、**右键波动魔镜透视与画笔圈门**（[freeform.js](web/freeform.js)）、**跨支线线索解锁与剧情星图**（[storymap.js](web/storymap.js) SVG 分支星座图 + 线索手账快速回溯）与 **Web Audio 程序化拟音音效**（[monument.js](web/monument.js)）。
 5. **AI 故事导演与单文件离线打包（`dreamwarp/director.py`、`scripts/export_standalone_html.py`）**
    - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 

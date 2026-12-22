@@ -1,6 +1,16 @@
 {
   "demos": [
     {
+      "id": "story_starlight_hourglass",
+      "label": "阶段 A 粒子转场 v10：《星砂沙漏：流金沙漠与银河蝶群》(65k发光灰尘·Hybrid+Luma)",
+      "manifest": "stories/starlight_hourglass/manifest.json"
+    },
+    {
+      "id": "story_ember_phoenix_lantern",
+      "label": "阶段 A 粒子转场 v10：《余烬灯笼：红枫古寺与星火凤凰》(65k发光灰尘·QuadSwap+RGBCycle)",
+      "manifest": "stories/ember_phoenix_lantern/manifest.json"
+    },
+    {
       "id": "story_lighthouse_branching_dag",
       "label": "交互分支演示 v9：《暴风雨灯塔：双门抉择与三结局》(DAG分支·4种新转场·电影字幕)",
       "manifest": "stories/lighthouse_branching_dag/manifest.json"

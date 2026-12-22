@@ -1,0 +1,103 @@
+{
+  "id": "starlight_hourglass",
+  "title": "星砂沙漏：流金沙漠与银河蝶群",
+  "story_input": "午夜钟表匠倾倒发光的金色沙漏，沙粒与星光飞蛾在沙丘石台上流转。近看细碎闪烁的金沙微尘，退远虚焦化作午夜星空中发光的银白星光飞蛾。穿过双座沙漏水晶拱门，白昼日光倾泻的象牙尖塔典籍厅在明暗翻转间化作午夜星象大殿。钟表匠站在敞开的尖塔窗前手握金色沙漏，目送星光飞蛾飞入银河。",
+  "style": "luminous storybook oil painting, warm golden sand, velvet midnight indigo, silver starlight",
+  "causal_props": [
+    "golden hourglass",
+    "starlight moth"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "钟表匠在流金沙丘石台前倾倒发光的金色沙漏，身旁停着星光飞蛾",
+      "narrative_role": "setup_action",
+      "action_beat": "钟表匠倾倒金色沙漏引出星光",
+      "prompt": "an oil painting of a watchmaker in a midnight velvet coat tipping a glowing golden hourglass beside a starlight moth on a carved stone ledge above luminous dunes"
+    },
+    {
+      "label": "S1",
+      "subtitle": "近看黑丝绒般夜幕中无数细碎闪烁的金色流沙微尘",
+      "narrative_role": "core_trigger",
+      "action_beat": "细碎金沙微尘进入频域混合",
+      "prompt": "an oil painting of thousands of tiny glowing golden sand grains and glittering mica dust across dark velvet"
+    },
+    {
+      "label": "S2",
+      "subtitle": "退远虚焦，夜幕深处浮现发光的银白星光飞蛾剪影",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "远观化作发光银白星光飞蛾",
+      "prompt": "an oil painting of a bold glowing silver starlight moth silhouette against deep midnight indigo"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座沙漏水晶拱门左接星光飞蛾，右连日光象牙尖塔大厅与金色沙漏",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双水晶拱门衔接飞蛾与尖塔大厅",
+      "prompt": "an oil painting of twin arched hourglass crystal portals framing a midnight starlight moth on the left and a sunlit golden clockwork spire beside a golden hourglass on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光照耀的象牙尖塔典籍中庭与金色沙漏群",
+      "narrative_role": "core_trigger",
+      "action_beat": "白昼尖塔中庭进入正交亮度反相",
+      "prompt": "an oil painting of a bright sunlit ivory spire atrium filled with golden hourglasses and warm sunbeams"
+    },
+    {
+      "label": "S5",
+      "subtitle": "明暗翻转，化作星辰与暖灯闪耀的午夜天穹大殿",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "昼夜反相化作午夜星辰大殿",
+      "prompt": "an oil painting of a dark midnight celestial hall illuminated by glowing constellations and warm amber lanterns"
+    },
+    {
+      "label": "S6",
+      "subtitle": "钟表匠站在敞开的午夜尖塔窗前手握金色沙漏，目送星光飞蛾升入星空",
+      "narrative_role": "resolution_action",
+      "action_beat": "钟表匠握沙漏目送飞蛾飞向银河",
+      "prompt": "an oil painting of the watchmaker standing peacefully inside an open midnight spire holding the glowing golden hourglass as a radiant starlight moth ascends into the starry sky"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

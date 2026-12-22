@@ -1,0 +1,103 @@
+{
+  "id": "ember_phoenix_lantern",
+  "title": "余烬灯笼：红枫古寺与星火凤凰",
+  "story_input": "秋夜古寺石阶上，守寺人手提朱红纸灯笼与金色凤羽站在红枫树下。灯笼在斜角光影折展间化作振翅掠过夜空的炽焰凤凰。穿过两扇雕花木窗，炽热枫林古刹在色相流转中化作幽蓝萤火闪烁的静谧水蓝夜林。守寺人站在敞开的木廊下提着朱红灯笼与凤羽，静看漫天蓝萤飘过古寺。",
+  "style": "luminous storybook oil painting, vermilion crimson, molten gold, deep sapphire indigo",
+  "causal_props": [
+    "vermilion paper lantern",
+    "golden phoenix feather"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "秋夜红枫石阶上，守寺人手提朱红纸灯笼与金色凤羽仰望飞檐",
+      "narrative_role": "setup_action",
+      "action_beat": "守寺人携朱红灯笼与金色凤羽出场",
+      "prompt": "an oil painting of a temple guardian in a dark indigo robe lifting a glowing vermilion paper lantern and a golden phoenix feather on stone steps beneath autumn red maples"
+    },
+    {
+      "label": "S1",
+      "subtitle": "古寺飞檐下静静悬垂发光的朱红雕花纸灯笼",
+      "narrative_role": "core_trigger",
+      "action_beat": "朱红纸灯笼进入对角线翻折",
+      "prompt": "an oil painting of an ornate glowing vermilion paper lantern hanging beneath curved wooden eaves, crimson gold and deep navy"
+    },
+    {
+      "label": "S2",
+      "subtitle": "斜角折展间化作振翅掠过夜空的炽焰金羽凤凰",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "对角翻折化作炽焰凤凰展翅",
+      "prompt": "an oil painting of a radiant golden firebird phoenix spreading ember wings across a dark night sky, crimson gold and deep navy"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双扇雕花木窗左映炽焰凤凰，右连红枫庭院中的朱红灯笼",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双雕花木窗衔接凤凰与红枫庭院",
+      "prompt": "an oil painting of twin carved wooden temple windows framing a soaring ember phoenix on the left and a crimson maple courtyard beside a glowing vermilion paper lantern on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "暖金火花与赤红枫叶映照下的古寺石龛庭院",
+      "narrative_role": "core_trigger",
+      "action_beat": "赤红枫林古刹进入色相轮转",
+      "prompt": "an oil painting of fiery autumn red maple trees glowing with warm amber lantern sparks around a stone shrine"
+    },
+    {
+      "label": "S5",
+      "subtitle": "色相渐变流转，化作青蓝萤火轻舞的静谧水晶夜林",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "色相轮转化作蓝萤水晶夜林",
+      "prompt": "an oil painting of a serene sapphire blue midnight forest shimmering with turquoise fireflies around a crystal shrine"
+    },
+    {
+      "label": "S6",
+      "subtitle": "守寺人立于敞开的木廊下提着朱红灯笼与凤羽，静赏漫天蓝萤",
+      "narrative_role": "resolution_action",
+      "action_beat": "守寺人携灯笼凤羽静赏蓝萤夜林",
+      "prompt": "an oil painting of the temple guardian standing quietly by an open shrine veranda holding the vermilion paper lantern and golden phoenix feather as luminous blue fireflies drift above the courtyard"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

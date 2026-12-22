@@ -16,6 +16,7 @@ flowchart LR
   S6 --> S7["阶段7 v7/v8<br/>负Margin·零跳变·22幕长片"]
   S7 --> S8["阶段8 v8<br/>四层防残缺人体护栏"]
   S8 --> S9["阶段9 v9<br/>电影字幕·新转场·DAG分支"]
+  S9 --> S10["阶段10 v10-A<br/>65k发光灰尘粒子转场"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -162,3 +163,13 @@ flowchart LR
   1. **电影化宽银幕字幕与呼吸节奏（`web/index.html`、`web/app.js`、`web/style.css`）**：新增顶部轻量化参数徽标 + 底部渐变宽银幕字幕条，自动穿行在幕首/幕尾自动短暂停顿（`0.75s / 0.95s`），变形中段自动淡化文字让位画面。
   2. **4 种 WebGL2 实时电影转场（`web/shader.js` `u_mode == 3`）**：实装 **`ripple_dissolve`**（径向水波折射）、**`page_curl`**（3D 书页翻折与背投影）、**`light_sweep`**（暖金光束扫掠）与 **`depth_dissolve`**（深度引导星尘消散），并支持在顶部下拉框实时切换预览。
   3. **Story DAG 分支剧情引擎（`web/app.js`、`lighthouse_branching_dag`）**：支持有向图节点状态机、画面空间传送门热区点击与键盘 `1/2` 快捷抉择、轨迹面包屑、返回分叉口重选与多结局卡片。
+
+---
+
+## Slide 10 · 阶段十（v10-A）：65,536 颗 GPU 发光灰尘粉碎重组粒子转场
+
+- **当时的问题**：`depth_dissolve` 仅在片元着色器中按像素原地消融，缺乏真正飞舞的细碎发光尘埃轨迹。
+- **核心改进（`web/particles.js` `DreamParticleMorph`）**：
+  - 在 WebGL2 中直接渲染 **`256×256 = 65,536` 颗细碎发光粒子**，按 Depth Anything V2 深度图由近到远剥离起飞；
+  - 支持 **`dust_vortex`**（星河螺旋）、**`dust_wind`**（3D 流体晚风）与 **`dust_implode`**（奇点坍缩爆发）三种轨迹，且飞行途中支持鼠标实时引力漩涡拨动。
+- **新增测试故事**：`starlight_hourglass`（《星砂沙漏》，触发 `inset=56px` 边框自缩）与 `ember_phoenix_lantern`（《余烬灯笼》，`rgb_cycle C=0.951, Margin=+6.93`）。

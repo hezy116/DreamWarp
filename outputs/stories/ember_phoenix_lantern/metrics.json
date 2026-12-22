@@ -1,0 +1,86 @@
+{
+  "id": "ember_phoenix_lantern",
+  "title": "余烬灯笼：红枫古寺与星火凤凰",
+  "core_seeds": {
+    "1": 404,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.4358,
+    "4": 0.4389
+  },
+  "stage_scores": [
+    27.82,
+    22.13,
+    25.62,
+    27.59,
+    29.35,
+    31.12,
+    17.98
+  ],
+  "stage_realism": [
+    {
+      "pos": 15.14,
+      "neg": 6.38,
+      "anchor_gap": 8.76,
+      "anatomy_gap": 13.5,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0006,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.46,
+      "neg": 12.74,
+      "anchor_gap": 1.72,
+      "anatomy_gap": 5.8,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0011,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.25,
+      "neg": 10.18,
+      "anchor_gap": 2.07,
+      "anatomy_gap": 10.53,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0011,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.91,
+      "neg": 5.97,
+      "anchor_gap": 7.95,
+      "anatomy_gap": 14.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0185,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.1,
+      "neg": 11.31,
+      "anchor_gap": 3.79,
+      "anatomy_gap": 9.86,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1052,
+      "penalty": 1.265
+    },
+    {
+      "pos": 13.01,
+      "neg": 14.14,
+      "anchor_gap": -1.14,
+      "anatomy_gap": 13.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.085,
+      "penalty": 3.863
+    },
+    {
+      "pos": 13.0,
+      "neg": 7.83,
+      "anchor_gap": 5.17,
+      "anatomy_gap": 15.4,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0234,
+      "penalty": 0.0
+    }
+  ]
+}

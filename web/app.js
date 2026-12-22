@@ -18,6 +18,11 @@
     light_sweep: 22,
     depth_dissolve: 23,
   };
+  const PARTICLE_TRANSITIONS = {
+    dust_vortex: 0,
+    dust_wind: 1,
+    dust_implode: 2,
+  };
 
   const canvas = document.getElementById("glCanvas");
   const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
@@ -72,6 +77,7 @@
   // Dynamic 16-tile (96 vertices * 4 floats: x, y, u, v) buffer for Jigsaw
   const jigsawBuf = gl.createBuffer();
   const jigsawVerts = new Float32Array(16 * 6 * 4);
+  const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
 
   const posLoc = gl.getAttribLocation(program, "a_pos");
   const uvLoc = gl.getAttribLocation(program, "a_uv");
@@ -299,6 +305,9 @@
         page_curl: "Cylindrical 3D page-turn curl + shadow",
         light_sweep: "Diagonal volumetric beam reveal",
         depth_dissolve: "Depth-ordered stardust dissolution",
+        dust_vortex: "65,536-particle 3D Archimedean spiral dust",
+        dust_wind: "65,536-particle 3D curl-wind dust ribbons",
+        dust_implode: "65,536-particle singularity implode/burst",
       };
       let html = `<div class="xray-formula">OP: ${opKey} | ${formulas[opKey] || "Exact Bijection"}</div>`;
       if (typeof seg.concealment === "number") {
@@ -426,13 +435,49 @@
     gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
 
-    const isCustomTransition =
-      seg.type === "transition" ||
-      (transitionOverride !== "auto" && (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out"));
+    const resolvedTrName = seg.type === "transition"
+      ? (seg.transition || "ripple_dissolve")
+      : (transitionOverride !== "auto" && (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out")
+        ? transitionOverride
+        : null);
 
-    if (isCustomTransition) {
-      const trName = seg.type === "transition" ? (seg.transition || "ripple_dissolve") : transitionOverride;
-      const trCode = TRANSITION_TYPE_MAP[trName] ?? 20;
+    if (resolvedTrName && PARTICLE_TRANSITIONS[resolvedTrName] !== undefined && particleMorph) {
+      const isZoomOut = seg.type === "zoom_out";
+      const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
+      const dstTex = isZoomOut ? (seg.outer_texture || seg.target_texture) : (seg.inner_texture || seg.target_texture);
+      const srcDepth = isZoomOut ? (seg.inner_depth_texture || seg.depth_texture) : (seg.outer_depth_texture || seg.depth_texture);
+      const e0 = textureCache.get(srcTex);
+      const e1 = textureCache.get(dstTex || srcTex);
+      if (!e0 || !e1) return;
+      const d0Entry = srcDepth ? textureCache.get(srcDepth) : null;
+      const d0Tex = d0Entry ? d0Entry.tex : fallbackDepthTex;
+      if (easedAlpha <= 0.015 || easedAlpha >= 0.985) {
+        const showTex = easedAlpha >= 0.985 ? e1.tex : e0.tex;
+        const vertCount = bindFullscreenQuad(false);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, showTex);
+        gl.uniform1i(uniforms.tex0, 0);
+        gl.uniform1i(uniforms.hasTarget, 0);
+        gl.uniform1i(uniforms.mode, 0);
+        gl.uniform1i(uniforms.warpType, 0);
+        gl.uniform1f(uniforms.alpha, 0.0);
+        gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+      } else {
+        particleMorph.draw(
+          e0.tex,
+          e1.tex,
+          d0Tex,
+          Boolean(d0Entry),
+          easedAlpha,
+          PARTICLE_TRANSITIONS[resolvedTrName],
+          curParallax,
+          pointerActive,
+          canvas.width
+        );
+        gl.useProgram(program);
+      }
+    } else if (resolvedTrName) {
+      const trCode = TRANSITION_TYPE_MAP[resolvedTrName] ?? 20;
       const isZoomOut = seg.type === "zoom_out";
       const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
       const dstTex = isZoomOut ? (seg.outer_texture || seg.target_texture) : (seg.inner_texture || seg.target_texture);
@@ -1102,6 +1147,10 @@
         timelineT = Math.max(0, Math.min(maxT, timelineT + (dx / dragState.width) * 1.8));
       }
       render();
+    } else if (currentManifest && !playing) {
+      const { seg } = getSegmentAndLocalAlpha(timelineT);
+      const trName = seg.type === "transition" ? seg.transition : transitionOverride;
+      if (PARTICLE_TRANSITIONS[trName] !== undefined) render();
     }
   });
 

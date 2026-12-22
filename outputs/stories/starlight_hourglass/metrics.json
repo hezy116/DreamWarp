@@ -1,0 +1,86 @@
+{
+  "id": "starlight_hourglass",
+  "title": "星砂沙漏：流金沙漠与银河蝶群",
+  "core_seeds": {
+    "1": 202,
+    "4": 303
+  },
+  "core_parity_mae": {
+    "1": 0.0,
+    "4": 0.4278
+  },
+  "stage_scores": [
+    21.73,
+    19.17,
+    20.27,
+    30.96,
+    23.29,
+    23.68,
+    27.77
+  ],
+  "stage_realism": [
+    {
+      "pos": 13.74,
+      "neg": 8.22,
+      "anchor_gap": 5.52,
+      "anatomy_gap": 14.04,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0062,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.23,
+      "neg": 8.59,
+      "anchor_gap": 3.64,
+      "anatomy_gap": 14.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0343,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.45,
+      "neg": 10.02,
+      "anchor_gap": 0.44,
+      "anatomy_gap": 14.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0007,
+      "penalty": 1.275
+    },
+    {
+      "pos": 15.17,
+      "neg": 9.57,
+      "anchor_gap": 5.6,
+      "anatomy_gap": 16.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0165,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.07,
+      "neg": 11.73,
+      "anchor_gap": 4.34,
+      "anatomy_gap": 9.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0343,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.67,
+      "neg": 12.3,
+      "anchor_gap": 3.37,
+      "anatomy_gap": 8.59,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.035,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.59,
+      "neg": 5.31,
+      "anchor_gap": 7.27,
+      "anatomy_gap": 11.73,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0319,
+      "penalty": 0.0
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "story_ember_phoenix_lantern",
+  "title": "余烬灯笼：红枫古寺与星火凤凰",
+  "story_input": "秋夜古寺石阶上，守寺人手提朱红纸灯笼与金色凤羽站在红枫树下。灯笼在斜角光影折展间化作振翅掠过夜空的炽焰凤凰。穿过两扇雕花木窗，炽热枫林古刹在色相流转中化作幽蓝萤火闪烁的静谧水蓝夜林。守寺人站在敞开的木廊下提着朱红灯笼与凤羽，静看漫天蓝萤飘过古寺。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (dust_implode · 奇点爆发粒子)",
+      "subtitle": "古寺飞檐下静静悬垂发光的朱红雕花纸灯笼",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "transition",
+      "transition": "dust_implode",
+      "texture": "stories/ember_phoenix_lantern/stage_0.png",
+      "target_texture": "stories/ember_phoenix_lantern/stage_1.png",
+      "depth_texture": "stories/ember_phoenix_lantern/stage_0_depth.png",
+      "target_depth_texture": "stories/ember_phoenix_lantern/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "斜角折展间化作振翅掠过夜空的炽焰金羽凤凰",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "quad_swap",
+      "texture": "stories/ember_phoenix_lantern/stage_1.png",
+      "target_texture": "stories/ember_phoenix_lantern/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          22.13,
+          18.79
+        ],
+        [
+          15.83,
+          25.62
+        ]
+      ],
+      "concealment": 0.8785,
+      "margin": 3.34,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0011,
+      "min_anchor_gap": 1.72,
+      "depth_texture": "stories/ember_phoenix_lantern/stage_1_depth.png",
+      "target_depth_texture": "stories/ember_phoenix_lantern/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双扇雕花木窗左映炽焰凤凰，右连红枫庭院中的朱红灯笼",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/ember_phoenix_lantern/stage_3.png",
+      "inner_texture": "stories/ember_phoenix_lantern/stage_2.png",
+      "outer_depth_texture": "stories/ember_phoenix_lantern/stage_3_depth.png",
+      "inner_depth_texture": "stories/ember_phoenix_lantern/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "暖金火花与赤红枫叶映照下的古寺石龛庭院",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/ember_phoenix_lantern/stage_3.png",
+      "inner_texture": "stories/ember_phoenix_lantern/stage_4.png",
+      "outer_depth_texture": "stories/ember_phoenix_lantern/stage_3_depth.png",
+      "inner_depth_texture": "stories/ember_phoenix_lantern/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (rgb_cycle)",
+      "subtitle": "色相渐变流转，化作青蓝萤火轻舞的静谧水晶夜林",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "rgb_cycle",
+      "strength": 1.0,
+      "texture": "stories/ember_phoenix_lantern/stage_4.png",
+      "target_texture": "stories/ember_phoenix_lantern/stage_5.png",
+      "confusion_matrix": [
+        [
+          29.35,
+          22.42
+        ],
+        [
+          19.23,
+          31.12
+        ]
+      ],
+      "concealment": 0.9514,
+      "margin": 6.93,
+      "realism_penalty": 3.859,
+      "max_neon_ratio": 0.1052,
+      "min_anchor_gap": -1.13,
+      "depth_texture": "stories/ember_phoenix_lantern/stage_4_depth.png",
+      "target_depth_texture": "stories/ember_phoenix_lantern/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dust_vortex · 星河漩涡粒子)",
+      "subtitle": "守寺人立于敞开的木廊下提着朱红灯笼与凤羽，静赏漫天蓝萤",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "transition",
+      "transition": "dust_vortex",
+      "texture": "stories/ember_phoenix_lantern/stage_5.png",
+      "target_texture": "stories/ember_phoenix_lantern/stage_6.png",
+      "depth_texture": "stories/ember_phoenix_lantern/stage_5_depth.png",
+      "target_depth_texture": "stories/ember_phoenix_lantern/stage_6_depth.png"
+    }
+  ]
+}

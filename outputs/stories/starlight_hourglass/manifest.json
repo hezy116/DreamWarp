@@ -1,0 +1,119 @@
+{
+  "id": "story_starlight_hourglass",
+  "title": "星砂沙漏：流金沙漠与银河蝶群",
+  "story_input": "午夜钟表匠倾倒发光的金色沙漏，沙粒与星光飞蛾在沙丘石台上流转。近看细碎闪烁的金沙微尘，退远虚焦化作午夜星空中发光的银白星光飞蛾。穿过双座沙漏水晶拱门，白昼日光倾泻的象牙尖塔典籍厅在明暗翻转间化作午夜星象大殿。钟表匠站在敞开的尖塔窗前手握金色沙漏，目送星光飞蛾飞入银河。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (dust_vortex · 星河漩涡粒子)",
+      "subtitle": "近看黑丝绒般夜幕中无数细碎闪烁的金色流沙微尘",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "transition",
+      "transition": "dust_vortex",
+      "texture": "stories/starlight_hourglass/stage_0.png",
+      "target_texture": "stories/starlight_hourglass/stage_1.png",
+      "depth_texture": "stories/starlight_hourglass/stage_0_depth.png",
+      "target_depth_texture": "stories/starlight_hourglass/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (hybrid)",
+      "subtitle": "退远虚焦，夜幕深处浮现发光的银白星光飞蛾剪影",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "hybrid",
+      "strength": 6.5,
+      "texture": "stories/starlight_hourglass/stage_1.png",
+      "target_texture": "stories/starlight_hourglass/stage_2.png",
+      "confusion_matrix": [
+        [
+          19.17,
+          18.43
+        ],
+        [
+          13.74,
+          20.27
+        ]
+      ],
+      "concealment": 0.7421,
+      "margin": 0.74,
+      "realism_penalty": 1.284,
+      "max_neon_ratio": 0.0343,
+      "min_anchor_gap": 0.43,
+      "depth_texture": "stories/starlight_hourglass/stage_1_depth.png",
+      "target_depth_texture": "stories/starlight_hourglass/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双座沙漏水晶拱门左接星光飞蛾，右连日光象牙尖塔大厅与金色沙漏",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/starlight_hourglass/stage_3.png",
+      "inner_texture": "stories/starlight_hourglass/stage_2.png",
+      "outer_depth_texture": "stories/starlight_hourglass/stage_3_depth.png",
+      "inner_depth_texture": "stories/starlight_hourglass/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光照耀的象牙尖塔典籍中庭与金色沙漏群",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/starlight_hourglass/stage_3.png",
+      "inner_texture": "stories/starlight_hourglass/stage_4.png",
+      "outer_depth_texture": "stories/starlight_hourglass/stage_3_depth.png",
+      "inner_depth_texture": "stories/starlight_hourglass/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "明暗翻转，化作星辰与暖灯闪耀的午夜天穹大殿",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/starlight_hourglass/stage_4.png",
+      "target_texture": "stories/starlight_hourglass/stage_5.png",
+      "confusion_matrix": [
+        [
+          23.29,
+          16.65
+        ],
+        [
+          22.34,
+          23.68
+        ]
+      ],
+      "concealment": 0.7507,
+      "margin": 1.34,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.035,
+      "min_anchor_gap": 3.37,
+      "depth_texture": "stories/starlight_hourglass/stage_4_depth.png",
+      "target_depth_texture": "stories/starlight_hourglass/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dust_wind · 流体晚风粒子)",
+      "subtitle": "钟表匠站在敞开的午夜尖塔窗前手握金色沙漏，目送星光飞蛾升入星空",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "transition",
+      "transition": "dust_wind",
+      "texture": "stories/starlight_hourglass/stage_5.png",
+      "target_texture": "stories/starlight_hourglass/stage_6.png",
+      "depth_texture": "stories/starlight_hourglass/stage_5_depth.png",
+      "target_depth_texture": "stories/starlight_hourglass/stage_6_depth.png"
+    }
+  ]
+}

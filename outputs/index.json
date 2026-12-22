@@ -6,6 +6,16 @@
       "manifest": "stories/lighthouse_branching_dag/manifest.json"
     },
     {
+      "id": "story_ghibli_sky_observatory",
+      "label": "测试新作 v9：《云端天文台：星图少年与蒸汽飞艇》(人体护栏·边框自缩·180°+反相)",
+      "manifest": "stories/ghibli_sky_observatory/manifest.json"
+    },
+    {
+      "id": "story_dunhuang_desert_oasis",
+      "label": "测试新作 v9：《敦煌月牙泉：鸣沙古琴与飞天星河》(Hybrid+180°·丝路绿洲)",
+      "manifest": "stories/dunhuang_desert_oasis/manifest.json"
+    },
+    {
       "id": "story_lighthouse_keeper_v8",
       "label": "防残缺人体测试 v8：《暴风雨灯塔：守望者与金色航船》(四层人体护栏)",
       "manifest": "stories/lighthouse_keeper_v8/manifest.json"

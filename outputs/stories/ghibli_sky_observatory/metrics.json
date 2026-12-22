@@ -1,0 +1,86 @@
+{
+  "id": "ghibli_sky_observatory",
+  "title": "云端天文台：星图少年与蒸汽飞艇",
+  "core_seeds": {
+    "1": 202,
+    "4": 303
+  },
+  "core_parity_mae": {
+    "1": 0.1469,
+    "4": 0.2909
+  },
+  "stage_scores": [
+    31.04,
+    22.21,
+    20.74,
+    33.63,
+    26.09,
+    25.43,
+    22.47
+  ],
+  "stage_realism": [
+    {
+      "pos": 18.76,
+      "neg": 5.94,
+      "anchor_gap": 12.82,
+      "anatomy_gap": 10.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1287,
+      "penalty": 1.923
+    },
+    {
+      "pos": 14.78,
+      "neg": 5.93,
+      "anchor_gap": 8.85,
+      "anatomy_gap": 7.58,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1521,
+      "penalty": 2.58
+    },
+    {
+      "pos": 13.74,
+      "neg": 7.78,
+      "anchor_gap": 5.96,
+      "anatomy_gap": 4.99,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1521,
+      "penalty": 2.58
+    },
+    {
+      "pos": 12.81,
+      "neg": 5.54,
+      "anchor_gap": 7.27,
+      "anatomy_gap": 15.3,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0387,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.52,
+      "neg": 4.84,
+      "anchor_gap": 5.68,
+      "anatomy_gap": 15.12,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0003,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.45,
+      "neg": 5.95,
+      "anchor_gap": 6.49,
+      "anatomy_gap": 14.08,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0091,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.06,
+      "neg": 6.33,
+      "anchor_gap": 8.73,
+      "anatomy_gap": 16.8,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0007,
+      "penalty": 0.0
+    }
+  ]
+}

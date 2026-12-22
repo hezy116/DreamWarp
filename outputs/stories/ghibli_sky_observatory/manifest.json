@@ -1,0 +1,127 @@
+{
+  "id": "story_ghibli_sky_observatory",
+  "title": "云端天文台：星图少年与蒸汽飞艇",
+  "story_input": "云端天文台的少年天文学家手捧黄铜星盘站在大理石露台上，仰望飘过云海的金色星云。星盘折射出奇异光影，少年仰望的侧面肖像在倒转间化作一艘劈开云海的黄铜蒸汽飞艇。穿过两座圆形铜制天文穹顶，日光照射的宏伟典籍大厅在昼夜明暗翻转中化作深邃璀璨的午夜星象穹顶。黎明破晓时，少年披着星光斗篷站在敞开的穹顶窗前，握着黄铜星盘目送蒸汽飞艇驶向朝阳云海。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "星光映照下少年天文学家专注的居中半身肖像",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/ghibli_sky_observatory/stage_0.png",
+      "inner_texture": "stories/ghibli_sky_observatory/stage_1.png",
+      "outer_depth_texture": "stories/ghibli_sky_observatory/stage_0_depth.png",
+      "inner_depth_texture": "stories/ghibli_sky_observatory/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "倒置化作穿行云海的华丽黄铜蒸汽飞艇",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/ghibli_sky_observatory/stage_1.png",
+      "target_texture": "stories/ghibli_sky_observatory/stage_2.png",
+      "confusion_matrix": [
+        [
+          22.21,
+          12.69
+        ],
+        [
+          14.68,
+          20.74
+        ]
+      ],
+      "concealment": 0.9259,
+      "margin": 6.06,
+      "realism_penalty": 2.58,
+      "max_neon_ratio": 0.1521,
+      "min_anchor_gap": 5.95,
+      "depth_texture": "stories/ghibli_sky_observatory/stage_1_depth.png",
+      "target_depth_texture": "stories/ghibli_sky_observatory/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双圆形天文穹顶左接云端蒸汽飞艇，右启日光典籍大厅",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/ghibli_sky_observatory/stage_3.png",
+      "inner_texture": "stories/ghibli_sky_observatory/stage_2.png",
+      "outer_depth_texture": "stories/ghibli_sky_observatory/stage_3_depth.png",
+      "inner_depth_texture": "stories/ghibli_sky_observatory/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光洒满大理石拱门与黄铜星仪典籍大厅",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/ghibli_sky_observatory/stage_3.png",
+      "inner_texture": "stories/ghibli_sky_observatory/stage_4.png",
+      "outer_depth_texture": "stories/ghibli_sky_observatory/stage_3_depth.png",
+      "inner_depth_texture": "stories/ghibli_sky_observatory/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (color_invert)",
+      "subtitle": "昼夜明暗翻转，化作深邃静谧的午夜星象穹顶大厅",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/ghibli_sky_observatory/stage_4.png",
+      "target_texture": "stories/ghibli_sky_observatory/stage_5.png",
+      "confusion_matrix": [
+        [
+          26.09,
+          18.28
+        ],
+        [
+          19.14,
+          25.43
+        ]
+      ],
+      "concealment": 0.9118,
+      "margin": 6.29,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0091,
+      "min_anchor_gap": 5.67,
+      "depth_texture": "stories/ghibli_sky_observatory/stage_4_depth.png",
+      "target_depth_texture": "stories/ghibli_sky_observatory/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "破晓时分，少年披着星光斗篷手握黄铜星盘站在穹顶窗前目送飞艇远去",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/ghibli_sky_observatory/stage_6.png",
+      "inner_texture": "stories/ghibli_sky_observatory/stage_5.png",
+      "outer_depth_texture": "stories/ghibli_sky_observatory/stage_6_depth.png",
+      "inner_depth_texture": "stories/ghibli_sky_observatory/stage_5_depth.png"
+    }
+  ]
+}

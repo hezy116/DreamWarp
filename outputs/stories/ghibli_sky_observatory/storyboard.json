@@ -1,0 +1,104 @@
+{
+  "id": "ghibli_sky_observatory",
+  "title": "云端天文台：星图少年与蒸汽飞艇",
+  "story_input": "云端天文台的少年天文学家手捧黄铜星盘站在大理石露台上，仰望飘过云海的金色星云。星盘折射出奇异光影，少年仰望的侧面肖像在倒转间化作一艘劈开云海的黄铜蒸汽飞艇。穿过两座圆形铜制天文穹顶，日光照射的宏伟典籍大厅在昼夜明暗翻转中化作深邃璀璨的午夜星象穹顶。黎明破晓时，少年披着星光斗篷站在敞开的穹顶窗前，握着黄铜星盘目送蒸汽飞艇驶向朝阳云海。",
+  "style": "luminous storybook oil painting, warm copper brass, sunlit ivory marble, deep celestial indigo",
+  "causal_props": [
+    "brass astrolabe",
+    "steam airship",
+    "starlight cloak"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "云端天文台的少年手捧黄铜星盘站在露台上，仰望云海间的金色星云",
+      "narrative_role": "setup_action",
+      "action_beat": "少年携黄铜星盘出场",
+      "prompt": "an oil painting of a young astronomer wearing a starlight cloak holding a glowing brass astrolabe on a sunlit cloud observatory terrace overlooking golden clouds"
+    },
+    {
+      "label": "S1",
+      "subtitle": "星光映照下少年天文学家专注的居中半身肖像",
+      "narrative_role": "core_trigger",
+      "action_beat": "少年居中肖像进入颠倒视错觉",
+      "prompt": "an oil painting of a centered bust portrait of a young astronomer in warm copper light, sky blue and brass gold"
+    },
+    {
+      "label": "S2",
+      "subtitle": "倒置化作穿行云海的华丽黄铜蒸汽飞艇",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "倒转后化作黄铜蒸汽飞艇",
+      "prompt": "an oil painting of a soaring copper steam airship gliding through sunlit sky clouds, sky blue and brass gold"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双圆形天文穹顶左接云端蒸汽飞艇，右启日光典籍大厅",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双穹顶衔接飞艇与天文图书馆",
+      "prompt": "an oil painting of twin circular brass observatory domes framing a soaring steam airship on the left and a sunlit marble library beside a brass astrolabe on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光洒满大理石拱门与黄铜星仪典籍大厅",
+      "narrative_role": "core_trigger",
+      "action_beat": "白昼天文馆进入正交亮度反相",
+      "prompt": "an oil painting of a bright sunlit ivory marble observatory library filled with golden books and brass instruments"
+    },
+    {
+      "label": "S5",
+      "subtitle": "昼夜明暗翻转，化作深邃静谧的午夜星象穹顶大厅",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "明暗反相化作午夜星象穹顶",
+      "prompt": "an oil painting of a dark midnight planetarium dome glowing with golden constellations and deep indigo starlight"
+    },
+    {
+      "label": "S6",
+      "subtitle": "破晓时分，少年披着星光斗篷手握黄铜星盘站在穹顶窗前目送飞艇远去",
+      "narrative_role": "resolution_action",
+      "action_beat": "少年携星盘目送飞艇驶入破晓云海",
+      "prompt": "an oil painting of the young astronomer in a starlight cloak holding the brass astrolabe by an open observatory arch watching the steam airship sail into dawn clouds"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "color_invert",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

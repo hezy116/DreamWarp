@@ -1,0 +1,103 @@
+{
+  "id": "dunhuang_desert_oasis",
+  "title": "敦煌月牙泉：鸣沙古琴与飞天星河",
+  "story_input": "大漠黄昏，丝路乐师怀抱雕花木琵琶、佩着玉雕月牙坠站在敦煌石窟平台前。近看脚下细碎的金色沙地野花与沙粒，退远虚焦竟化作午夜沙丘上空高悬的发光白玉弯月。穿过两座砂岩壁画拱门，案上精雕的古铜木琵琶在对角折展间化作碧波荡漾的月牙泉与金沙古塔。晨星未落，乐师在石窟长廊轻拨琵琶，玉坠映照着远方的碧水绿洲。",
+  "style": "rich Silk Road mineral pigment oil painting, warm sandstone gold, lapis lazuli blue, jade turquoise",
+  "causal_props": [
+    "carved wooden pipa",
+    "jade crescent pendant"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "大漠黄昏，乐师怀抱雕花木琵琶、佩戴玉月牙坠站在敦煌石窟平台",
+      "narrative_role": "setup_action",
+      "action_beat": "丝路乐师携木琵琶与玉月牙坠出场",
+      "prompt": "an oil painting of a Silk Road musician holding a carved wooden pipa beside a glowing jade crescent pendant on a sandstone Dunhuang cliff balcony at dusk"
+    },
+    {
+      "label": "S1",
+      "subtitle": "近看铺满细碎金色沙砾与微弱沙丘野花的荒漠地面",
+      "narrative_role": "core_trigger",
+      "action_beat": "细碎沙花纹理进入频域混合",
+      "prompt": "an oil painting of thousands of tiny golden desert wildflowers scattered across dark fine sand pebbles"
+    },
+    {
+      "label": "S2",
+      "subtitle": "退远虚焦，大漠夜空浮现发光的纯白新月剪影",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "远观化作暗夜发光白月剪影",
+      "prompt": "an oil painting of a bold glowing white crescent moon silhouette above dark midnight desert cliffs"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座砂岩敦煌拱门左映月牙夜空，右连案上的雕花木琵琶",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双砂岩拱门衔接月夜与木琵琶",
+      "prompt": "an oil painting of twin sandstone Dunhuang arches framing a glowing crescent moon over desert cliffs on the left and a carved wooden pipa with a jade crescent pendant on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "青金石蓝调光影下静置的精雕敦煌木琵琶",
+      "narrative_role": "core_trigger",
+      "action_beat": "雕花木琵琶进入对角线翻折",
+      "prompt": "an oil painting of an ornate carved wooden pipa lute resting on silk, lapis blue and warm gold"
+    },
+    {
+      "label": "S5",
+      "subtitle": "对角折展间，琵琶弦影化作碧水月牙泉与金沙古塔",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "对角翻折化作碧水月牙泉绿洲",
+      "prompt": "an oil painting of a turquoise crescent oasis pond beside golden sand dunes and a pagoda, lapis blue and warm gold"
+    },
+    {
+      "label": "S6",
+      "subtitle": "晨光初照，乐师在石窟长廊轻拨雕花琵琶，玉坠映照碧水月牙泉",
+      "narrative_role": "resolution_action",
+      "action_beat": "乐师于石窟长廊奏响琵琶望向绿洲",
+      "prompt": "an oil painting of the musician playing the carved wooden pipa wearing the jade crescent pendant inside an open sandstone Dunhuang gallery overlooking the turquoise crescent oasis at dawn"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "hybrid",
+      "core": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

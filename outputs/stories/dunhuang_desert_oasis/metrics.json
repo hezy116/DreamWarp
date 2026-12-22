@@ -1,0 +1,86 @@
+{
+  "id": "dunhuang_desert_oasis",
+  "title": "敦煌月牙泉：鸣沙古琴与飞天星河",
+  "core_seeds": {
+    "1": 202,
+    "4": 404
+  },
+  "core_parity_mae": {
+    "1": 0.0,
+    "4": 0.1794
+  },
+  "stage_scores": [
+    26.63,
+    21.95,
+    15.05,
+    19.16,
+    16.14,
+    24.34,
+    26.18
+  ],
+  "stage_realism": [
+    {
+      "pos": 14.29,
+      "neg": 6.45,
+      "anchor_gap": 7.83,
+      "anatomy_gap": 11.67,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0374,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.2,
+      "neg": 5.98,
+      "anchor_gap": 6.21,
+      "anatomy_gap": 9.38,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0522,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.87,
+      "neg": 11.39,
+      "anchor_gap": -0.52,
+      "anatomy_gap": 5.03,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0413,
+      "penalty": 2.428
+    },
+    {
+      "pos": 11.8,
+      "neg": 6.96,
+      "anchor_gap": 4.84,
+      "anatomy_gap": 9.55,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1399,
+      "penalty": 2.236
+    },
+    {
+      "pos": 14.23,
+      "neg": 8.09,
+      "anchor_gap": 6.14,
+      "anatomy_gap": 6.61,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2664,
+      "penalty": 5.779
+    },
+    {
+      "pos": 13.95,
+      "neg": 6.34,
+      "anchor_gap": 7.61,
+      "anatomy_gap": 8.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2664,
+      "penalty": 5.779
+    },
+    {
+      "pos": 14.3,
+      "neg": 3.22,
+      "anchor_gap": 11.08,
+      "anatomy_gap": 13.69,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3888,
+      "penalty": 9.208
+    }
+  ]
+}

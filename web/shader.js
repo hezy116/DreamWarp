@@ -37,9 +37,9 @@ uniform sampler2D u_tex1;
 uniform sampler2D u_depthTex0;
 uniform sampler2D u_depthTex1;
 
-// u_mode: 0 = warp (incl. flip_v, color_invert), 1 = zoom (in/out), 2 = jigsaw tile, 3 = cinema transitions (20..23)
+// u_mode: 0 = warp (incl. flip_v, color_invert), 1 = zoom (in/out), 2 = jigsaw tile, 3 = cinema transitions (20..24)
 uniform int u_mode;
-// u_warpType: 0=identity, 3=rotate180/90, 4=flip_v, 5=color_invert, 8=inner_circle, 9=concentric_rings, 10=hybrid, 11=roll_x_half, 12=rgb_cycle, 13=transpose, 14=luma_invert, 20=ripple_dissolve, 21=page_curl, 22=light_sweep, 23=depth_dissolve
+// u_warpType: 0=identity, 3=rotate180/90, 4=flip_v, 5=color_invert, 8=inner_circle, 9=concentric_rings, 10=hybrid, 11=roll_x_half, 12=rgb_cycle, 13=transpose, 14=luma_invert, 20=ripple_dissolve, 21=page_curl, 22=light_sweep, 23=depth_dissolve, 24=depth_peel
 uniform int u_warpType;
 uniform int u_hasDepth;
 uniform int u_hasTarget;
@@ -132,7 +132,7 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
 vec4 lockToTarget(vec4 col) {
   if (u_hasTarget == 1 && u_alpha > 0.88) {
     float lockW = smoothstep(0.88, 1.0, clamp(u_alpha, 0.0, 1.0));
-    vec4 tgt = sampleOut(u_tex1, u_depthTex1, v_screenUV);
+    vec4 tgt = texture(u_tex1, v_screenUV);
     return mix(col, tgt, lockW);
   }
   return col;
@@ -140,49 +140,42 @@ vec4 lockToTarget(vec4 col) {
 
 vec4 sampleMagicAlt(vec2 uv) {
   if (u_hasTarget == 1) {
-    return sampleOut(u_tex1, u_depthTex1, uv);
+    return texture(u_tex1, uv);
   }
+  vec2 altUV = uv;
+  if (u_mode == 0) {
+    if (u_warpType == 4) {
+      altUV = vec2(uv.x, 1.0 - uv.y);
+    } else if (u_warpType == 13) {
+      altUV = vec2(uv.y, uv.x);
+    } else if (u_warpType == 11) {
+      altUV = vec2(fract(uv.x - 0.5), uv.y);
+    } else if (u_warpType == 8) {
+      vec2 d = uv - vec2(0.5);
+      if (length(d) <= 0.42) altUV = vec2(0.5) - d;
+    } else if (u_warpType == 9) {
+      vec2 d = uv - vec2(0.5);
+      float r = length(d);
+      if (r <= 0.27) altUV = vec2(0.5) - d;
+      else if (r <= 0.46) altUV = vec2(0.5) + vec2(d.y, -d.x);
+    } else if (u_warpType == 3) {
+      altUV = vec2(1.0) - uv;
+    }
+  }
+  vec4 c = texture(u_tex0, clamp(altUV, 0.0, 1.0));
   if (u_mode == 0) {
     if (u_warpType == 14) {
-      vec4 c = sampleOut(u_tex0, u_depthTex0, uv);
       float m = (c.r + c.g + c.b) / 3.0;
       return vec4(clamp(c.rgb + vec3(1.0 - 2.0 * m), 0.0, 1.0), 1.0);
     }
     if (u_warpType == 5) {
-      vec4 c = sampleOut(u_tex0, u_depthTex0, uv);
       return vec4(1.0 - c.rgb, 1.0);
     }
     if (u_warpType == 12) {
-      vec4 c = sampleOut(u_tex0, u_depthTex0, uv);
       return vec4(c.g, c.b, c.r, 1.0);
     }
-    if (u_warpType == 4) {
-      return sampleOut(u_tex0, u_depthTex0, vec2(uv.x, 1.0 - uv.y));
-    }
-    if (u_warpType == 13) {
-      return sampleOut(u_tex0, u_depthTex0, vec2(uv.y, uv.x));
-    }
-    if (u_warpType == 11) {
-      return sampleOut(u_tex0, u_depthTex0, vec2(fract(uv.x - 0.5), uv.y));
-    }
-    if (u_warpType == 8) {
-      vec2 d = uv - vec2(0.5);
-      vec2 u2 = length(d) <= 0.42 ? vec2(0.5) - d : uv;
-      return sampleOut(u_tex0, u_depthTex0, u2);
-    }
-    if (u_warpType == 9) {
-      vec2 d = uv - vec2(0.5);
-      float r = length(d);
-      vec2 u2 = uv;
-      if (r <= 0.27) u2 = vec2(0.5) - d;
-      else if (r <= 0.46) u2 = vec2(0.5) + vec2(d.y, -d.x);
-      return sampleOut(u_tex0, u_depthTex0, clamp(u2, 0.0, 1.0));
-    }
-    if (u_warpType == 3) {
-      return sampleOut(u_tex0, u_depthTex0, vec2(1.0) - uv);
-    }
   }
-  return sampleOut(u_tex0, u_depthTex0, uv);
+  return c;
 }
 
 vec4 applyMagicLens(vec4 baseCol) {
@@ -212,42 +205,34 @@ vec2 applyWarp(vec2 dst, int warpType, float alpha, float strength) {
   return dst;
 }
 
-void main() {
+vec4 computeScene() {
   if (u_mode == 2) {
-    // Jigsaw tile pass: v_uv directly samples the source tile texture
-    outColor = applyMagicLens(lockToTarget(texture(u_tex0, clamp(v_uv, 0.0, 1.0))));
-    return;
+    return lockToTarget(texture(u_tex0, clamp(v_uv, 0.0, 1.0)));
   }
 
   if (u_mode == 0) {
     if (u_warpType == 4) {
-      // flip_v: smooth 3D horizontal-axis mirror flip
       float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
       float cosT = cos(theta);
       float denom = sign(cosT) * max(abs(cosT), 0.025);
       float ySrc = (v_uv.y - 0.5) / denom + 0.5;
       if (ySrc < 0.0 || ySrc > 1.0) {
-        outColor = applyMagicLens(vec4(0.02, 0.03, 0.07, 1.0));
-        return;
+        return vec4(0.02, 0.03, 0.07, 1.0);
       }
       float shade = 0.35 + 0.65 * abs(cosT);
       vec4 col = texture(u_tex0, vec2(v_uv.x, ySrc));
-      outColor = applyMagicLens(lockToTarget(vec4(col.rgb * shade, 1.0)));
-      return;
+      return lockToTarget(vec4(col.rgb * shade, 1.0));
     }
 
     if (u_warpType == 5) {
-      // color_invert: radial chromatic inversion wave
       vec4 col = texture(u_tex0, v_uv);
       float r = length(v_uv - vec2(0.5)) / 0.7072;
       float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
       vec3 invCol = 1.0 - col.rgb;
-      outColor = applyMagicLens(lockToTarget(vec4(mix(col.rgb, invCol, wave), 1.0)));
-      return;
+      return lockToTarget(vec4(mix(col.rgb, invCol, wave), 1.0));
     }
 
     if (u_warpType == 8) {
-      // inner_circle: exact 180-deg inner-circle dial rotation (outer frame stays static)
       float a = clamp(u_alpha, 0.0, 1.0);
       vec2 d = v_uv - vec2(0.5);
       float r = length(d);
@@ -263,12 +248,10 @@ void main() {
       float seam = sin(a * 3.14159265) * exp(-pow((r - R) / 0.008, 2.0));
       col.rgb += vec3(0.18, 0.55, 0.72) * seam;
       vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
-      outColor = applyMagicLens(vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0));
-      return;
+      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
     }
 
     if (u_warpType == 9) {
-      // concentric_rings: counter-rotating 3-zone vault lock (inner 180 CCW, mid 90 CW, outer static)
       float a = clamp(u_alpha, 0.0, 1.0);
       vec2 d = v_uv - vec2(0.5);
       float r = length(d);
@@ -291,21 +274,17 @@ void main() {
       float seam2 = sin(a * 3.14159265) * exp(-pow((r - R2) / 0.007, 2.0));
       col.rgb += vec3(0.22, 0.65, 0.85) * (seam1 + seam2);
       vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
-      outColor = applyMagicLens(vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0));
-      return;
+      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
     }
 
     if (u_warpType == 10) {
-      // hybrid: compute POM ONCE, then run fast 7x7 Gaussian low-pass directly on u_tex0
       float a = clamp(u_alpha, 0.0, 1.0);
       vec2 pomUV = applyPOM(v_uv, u_depthTex0);
       if (a < 0.005) {
         if (u_depthPreview == 1 && u_hasDepth == 1) {
-          outColor = applyMagicLens(vec4(turboDepthColor(texture(u_depthTex0, pomUV).r), 1.0));
-        } else {
-          outColor = applyMagicLens(texture(u_tex0, pomUV));
+          return vec4(turboDepthColor(texture(u_depthTex0, pomUV).r), 1.0);
         }
-        return;
+        return texture(u_tex0, pomUV);
       }
       float sigmaUV = a * (u_strength / 256.0);
       float stepUV = sigmaUV * 0.8;
@@ -324,32 +303,26 @@ void main() {
           wSum += w;
         }
       }
-      outColor = applyMagicLens(lockToTarget(vec4(acc / wSum, 1.0)));
-      return;
+      return lockToTarget(vec4(acc / wSum, 1.0));
     }
 
     if (u_warpType == 11) {
-      // roll_x_half: cyclic horizontal scroll by half width
       float a = clamp(u_alpha, 0.0, 1.0);
       vec2 uv = vec2(fract(v_uv.x - a * 0.5), v_uv.y);
       vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
       vec4 base = lockToTarget(col);
-      outColor = applyMagicLens(vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0));
-      return;
+      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
     }
 
     if (u_warpType == 12) {
-      // rgb_cycle: orthogonal radial channel permutation (R,G,B) -> (G,B,R)
       vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
       float r = length(v_uv - vec2(0.5)) / 0.7072;
       float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
       vec3 cycCol = vec3(col.g, col.b, col.r);
-      outColor = applyMagicLens(lockToTarget(vec4(mix(col.rgb, cycCol, wave), 1.0)));
-      return;
+      return lockToTarget(vec4(mix(col.rgb, cycCol, wave), 1.0));
     }
 
     if (u_warpType == 13) {
-      // transpose: smooth 3D fold across the main diagonal u = v
       float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
       float cosT = cos(theta);
       float denom = sign(cosT) * max(abs(cosT), 0.025);
@@ -358,24 +331,20 @@ void main() {
       vec2 dPerp = p - dPar;
       vec2 src = vec2(0.5) + dPar + dPerp / denom;
       if (src.x < 0.0 || src.x > 1.0 || src.y < 0.0 || src.y > 1.0) {
-        outColor = applyMagicLens(vec4(0.02, 0.03, 0.07, 1.0));
-        return;
+        return vec4(0.02, 0.03, 0.07, 1.0);
       }
       float shade = 0.35 + 0.65 * abs(cosT);
       vec4 col = texture(u_tex0, src);
-      outColor = applyMagicLens(lockToTarget(vec4(col.rgb * shade, 1.0)));
-      return;
+      return lockToTarget(vec4(col.rgb * shade, 1.0));
     }
 
     if (u_warpType == 14) {
-      // luma_invert: orthogonal Householder luminance reflection (flips brightness, preserves hue)
       vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
       float r = length(v_uv - vec2(0.5)) / 0.7072;
       float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
       float meanRgb = (col.r + col.g + col.b) / 3.0;
       vec3 invLuma = clamp(col.rgb + vec3(1.0 - 2.0 * meanRgb), 0.0, 1.0);
-      outColor = applyMagicLens(lockToTarget(vec4(mix(col.rgb, invLuma, wave), 1.0)));
-      return;
+      return lockToTarget(vec4(mix(col.rgb, invLuma, wave), 1.0));
     }
 
     vec2 dst = v_uv * 2.0 - 1.0;
@@ -383,14 +352,12 @@ void main() {
     vec2 uv = clamp(src * 0.5 + 0.5, 0.0, 1.0);
     vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
     vec4 base = lockToTarget(col);
-    outColor = applyMagicLens(vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0));
-    return;
+    return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
   }
 
   if (u_mode == 3) {
     float a = clamp(u_alpha, 0.0, 1.0);
     if (u_warpType == 20) {
-      // ripple_dissolve: radial water ripple expanding from center with specular crest
       vec2 d = v_uv - vec2(0.5);
       float r = length(d) / 0.7072;
       float front = a * 1.35 - 0.15;
@@ -402,12 +369,10 @@ void main() {
       float mask = smoothstep(front - 0.18, front + 0.06, r);
       vec3 col = mix(c1.rgb, c0.rgb, mask);
       col += vec3(0.45, 0.78, 1.0) * waveEnv * 0.32;
-      outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv + dir * ripple, v_uv), 1.0);
-      return;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv + dir * ripple, v_uv), 1.0);
     }
 
     if (u_warpType == 21) {
-      // page_curl: 3D page-turn curl sweeping right-to-left
       float curlX = 1.18 - a * 1.36;
       float radius = 0.13 * sin(a * 3.14159265) + 0.025;
       float dist = v_uv.x - curlX;
@@ -415,8 +380,7 @@ void main() {
       if (dist > radius) {
         float shadow = smoothstep(radius, radius + 0.22, dist);
         vec3 col = c1.rgb * (0.35 + 0.65 * shadow);
-        outColor = vec4(overlayXrayGrid(col, v_uv, v_uv), 1.0);
-        return;
+        return vec4(overlayXrayGrid(col, v_uv, v_uv), 1.0);
       }
       if (dist > 0.0) {
         float theta = asin(clamp(dist / max(radius, 1e-4), 0.0, 1.0));
@@ -426,20 +390,16 @@ void main() {
         if (arcBack <= 1.0) {
           vec4 cBack = sampleOut(u_tex0, u_depthTex0, vec2(arcBack, v_uv.y));
           vec3 paper = mix(cBack.rgb * 0.72, vec3(0.92, 0.89, 0.82), 0.32) * shade;
-          outColor = vec4(overlayXrayGrid(paper, vec2(arcBack, v_uv.y), v_uv), 1.0);
-          return;
+          return vec4(overlayXrayGrid(paper, vec2(arcBack, v_uv.y), v_uv), 1.0);
         }
         vec4 cFront = sampleOut(u_tex0, u_depthTex0, vec2(clamp(arcFront, 0.0, 1.0), v_uv.y));
-        outColor = vec4(overlayXrayGrid(cFront.rgb * shade, vec2(arcFront, v_uv.y), v_uv), 1.0);
-        return;
+        return vec4(overlayXrayGrid(cFront.rgb * shade, vec2(arcFront, v_uv.y), v_uv), 1.0);
       }
       vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
-      outColor = vec4(overlayXrayGrid(c0.rgb, v_uv, v_uv), 1.0);
-      return;
+      return vec4(overlayXrayGrid(c0.rgb, v_uv, v_uv), 1.0);
     }
 
     if (u_warpType == 22) {
-      // light_sweep: warm golden volumetric beam sweeping diagonally across scene
       float diag = (v_uv.x * 0.72 + v_uv.y * 0.28);
       float sweepPos = -0.22 + a * 1.44;
       float beam = exp(-pow((diag - sweepPos) / 0.085, 2.0)) * sin(a * 3.14159265);
@@ -447,12 +407,10 @@ void main() {
       vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
       vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
       vec3 col = mix(c0.rgb, c1.rgb, reveal) + vec3(1.0, 0.84, 0.48) * beam * 0.55;
-      outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
-      return;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
     }
 
     if (u_warpType == 24) {
-      // depth_peel: 2.5D 5-layer depth parallax peeling (foreground layers slide aside first)
       float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
       float layer = floor(clamp(d0, 0.0, 0.999) * 5.0) / 5.0;
       float lp = clamp((a * 1.45 - (1.0 - layer) * 0.45) / 0.55, 0.0, 1.0);
@@ -466,11 +424,9 @@ void main() {
       vec4 c1 = sampleOut(u_tex1, u_depthTex1, peekUV);
       float edgeGlow = exp(-pow((fgAlpha - 0.5) * 6.0, 2.0)) * sin(a * 3.14159265);
       vec3 col = mix(c1.rgb, c0.rgb, fgAlpha) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.25;
-      outColor = applyMagicLens(vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), peelUV, v_uv), 1.0));
-      return;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), peelUV, v_uv), 1.0);
     }
 
-    // u_warpType == 23: depth_dissolve (foreground depth dissolves into glowing dust first)
     float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
     float n = fract(sin(dot(floor(v_uv * 220.0), vec2(12.9898, 78.233))) * 43758.5453);
     float order = clamp((1.0 - d0) * 0.65 + n * 0.35, 0.0, 1.0);
@@ -481,11 +437,10 @@ void main() {
     vec4 c0 = sampleOut(u_tex0, u_depthTex0, driftUV);
     vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
     vec3 col = mix(c1.rgb, c0.rgb, mask) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.65;
-    outColor = vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
-    return;
+    return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
   }
 
-  // u_mode == 1: Continuous multi-scale zoom (supports off-center twin-portal camera swoops + 2.5D DoF)
+  // u_mode == 1: Continuous multi-scale zoom
   float curZoom = pow(max(u_zoomScale, 1.0001), clamp(u_alpha, 0.0, 1.0));
   float wCam = (1.0 - 1.0 / curZoom) / max(1.0 - 1.0 / max(u_zoomScale, 1.0001), 1e-4);
   vec2 camCenter = mix(vec2(0.5, 0.5), u_zoomCenter, wCam);
@@ -520,10 +475,14 @@ void main() {
     float boxFeather = mix(smoothstep(0.0, 0.20, edgeDist), 1.0, smoothstep(0.94, 1.0, u_alpha));
     float coreReveal = smoothstep(0.12, 0.72, u_alpha);
     float wInner = mix(coreMask * coreReveal, boxFeather, fullFrameLock);
-    outColor = applyMagicLens(mix(colOuter, colInner, clamp(wInner, 0.0, 1.0)));
-  } else {
-    outColor = applyMagicLens(colOuter);
+    return mix(colOuter, colInner, clamp(wInner, 0.0, 1.0));
   }
+  return colOuter;
+}
+
+void main() {
+  vec4 baseCol = computeScene();
+  outColor = applyMagicLens(baseCol);
 }
 `;
 

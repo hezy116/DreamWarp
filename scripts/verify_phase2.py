@@ -109,13 +109,14 @@ def verify_web_contracts() -> None:
     assert "u_time" in shader
     assert "u_monumentLight" in shader
     assert "u_magicLens" in shader
-    for code in ("20", "21", "22", "23", "24"):
-        assert f"u_warpType == {code}" in shader or f"u_warpType == 23" in shader
+    for code in ("20", "21", "22", "24"):
+        assert f"u_warpType == {code}" in shader, f"Missing u_warpType == {code} in shader.js"
     assert "window.DreamParticleMorph" in particles
     assert "window.DreamFeatureTransitions" in transitions
     assert "window.DreamMonumentKit" in monument
     assert "window.DreamFreeformInteract" in freeform
     assert "particles.js" in html and "transitions.js" in html and "monument.js" in html and "freeform.js" in html
+    assert shader.count("applyMagicLens(") <= 2, f"applyMagicLens must be single-exit in main() to avoid ANGLE/FXC inlining freeze"
 
     # Static TDZ check for top-level 2-space-indented const/let declarations in app.js
     app_lines = app_js.splitlines()

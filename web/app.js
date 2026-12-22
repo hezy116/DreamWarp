@@ -187,6 +187,61 @@
   let dialDragState = null;
   let sunAngleOffset = [0.0, 0.0];
   let sunCompassAngle = 0.0;
+  let waitingForInteract = null;
+  const completedInteractSegs = new Set();
+
+  const INTERACTIVE_TR_SET = new Set([
+    "mosaic_flip",
+    "paint_reveal",
+    "ot_particles",
+    "depth_peel",
+    "dust_vortex",
+    "dust_wind",
+    "dust_implode",
+  ]);
+
+  function isDualPortalSeg(seg) {
+    if (!seg) return false;
+    if ((seg.title || "").includes("dual_portal")) return true;
+    return Array.isArray(seg.center) && (Math.abs(seg.center[0] - 0.5) > 0.05 || Math.abs(seg.center[1] - 0.5) > 0.05);
+  }
+
+  function getResolvedTransition(seg) {
+    if (!seg) return null;
+    if (seg.type === "transition") {
+      return transitionOverride !== "auto" ? transitionOverride : (seg.transition || "ripple_dissolve");
+    }
+    if (isDualPortalSeg(seg)) return null;
+    if (transitionOverride !== "auto" && (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out")) {
+      return transitionOverride;
+    }
+    return null;
+  }
+
+  function setCueText(text, isBeat = false, withAutoBtn = false, segIdx = -1) {
+    if (!interactCue) return;
+    interactCue.classList.remove("hidden", "active-beat", "subtle");
+    interactCue.classList.add(isBeat ? "active-beat" : "subtle");
+    interactCue.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = text;
+    interactCue.appendChild(span);
+    if (withAutoBtn) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cue-btn";
+      btn.textContent = "⚡ 自动演示";
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (segIdx >= 0) completedInteractSegs.add(segIdx);
+        waitingForInteract = null;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+        render();
+      };
+      interactCue.appendChild(btn);
+    }
+  }
   let springSnapTarget = null;
   let lastTickStep = -1;
   let transitionOverride = "auto";
@@ -316,28 +371,46 @@
     }
 
     if (interactCue) {
-      const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
-      interactCue.classList.remove("hidden", "active-beat", "subtle");
+      const activeTr = getResolvedTransition(seg);
+      const isWaiting = Boolean(waitingForInteract && waitingForInteract.segIdx === idx);
       if (activeTr === "mosaic_flip") {
-        interactCue.textContent = "🪟 可互动 · 点击画面任意处，立即从该点敲碎彩砖！";
-        interactCue.classList.add("active-beat");
+        setCueText(
+          isWaiting ? "🪟 等待互动 · 点击画面任意处敲碎彩砖进入下一幕！" : "🪟 可互动 · 点击画面任意处切换敲碎中心",
+          true,
+          isWaiting,
+          idx
+        );
       } else if (activeTr === "paint_reveal") {
-        interactCue.textContent = "🖌 可互动 · 按住左键在画面上涂抹，亲手撕开下一幕！";
-        interactCue.classList.add("active-beat");
+        const pct = featureTransitions ? Math.round(featureTransitions.getCoverage() * 100) : 0;
+        setCueText(
+          isWaiting ? `🖌 等待互动 · 按住左键在画面上涂抹撕开下一幕（已涂 ${pct}%）` : `🖌 可互动 · 按住左键在画面上涂抹（已涂 ${pct}%）`,
+          true,
+          isWaiting,
+          idx
+        );
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
-        interactCue.textContent = "✨ 可互动 · 划过拨动发光细尘 · 按住左键将粒子吸聚到指尖！";
-        interactCue.classList.add("active-beat");
+        setCueText(
+          isWaiting ? "✨ 等待互动 · 按住左键划过画面吸聚并释放发光细尘！" : "✨ 可互动 · 移动/按住左键吸聚发光细尘",
+          true,
+          isWaiting,
+          idx
+        );
       } else if (activeTr === "depth_peel") {
-        interactCue.textContent = "🧱 可互动 · 左右晃动鼠标，往前景景深缝隙后偷看下一幕！";
-        interactCue.classList.add("active-beat");
+        setCueText(
+          isWaiting ? "🧱 等待互动 · 按住左键左右拖拽剥离 2.5D 景深层！" : "🧱 可互动 · 左右晃动鼠标往前景缝隙后偷看",
+          true,
+          isWaiting,
+          idx
+        );
       } else if (isGeomDial) {
-        interactCue.textContent = monumentMode
-          ? "🏛 机关可互动 · 抓住中央金色轮盘旋转，松手磁吸对齐！"
-          : "🌀 可互动 · 按住左键拧转画面 · 按住右键随时唤出波动魔镜";
-        interactCue.classList.add("active-beat");
+        setCueText(
+          monumentMode ? "🏛 机关可互动 · 抓住中央金色轮盘旋转，松手磁吸对齐！" : "🌀 可互动 · 拖拽拧转画面 · 右键随时唤出波动魔镜",
+          true,
+          false,
+          idx
+        );
       } else {
-        interactCue.textContent = "🔦 提示 · 按住鼠标右键（或 Shift）随时唤出动态水波魔镜";
-        interactCue.classList.add("subtle");
+        setCueText("🔦 提示 · 按住鼠标右键（或 Shift）随时唤出动态水波魔镜", false, false, idx);
       }
     }
 
@@ -520,11 +593,7 @@
     gl.uniform2f(uniforms.lensCenter, curParallax[0] * 0.5 + 0.5, 0.5 - curParallax[1] * 0.5);
     gl.uniform1f(uniforms.lensRadius, 0.22);
 
-    const resolvedTrName = seg.type === "transition"
-      ? (seg.transition || "ripple_dissolve")
-      : (transitionOverride !== "auto" && (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out")
-        ? transitionOverride
-        : null);
+    const resolvedTrName = getResolvedTransition(seg);
 
     if (resolvedTrName && PARTICLE_TRANSITIONS[resolvedTrName] !== undefined && particleMorph) {
       const isZoomOut = seg.type === "zoom_out";
@@ -705,6 +774,8 @@
     currentManifest = manifest;
     timelineT = 0;
     dwellRemaining = 0;
+    waitingForInteract = null;
+    completedInteractSegs.clear();
     springSnapTarget = null;
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
@@ -1052,6 +1123,7 @@
     hideDagOverlay();
     timelineT = typeof nextNode.segment === "number" ? nextNode.segment : 0;
     dwellRemaining = 0.6;
+    waitingForInteract = null;
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
     playing = true;
@@ -1091,11 +1163,7 @@
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
       cinemaText.textContent = "按住右键用波动魔镜凝视线索 1.2s，或按住左键在画面上圈画传送门（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
-      if (interactCue) {
-        interactCue.classList.remove("hidden", "subtle");
-        interactCue.classList.add("active-beat");
-        interactCue.textContent = "🔦 分支抉择 · 按住右键用魔镜凝视光点 1.2s，或按住左键画圈开传送门！";
-      }
+      setCueText("🔦 分支抉择 · 按住右键用魔镜凝视光点 1.2s，或按住左键画圈开传送门！", true, false, -1);
       freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
       render();
       return;
@@ -1199,9 +1267,19 @@
     }
 
     if (playing && currentManifest) {
-      const { seg: playSeg } = getSegmentAndLocalAlpha(timelineT);
-      const playTr = playSeg.type === "transition" ? playSeg.transition : transitionOverride;
-      const isInteractivePlay = ["mosaic_flip", "paint_reveal", "ot_particles", "depth_peel", "dust_vortex", "dust_wind", "dust_implode"].includes(playTr);
+      const { idx: playIdx, seg: playSeg, localU: playU } = getSegmentAndLocalAlpha(timelineT);
+      const playTr = getResolvedTransition(playSeg);
+      const isInteractivePlay = Boolean(playTr && INTERACTIVE_TR_SET.has(playTr));
+      if (isInteractivePlay && playU < 0.06 && !completedInteractSegs.has(playIdx)) {
+        timelineT = playIdx;
+        playing = false;
+        playBtn.textContent = "▶ 自动穿行";
+        waitingForInteract = { segIdx: playIdx, trName: playTr };
+        if (playTr === "paint_reveal" && featureTransitions) featureTransitions.resetMask();
+        render();
+        requestAnimationFrame(animate);
+        return;
+      }
       const effSpeed = isInteractivePlay ? speed * 0.65 : speed;
       if (dwellRemaining > 0) {
         dwellRemaining -= dt;
@@ -1281,10 +1359,12 @@
     }
     pointerDown = true;
     const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
-    const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
+    const activeTr = getResolvedTransition(seg);
     if (activeTr === "mosaic_flip" && featureTransitions) {
       featureTransitions.setEpicenter(u, v);
       if (monumentKit) monumentKit.playTick(0.8);
+      completedInteractSegs.add(idx);
+      waitingForInteract = null;
       if (!playing && (localU < 0.08 || localU > 0.92)) {
         timelineT = idx + 0.01;
         playing = true;
@@ -1294,19 +1374,33 @@
       return;
     }
     if (activeTr === "paint_reveal" && featureTransitions) {
-      featureTransitions.paintAt(u, v, 0.11);
+      featureTransitions.paintAt(u, v, 0.12);
       playing = false;
       playBtn.textContent = "▶ 自动穿行";
-      dragState = { isPaint: true };
+      dragState = { isPaint: true, segIdx: idx };
       canvas.setPointerCapture(e.pointerId);
       render();
       return;
     }
+    if (activeTr && PARTICLE_TRANSITIONS[activeTr] !== undefined) {
+      if (waitingForInteract && waitingForInteract.segIdx === idx) {
+        completedInteractSegs.add(idx);
+        waitingForInteract = null;
+        if (localU < 0.05) timelineT = idx + 0.01;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+      }
+      render();
+      return;
+    }
     const isPolar = ["inner_circle", "concentric_rings", "rotate180", "rotate90"].includes(seg.warp || seg.type);
-    playing = false;
-    playBtn.textContent = "▶ 自动穿行";
     dragState = {
       isPolar,
+      isDepthPeel: activeTr === "depth_peel",
+      segIdx: idx,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
       lastAngle: Math.atan2(ny, nx),
       lastX: e.clientX,
       width: Math.max(rect.width, 1),
@@ -1326,12 +1420,25 @@
     targetParallax[1] = -ny;
 
     if (dragState && dragState.isPaint && featureTransitions) {
-      featureTransitions.paintAt(u, v, 0.10);
+      featureTransitions.paintAt(u, v, 0.12);
+      if (featureTransitions.getCoverage() >= 0.45) {
+        completedInteractSegs.add(dragState.segIdx);
+        waitingForInteract = null;
+        dragState = null;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+      }
       render();
       return;
     }
 
     if (dragState && currentManifest) {
+      if (!dragState.moved && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) <= 8) {
+        return;
+      }
+      dragState.moved = true;
+      playing = false;
+      playBtn.textContent = "▶ 自动穿行";
       const maxT = currentManifest.segments.length;
       if (dragState.isPolar) {
         const ang = Math.atan2(ny, nx);
@@ -1356,7 +1463,7 @@
       render();
     } else if (currentManifest && !playing) {
       const { seg } = getSegmentAndLocalAlpha(timelineT);
-      const trName = seg.type === "transition" ? seg.transition : transitionOverride;
+      const trName = getResolvedTransition(seg);
       if (magicLensMode || rightMouseLens || shiftLens || PARTICLE_TRANSITIONS[trName] !== undefined) render();
     }
   });
@@ -1368,7 +1475,16 @@
       return;
     }
     pointerDown = false;
-    if (dragState && monumentMode && currentManifest && !dragState.isPaint) {
+    if (dragState && dragState.isDepthPeel && dragState.moved && currentManifest) {
+      const { idx, localU } = getSegmentAndLocalAlpha(timelineT);
+      if (localU >= 0.40) {
+        completedInteractSegs.add(idx);
+        waitingForInteract = null;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+      }
+    }
+    if (dragState && dragState.moved && monumentMode && currentManifest && !dragState.isPaint) {
       const segIdx = Math.floor(timelineT);
       const frac = timelineT - segIdx;
       if (frac > 0.01 && frac < 0.22) {
@@ -1564,11 +1680,18 @@
 
   playBtn.addEventListener("click", () => {
     playing = !playing;
+    if (playing && waitingForInteract) {
+      completedInteractSegs.add(waitingForInteract.segIdx);
+      waitingForInteract = null;
+    }
     playBtn.textContent = playing ? "⏸ 暂停" : "▶ 自动穿行";
   });
 
   resetBtn.addEventListener("click", () => {
     playing = false;
+    waitingForInteract = null;
+    completedInteractSegs.clear();
+    if (featureTransitions) featureTransitions.resetMask();
     playBtn.textContent = "▶ 自动穿行";
     timelineT = 0;
     render();

@@ -204,6 +204,8 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       this.maskDirty = false;
+      this.covGrid = new Uint8Array(256);
+      this.covCount = 0;
     }
 
     setEpicenter(u, v) {
@@ -211,16 +213,36 @@
     }
 
     resetMask() {
+      this.covGrid.fill(0);
+      this.covCount = 0;
       if (!this.maskCtx) return;
       this.maskCtx.fillStyle = "#000000";
       this.maskCtx.fillRect(0, 0, 256, 256);
       this.maskDirty = true;
     }
 
+    getCoverage() {
+      return this.covCount / 256.0;
+    }
+
     paintAt(u, v, radius = 0.10) {
+      const cu = Math.max(0, Math.min(1, u));
+      const cv = Math.max(0, Math.min(1, v));
+      for (let gj = 0; gj < 16; gj++) {
+        for (let gi = 0; gi < 16; gi++) {
+          const idx = gj * 16 + gi;
+          if (this.covGrid[idx]) continue;
+          const dx = (gi + 0.5) / 16 - cu;
+          const dy = (gj + 0.5) / 16 - cv;
+          if (dx * dx + dy * dy <= radius * radius) {
+            this.covGrid[idx] = 1;
+            this.covCount++;
+          }
+        }
+      }
       if (!this.maskCtx) return;
-      const x = Math.max(0, Math.min(1, u)) * 256;
-      const y = Math.max(0, Math.min(1, v)) * 256;
+      const x = cu * 256;
+      const y = cv * 256;
       const r = radius * 256;
       const grad = this.maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
       grad.addColorStop(0, "rgba(255,255,255,1)");

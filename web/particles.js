@@ -19,10 +19,9 @@
   void main() {
     vec3 c0 = texture(u_tex0, v_uv).rgb;
     vec3 c1 = texture(u_tex1, v_uv).rgb;
-    float fadeA = 1.0 - smoothstep(0.0, 0.24, u_alpha);
-    float fadeB = smoothstep(0.76, 1.0, u_alpha);
-    vec3 midBg = mix(c0, c1, u_alpha) * 0.22;
-    vec3 col = mix(midBg, c0, fadeA) + c1 * (fadeB * (1.0 - fadeA));
+    float mid = sin(clamp(u_alpha, 0.0, 1.0) * 3.14159265);
+    vec3 blend = mix(c0, c1, smoothstep(0.15, 0.85, u_alpha));
+    vec3 col = blend * mix(1.0, 0.72, mid);
     outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }`;
 
@@ -109,13 +108,13 @@
 
     vec3 trueCol = mix(c0, c1, easeP);
     float lum = dot(trueCol, vec3(0.299, 0.587, 0.114));
-    vec3 sheen = mix(vec3(0.65, 0.90, 1.0), vec3(1.0, 0.88, 0.58), seed);
-    v_col = mix(trueCol, max(trueCol, sheen * (0.45 + 0.55 * lum)), mid * 0.28);
-    v_glow = mid * (0.35 + 0.55 * lum);
-    v_alpha = mix(0.92, 0.74 + 0.26 * seed, mid);
+    vec3 sheen = mix(vec3(0.70, 0.92, 1.0), vec3(1.0, 0.90, 0.62), seed);
+    v_col = mix(trueCol, max(trueCol, sheen * (0.55 + 0.45 * lum)), mid * 0.35);
+    v_glow = mid * (0.45 + 0.55 * lum);
+    v_alpha = mid * (0.42 + 0.32 * seed);
 
     float scale = u_canvasSize / 768.0;
-    gl_PointSize = mix(2.7, 1.45 + 1.35 * seed, mid) * scale;
+    gl_PointSize = (1.35 + 1.25 * seed) * scale;
   }`;
 
   const PARTICLE_FS = `#version 300 es
@@ -130,8 +129,8 @@
     vec2 d = gl_PointCoord - vec2(0.5);
     float r2 = dot(d, d);
     if (r2 > 0.25) discard;
-    float core = exp(-r2 * 11.5);
-    vec3 col = clamp(v_col * (1.0 + v_glow * 0.55), 0.0, 1.0);
+    float core = exp(-r2 * 12.0);
+    vec3 col = clamp(v_col * (1.0 + v_glow * 0.65), 0.0, 1.0);
     outColor = vec4(col, core * v_alpha);
   }`;
 
@@ -377,7 +376,7 @@
       gl.uniform1f(this.u.canvasSize, canvasSize);
 
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.drawArrays(gl.POINTS, 0, this.count);
       gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(this.locDst);

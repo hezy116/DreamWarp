@@ -27,7 +27,6 @@
   };
   const FEATURE_TRANSITIONS = {
     mosaic_flip: "mosaic_flip",
-    paint_reveal: "paint_reveal",
   };
 
   const canvas = document.getElementById("glCanvas");
@@ -192,7 +191,6 @@
 
   const INTERACTIVE_TR_SET = new Set([
     "mosaic_flip",
-    "paint_reveal",
     "ot_particles",
     "depth_peel",
     "dust_vortex",
@@ -359,8 +357,6 @@
       const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
       if (activeTr === "mosaic_flip") {
         cinemaHint.textContent = "🪟 点击画面任意位置作为敲碎中心 · 按住右键可唤出波动魔镜";
-      } else if (activeTr === "paint_reveal") {
-        cinemaHint.textContent = "🖌 在画面上涂抹撕开下一幕 · 按住右键可唤出波动魔镜";
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
         cinemaHint.textContent = "✨ 移动/按住左键吸聚色块粒子 · 按住右键唤出波动魔镜";
       } else if (currentManifest.dag) {
@@ -376,14 +372,6 @@
       if (activeTr === "mosaic_flip") {
         setCueText(
           isWaiting ? "🪟 等待互动 · 点击画面任意处敲碎彩砖进入下一幕！" : "🪟 可互动 · 点击画面任意处切换敲碎中心",
-          true,
-          isWaiting,
-          idx
-        );
-      } else if (activeTr === "paint_reveal") {
-        const pct = featureTransitions ? Math.round(featureTransitions.getCoverage() * 100) : 0;
-        setCueText(
-          isWaiting ? `🖌 等待互动 · 按住左键在画面上涂抹撕开下一幕（已涂 ${pct}%）` : `🖌 可互动 · 按住左键在画面上涂抹（已涂 ${pct}%）`,
           true,
           isWaiting,
           idx
@@ -641,11 +629,7 @@
       const e0 = textureCache.get(srcTex);
       const e1 = textureCache.get(dstTex || srcTex);
       if (!e0 || !e1) return;
-      if (resolvedTrName === "mosaic_flip") {
-        featureTransitions.drawMosaic(e0.tex, e1.tex, easedAlpha);
-      } else {
-        featureTransitions.drawPaint(e0.tex, e1.tex, easedAlpha, timeSec);
-      }
+      featureTransitions.drawMosaic(e0.tex, e1.tex, easedAlpha);
       gl.useProgram(program);
     } else if (resolvedTrName) {
       const trCode = TRANSITION_TYPE_MAP[resolvedTrName] ?? 20;
@@ -786,7 +770,6 @@
       monumentMode = false;
       monumentBtn.textContent = "🏛 机关彩蛋: 关";
     }
-    if (featureTransitions) featureTransitions.resetMask();
     timelineSlider.max = String(manifest.segments.length);
     timelineSlider.value = "0";
 
@@ -1314,7 +1297,6 @@
         playing = false;
         playBtn.textContent = "▶ 自动穿行";
         waitingForInteract = { segIdx: playIdx, trName: playTr };
-        if (playTr === "paint_reveal" && featureTransitions) featureTransitions.resetMask();
         render();
         requestAnimationFrame(animate);
         return;
@@ -1412,15 +1394,6 @@
       render();
       return;
     }
-    if (activeTr === "paint_reveal" && featureTransitions) {
-      featureTransitions.paintAt(u, v, 0.12);
-      playing = false;
-      playBtn.textContent = "▶ 自动穿行";
-      dragState = { isPaint: true, segIdx: idx };
-      canvas.setPointerCapture(e.pointerId);
-      render();
-      return;
-    }
     if (activeTr && PARTICLE_TRANSITIONS[activeTr] !== undefined) {
       if (waitingForInteract && waitingForInteract.segIdx === idx) {
         completedInteractSegs.add(idx);
@@ -1457,19 +1430,6 @@
     rightMouseLens = Boolean(e.buttons & 2);
     targetParallax[0] = nx;
     targetParallax[1] = -ny;
-
-    if (dragState && dragState.isPaint && featureTransitions) {
-      featureTransitions.paintAt(u, v, 0.12);
-      if (featureTransitions.getCoverage() >= 0.45) {
-        completedInteractSegs.add(dragState.segIdx);
-        waitingForInteract = null;
-        dragState = null;
-        playing = true;
-        playBtn.textContent = "⏸ 暂停";
-      }
-      render();
-      return;
-    }
 
     if (dragState && currentManifest) {
       if (!dragState.moved && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) <= 8) {
@@ -1523,10 +1483,10 @@
         playBtn.textContent = "⏸ 暂停";
       }
     }
-    if (dragState && dragState.moved && !dragState.isPaint && !dragState.isDepthPeel) {
+    if (dragState && dragState.moved && !dragState.isDepthPeel) {
       syncStateAfterSeek(timelineT);
     }
-    if (dragState && dragState.moved && monumentMode && currentManifest && !dragState.isPaint) {
+    if (dragState && dragState.moved && monumentMode && currentManifest) {
       const segIdx = Math.floor(timelineT);
       const frac = timelineT - segIdx;
       if (frac > 0.01 && frac < 0.22) {
@@ -1603,7 +1563,6 @@
 
   transitionOverrideSelect.addEventListener("change", () => {
     transitionOverride = transitionOverrideSelect.value || "auto";
-    if (featureTransitions && transitionOverride === "paint_reveal") featureTransitions.resetMask();
     render();
   });
 
@@ -1734,7 +1693,6 @@
     playing = false;
     waitingForInteract = null;
     completedInteractSegs.clear();
-    if (featureTransitions) featureTransitions.resetMask();
     playBtn.textContent = "▶ 自动穿行";
     timelineT = 0;
     render();

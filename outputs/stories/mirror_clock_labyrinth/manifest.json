@@ -222,12 +222,12 @@
       "target_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png"
     },
     {
-      "title": "终章三 · 星海穹顶漫步者 (手绘光笔撕裂)",
-      "subtitle": "用光笔在画布上涂抹撕开夜幕，漫步无垠宇宙书海",
+      "title": "终章三 · 星海穹顶漫步者 (2.5D景深层剥离)",
+      "subtitle": "左右拨开拱窗前景石柱，步入深处无垠宇宙书海",
       "prompt_from": "S6",
       "prompt_to": "S5",
       "type": "transition",
-      "transition": "paint_reveal",
+      "transition": "depth_peel",
       "texture": "stories/mirror_clock_labyrinth/stage_6.png",
       "target_texture": "stories/mirror_clock_labyrinth/stage_5.png",
       "depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",

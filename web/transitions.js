@@ -1,4 +1,4 @@
-/* Interactive Feature-Driven Transitions: Mosaic Flip (click-shatter) & Paint-to-Reveal (glowing brush). */
+/* Interactive Feature-Driven Transition: Mosaic Flip (click-shatter stained glass). */
 (() => {
   const MOSAIC_VS = `#version 300 es
   precision highp float;
@@ -25,7 +25,6 @@
     float cosT = cos(theta);
     float sinT = sin(theta);
 
-    // Axis perpendicular to radial wave from epicenter
     vec2 dir = a_center - u_epicenter;
     float dl = length(dir);
     vec2 axis = dl > 1e-4 ? normalize(vec2(-dir.y, dir.x)) : vec2(0.0, 1.0);
@@ -67,44 +66,6 @@
     outColor = vec4(clamp(base * shade + bevel, 0.0, 1.0), 1.0);
   }`;
 
-  const PAINT_VS = `#version 300 es
-  precision highp float;
-  in vec2 a_pos;
-  out vec2 v_uv;
-  void main() {
-    v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
-    gl_Position = vec4(a_pos, 0.0, 1.0);
-  }`;
-
-  const PAINT_FS = `#version 300 es
-  precision highp float;
-
-  in vec2 v_uv;
-  out vec4 outColor;
-
-  uniform sampler2D u_tex0;
-  uniform sampler2D u_tex1;
-  uniform sampler2D u_maskTex;
-  uniform float u_alpha;
-  uniform float u_time;
-
-  void main() {
-    float painted = texture(u_maskTex, v_uv).r;
-    // Organic auto-brush ribbon sweep coupled with u_alpha so auto-play also tears beautifully
-    float wave = sin(v_uv.y * 7.5 + u_time * 1.4) * 0.08 + cos(v_uv.x * 5.0) * 0.05;
-    float sweep = smoothstep(u_alpha * 1.24 - 0.18, u_alpha * 1.24 - 0.02, v_uv.x + wave);
-    float autoMask = 1.0 - sweep;
-    float m = clamp(max(painted, autoMask), 0.0, 1.0);
-
-    vec3 c0 = texture(u_tex0, v_uv).rgb;
-    vec3 c1 = texture(u_tex1, v_uv).rgb;
-    float rim = exp(-pow((m - 0.5) * 9.0, 2.0));
-    vec3 rimCol = mix(c0, c1, 0.5) * 1.35 + vec3(0.45, 0.85, 1.0) * 0.45;
-    vec3 col = mix(c0, c1, smoothstep(0.35, 0.65, m));
-    col = mix(col, clamp(rimCol, 0.0, 1.0), rim * 0.75);
-    outColor = vec4(col, 1.0);
-  }`;
-
   function compile(gl, type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -118,8 +79,6 @@
   class DreamFeatureTransitions {
     constructor(gl) {
       this.gl = gl;
-
-      // 1) Mosaic Flip program + 16x16 stained-glass tile mesh
       this.mosaicProg = gl.createProgram();
       gl.attachShader(this.mosaicProg, compile(gl, gl.VERTEX_SHADER, MOSAIC_VS));
       gl.attachShader(this.mosaicProg, compile(gl, gl.FRAGMENT_SHADER, MOSAIC_FS));
@@ -167,91 +126,10 @@
         epicenter: gl.getUniformLocation(this.mosaicProg, "u_epicenter"),
       };
       this.epicenter = [0.5, 0.5];
-
-      // 2) Paint-to-Reveal program + 256x256 interactive brush mask
-      this.paintProg = gl.createProgram();
-      gl.attachShader(this.paintProg, compile(gl, gl.VERTEX_SHADER, PAINT_VS));
-      gl.attachShader(this.paintProg, compile(gl, gl.FRAGMENT_SHADER, PAINT_FS));
-      gl.linkProgram(this.paintProg);
-      if (!gl.getProgramParameter(this.paintProg, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(this.paintProg));
-      }
-      this.paintVbo = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.paintVbo);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-      this.pLoc = {
-        pos: gl.getAttribLocation(this.paintProg, "a_pos"),
-        tex0: gl.getUniformLocation(this.paintProg, "u_tex0"),
-        tex1: gl.getUniformLocation(this.paintProg, "u_tex1"),
-        maskTex: gl.getUniformLocation(this.paintProg, "u_maskTex"),
-        alpha: gl.getUniformLocation(this.paintProg, "u_alpha"),
-        time: gl.getUniformLocation(this.paintProg, "u_time"),
-      };
-
-      this.maskCanvas = (typeof document !== "undefined" && document.createElement)
-        ? document.createElement("canvas")
-        : null;
-      if (this.maskCanvas) {
-        this.maskCanvas.width = 256;
-        this.maskCanvas.height = 256;
-        this.maskCtx = this.maskCanvas.getContext("2d");
-      }
-      this.maskTex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      this.maskDirty = false;
-      this.covGrid = new Uint8Array(256);
-      this.covCount = 0;
     }
 
     setEpicenter(u, v) {
       this.epicenter = [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))];
-    }
-
-    resetMask() {
-      this.covGrid.fill(0);
-      this.covCount = 0;
-      if (!this.maskCtx) return;
-      this.maskCtx.fillStyle = "#000000";
-      this.maskCtx.fillRect(0, 0, 256, 256);
-      this.maskDirty = true;
-    }
-
-    getCoverage() {
-      return this.covCount / 256.0;
-    }
-
-    paintAt(u, v, radius = 0.10) {
-      const cu = Math.max(0, Math.min(1, u));
-      const cv = Math.max(0, Math.min(1, v));
-      for (let gj = 0; gj < 16; gj++) {
-        for (let gi = 0; gi < 16; gi++) {
-          const idx = gj * 16 + gi;
-          if (this.covGrid[idx]) continue;
-          const dx = (gi + 0.5) / 16 - cu;
-          const dy = (gj + 0.5) / 16 - cv;
-          if (dx * dx + dy * dy <= radius * radius) {
-            this.covGrid[idx] = 1;
-            this.covCount++;
-          }
-        }
-      }
-      if (!this.maskCtx) return;
-      const x = cu * 256;
-      const y = cv * 256;
-      const r = radius * 256;
-      const grad = this.maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
-      grad.addColorStop(0, "rgba(255,255,255,1)");
-      grad.addColorStop(1, "rgba(255,255,255,0)");
-      this.maskCtx.fillStyle = grad;
-      this.maskCtx.beginPath();
-      this.maskCtx.arc(x, y, r, 0, Math.PI * 2);
-      this.maskCtx.fill();
-      this.maskDirty = true;
     }
 
     drawMosaic(tex0, tex1, alpha) {
@@ -282,35 +160,6 @@
       gl.disableVertexAttribArray(this.mLoc.corner);
       gl.disableVertexAttribArray(this.mLoc.uv);
       gl.disableVertexAttribArray(this.mLoc.seed);
-    }
-
-    drawPaint(tex0, tex1, alpha, timeSec) {
-      const gl = this.gl;
-      if (this.maskDirty && this.maskCanvas) {
-        gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.maskCanvas);
-        this.maskDirty = false;
-      }
-
-      gl.useProgram(this.paintProg);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.paintVbo);
-      gl.enableVertexAttribArray(this.pLoc.pos);
-      gl.vertexAttribPointer(this.pLoc.pos, 2, gl.FLOAT, false, 0, 0);
-
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex0);
-      gl.uniform1i(this.pLoc.tex0, 0);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, tex1);
-      gl.uniform1i(this.pLoc.tex1, 1);
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
-      gl.uniform1i(this.pLoc.maskTex, 2);
-      gl.uniform1f(this.pLoc.alpha, alpha);
-      gl.uniform1f(this.pLoc.time, timeSec);
-
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
   }
 

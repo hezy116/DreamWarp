@@ -578,6 +578,8 @@ class DreamCompiler:
                 "story_input": sb["story_input"],
                 "segments": segments,
             }
+            if sb.get("theme"):
+                manifest["theme"] = sb["theme"]
             (story_out / "storyboard.json").write_text(json.dumps(sb, indent=2, ensure_ascii=False), encoding="utf-8")
             (story_out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 

@@ -94,6 +94,7 @@ def verify_web_contracts() -> None:
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     shader = (ROOT / "web" / "shader.js").read_text(encoding="utf-8")
     particles = (ROOT / "web" / "particles.js").read_text(encoding="utf-8")
+    transitions = (ROOT / "web" / "transitions.js").read_text(encoding="utf-8")
     monument = (ROOT / "web" / "monument.js").read_text(encoding="utf-8")
     freeform = (ROOT / "web" / "freeform.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
@@ -103,16 +104,18 @@ def verify_web_contracts() -> None:
     for eid in sorted(ids_used):
         assert f'id="{eid}"' in html, f"app.js references missing HTML id='{eid}'"
 
-    # Shader transition codes 20..23 and u_mode == 3
+    # Shader transition codes 20..24, u_time, u_monumentLight, u_magicLens
     assert "u_mode == 3" in shader
+    assert "u_time" in shader
     assert "u_monumentLight" in shader
     assert "u_magicLens" in shader
-    for code in ("20", "21", "22", "23"):
+    for code in ("20", "21", "22", "23", "24"):
         assert f"u_warpType == {code}" in shader or f"u_warpType == 23" in shader
     assert "window.DreamParticleMorph" in particles
+    assert "window.DreamFeatureTransitions" in transitions
     assert "window.DreamMonumentKit" in monument
     assert "window.DreamFreeformInteract" in freeform
-    assert "particles.js" in html and "monument.js" in html and "freeform.js" in html
+    assert "particles.js" in html and "transitions.js" in html and "monument.js" in html and "freeform.js" in html
 
     # Static TDZ check for top-level 2-space-indented const/let declarations in app.js
     app_lines = app_js.splitlines()
@@ -149,6 +152,7 @@ def verify_http_smoke() -> None:
             "/web/index.html",
             "/web/shader.js",
             "/web/particles.js",
+            "/web/transitions.js",
             "/web/monument.js",
             "/web/freeform.js",
             "/web/app.js",

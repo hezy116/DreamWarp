@@ -444,7 +444,9 @@ class StoryDirector:
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
             "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
             "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
-            "  - Every stage.prompt MUST be pure English ('an oil painting of ...'), NEVER include Chinese characters in prompt.\n"
+            "  - Every stage.prompt MUST be pure English ('"
+            + ("a minimalist pastel isometric architectural illustration of ..." if style_preset == "monument_valley" else "an oil painting of ...")
+            + "'), NEVER include Chinese characters in prompt.\n"
             "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
             "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns.\n"
             "  - PALETTE PHYSICS RULE: Spatial permutation operators (quad_swap, roll_x_half, transpose, rotate180, flip_v, inner_circle, concentric_rings) preserve pixel RGB histograms — View 0 and View 1 MUST share a harmonious unified color palette! Only color operators change palettes (luma_invert flips bright <-> dark while preserving hue; rgb_cycle shifts warm red/gold <-> green/blue; color_invert flips negative).\n"
@@ -492,7 +494,11 @@ class StoryDirector:
                 parsed = StoryDirector._call_llm_json(sys_prompt, prompt_to_send, cfg)
                 parsed["id"] = sid
                 parsed["story_input"] = text
-                parsed.setdefault("style", "oil painting")
+                if style_preset == "monument_valley":
+                    parsed["style"] = "monument_valley"
+                    parsed["theme"] = "monument"
+                else:
+                    parsed.setdefault("style", "oil painting")
                 return StoryDirector.validate_storyboard(
                     parsed, expected_stages=resolved_stages, require_narrative_metadata=True
                 )

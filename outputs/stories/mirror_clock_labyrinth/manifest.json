@@ -83,7 +83,6 @@
       "prompt_from": "S0",
       "prompt_to": "S1",
       "type": "zoom_in",
-      "transition": "dust_vortex",
       "scale": 2.0,
       "center": [
         0.5,
@@ -128,7 +127,6 @@
       "prompt_from": "S2",
       "prompt_to": "S3",
       "type": "zoom_out",
-      "transition": "page_curl",
       "scale": 2.4,
       "center": [
         0.28,
@@ -145,7 +143,6 @@
       "prompt_from": "S3",
       "prompt_to": "S4",
       "type": "zoom_in",
-      "transition": "ripple_dissolve",
       "scale": 2.4,
       "center": [
         0.72,
@@ -190,7 +187,6 @@
       "prompt_from": "S5",
       "prompt_to": "S6",
       "type": "zoom_out",
-      "transition": "dust_wind",
       "scale": 2.0,
       "center": [
         0.5,
@@ -202,55 +198,40 @@
       "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
     },
     {
-      "title": "终章一 · 永动齿轮守望者",
-      "subtitle": "尘埃聚拢回流，星象齿轮重新在白昼表盘间转动",
+      "title": "终章一 · 永动齿轮守望者 (色块OT粒子)",
+      "subtitle": "星海与金沙按色块特征飞舞重组，回流为白昼精密齿轮表盘",
       "prompt_from": "S6",
       "prompt_to": "S1",
-      "type": "zoom_in",
-      "transition": "dust_implode",
-      "scale": 1.85,
-      "center": [
-        0.24,
-        0.45
-      ],
-      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
-      "inner_texture": "stories/mirror_clock_labyrinth/stage_1.png",
-      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
-      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_1_depth.png"
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "target_texture": "stories/mirror_clock_labyrinth/stage_1.png",
+      "depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "target_depth_texture": "stories/mirror_clock_labyrinth/stage_1_depth.png"
     },
     {
-      "title": "终章二 · 白昼典籍唤醒者",
-      "subtitle": "金色晨光驱散幽夜，双面魔镜后的典籍长廊重现人间",
+      "title": "终章二 · 白昼典籍唤醒者 (点击琉璃彩砖)",
+      "subtitle": "点击画面任意处敲碎琉璃彩砖，金色晨光驱散幽夜典籍长廊",
       "prompt_from": "S6",
       "prompt_to": "S3",
-      "type": "zoom_in",
-      "transition": "dust_vortex",
-      "scale": 1.85,
-      "center": [
-        0.76,
-        0.45
-      ],
-      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
-      "inner_texture": "stories/mirror_clock_labyrinth/stage_3.png",
-      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
-      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png"
+      "type": "transition",
+      "transition": "mosaic_flip",
+      "texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "target_texture": "stories/mirror_clock_labyrinth/stage_3.png",
+      "depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "target_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png"
     },
     {
-      "title": "终章三 · 星海穹顶漫步者",
-      "subtitle": "夜色星尘漫过长廊拱门，化作无垠宇宙书海",
+      "title": "终章三 · 星海穹顶漫步者 (手绘光笔撕裂)",
+      "subtitle": "用光笔在画布上涂抹撕开夜幕，漫步无垠宇宙书海",
       "prompt_from": "S6",
       "prompt_to": "S5",
-      "type": "zoom_in",
-      "transition": "dust_wind",
-      "scale": 1.85,
-      "center": [
-        0.5,
-        0.72
-      ],
-      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
-      "inner_texture": "stories/mirror_clock_labyrinth/stage_5.png",
-      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
-      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
+      "type": "transition",
+      "transition": "paint_reveal",
+      "texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "target_texture": "stories/mirror_clock_labyrinth/stage_5.png",
+      "depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "target_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
     }
   ]
 }

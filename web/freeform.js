@@ -28,11 +28,16 @@
 
     _bindEvents() {
       const c = this.canvas;
+      c.addEventListener("contextmenu", (e) => e.preventDefault());
       c.addEventListener("pointerdown", (e) => {
         if (!this.choices.length) return;
         const [u, v] = this._toUV(e.clientX, e.clientY);
         this.pointerUV = [u, v];
         this.pointerActive = true;
+        if (e.button === 2) {
+          this.drawing = false;
+          return;
+        }
         this.drawing = true;
         this.strokePts = [{ u, v }];
         c.setPointerCapture(e.pointerId);

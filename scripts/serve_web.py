@@ -107,6 +107,7 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     base_url=body.get("base_url"),
                     model=body.get("model"),
                     use_local_key=bool(body.get("use_local_key", True)),
+                    style_preset=body.get("style_preset") or "oil_painting",
                 )
                 if not cfg["api_key"]:
                     self._send_json(400, {"ok": False, "error": "未提供 API Key 且本机未检测到可用密钥"})
@@ -134,6 +135,7 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     base_url=body.get("base_url") or None,
                     model=body.get("model") or None,
                     use_local_key=bool(body.get("use_local_key", True)),
+                    style_preset=body.get("style_preset") or "oil_painting",
                 )
                 self._send_json(200, {"ok": True, "storyboard": sb})
             except Exception as exc:

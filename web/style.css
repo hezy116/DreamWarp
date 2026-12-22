@@ -705,17 +705,30 @@ select {
 
 .monument-dial {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 8;
+  bottom: 72px;
+  right: 18px;
+  z-index: 12;
   border-radius: 50%;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 12px rgba(2, 6, 23, 0.65));
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 4px 14px rgba(2, 6, 23, 0.72));
   transition: box-shadow 0.25s ease, transform 0.06s linear;
 }
 
+.monument-dial.centered {
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  right: auto;
+}
+
+.monument-dial:active {
+  cursor: grabbing;
+}
+
 .monument-dial.snapped {
-  box-shadow: 0 0 24px rgba(253, 230, 138, 0.85);
+  box-shadow: 0 0 28px rgba(253, 230, 138, 0.9);
 }
 
 .interact-canvas {

@@ -17,11 +17,17 @@
     page_curl: 21,
     light_sweep: 22,
     depth_dissolve: 23,
+    depth_peel: 24,
   };
   const PARTICLE_TRANSITIONS = {
     dust_vortex: 0,
     dust_wind: 1,
     dust_implode: 2,
+    ot_particles: 3,
+  };
+  const FEATURE_TRANSITIONS = {
+    mosaic_flip: "mosaic_flip",
+    paint_reveal: "paint_reveal",
   };
 
   const canvas = document.getElementById("glCanvas");
@@ -78,6 +84,7 @@
   const jigsawBuf = gl.createBuffer();
   const jigsawVerts = new Float32Array(16 * 6 * 4);
   const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
+  const featureTransitions = window.DreamFeatureTransitions ? new window.DreamFeatureTransitions(gl) : null;
   const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
 
   const posLoc = gl.getAttribLocation(program, "a_pos");
@@ -102,6 +109,7 @@
     mode: gl.getUniformLocation(program, "u_mode"),
     warpType: gl.getUniformLocation(program, "u_warpType"),
     alpha: gl.getUniformLocation(program, "u_alpha"),
+    time: gl.getUniformLocation(program, "u_time"),
     strength: gl.getUniformLocation(program, "u_strength"),
     zoomScale: gl.getUniformLocation(program, "u_zoomScale"),
     zoomCenter: gl.getUniformLocation(program, "u_zoomCenter"),
@@ -139,6 +147,7 @@
   const apiStatusText = document.getElementById("apiStatusText");
   const storyInput = document.getElementById("storyInput");
   const opSelect = document.getElementById("opSelect");
+  const stylePresetSelect = document.getElementById("stylePresetSelect");
   const choreographBtn = document.getElementById("choreographBtn");
   const compileStoryBtn = document.getElementById("compileStoryBtn");
   const downloadSbBtn = document.getElementById("downloadSbBtn");
@@ -171,6 +180,12 @@
   let cinemaSubEnabled = true;
   let monumentMode = false;
   let magicLensMode = false;
+  let rightMouseLens = false;
+  let shiftLens = false;
+  let pointerDown = false;
+  let dialDragState = null;
+  let sunAngleOffset = [0.0, 0.0];
+  let sunCompassAngle = 0.0;
   let springSnapTarget = null;
   let lastTickStep = -1;
   let transitionOverride = "auto";
@@ -229,7 +244,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        const entry = { tex, src: img.src };
+        const entry = { tex, src: img.src, img };
         textureCache.set(relPath, entry);
         resolve(entry);
       };
@@ -266,9 +281,14 @@
     timelineSlider.value = String(timelineT);
 
     const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
-    monumentDial.classList.toggle("hidden", !(monumentMode && isGeomDial));
-    if (monumentMode && isGeomDial) {
-      monumentDial.style.transform = `rotate(${(localU * 180).toFixed(1)}deg)`;
+    monumentDial.classList.toggle("hidden", !monumentMode);
+    if (monumentMode) {
+      monumentDial.classList.toggle("centered", isGeomDial);
+      monumentDial.classList.toggle("docked", !isGeomDial);
+      const deg = isGeomDial ? (localU * 180).toFixed(1) : (sunCompassAngle * 180 / Math.PI).toFixed(1);
+      monumentDial.style.transform = isGeomDial
+        ? `translate(-50%, -50%) rotate(${deg}deg)`
+        : `rotate(${deg}deg)`;
     }
 
     hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
@@ -280,10 +300,17 @@
       cinemaText.textContent = subText;
       const isMidMorph = localU > 0.18 && localU < 0.82;
       cinemaBar.classList.toggle("cinema-mid", isMidMorph);
-      if (currentManifest.dag) {
-        cinemaHint.textContent = "🌿 分支剧情模式 · 到达分叉幕将弹出互动抉择";
+      const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
+      if (activeTr === "mosaic_flip") {
+        cinemaHint.textContent = "🪟 点击画面任意位置作为敲碎中心 · 按住右键可唤出波动魔镜";
+      } else if (activeTr === "paint_reveal") {
+        cinemaHint.textContent = "🖌 在画面上涂抹撕开下一幕 · 按住右键可唤出波动魔镜";
+      } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
+        cinemaHint.textContent = "✨ 移动/按住左键吸聚色块粒子 · 按住右键唤出波动魔镜";
+      } else if (currentManifest.dag) {
+        cinemaHint.textContent = "🌿 按住右键用波动魔镜探查 · 到达分叉幕可圈画传送门";
       } else {
-        cinemaHint.textContent = "🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差";
+        cinemaHint.textContent = "🖱️ 拖拽拧动画面 · 按住右键唤出波动魔镜 · 鼠标晃动体验 2.5D 光影视差";
       }
     }
 
@@ -454,10 +481,15 @@
     const isGeomWarp = seg.type !== "zoom" && seg.type !== "zoom_in" && seg.type !== "zoom_out" && seg.type !== "jigsaw" && seg.type !== "quad_swap" && seg.warp !== "hybrid" && seg.warp !== "color_invert" && seg.warp !== "luma_invert" && seg.warp !== "rgb_cycle";
     const isZoom = seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out";
     const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
-    gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
+    const isLensActive = magicLensMode || rightMouseLens || shiftLens;
+    const timeSec = performance.now() * 0.001;
+    const px = curParallax[0] * parallaxScale + (monumentMode ? sunAngleOffset[0] : 0.0);
+    const py = curParallax[1] * parallaxScale + (monumentMode ? sunAngleOffset[1] : 0.0);
+    gl.uniform2f(uniforms.parallax, px, py);
+    gl.uniform1f(uniforms.time, timeSec);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
     gl.uniform1i(uniforms.monumentLight, monumentMode ? 1 : 0);
-    gl.uniform1i(uniforms.magicLens, magicLensMode ? 1 : 0);
+    gl.uniform1i(uniforms.magicLens, isLensActive ? 1 : 0);
     gl.uniform2f(uniforms.lensCenter, curParallax[0] * 0.5 + 0.5, 0.5 - curParallax[1] * 0.5);
     gl.uniform1f(uniforms.lensRadius, 0.22);
 
@@ -477,8 +509,8 @@
       if (!e0 || !e1) return;
       const d0Entry = srcDepth ? textureCache.get(srcDepth) : null;
       const d0Tex = d0Entry ? d0Entry.tex : fallbackDepthTex;
-      if (easedAlpha <= 0.015 || easedAlpha >= 0.985) {
-        const showTex = easedAlpha >= 0.985 ? e1.tex : e0.tex;
+      if (easedAlpha <= 0.14 || easedAlpha >= 0.86) {
+        const showTex = easedAlpha >= 0.86 ? e1.tex : e0.tex;
         const vertCount = bindFullscreenQuad(false);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, showTex);
@@ -488,7 +520,10 @@
         gl.uniform1i(uniforms.warpType, 0);
         gl.uniform1f(uniforms.alpha, 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
-      } else {
+      }
+      if (easedAlpha > 0.01 && easedAlpha < 0.99) {
+        const pairKey = `${srcTex}->${dstTex || srcTex}`;
+        const pairVbo = particleMorph.getPairBuffer(pairKey, e0.img, e1.img);
         particleMorph.draw(
           e0.tex,
           e1.tex,
@@ -498,10 +533,25 @@
           PARTICLE_TRANSITIONS[resolvedTrName],
           curParallax,
           pointerActive,
-          canvas.width
+          pointerDown,
+          canvas.width,
+          pairVbo
         );
         gl.useProgram(program);
       }
+    } else if (resolvedTrName && FEATURE_TRANSITIONS[resolvedTrName] && featureTransitions) {
+      const isZoomOut = seg.type === "zoom_out";
+      const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
+      const dstTex = isZoomOut ? (seg.outer_texture || seg.target_texture) : (seg.inner_texture || seg.target_texture);
+      const e0 = textureCache.get(srcTex);
+      const e1 = textureCache.get(dstTex || srcTex);
+      if (!e0 || !e1) return;
+      if (resolvedTrName === "mosaic_flip") {
+        featureTransitions.drawMosaic(e0.tex, e1.tex, easedAlpha);
+      } else {
+        featureTransitions.drawPaint(e0.tex, e1.tex, easedAlpha, timeSec);
+      }
+      gl.useProgram(program);
     } else if (resolvedTrName) {
       const trCode = TRANSITION_TYPE_MAP[resolvedTrName] ?? 20;
       const isZoomOut = seg.type === "zoom_out";
@@ -541,7 +591,7 @@
       gl.bindTexture(gl.TEXTURE_2D, e1.tex);
       gl.uniform1i(uniforms.tex1, 1);
 
-      gl.uniform1i(uniforms.hasTarget, magicLensMode ? 1 : 0);
+      gl.uniform1i(uniforms.hasTarget, isLensActive ? 1 : 0);
       gl.uniform1i(uniforms.mode, 1);
       gl.uniform1f(uniforms.alpha, seg.type === "zoom_out" ? 1.0 - easedAlpha : easedAlpha);
       gl.uniform1f(uniforms.zoomScale, seg.scale || 2.0);
@@ -634,11 +684,12 @@
     lastEndDwellSeg = -1;
     if (manifest.theme === "monument") {
       monumentMode = true;
-      monumentBtn.textContent = "🏛 纪念碑谷模式: 开";
+      monumentBtn.textContent = "🏛 机关彩蛋: 开";
     } else {
       monumentMode = false;
-      monumentBtn.textContent = "🏛 纪念碑谷模式: 关";
+      monumentBtn.textContent = "🏛 机关彩蛋: 关";
     }
+    if (featureTransitions) featureTransitions.resetMask();
     timelineSlider.max = String(manifest.segments.length);
     timelineSlider.value = "0";
 
@@ -889,6 +940,7 @@
           body: JSON.stringify({
             story: cleanText,
             preferred_op: opSelect.value,
+            style_preset: stylePresetSelect ? stylePresetSelect.value : "oil_painting",
             ...getApiPayload(),
           }),
         });
@@ -1008,12 +1060,10 @@
 
     const isFreeformNode = currentManifest.interaction_mode === "freeform" && !node.ending && Array.isArray(node.choices) && node.choices.some((c) => Array.isArray(c.region));
     if (isFreeformNode && freeformInteract) {
-      magicLensMode = true;
-      magicLensBtn.textContent = "🔦 魔镜透视: 开";
       dagOverlay.classList.add("hidden");
       dagOverlay.innerHTML = "";
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
-      cinemaText.textContent = "移动魔镜凝视画面线索 1.2s，或按住鼠标在画面上任意画圈撕开传送门（也可按 1/2/3 键）";
+      cinemaText.textContent = "按住右键用波动魔镜凝视线索 1.2s，或按住左键在画面上圈画传送门（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
       freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
       render();
@@ -1168,18 +1218,50 @@
         }
       }
     }
+    if (magicLensMode || rightMouseLens || shiftLens) {
+      dirty = true;
+    }
     if (dirty && currentManifest) {
       render();
     }
     requestAnimationFrame(animate);
   }
 
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
   canvas.addEventListener("pointerdown", (e) => {
     if (!currentManifest) return;
     const rect = canvas.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
-    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+    const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    const nx = u * 2.0 - 1.0;
+    const ny = v * 2.0 - 1.0;
+    if (e.button === 2) {
+      rightMouseLens = true;
+      pointerActive = true;
+      targetParallax[0] = nx;
+      targetParallax[1] = -ny;
+      render();
+      return;
+    }
+    pointerDown = true;
     const { seg } = getSegmentAndLocalAlpha(timelineT);
+    const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
+    if (activeTr === "mosaic_flip" && featureTransitions) {
+      featureTransitions.setEpicenter(u, v);
+      if (monumentKit) monumentKit.playTick(0.8);
+      render();
+      return;
+    }
+    if (activeTr === "paint_reveal" && featureTransitions) {
+      featureTransitions.paintAt(u, v, 0.11);
+      playing = false;
+      playBtn.textContent = "▶ 自动穿行";
+      dragState = { isPaint: true };
+      canvas.setPointerCapture(e.pointerId);
+      render();
+      return;
+    }
     const isPolar = ["inner_circle", "concentric_rings", "rotate180", "rotate90"].includes(seg.warp || seg.type);
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
@@ -1194,11 +1276,20 @@
 
   canvas.addEventListener("pointermove", (e) => {
     const rect = canvas.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
-    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+    const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    const nx = u * 2.0 - 1.0;
+    const ny = v * 2.0 - 1.0;
     pointerActive = true;
+    rightMouseLens = Boolean(e.buttons & 2);
     targetParallax[0] = nx;
     targetParallax[1] = -ny;
+
+    if (dragState && dragState.isPaint && featureTransitions) {
+      featureTransitions.paintAt(u, v, 0.10);
+      render();
+      return;
+    }
 
     if (dragState && currentManifest) {
       const maxT = currentManifest.segments.length;
@@ -1226,12 +1317,18 @@
     } else if (currentManifest && !playing) {
       const { seg } = getSegmentAndLocalAlpha(timelineT);
       const trName = seg.type === "transition" ? seg.transition : transitionOverride;
-      if (magicLensMode || PARTICLE_TRANSITIONS[trName] !== undefined) render();
+      if (magicLensMode || rightMouseLens || shiftLens || PARTICLE_TRANSITIONS[trName] !== undefined) render();
     }
   });
 
-  canvas.addEventListener("pointerup", () => {
-    if (dragState && monumentMode && currentManifest) {
+  canvas.addEventListener("pointerup", (e) => {
+    if (e.button === 2) {
+      rightMouseLens = false;
+      render();
+      return;
+    }
+    pointerDown = false;
+    if (dragState && monumentMode && currentManifest && !dragState.isPaint) {
       const segIdx = Math.floor(timelineT);
       const frac = timelineT - segIdx;
       if (frac > 0.01 && frac < 0.22) {
@@ -1242,16 +1339,73 @@
     }
     dragState = null;
   });
-  canvas.addEventListener("pointercancel", () => { dragState = null; });
+  canvas.addEventListener("pointercancel", () => {
+    dragState = null;
+    pointerDown = false;
+    rightMouseLens = false;
+  });
 
   canvas.addEventListener("pointerleave", () => {
     pointerActive = false;
+    pointerDown = false;
+    rightMouseLens = false;
     targetParallax[0] = 0.0;
     targetParallax[1] = 0.0;
   });
 
+  monumentDial.addEventListener("pointerdown", (e) => {
+    if (!currentManifest || !monumentMode) return;
+    e.stopPropagation();
+    const r = monumentDial.getBoundingClientRect();
+    const cx = r.left + r.width * 0.5;
+    const cy = r.top + r.height * 0.5;
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
+    dialDragState = { cx, cy, lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx) };
+    monumentDial.setPointerCapture(e.pointerId);
+  });
+
+  monumentDial.addEventListener("pointermove", (e) => {
+    if (!dialDragState || !currentManifest) return;
+    const ang = Math.atan2(e.clientY - dialDragState.cy, e.clientX - dialDragState.cx);
+    let dAng = ang - dialDragState.lastAngle;
+    if (dAng > Math.PI) dAng -= 2 * Math.PI;
+    if (dAng < -Math.PI) dAng += 2 * Math.PI;
+    dialDragState.lastAngle = ang;
+    const { seg } = getSegmentAndLocalAlpha(timelineT);
+    const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
+    if (isGeomDial) {
+      timelineT = Math.max(0, Math.min(currentManifest.segments.length, timelineT + dAng / Math.PI));
+      const { localU } = getSegmentAndLocalAlpha(timelineT);
+      if (monumentKit) {
+        const step = Math.floor(localU * 8);
+        if (step !== lastTickStep) {
+          lastTickStep = step;
+          monumentKit.playTick(localU);
+        }
+      }
+    } else {
+      sunCompassAngle += dAng;
+      sunAngleOffset = [Math.cos(sunCompassAngle) * 0.75, Math.sin(sunCompassAngle) * 0.75];
+      if (monumentKit) monumentKit.playTick(((sunCompassAngle % (Math.PI * 2)) + Math.PI * 2) / (Math.PI * 2));
+    }
+    render();
+  });
+
+  const endDialDrag = () => {
+    if (!dialDragState) return;
+    dialDragState = null;
+    const segIdx = Math.floor(timelineT);
+    const frac = timelineT - segIdx;
+    if (frac > 0.01 && frac < 0.25) springSnapTarget = segIdx;
+    else if (frac >= 0.58 && frac < 0.99) springSnapTarget = Math.min(currentManifest.segments.length, segIdx + 1);
+  };
+  monumentDial.addEventListener("pointerup", endDialDrag);
+  monumentDial.addEventListener("pointercancel", endDialDrag);
+
   transitionOverrideSelect.addEventListener("change", () => {
     transitionOverride = transitionOverrideSelect.value || "auto";
+    if (featureTransitions && transitionOverride === "paint_reveal") featureTransitions.resetMask();
     render();
   });
 
@@ -1263,18 +1417,22 @@
 
   magicLensBtn.addEventListener("click", () => {
     magicLensMode = !magicLensMode;
-    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 开" : "🔦 魔镜透视: 关";
+    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 右键唤出";
     render();
   });
 
   monumentBtn.addEventListener("click", () => {
     monumentMode = !monumentMode;
-    monumentBtn.textContent = monumentMode ? "🏛 纪念碑谷模式: 开" : "🏛 纪念碑谷模式: 关";
+    monumentBtn.textContent = monumentMode ? "🏛 机关彩蛋: 开" : "🏛 机关彩蛋: 关";
     if (monumentMode && monumentKit) monumentKit.playSnapChord();
     render();
   });
 
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Shift") {
+      shiftLens = true;
+      render();
+    }
     if (!currentManifest || !currentManifest.dag || !dagState) return;
     const node = currentManifest.dag.nodes[dagState.currentNodeId];
     if (!node || !Array.isArray(node.choices)) return;
@@ -1284,6 +1442,38 @@
       chooseDagBranch(node.choices[idx].next);
     }
   });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "Shift") {
+      shiftLens = false;
+      render();
+    }
+  });
+
+  if (interactCanvas) {
+    interactCanvas.addEventListener("pointermove", (e) => {
+      const rect = interactCanvas.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
+      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+      pointerActive = true;
+      rightMouseLens = Boolean(e.buttons & 2);
+      targetParallax[0] = nx;
+      targetParallax[1] = -ny;
+      if (rightMouseLens || magicLensMode || shiftLens) render();
+    });
+    interactCanvas.addEventListener("pointerdown", (e) => {
+      if (e.button === 2) {
+        rightMouseLens = true;
+        render();
+      }
+    });
+    interactCanvas.addEventListener("pointerup", (e) => {
+      if (e.button === 2) {
+        rightMouseLens = false;
+        render();
+      }
+    });
+  }
 
   parallaxBtn.addEventListener("click", () => {
     parallaxEnabled = !parallaxEnabled;

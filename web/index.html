@@ -35,19 +35,23 @@
           <span>转场风格</span>
           <select id="transitionOverrideSelect" title="为镜头切换或支持转场的幕应用不同 WebGL2 转场特效">
             <option value="auto">原片默认</option>
+            <option value="ot_particles">✨ 色块最优传输粒子 (交互可吸聚)</option>
+            <option value="depth_peel">🧱 2.5D 景深层剥离 (Depth Peel)</option>
+            <option value="mosaic_flip">🪟 点击敲碎·琉璃彩砖 (Mosaic Flip)</option>
+            <option value="paint_reveal">🖌 手绘光笔撕裂 (Paint Reveal)</option>
+            <option value="dust_vortex">✨ 发光灰尘·星河漩涡 (色块OT)</option>
+            <option value="dust_wind">✨ 发光灰尘·流体晚风 (色块OT)</option>
+            <option value="dust_implode">✨ 发光灰尘·奇点爆发 (色块OT)</option>
             <option value="ripple_dissolve">水波涟漪 (Ripple)</option>
             <option value="page_curl">3D 书页翻折 (Page Curl)</option>
             <option value="light_sweep">光幕扫掠 (Light Sweep)</option>
             <option value="depth_dissolve">深度星尘消散 (Depth Dust)</option>
-            <option value="dust_vortex">✨ 发光灰尘·星河漩涡 (65k 粒子)</option>
-            <option value="dust_wind">✨ 发光灰尘·流体晚风 (65k 粒子)</option>
-            <option value="dust_implode">✨ 发光灰尘·奇点爆发 (65k 粒子)</option>
           </select>
         </label>
         <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
-        <button id="magicLensBtn" class="btn secondary" title="开启魔镜探照灯：鼠标扫过画面即可局部透视隐藏世界">🔦 魔镜透视: 关</button>
-        <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷 2.5D 动态阳光、机械转柄与八音盒音效">🏛 纪念碑谷模式: 关</button>
-        <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差">2.5D 视差: 开</button>
+        <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
+        <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷机关彩蛋：画面内可拖拽的几何转盘与八音盒音效">🏛 机关彩蛋: 关</button>
+        <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差与动态光照">2.5D 视差: 开</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
       </div>
     </header>
@@ -101,6 +105,10 @@
             <option value="hybrid">hybrid (频域远近)</option>
             <option value="jigsaw">jigsaw (4×4碎块拼图)</option>
           </select>
+          <select id="stylePresetSelect" title="故事画面生成美术风格">
+            <option value="oil_painting">🎨 写实油画 (Oil Painting)</option>
+            <option value="monument_valley">🏛 纪念碑谷等轴测 (Monument Valley)</option>
+          </select>
           <button id="choreographBtn" class="btn primary">✨ AI 智能分镜</button>
           <button id="compileStoryBtn" class="btn secondary">🚀 提交集群 GPU 生成</button>
           <button id="downloadSbBtn" class="btn secondary">⬇ 导出 JSON</button>
@@ -134,14 +142,17 @@
           </div>
           <div class="dag-overlay hidden" id="dagOverlay"></div>
           <canvas id="interactCanvas" class="interact-canvas hidden" width="768" height="768"></canvas>
-          <div class="monument-dial hidden" id="monumentDial" title="拖拽旋转纪念碑谷机关（松手自动磁吸对齐）">
-            <svg viewBox="0 0 80 80" width="64" height="64">
-              <circle cx="40" cy="40" r="32" fill="rgba(15,23,42,0.45)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
-              <circle cx="40" cy="14" r="4.5" fill="#fde68a" />
-              <circle cx="66" cy="40" r="3.2" fill="rgba(255,255,255,0.85)" />
-              <circle cx="40" cy="66" r="3.2" fill="rgba(255,255,255,0.85)" />
-              <circle cx="14" cy="40" r="3.2" fill="rgba(255,255,255,0.85)" />
-              <circle cx="40" cy="40" r="6" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" />
+          <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
+            <svg viewBox="0 0 128 128" width="112" height="112">
+              <circle cx="64" cy="64" r="54" fill="rgba(15,23,42,0.42)" stroke="rgba(253,230,138,0.68)" stroke-width="2" stroke-dasharray="6 4" />
+              <circle cx="64" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
+              <line x1="64" y1="16" x2="64" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+              <line x1="16" y1="64" x2="112" y2="64" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+              <circle cx="64" cy="18" r="7.5" fill="#fde68a" stroke="rgba(15,23,42,0.85)" stroke-width="2" />
+              <circle cx="110" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
+              <circle cx="64" cy="110" r="5" fill="rgba(255,255,255,0.9)" />
+              <circle cx="18" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
+              <circle cx="64" cy="64" r="10" fill="rgba(253,230,138,0.25)" stroke="#fde68a" stroke-width="1.8" />
             </svg>
           </div>
         </div>
@@ -177,10 +188,11 @@
     </footer>
   </div>
 
-  <script src="shader.js?v=v12"></script>
-  <script src="particles.js?v=v12"></script>
-  <script src="monument.js?v=v12"></script>
-  <script src="freeform.js?v=v12"></script>
-  <script src="app.js?v=v12"></script>
+  <script src="shader.js?v=v13"></script>
+  <script src="particles.js?v=v13"></script>
+  <script src="transitions.js?v=v13"></script>
+  <script src="monument.js?v=v13"></script>
+  <script src="freeform.js?v=v13"></script>
+  <script src="app.js?v=v13"></script>
 </body>
 </html>

@@ -84,7 +84,6 @@
       "prompt_from": "S0",
       "prompt_to": "S1",
       "type": "zoom_in",
-      "transition": "dust_vortex",
       "scale": 2.0,
       "center": [
         0.5,
@@ -129,7 +128,6 @@
       "prompt_from": "S2",
       "prompt_to": "S3",
       "type": "zoom_out",
-      "transition": "page_curl",
       "scale": 2.4,
       "center": [
         0.28,
@@ -146,7 +144,6 @@
       "prompt_from": "S3",
       "prompt_to": "S4",
       "type": "zoom_in",
-      "transition": "ripple_dissolve",
       "scale": 2.4,
       "center": [
         0.72,
@@ -191,7 +188,6 @@
       "prompt_from": "S5",
       "prompt_to": "S6",
       "type": "zoom_out",
-      "transition": "dust_wind",
       "scale": 2.0,
       "center": [
         0.5,
@@ -203,55 +199,40 @@
       "inner_depth_texture": "stories/monument_sky_sanctuary/stage_5_depth.png"
     },
     {
-      "title": "终章一 · 象牙云海归航",
-      "subtitle": "光尘聚拢为悬浮象牙钟楼，天桥在云海重连",
+      "title": "终章一 · 象牙云海归航 (2.5D景深层剥离)",
+      "subtitle": "前景石阶逐层向两侧剥离，显露深处悬浮象牙钟楼",
       "prompt_from": "S6",
       "prompt_to": "S1",
-      "type": "zoom_in",
-      "transition": "dust_implode",
-      "scale": 1.85,
-      "center": [
-        0.24,
-        0.45
-      ],
-      "outer_texture": "stories/monument_sky_sanctuary/stage_6.png",
-      "inner_texture": "stories/monument_sky_sanctuary/stage_1.png",
-      "outer_depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
-      "inner_depth_texture": "stories/monument_sky_sanctuary/stage_1_depth.png"
+      "type": "transition",
+      "transition": "depth_peel",
+      "texture": "stories/monument_sky_sanctuary/stage_6.png",
+      "target_texture": "stories/monument_sky_sanctuary/stage_1.png",
+      "depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
+      "target_depth_texture": "stories/monument_sky_sanctuary/stage_1_depth.png"
     },
     {
-      "title": "终章二 · 薄荷瀑布圣泉",
-      "subtitle": "穿过绿松石双拱门，步入薄荷色流水与棱镜中庭",
+      "title": "终章二 · 薄荷瀑布圣泉 (色块OT粒子)",
+      "subtitle": "粉彩石块按色彩特征飞舞重组为薄荷瀑布中庭",
       "prompt_from": "S6",
       "prompt_to": "S3",
-      "type": "zoom_in",
-      "transition": "dust_vortex",
-      "scale": 1.85,
-      "center": [
-        0.76,
-        0.45
-      ],
-      "outer_texture": "stories/monument_sky_sanctuary/stage_6.png",
-      "inner_texture": "stories/monument_sky_sanctuary/stage_3.png",
-      "outer_depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
-      "inner_depth_texture": "stories/monument_sky_sanctuary/stage_3_depth.png"
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/monument_sky_sanctuary/stage_6.png",
+      "target_texture": "stories/monument_sky_sanctuary/stage_3.png",
+      "depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
+      "target_depth_texture": "stories/monument_sky_sanctuary/stage_3_depth.png"
     },
     {
-      "title": "终章三 · 日晷天文永昼",
-      "subtitle": "日轮棱镜点亮金色日晷穹顶，圣殿沐浴在永恒日光中",
+      "title": "终章三 · 日晷天文永昼 (点击琉璃彩砖)",
+      "subtitle": "点击敲碎露台砖石，翻折重组为金色日晷天文穹顶",
       "prompt_from": "S6",
       "prompt_to": "S5",
-      "type": "zoom_in",
-      "transition": "dust_wind",
-      "scale": 1.85,
-      "center": [
-        0.5,
-        0.72
-      ],
-      "outer_texture": "stories/monument_sky_sanctuary/stage_6.png",
-      "inner_texture": "stories/monument_sky_sanctuary/stage_5.png",
-      "outer_depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
-      "inner_depth_texture": "stories/monument_sky_sanctuary/stage_5_depth.png"
+      "type": "transition",
+      "transition": "mosaic_flip",
+      "texture": "stories/monument_sky_sanctuary/stage_6.png",
+      "target_texture": "stories/monument_sky_sanctuary/stage_5.png",
+      "depth_texture": "stories/monument_sky_sanctuary/stage_6_depth.png",
+      "target_depth_texture": "stories/monument_sky_sanctuary/stage_5_depth.png"
     }
   ]
 }

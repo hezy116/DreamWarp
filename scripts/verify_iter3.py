@@ -23,11 +23,11 @@ from dreamwarp.color_transfer import (  # noqa: E402
 from dreamwarp.director import StoryDirector  # noqa: E402
 from dreamwarp.if_anagrams import DEFAULT_NEGATIVE_PROMPT as IF_NEG_PROMPT, _balance_guidance_deltas  # noqa: E402
 from dreamwarp.scorer import CLIPScorer  # noqa: E402
-
-try:
-    from dreamwarp.sdxl_zoom import DEFAULT_NEGATIVE_PROMPT as SDXL_NEG_PROMPT  # noqa: E402
-except ModuleNotFoundError:
-    SDXL_NEG_PROMPT = (ROOT / "dreamwarp" / "sdxl_zoom.py").read_text(encoding="utf-8")
+from dreamwarp.sdxl_zoom import (  # noqa: E402
+    DEFAULT_NEGATIVE_PROMPT as SDXL_NEG_PROMPT,
+    compute_safe_outpaint_radii,
+    detect_border_frame_inset,
+)
 
 
 def verify_color_transfer() -> None:
@@ -125,10 +125,39 @@ def verify_anatomy_safety() -> None:
     print("[PASS] Anatomy safety guardrails & scorer propagation verified")
 
 
+def verify_outpaint_frame_inset() -> None:
+    grad = np.linspace(40, 200, 512, dtype=np.uint8)[:, None]
+    grad_img = Image.fromarray(np.repeat(np.repeat(grad, 512, axis=1)[..., None], 3, axis=2))
+    r_disk0, r_freeze0, r_keep0, inset0 = compute_safe_outpaint_radii(grad_img)
+    assert inset0 == 0, f"False positive frame inset on clean gradient: {inset0}"
+    assert r_keep0 == 182 and r_freeze0 == 176 and r_disk0 == 224
+
+    framed = np.full((512, 512, 3), [50, 110, 210], dtype=np.uint8)
+    framed[:48, :, :] = [195, 165, 110]
+    framed[48:61, :, :] = [20, 22, 26]
+    framed[-48:, :, :] = [195, 165, 110]
+    framed[-61:-48, :, :] = [20, 22, 26]
+    framed_img = Image.fromarray(framed)
+    r_disk1, r_freeze1, r_keep1, inset1 = compute_safe_outpaint_radii(framed_img)
+    assert inset1 >= 50, f"Expected frame inset >= 50, got {inset1}"
+    assert (256 - r_keep1) >= 61, f"keep_mask still overlaps frame bar: 256-r_keep1={256 - r_keep1}"
+
+    real_s5 = ROOT / "outputs" / "stories" / "lighthouse_keeper_v8" / "stage_5.png"
+    real_msg = ""
+    if real_s5.exists():
+        s5_512 = Image.open(real_s5).convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
+        _, _, r_keep_real, inset_real = compute_safe_outpaint_radii(s5_512)
+        assert inset_real >= 45, f"Expected real stage_5 inset >= 45, got {inset_real}"
+        assert r_keep_real <= 182
+        real_msg = f", stage_5.png inset={inset_real}px keep_r={r_keep_real}"
+    print(f"[PASS] Outpaint frame inset verified: clean=0px(keep={r_keep0}), framed={inset1}px(keep={r_keep1}){real_msg}")
+
+
 if __name__ == "__main__":
     verify_color_transfer()
     verify_m2_seam_helpers()
     verify_prompt_overlap()
     verify_norm_balance()
     verify_anatomy_safety()
+    verify_outpaint_frame_inset()
     print("ALL ITERATION 3 UNIT TESTS PASSED.")

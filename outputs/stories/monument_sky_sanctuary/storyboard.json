@@ -1,0 +1,105 @@
+{
+  "id": "monument_sky_sanctuary",
+  "title": "纪念碑谷：浮空圣殿的三种命运",
+  "story_input": "白袍行者手捧金色日轮棱镜站在绿松石拱门前。粉彩天桥与珊瑚高塔在 180 度倒转间化作云海之上的象牙钟楼。穿过双座绿松石拱门，薄荷色瀑布阶梯庭院在对角折展中化作金色日晷天文穹顶。行者立于圣殿露台手握日轮棱镜，开启三扇不同命运的时空门。",
+  "style": "Monument Valley isometric geometric illustration, pastel coral, turquoise, warm sun gold",
+  "causal_props": [
+    "golden sun prism",
+    "turquoise archway"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "白袍行者手捧金色日轮棱镜站在绿松石几何拱门前",
+      "narrative_role": "setup_action",
+      "action_beat": "白袍行者携金色日轮棱镜出场",
+      "prompt": "an isometric Monument Valley architectural illustration of a tiny minimalist white-robed figure holding a golden sun prism before a turquoise archway"
+    },
+    {
+      "label": "S1",
+      "subtitle": "悬浮于粉彩天空中的珊瑚红高塔与几何天桥",
+      "narrative_role": "core_trigger",
+      "action_beat": "珊瑚高塔天桥进入 180 度倒转",
+      "prompt": "a pastel isometric illustration of coral towers and sky bridges, soft cream and turquoise"
+    },
+    {
+      "label": "S2",
+      "subtitle": "倒置化作云海之上的象牙白倒悬钟楼",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "倒转后化作象牙倒悬钟楼",
+      "prompt": "a minimalist geometric papercraft view of an inverted ivory belltower above clouds, soft cream and turquoise"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双座绿松石拱门左映象牙钟楼，右连薄荷瀑布庭院与日轮棱镜",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双绿松石门衔接钟楼与瀑布庭院",
+      "prompt": "an isometric Monument Valley architectural illustration of twin turquoise archways framing an ivory belltower on the left and a mint waterfall courtyard beside a golden sun prism on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "薄荷绿流水阶梯交错的几何圣殿中庭",
+      "narrative_role": "core_trigger",
+      "action_beat": "薄荷瀑布阶梯进入对角折展",
+      "prompt": "a pastel isometric illustration of mint waterfall staircases around a courtyard, rose and gold"
+    },
+    {
+      "label": "S5",
+      "subtitle": "对角折展，重组为沐浴暖阳的金色日晷天文穹顶",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "对角折展化作金色日晷穹顶",
+      "prompt": "a minimalist geometric papercraft view of a golden sun observatory dome, rose and gold"
+    },
+    {
+      "label": "S6",
+      "subtitle": "行者立于敞开的绿松石拱门露台，手持金色日轮棱镜开启圣殿",
+      "narrative_role": "resolution_action",
+      "action_beat": "行者举棱镜开启三岔圣殿命运",
+      "prompt": "an isometric Monument Valley architectural illustration of the white-robed figure holding the golden sun prism on a turquoise archway terrace overlooking the golden observatory dome"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "transpose",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,6 +1,16 @@
 {
   "demos": [
     {
+      "id": "story_mirror_clock_labyrinth",
+      "label": "阶段 C 自由交互 v12：《镜钟迷宫：白昼书房与星海秘门》(魔镜透视·画笔圈门·三结局DAG)",
+      "manifest": "stories/mirror_clock_labyrinth/manifest.json"
+    },
+    {
+      "id": "story_monument_sky_sanctuary",
+      "label": "阶段 C 自由交互 v12：《纪念碑谷：浮空圣殿的三种命运》(魔镜圈门+2.5D光影·三结局DAG)",
+      "manifest": "stories/monument_sky_sanctuary/manifest.json"
+    },
+    {
       "id": "story_monument_impossible_spire",
       "label": "阶段 B 纪念碑谷 v11：《纪念碑谷：不可能尖塔与回声阶梯》(2.5D光影·机关磁吸·八音盒)",
       "manifest": "stories/monument_impossible_spire/manifest.json"

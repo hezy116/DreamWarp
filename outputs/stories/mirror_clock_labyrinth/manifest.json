@@ -1,0 +1,256 @@
+{
+  "id": "story_mirror_clock_labyrinth",
+  "title": "镜钟迷宫：白昼书房与星海秘门",
+  "interaction_mode": "freeform",
+  "story_input": "守钟人在日光书房里手持黄铜迷宫钟站在蓝宝石魔镜前。转动内圆齿轮表盘，黄铜钟表化作银色齿轮间振翅的午夜猫头鹰徽记。穿过双面蓝宝石魔镜，日光金色典籍厅在昼夜翻转间化作幽暗星海秘殿。守钟人立于敞开的星海拱窗前手持黄铜迷宫钟，用魔镜照出三条通往不同命运的秘门。",
+  "dag": {
+    "start": "n0",
+    "nodes": {
+      "n0": {
+        "segment": 0,
+        "next": "n1"
+      },
+      "n1": {
+        "segment": 1,
+        "next": "n2"
+      },
+      "n2": {
+        "segment": 2,
+        "next": "n3"
+      },
+      "n3": {
+        "segment": 3,
+        "next": "n4"
+      },
+      "n4": {
+        "segment": 4,
+        "next": "n5"
+      },
+      "n5": {
+        "segment": 5,
+        "prompt": "开启「魔镜透视」悬停微光锚点，或用画笔直接圈画传送门，择一进入秘境终章",
+        "choices": [
+          {
+            "label": "左侧钟纹暗门 · 归返齿轮源点",
+            "region": [
+              0.24,
+              0.45
+            ],
+            "next": "end_clockwork"
+          },
+          {
+            "label": "右侧光廊秘扉 · 重启白昼典籍",
+            "region": [
+              0.76,
+              0.45
+            ],
+            "next": "end_archive"
+          },
+          {
+            "label": "下方星阶裂隙 · 沉入永恒星海",
+            "region": [
+              0.5,
+              0.72
+            ],
+            "next": "end_cosmos"
+          }
+        ]
+      },
+      "end_clockwork": {
+        "segment": 6,
+        "ending": true,
+        "ending_title": "结局一 · 永动齿轮守望者",
+        "ending_summary": "你穿透左侧钟纹暗门，蓝宝石魔镜化作微尘回流表盘。时间重新在金色发条间奏响，守钟人成为星图与发条永恒的守护者。"
+      },
+      "end_archive": {
+        "segment": 7,
+        "ending": true,
+        "ending_title": "结局二 · 白昼典籍唤醒者",
+        "ending_summary": "你沿右侧光廊秘扉步出黑夜，晨曦穿过高耸书架倾泻而下，所有沉睡的星象卷轴在日光中重新舒展。"
+      },
+      "end_cosmos": {
+        "segment": 8,
+        "ending": true,
+        "ending_title": "结局三 · 星海穹顶漫步者",
+        "ending_summary": "你踏入下方星阶裂隙，整座迷宫化作万点发光尘埃融入深邃银河，与星海典籍融为一体。"
+      }
+    }
+  },
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "雕花黄铜迷宫钟表的精密刻度与指针",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "transition": "dust_vortex",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_0.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_1.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_0_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (inner_circle)",
+      "subtitle": "内圆转盘旋转，中心化作银色齿轮间的午夜猫头鹰徽记",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/mirror_clock_labyrinth/stage_1.png",
+      "target_texture": "stories/mirror_clock_labyrinth/stage_2.png",
+      "confusion_matrix": [
+        [
+          24.93,
+          21.96
+        ],
+        [
+          23.34,
+          26.65
+        ]
+      ],
+      "concealment": 0.7341,
+      "margin": 2.97,
+      "realism_penalty": 0.037,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 1.47,
+      "depth_texture": "stories/mirror_clock_labyrinth/stage_1_depth.png",
+      "target_depth_texture": "stories/mirror_clock_labyrinth/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双面蓝宝石魔镜左映猫头鹰齿轮，右连日光典籍厅与迷宫钟",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "transition": "page_curl",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_3.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_2.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光照亮的高耸金色书架与典籍长廊",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "transition": "ripple_dissolve",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_3.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_4.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "明暗翻转，化作漂浮暖灯的深邃午夜星海秘殿",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/mirror_clock_labyrinth/stage_4.png",
+      "target_texture": "stories/mirror_clock_labyrinth/stage_5.png",
+      "confusion_matrix": [
+        [
+          19.4,
+          19.93
+        ],
+        [
+          18.92,
+          24.85
+        ]
+      ],
+      "concealment": 0.6779,
+      "margin": -0.53,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0004,
+      "min_anchor_gap": 2.73,
+      "depth_texture": "stories/mirror_clock_labyrinth/stage_4_depth.png",
+      "target_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "守钟人立于敞开的星海拱窗前手持黄铜迷宫钟，凝望蓝宝石魔镜",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "transition": "dust_wind",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_5.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
+    },
+    {
+      "title": "终章一 · 永动齿轮守望者",
+      "subtitle": "尘埃聚拢回流，星象齿轮重新在白昼表盘间转动",
+      "prompt_from": "S6",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "transition": "dust_implode",
+      "scale": 1.85,
+      "center": [
+        0.24,
+        0.45
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_1.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_1_depth.png"
+    },
+    {
+      "title": "终章二 · 白昼典籍唤醒者",
+      "subtitle": "金色晨光驱散幽夜，双面魔镜后的典籍长廊重现人间",
+      "prompt_from": "S6",
+      "prompt_to": "S3",
+      "type": "zoom_in",
+      "transition": "dust_vortex",
+      "scale": 1.85,
+      "center": [
+        0.76,
+        0.45
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_3.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_3_depth.png"
+    },
+    {
+      "title": "终章三 · 星海穹顶漫步者",
+      "subtitle": "夜色星尘漫过长廊拱门，化作无垠宇宙书海",
+      "prompt_from": "S6",
+      "prompt_to": "S5",
+      "type": "zoom_in",
+      "transition": "dust_wind",
+      "scale": 1.85,
+      "center": [
+        0.5,
+        0.72
+      ],
+      "outer_texture": "stories/mirror_clock_labyrinth/stage_6.png",
+      "inner_texture": "stories/mirror_clock_labyrinth/stage_5.png",
+      "outer_depth_texture": "stories/mirror_clock_labyrinth/stage_6_depth.png",
+      "inner_depth_texture": "stories/mirror_clock_labyrinth/stage_5_depth.png"
+    }
+  ]
+}

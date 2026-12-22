@@ -45,6 +45,7 @@
           </select>
         </label>
         <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
+        <button id="magicLensBtn" class="btn secondary" title="开启魔镜探照灯：鼠标扫过画面即可局部透视隐藏世界">🔦 魔镜透视: 关</button>
         <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷 2.5D 动态阳光、机械转柄与八音盒音效">🏛 纪念碑谷模式: 关</button>
         <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差">2.5D 视差: 开</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
@@ -132,6 +133,7 @@
             <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
           </div>
           <div class="dag-overlay hidden" id="dagOverlay"></div>
+          <canvas id="interactCanvas" class="interact-canvas hidden" width="768" height="768"></canvas>
           <div class="monument-dial hidden" id="monumentDial" title="拖拽旋转纪念碑谷机关（松手自动磁吸对齐）">
             <svg viewBox="0 0 80 80" width="64" height="64">
               <circle cx="40" cy="40" r="32" fill="rgba(15,23,42,0.45)" stroke="rgba(255,255,255,0.75)" stroke-width="2" />
@@ -175,9 +177,10 @@
     </footer>
   </div>
 
-  <script src="shader.js?v=v10"></script>
-  <script src="particles.js?v=v10"></script>
-  <script src="monument.js?v=v10"></script>
-  <script src="app.js?v=v10"></script>
+  <script src="shader.js?v=v11"></script>
+  <script src="particles.js?v=v11"></script>
+  <script src="monument.js?v=v11"></script>
+  <script src="freeform.js?v=v11"></script>
+  <script src="app.js?v=v11"></script>
 </body>
 </html>

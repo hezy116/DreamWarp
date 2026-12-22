@@ -1,4 +1,4 @@
-# DreamWarp（幻梦空间）完整演进史（v1 → v8）
+# DreamWarp（幻梦空间）完整演进史（v1 → v12）
 
 > 一句话定位：**像素空间多视图视错觉生成 + 无边框空间外绘 + 60fps 2.5D WebGL2 故事互动影院**（CS172 Final Project）
 
@@ -18,6 +18,7 @@ flowchart LR
   S8 --> S9["阶段9 v9<br/>电影字幕·新转场·DAG分支"]
   S9 --> S10["阶段10 v10-A<br/>65k发光灰尘粒子转场"]
   S10 --> S11["阶段11 v11-B<br/>纪念碑谷套件·2.5D光影"]
+  S11 --> S12["阶段12 v12-C<br/>魔镜透视·画笔圈门"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -184,3 +185,16 @@ flowchart LR
   - **极简机械机关 + 弹簧磁吸 + Web Audio 八音盒音效**：拖拽旋转几何算子时触发五声音阶木琴滴答声，松手靠近端点时平滑弹簧吸附并奏响 C 大九和弦；
   - **`StoryDirector` 等轴测风格预设（`style_preset="monument_valley"`）**：从风格上彻底消除写实人脸恐怖谷。
 - **新增测试故事**：`monument_impossible_spire`（《纪念碑谷：不可能尖塔与回声阶梯》，`rotate180 C=0.830` + `transpose C=0.743`）与 `monument_pastel_citadel`（《纪念碑谷：潮汐回廊与星辰方尖碑》，`quad_swap` + `color_invert C=0.964, Margin=+8.38`）。
+
+---
+
+## Slide 12 · 阶段十二（v12-C）：光学魔镜透视与画笔圈门自由分支交互
+
+- **当时的问题**：虽然已具备 Story DAG 分支剧情，但用户仍需点击底部弹窗按钮来选择分支，与画面本身的探索感仍有割裂。
+- **核心改进（`web/shader.js`、`web/freeform.js`、`web/app.js`）**：
+  1. **光学魔镜透视（`u_magicLens` / `u_lensCenter` / `u_lensRadius`）**：在片元着色器中实现局部透视透镜，鼠标悬停可提前窥见另一视图或线索暗门；在微光锚点停留 **1.15s 注视充能**即可直接触发分支跳转。
+  2. **画笔圈门（`DreamFreeformInteract`）**：在交互叠层 `#interactCanvas` 上直接用鼠标/触控手绘套索圈画传送门，自动匹配最近的场景线索锚点并进入对应分支，实现去按钮化的自由探索。
+  3. **呼吸微光线索锚点**：在画布关键空间坐标（`[0.24, 0.45]`、`[0.76, 0.45]`、`[0.50, 0.72]`）渲染柔和呼吸光环提示，既保持画面纯净又引导玩家发现三条命运分支。
+- **新增自由分支测试故事（7 幕 + 3 结局 DAG）**：
+  - `mirror_clock_labyrinth`（《镜钟迷宫：白昼书房与星海秘门》，Job `1156200`，耗时 29m24s）：`inner_circle@202`（`C=0.734, Margin=+2.97`）与 `luma_invert@101`（`C=0.678`），触发 `inset=79px@512` 边框自缩，7 幕 `anatomy_penalty=0.0`，搭载 3 结局自由分支 DAG。
+  - `monument_sky_sanctuary`（《纪念碑谷：浮空圣殿的三种命运》，Job `1156201`，耗时 30m16s）：`rotate180@101` 与 `transpose@202`，触发 `inset=82px@512` 边框自缩，7 幕 `anatomy_penalty=0.0`，结合纪念碑谷 2.5D 光影套件与 3 结局自由分支 DAG。

@@ -1,0 +1,105 @@
+{
+  "id": "mirror_clock_labyrinth",
+  "title": "镜钟迷宫：白昼书房与星海秘门",
+  "story_input": "守钟人在日光书房里手持黄铜迷宫钟站在蓝宝石魔镜前。转动内圆齿轮表盘，黄铜钟表化作银色齿轮间振翅的午夜猫头鹰徽记。穿过双面蓝宝石魔镜，日光金色典籍厅在昼夜翻转间化作幽暗星海秘殿。守钟人立于敞开的星海拱窗前手持黄铜迷宫钟，用魔镜照出三条通往不同命运的秘门。",
+  "style": "luminous storybook oil painting, antique brass, sapphire blue, warm archive gold",
+  "causal_props": [
+    "brass labyrinth clock",
+    "sapphire mirror"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "守钟人在日光书房手持黄铜迷宫钟站在蓝宝石魔镜前",
+      "narrative_role": "setup_action",
+      "action_beat": "守钟人携黄铜迷宫钟立于魔镜前",
+      "prompt": "an oil painting of a watchkeeper holding a brass labyrinth clock beside a glowing sapphire mirror inside a sunlit study"
+    },
+    {
+      "label": "S1",
+      "subtitle": "雕花黄铜迷宫钟表的精密刻度与指针",
+      "narrative_role": "core_trigger",
+      "action_beat": "黄铜钟表进入内圆转盘机关",
+      "prompt": "a classical oil painting of an ornate antique brass clockwork dial with Roman numerals, cobalt blue and amber"
+    },
+    {
+      "label": "S2",
+      "subtitle": "内圆转盘旋转，中心化作银色齿轮间的午夜猫头鹰徽记",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "内圆旋转化作猫头鹰月徽",
+      "prompt": "a detailed engraving view of a midnight owl mooncrest perched above silver gears, cobalt blue and amber"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双面蓝宝石魔镜左映猫头鹰齿轮，右连日光典籍厅与迷宫钟",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双蓝宝石镜衔接猫头鹰与典籍厅",
+      "prompt": "an oil painting of twin sapphire mirrors framing a silver owl crest on the left and a sunlit golden archive library beside a brass labyrinth clock on the right"
+    },
+    {
+      "label": "S4",
+      "subtitle": "白昼阳光照亮的高耸金色书架与典籍长廊",
+      "narrative_role": "core_trigger",
+      "action_beat": "白昼典籍厅进入正交亮度反相",
+      "prompt": "a sunlit oil painting of a bright golden archive library with tall bookshelves and sunbeams"
+    },
+    {
+      "label": "S5",
+      "subtitle": "明暗翻转，化作漂浮暖灯的深邃午夜星海秘殿",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "明暗反相化作午夜星海秘殿",
+      "prompt": "a nocturnal gouache view of a dark midnight starry abyssal hall lit by warm floating lanterns"
+    },
+    {
+      "label": "S6",
+      "subtitle": "守钟人立于敞开的星海拱窗前手持黄铜迷宫钟，凝望蓝宝石魔镜",
+      "narrative_role": "resolution_action",
+      "action_beat": "守钟人立于星海窗前揭示秘门",
+      "prompt": "an oil painting of the watchkeeper holding the brass labyrinth clock before an open starry archway beside the sapphire mirror"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

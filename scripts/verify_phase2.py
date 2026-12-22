@@ -30,7 +30,17 @@ def verify_index_and_manifests() -> None:
 
 
 def verify_dag_manifest() -> None:
-    mpath = ROOT / "outputs" / "stories" / "lighthouse_branching_dag" / "manifest.json"
+    dag_ids = [
+        "lighthouse_branching_dag",
+        "mirror_clock_labyrinth",
+        "monument_sky_sanctuary",
+    ]
+    for slug in dag_ids:
+        _verify_single_dag_manifest(slug)
+
+
+def _verify_single_dag_manifest(slug: str) -> None:
+    mpath = ROOT / "outputs" / "stories" / slug / "manifest.json"
     m = json.loads(mpath.read_text(encoding="utf-8"))
     segs = m.get("segments") or []
     dag = m.get("dag") or {}
@@ -76,8 +86,8 @@ def verify_dag_manifest() -> None:
             raise AssertionError(f"Non-ending node {nid} has neither next nor choices")
 
     dfs(start, set())
-    assert len(endings) >= 3, f"Expected >= 3 reachable endings, got {endings}"
-    print(f"[PASS] Story DAG verified: {len(nodes)} nodes, {len(endings)} reachable endings, all assets on disk")
+    assert len(endings) >= 3, f"Expected >= 3 reachable endings in {slug}, got {endings}"
+    print(f"[PASS] Story DAG ({slug}) verified: {len(nodes)} nodes, {len(endings)} reachable endings, all assets on disk")
 
 
 def verify_web_contracts() -> None:
@@ -85,6 +95,7 @@ def verify_web_contracts() -> None:
     shader = (ROOT / "web" / "shader.js").read_text(encoding="utf-8")
     particles = (ROOT / "web" / "particles.js").read_text(encoding="utf-8")
     monument = (ROOT / "web" / "monument.js").read_text(encoding="utf-8")
+    freeform = (ROOT / "web" / "freeform.js").read_text(encoding="utf-8")
     app_js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
 
     # Every getElementById in app.js must exist in index.html
@@ -95,13 +106,15 @@ def verify_web_contracts() -> None:
     # Shader transition codes 20..23 and u_mode == 3
     assert "u_mode == 3" in shader
     assert "u_monumentLight" in shader
+    assert "u_magicLens" in shader
     for code in ("20", "21", "22", "23"):
         assert f"u_warpType == {code}" in shader or f"u_warpType == 23" in shader
     assert "window.DreamParticleMorph" in particles
     assert "window.DreamMonumentKit" in monument
-    assert "particles.js" in html and "monument.js" in html
+    assert "window.DreamFreeformInteract" in freeform
+    assert "particles.js" in html and "monument.js" in html and "freeform.js" in html
 
-    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, Particle+Monument)")
+    print(f"[PASS] Web DOM & Shader contracts verified ({len(ids_used)} DOM IDs, transitions 20..23, Particle+Monument+Freeform)")
 
 
 def verify_http_smoke() -> None:
@@ -124,6 +137,7 @@ def verify_http_smoke() -> None:
             "/web/shader.js",
             "/web/particles.js",
             "/web/monument.js",
+            "/web/freeform.js",
             "/web/app.js",
             "/web/style.css",
             "/outputs/index.json",
@@ -134,7 +148,7 @@ def verify_http_smoke() -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
-    print(f"[PASS] Local HTTP smoke test passed on port {port} (8/8 endpoints HTTP 200)")
+    print(f"[PASS] Local HTTP smoke test passed on port {port} (9/9 endpoints HTTP 200)")
 
 
 if __name__ == "__main__":

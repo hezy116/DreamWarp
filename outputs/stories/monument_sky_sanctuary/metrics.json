@@ -1,0 +1,86 @@
+{
+  "id": "monument_sky_sanctuary",
+  "title": "纪念碑谷：浮空圣殿的三种命运",
+  "core_seeds": {
+    "1": 101,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0847,
+    "4": 0.0194
+  },
+  "stage_scores": [
+    24.45,
+    29.07,
+    23.76,
+    23.8,
+    21.94,
+    18.01,
+    24.8
+  ],
+  "stage_realism": [
+    {
+      "pos": 3.17,
+      "neg": 7.4,
+      "anchor_gap": -4.23,
+      "anatomy_gap": 11.69,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1194,
+      "penalty": 8.535
+    },
+    {
+      "pos": 5.78,
+      "neg": 12.93,
+      "anchor_gap": -7.15,
+      "anatomy_gap": 12.95,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.409,
+      "penalty": 18.0
+    },
+    {
+      "pos": 6.55,
+      "neg": 13.02,
+      "anchor_gap": -6.47,
+      "anatomy_gap": 13.27,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.409,
+      "penalty": 18.0
+    },
+    {
+      "pos": 5.88,
+      "neg": 11.34,
+      "anchor_gap": -5.46,
+      "anatomy_gap": 15.19,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1387,
+      "penalty": 10.558
+    },
+    {
+      "pos": 5.29,
+      "neg": 11.23,
+      "anchor_gap": -5.95,
+      "anatomy_gap": 6.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0073,
+      "penalty": 8.934
+    },
+    {
+      "pos": 5.08,
+      "neg": 10.59,
+      "anchor_gap": -5.52,
+      "anatomy_gap": 8.92,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0073,
+      "penalty": 8.419
+    },
+    {
+      "pos": 6.3,
+      "neg": 10.56,
+      "anchor_gap": -4.27,
+      "anatomy_gap": 8.3,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.024,
+      "penalty": 6.919
+    }
+  ]
+}

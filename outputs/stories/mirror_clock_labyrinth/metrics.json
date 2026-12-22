@@ -1,0 +1,86 @@
+{
+  "id": "mirror_clock_labyrinth",
+  "title": "镜钟迷宫：白昼书房与星海秘门",
+  "core_seeds": {
+    "1": 202,
+    "4": 101
+  },
+  "core_parity_mae": {
+    "1": 0.3204,
+    "4": 0.4323
+  },
+  "stage_scores": [
+    28.71,
+    24.93,
+    26.65,
+    30.57,
+    19.4,
+    24.85,
+    21.52
+  ],
+  "stage_realism": [
+    {
+      "pos": 13.56,
+      "neg": 7.52,
+      "anchor_gap": 6.04,
+      "anatomy_gap": 11.07,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 8.58,
+      "neg": 6.25,
+      "anchor_gap": 2.33,
+      "anatomy_gap": 9.66,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 8.0,
+      "neg": 6.52,
+      "anchor_gap": 1.48,
+      "anatomy_gap": 8.56,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.019
+    },
+    {
+      "pos": 11.32,
+      "neg": 7.3,
+      "anchor_gap": 4.02,
+      "anatomy_gap": 12.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 13.22,
+      "neg": 6.92,
+      "anchor_gap": 6.3,
+      "anatomy_gap": 10.93,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.3,
+      "neg": 8.57,
+      "anchor_gap": 2.73,
+      "anatomy_gap": 11.47,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.58,
+      "neg": 5.75,
+      "anchor_gap": 5.83,
+      "anatomy_gap": 14.7,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    }
+  ]
+}

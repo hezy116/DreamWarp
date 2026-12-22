@@ -47,6 +47,9 @@ uniform int u_depthPreview;
 uniform int u_parallaxOn;
 uniform int u_xrayGrid;
 uniform int u_monumentLight;
+uniform int u_magicLens;
+uniform vec2 u_lensCenter;
+uniform float u_lensRadius;
 uniform vec2 u_parallax;
 uniform float u_alpha;
 uniform float u_strength;
@@ -130,6 +133,16 @@ vec4 lockToTarget(vec4 col) {
     return mix(col, tgt, lockW);
   }
   return col;
+}
+
+vec4 applyMagicLens(vec4 baseCol) {
+  if (u_magicLens == 0 || u_hasTarget == 0) return baseCol;
+  float dLens = length(v_screenUV - u_lensCenter);
+  vec4 altCol = sampleOut(u_tex1, u_depthTex1, v_screenUV);
+  float mask = smoothstep(u_lensRadius - 0.025, u_lensRadius + 0.015, dLens);
+  float rim = exp(-pow((dLens - u_lensRadius) / 0.010, 2.0)) * 0.75;
+  vec3 col = mix(altCol.rgb, baseCol.rgb, mask) + vec3(0.45, 0.90, 1.0) * rim;
+  return vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 
 vec2 applyWarp(vec2 dst, int warpType, float alpha, float strength) {
@@ -313,7 +326,7 @@ void main() {
     vec2 uv = clamp(src * 0.5 + 0.5, 0.0, 1.0);
     vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
     vec4 base = lockToTarget(col);
-    outColor = vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+    outColor = applyMagicLens(vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0));
     return;
   }
 
@@ -431,9 +444,9 @@ void main() {
     float boxFeather = mix(smoothstep(0.0, 0.20, edgeDist), 1.0, smoothstep(0.94, 1.0, u_alpha));
     float coreReveal = smoothstep(0.12, 0.72, u_alpha);
     float wInner = mix(coreMask * coreReveal, boxFeather, fullFrameLock);
-    outColor = mix(colOuter, colInner, clamp(wInner, 0.0, 1.0));
+    outColor = applyMagicLens(mix(colOuter, colInner, clamp(wInner, 0.0, 1.0)));
   } else {
-    outColor = colOuter;
+    outColor = applyMagicLens(colOuter);
   }
 }
 `;

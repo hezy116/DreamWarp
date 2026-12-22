@@ -79,6 +79,9 @@
   const jigsawVerts = new Float32Array(16 * 6 * 4);
   const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
   const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
+  const freeformInteract = (window.DreamFreeformInteract && interactCanvas)
+    ? new window.DreamFreeformInteract(interactCanvas, monumentKit)
+    : null;
 
   const posLoc = gl.getAttribLocation(program, "a_pos");
   const uvLoc = gl.getAttribLocation(program, "a_uv");
@@ -91,6 +94,9 @@
     depthPreview: gl.getUniformLocation(program, "u_depthPreview"),
     xrayGrid: gl.getUniformLocation(program, "u_xrayGrid"),
     monumentLight: gl.getUniformLocation(program, "u_monumentLight"),
+    magicLens: gl.getUniformLocation(program, "u_magicLens"),
+    lensCenter: gl.getUniformLocation(program, "u_lensCenter"),
+    lensRadius: gl.getUniformLocation(program, "u_lensRadius"),
     parallax: gl.getUniformLocation(program, "u_parallax"),
     tex0: gl.getUniformLocation(program, "u_tex0"),
     tex1: gl.getUniformLocation(program, "u_tex1"),
@@ -109,8 +115,10 @@
   const viewModeSelect = document.getElementById("viewModeSelect");
   const transitionOverrideSelect = document.getElementById("transitionOverrideSelect");
   const cinemaSubBtn = document.getElementById("cinemaSubBtn");
+  const magicLensBtn = document.getElementById("magicLensBtn");
   const monumentBtn = document.getElementById("monumentBtn");
   const monumentDial = document.getElementById("monumentDial");
+  const interactCanvas = document.getElementById("interactCanvas");
   const parallaxBtn = document.getElementById("parallaxBtn");
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");
@@ -162,6 +170,7 @@
   let parallaxEnabled = true;
   let cinemaSubEnabled = true;
   let monumentMode = false;
+  let magicLensMode = false;
   let springSnapTarget = null;
   let lastTickStep = -1;
   let transitionOverride = "auto";
@@ -448,6 +457,9 @@
     gl.uniform2f(uniforms.parallax, curParallax[0] * parallaxScale, curParallax[1] * parallaxScale);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
     gl.uniform1i(uniforms.monumentLight, monumentMode ? 1 : 0);
+    gl.uniform1i(uniforms.magicLens, magicLensMode ? 1 : 0);
+    gl.uniform2f(uniforms.lensCenter, curParallax[0] * 0.5 + 0.5, 0.5 - curParallax[1] * 0.5);
+    gl.uniform1f(uniforms.lensRadius, 0.22);
 
     const resolvedTrName = seg.type === "transition"
       ? (seg.transition || "ripple_dissolve")
@@ -529,7 +541,7 @@
       gl.bindTexture(gl.TEXTURE_2D, e1.tex);
       gl.uniform1i(uniforms.tex1, 1);
 
-      gl.uniform1i(uniforms.hasTarget, 0);
+      gl.uniform1i(uniforms.hasTarget, magicLensMode ? 1 : 0);
       gl.uniform1i(uniforms.mode, 1);
       gl.uniform1f(uniforms.alpha, seg.type === "zoom_out" ? 1.0 - easedAlpha : easedAlpha);
       gl.uniform1f(uniforms.zoomScale, seg.scale || 2.0);
@@ -949,6 +961,7 @@
   function hideDagOverlay() {
     dagOverlay.classList.add("hidden");
     dagOverlay.innerHTML = "";
+    if (freeformInteract) freeformInteract.clear();
   }
 
   function chooseDagBranch(nextNodeId) {
@@ -992,6 +1005,21 @@
     dagState.promptShownForNode = dagState.currentNodeId;
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
+
+    const isFreeformNode = currentManifest.interaction_mode === "freeform" && !node.ending && Array.isArray(node.choices) && node.choices.some((c) => Array.isArray(c.region));
+    if (isFreeformNode && freeformInteract) {
+      magicLensMode = true;
+      magicLensBtn.textContent = "🔦 魔镜透视: 开";
+      dagOverlay.classList.add("hidden");
+      dagOverlay.innerHTML = "";
+      cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
+      cinemaText.textContent = "移动魔镜凝视画面线索 1.2s，或按住鼠标在画面上任意画圈撕开传送门（也可按 1/2/3 键）";
+      cinemaBar.classList.remove("cinema-mid");
+      freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
+      render();
+      return;
+    }
+
     dagOverlay.innerHTML = "";
     dagOverlay.classList.remove("hidden");
 
@@ -1069,6 +1097,10 @@
       curParallax[0] += dx * 0.14;
       curParallax[1] += dy * 0.14;
       dirty = true;
+    }
+
+    if (freeformInteract) {
+      freeformInteract.step(dt, now * 0.001);
     }
 
     if (springSnapTarget !== null && currentManifest) {
@@ -1194,7 +1226,7 @@
     } else if (currentManifest && !playing) {
       const { seg } = getSegmentAndLocalAlpha(timelineT);
       const trName = seg.type === "transition" ? seg.transition : transitionOverride;
-      if (PARTICLE_TRANSITIONS[trName] !== undefined) render();
+      if (magicLensMode || PARTICLE_TRANSITIONS[trName] !== undefined) render();
     }
   });
 
@@ -1229,6 +1261,12 @@
     render();
   });
 
+  magicLensBtn.addEventListener("click", () => {
+    magicLensMode = !magicLensMode;
+    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 开" : "🔦 魔镜透视: 关";
+    render();
+  });
+
   monumentBtn.addEventListener("click", () => {
     monumentMode = !monumentMode;
     monumentBtn.textContent = monumentMode ? "🏛 纪念碑谷模式: 开" : "🏛 纪念碑谷模式: 关";
@@ -1237,9 +1275,10 @@
   });
 
   window.addEventListener("keydown", (e) => {
-    if (!currentManifest || !currentManifest.dag || !dagState || dagOverlay.classList.contains("hidden")) return;
+    if (!currentManifest || !currentManifest.dag || !dagState) return;
     const node = currentManifest.dag.nodes[dagState.currentNodeId];
     if (!node || !Array.isArray(node.choices)) return;
+    if (dagOverlay.classList.contains("hidden") && (!interactCanvas || interactCanvas.classList.contains("hidden"))) return;
     const idx = parseInt(e.key, 10) - 1;
     if (idx >= 0 && idx < node.choices.length) {
       chooseDagBranch(node.choices[idx].next);

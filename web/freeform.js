@@ -128,7 +128,7 @@
       this.canvas.classList.add("hidden");
     }
 
-    step(dt, nowSec) {
+    step(dt, nowSec, lensActive = false) {
       if (!this.choices.length && !this.flashEffect) return;
       const ctx = this.ctx;
       const W = this.canvas.width;
@@ -173,8 +173,8 @@
         ctx.restore();
       });
 
-      // Magic Lens gaze dwell charging
-      if (!this.drawing && newHover >= 0) {
+      // Gaze dwell charging (paused whenever Magic Lens is active so inspection never auto-triggers)
+      if (!this.drawing && !lensActive && newHover >= 0) {
         if (newHover !== this.hoveredIdx) {
           this.hoveredIdx = newHover;
           this.dwellSec = 0;

@@ -815,6 +815,7 @@
         playing = false;
         playBtn.textContent = "▶ 自动穿行";
         timelineT = i;
+        syncStateAfterSeek(timelineT);
         render();
       };
       segmentPills.appendChild(btn);
@@ -1107,6 +1108,44 @@
     await selectManifest(chosen);
   }
 
+  function syncStateAfterSeek(newT) {
+    waitingForInteract = null;
+    lastDwellSeg = -1;
+    lastEndDwellSeg = -1;
+    hideDagOverlay();
+    const minSeg = Math.floor(newT);
+    for (const s of [...completedInteractSegs]) {
+      if (s >= minSeg) completedInteractSegs.delete(s);
+    }
+    if (currentManifest && currentManifest.dag && dagState) {
+      const segIdx = Math.max(0, Math.min(minSeg, currentManifest.segments.length - 1));
+      const nodes = currentManifest.dag.nodes || {};
+      let matchedId = null;
+      let histIdx = -1;
+      for (let i = dagState.history.length - 1; i >= 0; i--) {
+        const nid = dagState.history[i];
+        if (nodes[nid] && nodes[nid].segment === segIdx) {
+          matchedId = nid;
+          histIdx = i;
+          break;
+        }
+      }
+      if (!matchedId) {
+        for (const [nid, node] of Object.entries(nodes)) {
+          if (node && node.segment === segIdx) {
+            matchedId = nid;
+            break;
+          }
+        }
+      }
+      if (matchedId) {
+        dagState.currentNodeId = matchedId;
+        dagState.history = histIdx >= 0 ? dagState.history.slice(0, histIdx + 1) : [matchedId];
+        dagState.promptShownForNode = null;
+      }
+    }
+  }
+
   function hideDagOverlay() {
     dagOverlay.classList.add("hidden");
     dagOverlay.innerHTML = "";
@@ -1161,9 +1200,9 @@
       dagOverlay.classList.add("hidden");
       dagOverlay.innerHTML = "";
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
-      cinemaText.textContent = "按住右键用波动魔镜凝视线索 1.2s，或按住左键在画面上圈画传送门（也可按 1/2/3 键）";
+      cinemaText.textContent = "按住右键用魔镜自由探索 · 松开魔镜悬停光点 1.2s 或左键画圈进入分支（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
-      setCueText("🔦 分支抉择 · 按住右键用魔镜凝视光点 1.2s，或按住左键画圈开传送门！", true, false, -1);
+      setCueText("🔦 分支抉择 · 右键魔镜探索（不计时），松开悬停 1.2s 或左键画圈开传送门！", true, false, -1);
       freeformInteract.setChoices(node.choices, (ch) => chooseDagBranch(ch.next));
       render();
       return;
@@ -1249,7 +1288,7 @@
     }
 
     if (freeformInteract) {
-      freeformInteract.step(dt, now * 0.001);
+      freeformInteract.step(dt, now * 0.001, magicLensMode || rightMouseLens || shiftLens);
     }
 
     if (springSnapTarget !== null && currentManifest) {
@@ -1484,6 +1523,9 @@
         playBtn.textContent = "⏸ 暂停";
       }
     }
+    if (dragState && dragState.moved && !dragState.isPaint && !dragState.isDepthPeel) {
+      syncStateAfterSeek(timelineT);
+    }
     if (dragState && dragState.moved && monumentMode && currentManifest && !dragState.isPaint) {
       const segIdx = Math.floor(timelineT);
       const frac = timelineT - segIdx;
@@ -1670,6 +1712,7 @@
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
     timelineT = parseFloat(e.target.value);
+    syncStateAfterSeek(timelineT);
     render();
   });
 

@@ -630,7 +630,7 @@
   function createMorphingParticlePlanet(opts) {
     const canvas = opts.canvas;
     const states = opts.states || [];
-    const N = 90000;
+    const N = 36000;
     const MORPH_SEQ = [0, 1, 0, 2, 0, 3];
     const SAMPLE_SZ = 360;
 
@@ -744,7 +744,7 @@
 
       if (raw.length === 0) return null;
 
-      const ringCount = isAlphaMask ? 0 : 4500;
+      const ringCount = isAlphaMask ? 0 : 2000;
       const mainCount = N - ringCount;
       const out = [];
 
@@ -939,8 +939,8 @@
 
           vec2 ndc = vec2(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY);
           gl_Position = vec4(ndc, 0.0, 1.0);
-          float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 1.32 : 1.48);
-          gl_PointSize = clamp(basePt, 1.25, 2.75);
+          float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 1.58 : 1.78);
+          gl_PointSize = clamp(basePt, 1.50, 3.30);
 
           if (u_isLight == 1) {
             float avg = (col.r + col.g + col.b) / 3.0;
@@ -962,7 +962,7 @@
           float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
           if (d > 1.0) discard;
           float core = exp(-d * d * 9.5);
-          float halo = exp(-d * d * 2.8) * (u_isLight == 1 ? 0.26 : 0.44);
+          float halo = exp(-d * d * 2.3) * (u_isLight == 1 ? 0.30 : 0.48);
           float alpha = clamp((core * 0.95 + halo) * v_twinkle, 0.0, 1.0) * (u_isLight == 1 ? 0.86 : 0.88);
           vec3 rgb = u_isLight == 1 ? v_col : clamp(v_col * (1.06 + 0.34 * core), 0.0, 1.0);
           outColor = vec4(rgb, alpha);

@@ -630,9 +630,9 @@
   function createMorphingParticlePlanet(opts) {
     const canvas = opts.canvas;
     const states = opts.states || [];
-    const N = 42000;
+    const N = 90000;
     const MORPH_SEQ = [0, 1, 0, 2, 0, 3];
-    const SAMPLE_SZ = 280;
+    const SAMPLE_SZ = 360;
 
     let pal = getThemeCanvasPalette();
     function syncThemeColors() {
@@ -666,18 +666,16 @@
     function sampleStateParticles(img, stCfg, stIdx) {
       if (!img) return null;
       _sampleCtx.clearRect(0, 0, SAMPLE_SZ, SAMPLE_SZ);
-      _sampleCtx.drawImage(img, 0, 0, SAMPLE_SZ, SAMPLE_SZ);
-      const data = _sampleCtx.getImageData(0, 0, SAMPLE_SZ, SAMPLE_SZ).data;
-
-      const raw = [];
       const isAlphaMask = stCfg.mask === "alpha";
-      let minX = SAMPLE_SZ, maxX = 0, minY = SAMPLE_SZ, maxY = 0;
+      const sc = stCfg.scale || 0.9;
 
       if (isAlphaMask) {
+        _sampleCtx.drawImage(img, 0, 0, SAMPLE_SZ, SAMPLE_SZ);
+        const probe = _sampleCtx.getImageData(0, 0, SAMPLE_SZ, SAMPLE_SZ).data;
+        let minX = SAMPLE_SZ, maxX = 0, minY = SAMPLE_SZ, maxY = 0;
         for (let y = 0; y < SAMPLE_SZ; y++) {
           for (let x = 0; x < SAMPLE_SZ; x++) {
-            const a = data[(y * SAMPLE_SZ + x) * 4 + 3];
-            if (a > 65) {
+            if (probe[(y * SAMPLE_SZ + x) * 4 + 3] > 65) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -685,24 +683,43 @@
             }
           }
         }
+        if (maxX > minX && maxY > minY) {
+          const bw = maxX - minX + 1, bh = maxY - minY + 1;
+          const span = Math.max(bw, bh);
+          const dstSize = SAMPLE_SZ * sc;
+          const dw = (bw / span) * dstSize;
+          const dh = (bh / span) * dstSize;
+          const srcScaleX = img.width / SAMPLE_SZ;
+          const srcScaleY = img.height / SAMPLE_SZ;
+          _sampleCtx.clearRect(0, 0, SAMPLE_SZ, SAMPLE_SZ);
+          _sampleCtx.drawImage(
+            img,
+            minX * srcScaleX, minY * srcScaleY, bw * srcScaleX, bh * srcScaleY,
+            (SAMPLE_SZ - dw) * 0.5, (SAMPLE_SZ - dh) * 0.5, dw, dh
+          );
+        }
+      } else {
+        const pad = SAMPLE_SZ * ((1 - sc) * 0.5);
+        _sampleCtx.drawImage(img, pad, pad, SAMPLE_SZ * sc, SAMPLE_SZ * sc);
       }
-      const boxCx = isAlphaMask && maxX > minX ? (minX + maxX) * 0.5 : SAMPLE_SZ * 0.5;
-      const boxCy = isAlphaMask && maxY > minY ? (minY + maxY) * 0.5 : SAMPLE_SZ * 0.5;
-      const boxSpan = isAlphaMask && maxX > minX
-        ? Math.max(maxX - minX, maxY - minY, 32)
-        : SAMPLE_SZ;
 
+      const data = _sampleCtx.getImageData(0, 0, SAMPLE_SZ, SAMPLE_SZ).data;
+      const stateCanvas = document.createElement("canvas");
+      stateCanvas.width = SAMPLE_SZ;
+      stateCanvas.height = SAMPLE_SZ;
+      stateCanvas.getContext("2d").drawImage(_sampleCanvas, 0, 0);
+
+      const raw = [];
       for (let y = 0; y < SAMPLE_SZ; y++) {
         for (let x = 0; x < SAMPLE_SZ; x++) {
           const idx = (y * SAMPLE_SZ + x) * 4;
           let r = data[idx], g = data[idx + 1], b = data[idx + 2];
           const a = data[idx + 3];
-          let nx, ny;
+          const nx = (x / SAMPLE_SZ) - 0.5;
+          const ny = (y / SAMPLE_SZ) - 0.5;
 
           if (isAlphaMask) {
             if (a <= 65) continue;
-            nx = (x - boxCx) / boxSpan;
-            ny = (y - boxCy) / boxSpan;
             const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
             if (maxC - minC > 24 || maxC > 180) {
               r = Math.min(255, Math.round(r * 1.1 + 10));
@@ -710,36 +727,32 @@
               b = Math.min(255, Math.round(b * 1.08 + 8));
             }
           } else {
-            nx = (x / SAMPLE_SZ) - 0.5;
-            ny = (y / SAMPLE_SZ) - 0.5;
             const dist = Math.hypot(nx, ny);
-            if (dist > 0.455) continue;
-            if (dist > 0.39) {
-              const keepProb = 1 - (dist - 0.39) / 0.065;
+            const rMax = 0.455 * sc;
+            const rSoft = 0.39 * sc;
+            if (dist > rMax) continue;
+            if (dist > rSoft) {
+              const keepProb = 1 - (dist - rSoft) / Math.max(0.01, rMax - rSoft);
               if (hash(x * 131 + y * 977 + stIdx * 37) > keepProb) continue;
             }
           }
 
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          raw.push({
-            x: nx * (stCfg.scale || 0.9),
-            y: ny * (stCfg.scale || 0.9),
-            r, g, b, lum,
-          });
+          raw.push({ x: nx, y: ny, r, g, b, lum });
         }
       }
 
       if (raw.length === 0) return null;
 
-      const ringCount = isAlphaMask ? 0 : 2200;
+      const ringCount = isAlphaMask ? 0 : 4500;
       const mainCount = N - ringCount;
       const out = [];
 
       for (let i = 0; i < mainCount; i++) {
         const srcIdx = Math.floor((i * raw.length) / mainCount) % raw.length;
         const p = raw[srcIdx];
-        const jx = (hash(i * 7 + stIdx * 13) - 0.5) * 0.0028;
-        const jy = (hash(i * 11 + stIdx * 17) - 0.5) * 0.0028;
+        const jx = (hash(i * 7 + stIdx * 13) - 0.5) * 0.0024;
+        const jy = (hash(i * 11 + stIdx * 17) - 0.5) * 0.0024;
         const px = p.x + jx;
         const py = p.y + jy;
         out.push({
@@ -752,7 +765,7 @@
           angle: Math.atan2(py, px),
           dist: Math.hypot(px, py),
           hueBucket: rgbToHueBucket(p.r, p.g, p.b),
-          size: 0.92 + p.lum * 0.58 + hash(i * 19) * 0.32,
+          size: 0.90 + p.lum * 0.55 + hash(i * 19) * 0.30,
           seed: hash(i * 23 + 3),
         });
       }
@@ -798,16 +811,66 @@
         metaArr[i * 4 + 2] = p.angle;
         metaArr[i * 4 + 3] = p.dist;
       }
-      return { out, posArr, colArr, metaArr };
+      return { out, posArr, colArr, metaArr, stateCanvas, isCircle: !isAlphaMask, scale: sc };
     }
 
-    // Try WebGL2 gl.POINTS for 22,500 ultra-fine stardust particles at 60fps
+    // WebGL2 gl.POINTS (90,000 fine stardust) + synchronized 3D translucent underlay quad
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
     let glProg = null;
     let glLocs = null;
+    let quadProg = null;
+    let quadLocs = null;
+    let quadVbo = null;
     const glBufs = new Array(states.length).fill(null);
 
     if (gl) {
+      const qVsSrc = `#version 300 es
+        precision highp float;
+        in vec2 a_qpos;
+        uniform float u_time;
+        uniform float u_tiltX;
+        uniform float u_tiltY;
+        uniform float u_bobY;
+        out vec2 v_uv;
+        void main() {
+          v_uv = a_qpos + vec2(0.5);
+          float cTY = cos(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float sTY = sin(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float cTX = cos(u_tiltX);
+          float sTX = sin(u_tiltX);
+          float rx = a_qpos.x * cTY;
+          float rz = a_qpos.x * sTY;
+          float ry = a_qpos.y * cTX - rz * sTX;
+          float rz2 = a_qpos.y * sTX + rz * cTX;
+          float persp = 1.0 / max(0.55, 1.0 - rz2 * 0.34);
+          gl_Position = vec4(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY, 0.0, 1.0);
+        }
+      `;
+      const qFsSrc = `#version 300 es
+        precision highp float;
+        precision highp int;
+        in vec2 v_uv;
+        uniform sampler2D u_tex;
+        uniform float u_underlayAlpha;
+        uniform float u_scale;
+        uniform int u_isCircle;
+        uniform int u_isLight;
+        out vec4 outColor;
+        void main() {
+          vec4 tex = texture(u_tex, v_uv);
+          float mask = 1.0;
+          if (u_isCircle == 1) {
+            float d = length(v_uv - vec2(0.5)) / max(0.2, u_scale);
+            mask = smoothstep(0.455, 0.25, d);
+          } else {
+            mask = smoothstep(0.22, 0.88, tex.a);
+          }
+          float a = mask * tex.a * u_underlayAlpha;
+          if (a < 0.004) discard;
+          vec3 rgb = u_isLight == 1 ? tex.rgb : clamp(tex.rgb * 1.08, 0.0, 1.0);
+          outColor = vec4(rgb, a);
+        }
+      `;
       const vsSrc = `#version 300 es
         precision highp float;
         precision highp int;
@@ -876,8 +939,8 @@
 
           vec2 ndc = vec2(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY);
           gl_Position = vec4(ndc, 0.0, 1.0);
-          float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 2.35 : 2.55);
-          gl_PointSize = clamp(basePt, 2.4, 5.0);
+          float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 1.32 : 1.48);
+          gl_PointSize = clamp(basePt, 1.25, 2.75);
 
           if (u_isLight == 1) {
             float avg = (col.r + col.g + col.b) / 3.0;
@@ -898,10 +961,10 @@
         void main() {
           float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
           if (d > 1.0) discard;
-          float core = exp(-d * d * 7.5);
-          float halo = exp(-d * d * 2.4) * (u_isLight == 1 ? 0.38 : 0.56);
-          float alpha = clamp((core * 0.92 + halo) * v_twinkle, 0.0, 1.0);
-          vec3 rgb = u_isLight == 1 ? v_col : clamp(v_col * (1.0 + 0.28 * core), 0.0, 1.0);
+          float core = exp(-d * d * 9.5);
+          float halo = exp(-d * d * 2.8) * (u_isLight == 1 ? 0.26 : 0.44);
+          float alpha = clamp((core * 0.95 + halo) * v_twinkle, 0.0, 1.0) * (u_isLight == 1 ? 0.86 : 0.88);
+          vec3 rgb = u_isLight == 1 ? v_col : clamp(v_col * (1.06 + 0.34 * core), 0.0, 1.0);
           outColor = vec4(rgb, alpha);
         }
       `;
@@ -934,6 +997,27 @@
           dpr: gl.getUniformLocation(glProg, "u_dpr"),
           isLight: gl.getUniformLocation(glProg, "u_isLight"),
         };
+
+        quadProg = gl.createProgram();
+        gl.attachShader(quadProg, compile(gl.VERTEX_SHADER, qVsSrc));
+        gl.attachShader(quadProg, compile(gl.FRAGMENT_SHADER, qFsSrc));
+        gl.linkProgram(quadProg);
+        if (!gl.getProgramParameter(quadProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(quadProg));
+        quadLocs = {
+          qpos: gl.getAttribLocation(quadProg, "a_qpos"),
+          time: gl.getUniformLocation(quadProg, "u_time"),
+          tiltX: gl.getUniformLocation(quadProg, "u_tiltX"),
+          tiltY: gl.getUniformLocation(quadProg, "u_tiltY"),
+          bobY: gl.getUniformLocation(quadProg, "u_bobY"),
+          tex: gl.getUniformLocation(quadProg, "u_tex"),
+          underlayAlpha: gl.getUniformLocation(quadProg, "u_underlayAlpha"),
+          scale: gl.getUniformLocation(quadProg, "u_scale"),
+          isCircle: gl.getUniformLocation(quadProg, "u_isCircle"),
+          isLight: gl.getUniformLocation(quadProg, "u_isLight"),
+        };
+        quadVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, -0.5,0.5, -0.5,0.5, 0.5,-0.5, 0.5,0.5]), gl.STATIC_DRAW);
       } catch (e) {
         console.warn("WebGL2 particle shader fallback:", e);
         glProg = null;
@@ -979,10 +1063,20 @@
         gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
         return b;
       };
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloud.stateCanvas);
       glBufs[idx] = {
         pos: makeVbo(cloud.posArr),
         col: makeVbo(cloud.colArr),
         meta: makeVbo(cloud.metaArr),
+        tex,
+        isCircle: cloud.isCircle ? 1 : 0,
+        scale: cloud.scale,
       };
     }
 
@@ -1100,6 +1194,39 @@
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+        // Pass 1: Synchronized 3D translucent underlay (fades to 0 during 0.16..0.82 vortex flight)
+        const baseUnderA = pal.isLight ? 0.66 : 0.58;
+        const bobY = (Math.sin(t * 1.15) * 6) / Math.max(1, cssH);
+        const tiltYVal = curTiltY + Math.sin(t * 0.55) * 0.04;
+        if (quadProg && quadVbo) {
+          const drawUnderlay = (buf, alphaVal) => {
+            if (!buf || !buf.tex || alphaVal <= 0.005) return;
+            gl.useProgram(quadProg);
+            bindVec(quadVbo, quadLocs.qpos, 2);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, buf.tex);
+            gl.uniform1i(quadLocs.tex, 0);
+            gl.uniform1f(quadLocs.time, t);
+            gl.uniform1f(quadLocs.tiltX, curTiltX);
+            gl.uniform1f(quadLocs.tiltY, tiltYVal);
+            gl.uniform1f(quadLocs.bobY, bobY);
+            gl.uniform1f(quadLocs.underlayAlpha, alphaVal);
+            gl.uniform1f(quadLocs.scale, buf.scale);
+            gl.uniform1i(quadLocs.isCircle, buf.isCircle);
+            gl.uniform1i(quadLocs.isLight, pal.isLight ? 1 : 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          };
+          if (rawProg >= 0.999) {
+            drawUnderlay(b1, baseUnderA);
+          } else {
+            const fadeOut = 1.0 - smoothstep(0.0, 0.16, rawProg);
+            const fadeIn = smoothstep(0.82, 1.0, rawProg);
+            drawUnderlay(b0, baseUnderA * fadeOut);
+            drawUnderlay(b1, baseUnderA * fadeIn);
+          }
+        }
+
+        // Pass 2: 90,000 ultra-fine luminous stardust particles
         gl.useProgram(glProg);
         bindVec(b0.pos, glLocs.pos0, 2);
         bindVec(b0.col, glLocs.col0, 3);
@@ -1112,8 +1239,8 @@
         gl.uniform1f(glLocs.prog, rawProg);
         gl.uniform1f(glLocs.swirlDir, swirlDir);
         gl.uniform1f(glLocs.tiltX, curTiltX);
-        gl.uniform1f(glLocs.tiltY, curTiltY + Math.sin(t * 0.55) * 0.04);
-        gl.uniform1f(glLocs.bobY, (Math.sin(t * 1.15) * 6) / Math.max(1, cssH));
+        gl.uniform1f(glLocs.tiltY, tiltYVal);
+        gl.uniform1f(glLocs.bobY, bobY);
         gl.uniform1f(glLocs.dpr, dpr);
         gl.uniform1i(glLocs.isLight, pal.isLight ? 1 : 0);
 

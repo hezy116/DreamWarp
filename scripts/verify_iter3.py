@@ -308,6 +308,23 @@ def verify_localized_lab_and_v5_schemas() -> None:
     print("[PASS] Localized radial Lab match (zero outer hijack) & K=3 schema verified")
 
 
+def verify_director_studio_backend() -> None:
+    import json
+    from pathlib import Path
+    from dreamwarp.director import StoryDirector
+
+    opts = StoryDirector.get_director_options()
+    assert len(opts["style_presets"]) >= 6
+    assert "k3" in opts["core_modes"]
+    root = Path(__file__).resolve().parent.parent
+    for slug in ("little_prince_v5_spatial_tree", "tri_view_chronos_observatory_v5"):
+        sb = json.loads((root / "outputs" / "stories" / slug / "storyboard.json").read_text(encoding="utf-8"))
+        rep = StoryDirector.audit_storyboard_report(sb)
+        assert rep["valid"], f"{slug} failed audit: {rep['error']}"
+        assert len(rep["core_audits"]) >= 1
+    print("[PASS] Director Studio options & storyboard audit verified")
+
+
 if __name__ == "__main__":
     import json
 
@@ -320,4 +337,5 @@ if __name__ == "__main__":
     verify_soft_palette_anchor()
     verify_tree_storyboard_validation()
     verify_localized_lab_and_v5_schemas()
+    verify_director_studio_backend()
     print("ALL ITERATION 3 UNIT TESTS PASSED.")

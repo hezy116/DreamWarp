@@ -96,7 +96,7 @@ def check_slurm_state(job_id: str) -> str:
     return out.strip().split()[0] if out.strip() else "UNKNOWN"
 
 
-def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 4) -> str:
+def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:
     """Save storyboard locally, sync code & storyboard to cluster, and submit Slurm job."""
     StoryDirector.validate_storyboard(sb)
     sid = sb["id"]
@@ -144,6 +144,7 @@ def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 4) -> str:
             ROOT / "dreamwarp" / "if_anagrams.py",
             ROOT / "dreamwarp" / "depth.py",
             ROOT / "dreamwarp" / "color_transfer.py",
+            ROOT / "dreamwarp" / "pixel_sr.py",
             ROOT / "dreamwarp" / "sdxl_zoom.py",
         ],
         f"{REMOTE_ROOT}/dreamwarp/",

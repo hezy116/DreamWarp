@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import threading
 import time
@@ -62,6 +63,27 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
             )
             return
 
+        if parsed.path == "/api/director_options":
+            self._send_json(200, {"ok": True, **StoryDirector.get_director_options()})
+            return
+
+        if parsed.path.startswith("/api/storyboard/"):
+            slug = parsed.path[len("/api/storyboard/") :].strip("/")
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", slug):
+                self._send_json(400, {"ok": False, "error": "Invalid story id"})
+                return
+            sb_path = ROOT / "outputs" / "stories" / slug / "storyboard.json"
+            if not sb_path.exists():
+                self._send_json(404, {"ok": False, "error": f"Storyboard not found for {slug}"})
+                return
+            try:
+                sb = json.loads(sb_path.read_text(encoding="utf-8"))
+                audit = StoryDirector.audit_storyboard_report(sb)
+                self._send_json(200, {"ok": True, "storyboard": sb, "audit": audit})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
         if parsed.path.startswith("/api/job/"):
             job_id = parsed.path[len("/api/job/") :].strip("/")
             qs = urllib.parse.parse_qs(parsed.query)
@@ -107,7 +129,6 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     base_url=body.get("base_url"),
                     model=body.get("model"),
                     use_local_key=bool(body.get("use_local_key", True)),
-                    style_preset=body.get("style_preset") or "oil_painting",
                 )
                 if not cfg["api_key"]:
                     self._send_json(400, {"ok": False, "error": "未提供 API Key 且本机未检测到可用密钥"})
@@ -125,9 +146,42 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                 self._send_json(400, {"ok": False, "error": str(exc)})
             return
 
+        if parsed.path == "/api/choreograph_bible":
+            try:
+                cfg = StoryDirector.resolve_llm_config(
+                    api_key=body.get("api_key"),
+                    base_url=body.get("base_url"),
+                    model=body.get("model"),
+                    use_local_key=bool(body.get("use_local_key", True)),
+                )
+                if not cfg["api_key"]:
+                    self._send_json(400, {"ok": False, "error": "未配置 LLM API Key"})
+                    return
+                raw_stages = body.get("target_stages")
+                resolved_stages = int(raw_stages) if raw_stages not in (None, "", "auto") else (5 if body.get("core_mode") == "k3" else 7)
+                res = StoryDirector.choreograph_story_bible(
+                    story_text=body.get("story", ""),
+                    resolved_stages=resolved_stages,
+                    style_preset=body.get("style_preset") or "monument_valley",
+                    cfg=cfg,
+                    custom_style=body.get("custom_style") or "",
+                    preferred_op=body.get("preferred_op") or "auto",
+                    core_mode=body.get("core_mode") or "k2",
+                    outpaint_scale=float(body.get("outpaint_scale") or 2.8),
+                    return_trace=True,
+                )
+                self._send_json(200, {"ok": True, **(res or {})})
+            except Exception as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
         if parsed.path == "/api/choreograph":
             try:
-                sb = StoryDirector.choreograph(
+                raw_stages = body.get("target_stages")
+                t_stages = int(raw_stages) if raw_stages not in (None, "", "auto") else None
+                raw_skip = body.get("skip_palette_anchor")
+                skip_pal = bool(raw_skip) if raw_skip is not None else None
+                res = StoryDirector.choreograph(
                     story_text=body.get("story", ""),
                     story_id=body.get("story_id") or None,
                     preferred_op=body.get("preferred_op") or "auto",
@@ -135,9 +189,27 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     base_url=body.get("base_url") or None,
                     model=body.get("model") or None,
                     use_local_key=bool(body.get("use_local_key", True)),
+                    target_stages=t_stages,
                     style_preset=body.get("style_preset") or "oil_painting",
+                    custom_style=body.get("custom_style") or "",
+                    core_mode=body.get("core_mode") or "k2",
+                    outpaint_scale=float(body.get("outpaint_scale") or 2.8),
+                    skip_palette_anchor=skip_pal,
+                    story_bible_override=body.get("story_bible_override") or None,
+                    return_trace=True,
                 )
-                self._send_json(200, {"ok": True, "storyboard": sb})
+                self._send_json(200, {"ok": True, **res})
+            except Exception as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/api/validate_storyboard":
+            try:
+                sb = body.get("storyboard")
+                if not isinstance(sb, dict):
+                    raise ValueError("storyboard must be a JSON object")
+                audit = StoryDirector.audit_storyboard_report(sb)
+                self._send_json(200, {"ok": True, "audit": audit})
             except Exception as exc:
                 self._send_json(400, {"ok": False, "error": str(exc)})
             return
@@ -145,7 +217,7 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/compile":
             try:
                 sb = body.get("storyboard")
-                seeds = int(body.get("seeds", 4))
+                seeds = int(body.get("seeds", 6))
                 StoryDirector.validate_storyboard(sb)
                 job_id = submit_storyboard_to_slurm(sb, seeds=seeds)
                 self._send_json(200, {"ok": True, "job_id": job_id, "story_id": sb["id"]})

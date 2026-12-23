@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=v25" />
 </head>
 <body>
   <div class="app-shell">
@@ -60,8 +60,8 @@
 
     <section class="director-drawer hidden" id="directorDrawer">
       <div class="director-header">
-        <strong>🎬 Story Director（AI 智能分镜 · 自定义 API · 一键集群出片）</strong>
-        <span class="director-hint" id="apiServerHint">输入任意中文长故事，自动编排 4/7/10 幕并可微调英文 Prompt</span>
+        <strong>🎬 Story Director Studio（全流程透明编排 · 可视化微调 · 一键集群出片）</strong>
+        <span class="director-hint" id="apiServerHint">输入自然故事 + 选择风格/拓扑，全程可查看与修改 Pass 1 圣经、场景 Prompt、转场参数与 JSON</span>
       </div>
       <div class="api-config-bar">
         <label class="api-field">
@@ -90,30 +90,70 @@
         <span id="apiStatusText" class="api-status">检测中...</span>
       </div>
       <div class="director-input-row">
-        <textarea id="storyInput" rows="3" placeholder="输入任意中文故事（支持多幕连续场景，例如：我推开那扇生锈的铁门，门后是一片棋盘格水面...）"></textarea>
+        <textarea id="storyInput" rows="3" placeholder="输入任意中文故事（支持多幕连续场景、支线构想或希望重点刻画的道具意象...）"></textarea>
         <div class="director-actions">
-          <select id="opSelect" title="首选核心视错觉算子">
-            <option value="auto">算子: 自动匹配</option>
-            <option value="quad_swap">quad_swap (2×2滑块重组)</option>
-            <option value="roll_x_half">roll_x_half (全景卷轴横移)</option>
-            <option value="rgb_cycle">rgb_cycle (RGB色相轮换)</option>
-            <option value="transpose">transpose (对角线翻折)</option>
-            <option value="flip_v">flip_v (镜像翻转)</option>
-            <option value="rotate180">rotate180 (180°颠倒)</option>
-            <option value="color_invert">color_invert (反相)</option>
-            <option value="luma_invert">luma_invert (正交亮度反相·保色相)</option>
-            <option value="concentric_rings">concentric_rings (同心圆环)</option>
-            <option value="inner_circle">inner_circle (内圆转盘)</option>
-            <option value="hybrid">hybrid (频域远近)</option>
-            <option value="jigsaw">jigsaw (4×4碎块拼图)</option>
-          </select>
-          <select id="stylePresetSelect" title="故事画面生成美术风格">
-            <option value="oil_painting">🎨 写实油画 (Oil Painting)</option>
-            <option value="monument_valley">🏛 纪念碑谷等轴测 (Monument Valley)</option>
-          </select>
-          <button id="choreographBtn" class="btn primary">✨ AI 智能分镜</button>
-          <button id="compileStoryBtn" class="btn secondary">🚀 提交集群 GPU 生成</button>
-          <button id="downloadSbBtn" class="btn secondary">⬇ 导出 JSON</button>
+          <div class="director-options-grid">
+            <select id="stylePresetSelect" title="故事画面生成美术风格">
+              <option value="monument_valley">🏛 纪念碑谷等轴测 (推荐)</option>
+              <option value="oil_painting">🎨 古典写实油画</option>
+              <option value="watercolor_storybook">📖 治愈水彩绘本</option>
+              <option value="ukiyo_e_woodblock">🌊 浮世绘木刻版画</option>
+              <option value="ink_wash_scroll">🖌 东方水墨青绿长卷</option>
+              <option value="custom">✨ 自定义画风</option>
+            </select>
+            <input id="customStyleInput" type="text" placeholder="自定义画风关键词 (选自定义画风时生效)" />
+            <select id="opSelect" title="首选核心视错觉算子">
+              <option value="auto">算子: 自动匹配</option>
+              <option value="rotate180">rotate180 (180°颠倒)</option>
+              <option value="luma_invert">luma_invert (正交亮度反相·保色相)</option>
+              <option value="transpose">transpose (对角线翻折)</option>
+              <option value="quad_swap">quad_swap (2×2滑块重组)</option>
+              <option value="roll_x_half">roll_x_half (全景卷轴横移)</option>
+              <option value="rgb_cycle">rgb_cycle (RGB色相轮换)</option>
+              <option value="flip_v">flip_v (镜像翻转)</option>
+              <option value="color_invert">color_invert (反相)</option>
+              <option value="concentric_rings">concentric_rings (同心圆环)</option>
+              <option value="inner_circle">inner_circle (内圆转盘)</option>
+              <option value="hybrid">hybrid (频域远近)</option>
+              <option value="jigsaw">jigsaw (4×4碎块拼图)</option>
+            </select>
+            <select id="stageCountSelect" title="期望总幕数">
+              <option value="auto">幕数: 按故事长度自动</option>
+              <option value="4">4 幕 (1 核心)</option>
+              <option value="5">5 幕 (K=3 单图三视角)</option>
+              <option value="7">7 幕 (2 核心)</option>
+              <option value="10">10 幕 (3 核心)</option>
+              <option value="13">13 幕 (4 核心)</option>
+              <option value="16">16 幕 (5 核心)</option>
+              <option value="22">22 幕 (7 核心超长)</option>
+            </select>
+            <select id="coreModeSelect" title="核心变身视角数">
+              <option value="k2">核心模式: 标准双视角 (K=2)</option>
+              <option value="k3">核心模式: 单图三视角 (K=3)</option>
+            </select>
+            <select id="outpaintScaleSelect" title="SDXL 空间外绘拉远倍数">
+              <option value="2.8">外绘比例: 2.8× 偏心防劫持 (推荐)</option>
+              <option value="2.6">外绘比例: 2.6× 偏心扩展</option>
+              <option value="2.0">外绘比例: 2.0× 经典居中</option>
+            </select>
+            <select id="seedCountSelect" title="Stage I 并发种子赛马数">
+              <option value="6">筛选种子: 6 种子 (推荐)</option>
+              <option value="4">筛选种子: 4 种子</option>
+              <option value="2">筛选种子: 2 种子快速</option>
+            </select>
+            <label class="dir-chk-inline" title="勾选后保留各幕独立昼夜色温（例如白昼↔午夜），不强制拉齐全局色调">
+              <input id="skipPaletteChk" type="checkbox" checked />
+              <span>保留分幕独立昼夜色温</span>
+            </label>
+          </div>
+          <div class="director-btn-row">
+            <button id="bibleBtn" class="btn secondary">① 仅生成故事圣经</button>
+            <button id="choreographBtn" class="btn primary">✨ AI 一键两步编排</button>
+            <button id="loadCurrentSbBtn" class="btn secondary">📂 载入当前作品剧本</button>
+            <button id="validateSbBtn" class="btn secondary">✅ 校验剧本</button>
+            <button id="compileStoryBtn" class="btn secondary">🚀 提交集群 GPU 生成</button>
+            <button id="downloadSbBtn" class="btn secondary">⬇ 导出 JSON</button>
+          </div>
         </div>
       </div>
       <div class="director-chips">
@@ -202,13 +242,14 @@
     <div class="story-map-modal hidden" id="storyMapModal"></div>
   </div>
 
-  <script src="shader.js?v=v24"></script>
-  <script src="particles.js?v=v24"></script>
-  <script src="transitions.js?v=v24"></script>
-  <script src="mechanisms.js?v=v24"></script>
-  <script src="monument.js?v=v24"></script>
-  <script src="freeform.js?v=v24"></script>
-  <script src="storymap.js?v=v24"></script>
-  <script src="app.js?v=v24"></script>
+  <script src="shader.js?v=v25"></script>
+  <script src="particles.js?v=v25"></script>
+  <script src="transitions.js?v=v25"></script>
+  <script src="mechanisms.js?v=v25"></script>
+  <script src="monument.js?v=v25"></script>
+  <script src="freeform.js?v=v25"></script>
+  <script src="storymap.js?v=v25"></script>
+  <script src="director_studio.js?v=v25"></script>
+  <script src="app.js?v=v25"></script>
 </body>
 </html>

@@ -197,7 +197,16 @@
   const storyInput = document.getElementById("storyInput");
   const opSelect = document.getElementById("opSelect");
   const stylePresetSelect = document.getElementById("stylePresetSelect");
+  const customStyleInput = document.getElementById("customStyleInput");
+  const stageCountSelect = document.getElementById("stageCountSelect");
+  const coreModeSelect = document.getElementById("coreModeSelect");
+  const outpaintScaleSelect = document.getElementById("outpaintScaleSelect");
+  const seedCountSelect = document.getElementById("seedCountSelect");
+  const skipPaletteChk = document.getElementById("skipPaletteChk");
+  const bibleBtn = document.getElementById("bibleBtn");
   const choreographBtn = document.getElementById("choreographBtn");
+  const loadCurrentSbBtn = document.getElementById("loadCurrentSbBtn");
+  const validateSbBtn = document.getElementById("validateSbBtn");
   const compileStoryBtn = document.getElementById("compileStoryBtn");
   const downloadSbBtn = document.getElementById("downloadSbBtn");
   const directorStatus = document.getElementById("directorStatus");
@@ -306,6 +315,9 @@
   let curParallax = [0.0, 0.0];
   let pointerActive = false;
   let activeChoreography = null;
+  let activeStoryBible = null;
+  let activeDirectorTrace = null;
+  let activeDirectorAudit = null;
   const BUNDLE = window.DREAMWARP_BUNDLE || null;
   let standaloneMode = Boolean(BUNDLE);
 
@@ -987,26 +999,43 @@
     if (isErr) directorStatus.classList.add("err");
   }
 
-  function renderEditableStoryboard(sb) {
+  function renderEditableStoryboard(sb, trace = null, audit = null, bible = null) {
     activeChoreography = sb;
-    const stages = sb.stages || [];
-    const transitions = sb.transitions || [];
-    directorPreview.innerHTML = "";
+    if (bible !== undefined && bible !== null) activeStoryBible = bible;
+    else if (sb && sb.story_bible) activeStoryBible = sb.story_bible;
+    if (trace !== undefined && trace !== null) activeDirectorTrace = trace;
+    if (audit !== undefined && audit !== null) activeDirectorAudit = audit;
 
+    if (window.DreamDirectorStudio && typeof window.DreamDirectorStudio.render === "function") {
+      window.DreamDirectorStudio.render({
+        container: directorPreview,
+        storyboard: activeChoreography,
+        storyBible: activeStoryBible,
+        trace: activeDirectorTrace,
+        audit: activeDirectorAudit,
+        onStoryboardChange: () => {},
+        onReplaceStoryboard: (nextSb) => {
+          renderEditableStoryboard(nextSb, activeDirectorTrace, null, nextSb.story_bible || activeStoryBible);
+          setDirectorStatus("已应用 JSON 修改到可视化卡片，可点击「✅ 校验剧本」确认结构合法性。");
+        },
+        onGenerateFromBible: (editedBible) => {
+          activeStoryBible = editedBible;
+          choreographStory(storyInput.value, editedBible);
+        },
+      });
+      return;
+    }
+
+    const stages = sb ? (sb.stages || []) : [];
+    const transitions = sb ? (sb.transitions || []) : [];
+    directorPreview.innerHTML = "";
     stages.forEach((st, i) => {
       const card = document.createElement("div");
       card.className = "dir-stage-card";
-
       const head = document.createElement("div");
       head.className = "dir-stage-head";
       head.textContent = `S${i} · ${st.label || "Stage"}`;
       card.appendChild(head);
-
-      const sub = document.createElement("div");
-      sub.className = "dir-stage-sub";
-      sub.textContent = st.subtitle || "";
-      card.appendChild(sub);
-
       const ta = document.createElement("textarea");
       ta.className = "dir-prompt-edit";
       ta.rows = 3;
@@ -1015,9 +1044,7 @@
         activeChoreography.stages[i].prompt = ta.value;
       });
       card.appendChild(ta);
-
       directorPreview.appendChild(card);
-
       if (i < transitions.length) {
         const opSpan = document.createElement("span");
         opSpan.className = "dir-op";
@@ -1026,13 +1053,6 @@
         directorPreview.appendChild(opSpan);
       }
     });
-
-    if (Array.isArray(sb.design_notes) && sb.design_notes.length > 0) {
-      const notes = document.createElement("div");
-      notes.className = "dir-notes";
-      notes.textContent = `设计说明：${sb.design_notes.join(" | ")}`;
-      directorPreview.appendChild(notes);
-    }
   }
 
   function enableStandaloneModeUi() {
@@ -1125,7 +1145,20 @@
     }
   }
 
-  async function choreographStory(text) {
+  function collectDirectorOptions() {
+    const rawStages = stageCountSelect ? stageCountSelect.value : "auto";
+    return {
+      preferred_op: opSelect ? opSelect.value : "auto",
+      style_preset: stylePresetSelect ? stylePresetSelect.value : "monument_valley",
+      custom_style: customStyleInput ? customStyleInput.value.trim() : "",
+      target_stages: rawStages && rawStages !== "auto" ? Number(rawStages) : null,
+      core_mode: coreModeSelect ? coreModeSelect.value : "k2",
+      outpaint_scale: outpaintScaleSelect ? Number(outpaintScaleSelect.value) : 2.8,
+      skip_palette_anchor: skipPaletteChk ? Boolean(skipPaletteChk.checked) : true,
+    };
+  }
+
+  async function choreographStory(text, bibleOverride = null) {
     const cleanText = (text || "").trim();
     if (!cleanText) {
       setDirectorStatus("请先输入一段故事描述。", true);
@@ -1137,17 +1170,20 @@
     }
     choreographBtn.disabled = true;
     choreographBtn.textContent = "⏳ AI 编排中...";
-    setDirectorStatus("正在调用 LLM 分析故事全部情节与视错觉算子拓扑...");
+    setDirectorStatus("正在调用 LLM 执行两步编排（Pass 1 故事圣经 + Pass 2 场景与转场）...");
     try {
       let sb;
+      let trace = null;
+      let audit = null;
+      const opts = collectDirectorOptions();
       if (apiBackendAvailable) {
         const resp = await fetch("/api/choreograph", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             story: cleanText,
-            preferred_op: opSelect.value,
-            style_preset: stylePresetSelect ? stylePresetSelect.value : "oil_painting",
+            ...opts,
+            story_bible_override: bibleOverride || null,
             ...getApiPayload(),
           }),
         });
@@ -1156,6 +1192,8 @@
           throw new Error(data.error || `HTTP ${resp.status}`);
         }
         sb = data.storyboard;
+        trace = data.trace || null;
+        audit = data.audit || null;
       } else {
         const pref = opSelect.value;
         const sysPrompt = [
@@ -1183,17 +1221,17 @@
         if (!sb.id) sb.id = `custom_${Date.now().toString(36)}`;
         if (!sb.title) sb.title = "自定义梦境剧本";
       }
-      renderEditableStoryboard(sb);
+      renderEditableStoryboard(sb, trace, audit, sb.story_bible || bibleOverride || activeStoryBible);
       if (standaloneMode && !apiBackendAvailable) {
         setDirectorStatus(`分镜编排完成：共 ${sb.stages.length} 幕（可直接微调英文 Prompt，并点击「⬇ 导出 JSON」保存剧本）。`);
       } else {
-        setDirectorStatus(`分镜编排完成：共 ${sb.stages.length} 幕（可直接微调下方英文 Prompt，再点击「提交集群 GPU 生成」）。`);
+        setDirectorStatus(`分镜编排完成：共 ${sb.stages.length} 幕（可在下方 3 个标签页查看圣经、编辑 Prompt/转场参数、查看 LLM 全过程与校验结果）。`);
       }
     } catch (err) {
       setDirectorStatus(`编排失败：${err.message}`, true);
     } finally {
       choreographBtn.disabled = false;
-      choreographBtn.textContent = "✨ AI 智能分镜";
+      choreographBtn.textContent = "✨ AI 一键两步编排";
     }
   }
 
@@ -1969,8 +2007,117 @@
     }
   });
 
+  if (stylePresetSelect && skipPaletteChk) {
+    stylePresetSelect.addEventListener("change", () => {
+      const sp = stylePresetSelect.value;
+      skipPaletteChk.checked = sp === "monument_valley" || sp === "ukiyo_e_woodblock";
+    });
+  }
+
+  if (coreModeSelect && stageCountSelect) {
+    coreModeSelect.addEventListener("change", () => {
+      if (coreModeSelect.value === "k3" && stageCountSelect.value === "auto") {
+        stageCountSelect.value = "5";
+      }
+    });
+  }
+
+  if (bibleBtn) {
+    bibleBtn.addEventListener("click", async () => {
+      const cleanText = (storyInput.value || "").trim();
+      if (!cleanText) {
+        setDirectorStatus("请先输入一段故事描述。", true);
+        return;
+      }
+      if (!apiBackendAvailable) {
+        setDirectorStatus("请使用 python DreamWarp/scripts/serve_web.py 启动以单独生成故事圣经。", true);
+        return;
+      }
+      bibleBtn.disabled = true;
+      bibleBtn.textContent = "⏳ 生成圣经...";
+      try {
+        const resp = await fetch("/api/choreograph_bible", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            story: cleanText,
+            ...collectDirectorOptions(),
+            ...getApiPayload(),
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        activeStoryBible = data.story_bible;
+        activeDirectorTrace = { pass1: data.trace, options: collectDirectorOptions() };
+        renderEditableStoryboard(activeChoreography, activeDirectorTrace, activeDirectorAudit, activeStoryBible);
+        setDirectorStatus("Pass 1 故事圣经已生成！可直接修改主角、画风圣经或信物，再点「② 按此圣经生成/重排分镜」。");
+      } catch (err) {
+        setDirectorStatus(`圣经生成失败：${err.message}`, true);
+      } finally {
+        bibleBtn.disabled = false;
+        bibleBtn.textContent = "① 仅生成故事圣经";
+      }
+    });
+  }
+
+  if (loadCurrentSbBtn) {
+    loadCurrentSbBtn.addEventListener("click", async () => {
+      const mPath = presetSelect.value || "";
+      const m = mPath.match(/stories\/([^/]+)\/manifest\.json/);
+      if (!m) {
+        setDirectorStatus("当前加载的作品不是 stories/<id>/manifest.json 格式，无法读取 storyboard.json。", true);
+        return;
+      }
+      if (!apiBackendAvailable) {
+        setDirectorStatus("请使用 python DreamWarp/scripts/serve_web.py 启动以从服务器读取现有剧本。", true);
+        return;
+      }
+      try {
+        const resp = await fetch(`/api/storyboard/${encodeURIComponent(m[1])}`);
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        if (data.storyboard.story_input) storyInput.value = data.storyboard.story_input;
+        renderEditableStoryboard(data.storyboard, null, data.audit, data.storyboard.story_bible || null);
+        setDirectorStatus(`已载入《${data.storyboard.title || m[1]}》完整剧本（含提示词、算子参数与分叉），可直接查看或修改！`);
+      } catch (err) {
+        setDirectorStatus(`载入剧本失败：${err.message}`, true);
+      }
+    });
+  }
+
+  if (validateSbBtn) {
+    validateSbBtn.addEventListener("click", async () => {
+      if (!activeChoreography) {
+        setDirectorStatus("当前工作台还没有可校验的剧本。", true);
+        return;
+      }
+      if (!apiBackendAvailable) {
+        setDirectorStatus("离线模式跳过后端校验。", false);
+        return;
+      }
+      try {
+        const resp = await fetch("/api/validate_storyboard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ storyboard: activeChoreography }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        activeDirectorAudit = data.audit;
+        renderEditableStoryboard(activeChoreography, activeDirectorTrace, activeDirectorAudit, activeStoryBible);
+        if (data.audit.valid) {
+          setDirectorStatus(`✅ 剧本校验通过（${data.audit.stage_count} 幕 · ${data.audit.branch_count} 分支），可在「🔎 LLM 过程与质量审计」查看详细指标。`);
+        } else {
+          setDirectorStatus(`❌ 校验发现问题：${data.audit.error}`, true);
+        }
+      } catch (err) {
+        setDirectorStatus(`校验失败：${err.message}`, true);
+      }
+    });
+  }
+
   choreographBtn.addEventListener("click", () => {
-    choreographStory(storyInput.value);
+    choreographStory(storyInput.value, activeStoryBible);
   });
 
   document.querySelectorAll(".chip-btn").forEach((btn) => {
@@ -1996,10 +2143,11 @@
     compileStoryBtn.disabled = true;
     compileStoryBtn.textContent = "⏳ 提交中...";
     try {
+      const seedsVal = seedCountSelect ? Number(seedCountSelect.value) : 6;
       const resp = await fetch("/api/compile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storyboard: activeChoreography, seeds: 4 }),
+        body: JSON.stringify({ storyboard: activeChoreography, seeds: seedsVal }),
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);

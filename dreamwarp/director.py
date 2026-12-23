@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -40,6 +41,80 @@ SAFE_HUMAN_FRAMING_RE = re.compile(
     r"distant silhouette|tiny distant silhouette|full figure silhouette)\b",
     re.IGNORECASE,
 )
+
+STYLE_PRESETS: Dict[str, Dict[str, Any]] = {
+    "monument_valley": {
+        "label": "🏛 纪念碑谷等轴测 (Monument Valley)",
+        "prefix": "a minimalist pastel isometric illustration of ...",
+        "core_alt_prefix": "an isometric matte Escher illustration of ...",
+        "theme": "monument",
+        "default_skip_palette_anchor": True,
+        "default_scale": 2.8,
+        "style_hint": (
+            "MONUMENT VALLEY STYLE: Use clean matte pastel isometric architectural illustration "
+            "(ivory, coral-red, lavender, turquoise, sunlit gold, midnight deep-indigo; Escher impossible "
+            "staircases and geometric arches; use tiny distant figures/scholars in outer scenes; "
+            "avoid oil-painting textures or realistic skin)."
+        ),
+    },
+    "oil_painting": {
+        "label": "🎨 古典写实油画 (Oil Painting)",
+        "prefix": "an oil painting of ...",
+        "core_alt_prefix": "an oil painting of ...",
+        "theme": "default",
+        "default_skip_palette_anchor": False,
+        "default_scale": 2.6,
+        "style_hint": (
+            "OIL PAINTING STYLE: Luminous painterly oil brushwork, rich cohesive lighting, dramatic "
+            "chiaroscuro and fine classical storybook texture."
+        ),
+    },
+    "watercolor_storybook": {
+        "label": "📖 治愈水彩绘本 (Watercolor Storybook)",
+        "prefix": "a luminous hand-painted watercolor storybook illustration of ...",
+        "core_alt_prefix": "a delicate watercolor storybook illustration of ...",
+        "theme": "default",
+        "default_skip_palette_anchor": False,
+        "default_scale": 2.8,
+        "style_hint": (
+            "WATERCOLOR STORYBOOK STYLE: Soft translucent watercolor washes, delicate ink linework, "
+            "warm fairytale lighting and whimsical storybook composition."
+        ),
+    },
+    "ukiyo_e_woodblock": {
+        "label": "🌊 浮世绘木刻版画 (Ukiyo-e Woodblock)",
+        "prefix": "a traditional Japanese ukiyo-e woodblock print of ...",
+        "core_alt_prefix": "a Japanese ukiyo-e woodblock print of ...",
+        "theme": "default",
+        "default_skip_palette_anchor": True,
+        "default_scale": 2.6,
+        "style_hint": (
+            "UKIYO-E WOODBLOCK STYLE: Crisp sumi ink outlines, flat mineral pigments, Prussian blue, "
+            "vermilion, ochre, bold graphic silhouettes and layered clouds."
+        ),
+    },
+    "ink_wash_scroll": {
+        "label": "🖌 东方水墨青绿长卷 (Chinese Ink Scroll)",
+        "prefix": "a poetic Chinese ink-wash and mineral blue-green landscape painting of ...",
+        "core_alt_prefix": "a traditional Chinese ink-wash painting of ...",
+        "theme": "default",
+        "default_skip_palette_anchor": False,
+        "default_scale": 2.6,
+        "style_hint": (
+            "CHINESE INK SCROLL STYLE: Flowing sumi ink brushwork, misty rice-paper negative space, "
+            "malachite green, azurite blue and subtle vermilion seal accents."
+        ),
+    },
+    "custom": {
+        "label": "✨ 自定义画风 (Custom Style)",
+        "prefix": "an atmospheric storybook illustration of ...",
+        "core_alt_prefix": "an atmospheric storybook illustration of ...",
+        "theme": "default",
+        "default_skip_palette_anchor": False,
+        "default_scale": 2.8,
+        "style_hint": "CUSTOM STYLE: Follow the user's custom style keywords consistently across all stages.",
+    },
+}
 
 
 class StoryDirector:
@@ -577,14 +652,112 @@ class StoryDirector:
                     )
 
     @staticmethod
+    def get_director_options() -> Dict[str, Any]:
+        """Expose all controllable Story Director styles, operators, and topologies."""
+        return {
+            "style_presets": [
+                {
+                    "id": sid,
+                    "label": cfg["label"],
+                    "prefix": cfg["prefix"],
+                    "theme": cfg["theme"],
+                    "default_skip_palette_anchor": bool(cfg["default_skip_palette_anchor"]),
+                    "default_scale": float(cfg["default_scale"]),
+                }
+                for sid, cfg in STYLE_PRESETS.items()
+            ],
+            "anagram_ops": sorted(ANAGRAM_OPS),
+            "spatial_ops": sorted(SPATIAL_OPS),
+            "stage_counts": [4, 5, 7, 10, 13, 16, 22],
+            "core_modes": ["k2", "k3"],
+            "scale_options": [2.0, 2.6, 2.8],
+            "seed_options": [2, 4, 6],
+        }
+
+    @staticmethod
+    def audit_storyboard_report(sb: Dict[str, Any]) -> Dict[str, Any]:
+        """Return a structured quality, schema, overlap, and safety audit report for any storyboard."""
+        valid = True
+        validation_error: Optional[str] = None
+        try:
+            StoryDirector.validate_storyboard(sb, require_narrative_metadata=False)
+        except Exception as exc:
+            valid = False
+            validation_error = str(exc)
+
+        stages = sb.get("stages") or []
+        transitions = sb.get("transitions") or []
+        core_audits: List[Dict[str, Any]] = []
+
+        def _audit_scope(scope: str, st_list: List[Dict[str, Any]], tr_list: List[Dict[str, Any]], is_branch: bool) -> None:
+            for idx, tr in enumerate(tr_list):
+                op = tr.get("type", "")
+                if op not in ANAGRAM_OPS:
+                    continue
+                s0_idx = idx - 1 if is_branch else idx
+                s1_idx = idx if is_branch else idx + 1
+                if not (0 <= s0_idx < len(st_list) and 0 <= s1_idx < len(st_list)):
+                    continue
+                p0 = st_list[s0_idx].get("prompt", "")
+                p1 = st_list[s1_idx].get("prompt", "")
+                wc0 = len(re.findall(r"[a-zA-Z]+", p0))
+                wc1 = len(re.findall(r"[a-zA-Z]+", p1))
+                w0 = StoryDirector.audit_core_human_safety(op, p0)
+                w1 = StoryDirector.audit_core_human_safety(op, p1)
+                core_audits.append(
+                    {
+                        "scope": scope,
+                        "index": idx,
+                        "op": op,
+                        "overlap_jaccard": round(StoryDirector.audit_prompt_overlap(p0, p1), 3),
+                        "human_safety_warning": w0 or w1,
+                        "word_counts": [wc0, wc1],
+                    }
+                )
+
+        _audit_scope("trunk", stages, transitions, is_branch=False)
+        for br in sb.get("branches") or []:
+            _audit_scope(
+                f"branch:{br.get('id', '?')}",
+                br.get("stages") or [],
+                br.get("transitions") or [],
+                is_branch=True,
+            )
+
+        narrative = StoryDirector.audit_narrative_coherence(sb) if stages else {}
+        return {
+            "valid": valid,
+            "error": validation_error,
+            "stage_count": len(stages),
+            "branch_count": len(sb.get("branches") or []),
+            "style": sb.get("style", "oil_painting"),
+            "theme": sb.get("theme", "default"),
+            "skip_palette_anchor": bool(sb.get("skip_palette_anchor", False)),
+            "visual_bible": sb.get("visual_bible", ""),
+            "narrative": narrative,
+            "core_audits": core_audits,
+        }
+
+    @staticmethod
     def choreograph_story_bible(
         story_text: str,
         resolved_stages: int,
         style_preset: str,
         cfg: Dict[str, Any],
+        custom_style: str = "",
+        preferred_op: str = "auto",
+        core_mode: str = "k2",
+        outpaint_scale: float = 2.8,
+        return_trace: bool = False,
     ) -> Optional[Dict[str, Any]]:
         """Pass 1: Draft Story Bible (protagonist, visual bible, emotional arc, causal props, metaphor chain)."""
-        n_cores = max(1, (resolved_stages - 1) // 3)
+        n_cores = 1 if core_mode == "k3" else max(1, (resolved_stages - 1) // 3)
+        preset = STYLE_PRESETS.get(style_preset, STYLE_PRESETS["oil_painting"])
+        style_desc = (
+            f"custom ({custom_style.strip()})"
+            if style_preset == "custom" and custom_style.strip()
+            else f"{style_preset} ({preset['style_hint']})"
+        )
         sys_prompt = (
             "You are a narrative architect for DreamWarp optical-illusion cinema.\n"
             "Analyze the user's story and design a concise Story Bible BEFORE shot breakdown.\n"
@@ -600,11 +773,24 @@ class StoryDirector:
             "}"
         )
         user_prompt = (
-            f"Target core count: {n_cores} (total {resolved_stages} stages)\n"
-            f"Style preset: {style_preset}\n"
+            f"Target core count: {n_cores} (total {resolved_stages} stages, core_mode={core_mode}, outpaint_scale={outpaint_scale})\n"
+            f"Style preset: {style_desc}\n"
+            f"Preferred operator: {preferred_op}\n"
             f"Story:\n{story_text}"
         )
-        return StoryDirector._call_llm_json(sys_prompt, user_prompt, cfg, timeout=35, temperature=0.30)
+        t0 = time.time()
+        parsed = StoryDirector._call_llm_json(sys_prompt, user_prompt, cfg, timeout=35, temperature=0.30)
+        if return_trace:
+            return {
+                "story_bible": parsed,
+                "trace": {
+                    "system_prompt": sys_prompt,
+                    "user_prompt": user_prompt,
+                    "model": cfg.get("model"),
+                    "latency_ms": int((time.time() - t0) * 1000),
+                },
+            }
+        return parsed
 
     @staticmethod
     def _detect_operator(text: str, preferred_op: str | None = None) -> str:
@@ -640,8 +826,14 @@ class StoryDirector:
         use_local_key: bool = True,
         target_stages: Optional[int] = None,
         style_preset: str = "oil_painting",
+        custom_style: str = "",
+        core_mode: str = "k2",
+        outpaint_scale: float = 2.8,
+        skip_palette_anchor: Optional[bool] = None,
+        story_bible_override: Optional[Dict[str, Any]] = None,
+        return_trace: bool = False,
     ) -> Dict[str, Any]:
-        """Choreograph an arbitrary user story into a validated 4/7/10/13/16/22-stage storyboard via LLM API."""
+        """Choreograph an arbitrary user story into a validated storyboard via 2-pass LLM API."""
         text = (story_text or "").strip()
         if not text:
             raise ValueError("请输入一段故事描述。")
@@ -658,11 +850,31 @@ class StoryDirector:
                 "或设置环境变量 LLM_API_KEY。"
             )
 
+        preset = STYLE_PRESETS.get(style_preset, STYLE_PRESETS["oil_painting"])
+        custom_clean = (custom_style or "").strip()
+        prefix_rule = (
+            f"an illustration in the style of {custom_clean} of ..."
+            if style_preset == "custom" and custom_clean
+            else preset["prefix"]
+        )
+        alt_prefix_rule = (
+            f" or '{preset['core_alt_prefix']}' for optical-core metamorphosis stages"
+            if preset.get("core_alt_prefix") and preset["core_alt_prefix"] != preset["prefix"]
+            else ""
+        )
+        resolved_scale = float(outpaint_scale or preset["default_scale"])
+        resolved_skip_palette = (
+            bool(skip_palette_anchor)
+            if skip_palette_anchor is not None
+            else bool(preset["default_skip_palette_anchor"])
+        )
+
         sys_prompt = (
             "You are DreamWarp Story Director, choreographing Chinese/English stories into a visual-anagram storyboard JSON.\n"
             "CRITICAL: Cover 100% of the user's story beats from start to end without dropping scenes!\n"
-            "Allowed topologies (3*K + 1 stages for K optical-illusion cores: pick 4, 7, 10, 13, 16, or 22 stages):\n"
-            "  - 4 stages (1 core): transitions = [zoom_in, CORE_1, zoom_out]\n"
+            "Allowed topologies (3*K + 1 stages for K=2 cores, or 5 stages for K=3 triple-view core):\n"
+            "  - 4 stages (1 K=2 core): transitions = [zoom_in, CORE_1, zoom_out]\n"
+            "  - 5 stages (1 K=3 triple-view core): transitions = [zoom_in, rotate180, luma_invert, zoom_out] OR [zoom_in, rotate90, rotate90, zoom_out]\n"
             "  - 7 stages (2 cores): transitions = [zoom_in, CORE_1, dual_portal_out, dual_portal_in, CORE_2, zoom_out]\n"
             "  - 10+ stages (K cores): zoom_in -> CORE_1 -> (dual_portal_out -> dual_portal_in -> CORE_k) x (K-1) -> zoom_out\n"
             "  - Diversify CORE_k operators across cores in long stories (avoid repeating the same operator consecutively).\n"
@@ -680,7 +892,7 @@ class StoryDirector:
             "  - hybrid: dense fine textures hiding a bold iconic silhouette when blurred/viewed from afar.\n"
             "Prompt & Narrative Layering Rules:\n"
             "  - SEMANTIC-TO-OPERATOR ROUTING: (1) Focus each stage on 1-2 concrete visual entities (never cram 4-5 landmarks into one prompt); "
-            "(2) Prefer pure continuous optical + spatial zoom (scale 2.6-2.8, off-center center=[cx,cy], asymmetric dual_portal_out+dual_portal_in bridges) — AVOID PPT-style 'transition' cuts unless explicitly requested; "
+            f"(2) Prefer pure continuous optical + spatial zoom (use scale={resolved_scale} and off-center center=[0.6,0.5] or [0.38,0.52] on zoom_in/zoom_out when scale>=2.6) — AVOID PPT-style 'transition' cuts unless explicitly requested; "
             "(3) NEVER put 2 consecutive zoom_outs; alternate zoom_in -> CORE -> dual_portal_out -> dual_portal_in -> CORE -> zoom_out; "
             "(4) For optical cores, pick two equally concrete, strong foreground silhouettes so neither view dominates.\n"
             "  - First plan `causal_props`: 1-3 recurring English physical props/motifs (e.g. [\"porcelain pillow\", \"millet pot\"]) that anchor story cause-and-effect from start to end.\n"
@@ -688,9 +900,7 @@ class StoryDirector:
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
             "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
             "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
-            "  - Every stage.prompt MUST be pure English ('"
-            + ("a minimalist pastel isometric architectural illustration of ..." if style_preset == "monument_valley" else "an oil painting of ...")
-            + "'), NEVER include Chinese characters in prompt.\n"
+            f"  - Every stage.prompt MUST be pure English ('{prefix_rule}'{alt_prefix_rule}), NEVER include Chinese characters in prompt.\n"
             "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
             "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns.\n"
             "  - PALETTE PHYSICS RULE: Spatial permutation operators (quad_swap, roll_x_half, transpose, rotate180, flip_v, inner_circle, concentric_rings) preserve pixel RGB histograms — View 0 and View 1 MUST share a harmonious unified color palette! Only color operators change palettes (luma_invert flips bright <-> dark while preserving hue; rgb_cycle shifts warm red/gold <-> green/blue; color_invert flips negative).\n"
@@ -701,6 +911,8 @@ class StoryDirector:
         )
         if target_stages is not None:
             resolved_stages = int(target_stages)
+        elif core_mode == "k3":
+            resolved_stages = 5
         else:
             n_sent = len([s for s in re.split(r"[。！？；\n.!?;]+", text) if s.strip()])
             if len(text) >= 260 or n_sent >= 9:
@@ -714,19 +926,32 @@ class StoryDirector:
             else:
                 resolved_stages = 4
 
-        story_bible: Optional[Dict[str, Any]] = None
-        try:
-            story_bible = StoryDirector.choreograph_story_bible(text, resolved_stages, style_preset, cfg)
-        except Exception:
-            story_bible = None
+        story_bible: Optional[Dict[str, Any]] = story_bible_override
+        pass1_trace: Optional[Dict[str, Any]] = None
+        if story_bible is None:
+            try:
+                res1 = StoryDirector.choreograph_story_bible(
+                    text,
+                    resolved_stages,
+                    style_preset,
+                    cfg,
+                    custom_style=custom_clean,
+                    preferred_op=preferred_op or "auto",
+                    core_mode=core_mode,
+                    outpaint_scale=resolved_scale,
+                    return_trace=True,
+                )
+                if isinstance(res1, dict):
+                    story_bible = res1.get("story_bible")
+                    pass1_trace = res1.get("trace")
+            except Exception:
+                story_bible = None
 
-        style_hint = (
-            "MONUMENT VALLEY STYLE: Use clean matte pastel isometric architectural illustration (soft coral, cream, "
-            "lavender, mint-teal, Escher impossible staircases, geometric arches and minimalist silhouettes; avoid "
-            "realistic oil-painting skin textures).\n"
-            if style_preset == "monument_valley"
-            else ""
-        )
+        style_hint = preset["style_hint"]
+        if style_preset == "custom" and custom_clean:
+            style_hint = f"CUSTOM STYLE ({custom_clean}): Render every stage consistently in '{custom_clean}' style.\n"
+        else:
+            style_hint = f"{style_hint}\n"
         bible_hint = (
             f"Story Bible (Pass 1 — strictly follow protagonist attire, visual_bible, causal_props & metaphor_chain):\n"
             f"{json.dumps(story_bible, ensure_ascii=False)}\n"
@@ -734,14 +959,23 @@ class StoryDirector:
             else ""
         )
         pref_hint = preferred_op if (preferred_op and preferred_op != "auto") else "auto (choose best per core)"
+        k3_hint = (
+            "K=3 TRIPLE-VIEW CORE MODE: Use 5 stages with transitions [zoom_in, rotate180, luma_invert, zoom_out] "
+            "(or [zoom_in, rotate90, rotate90, zoom_out]) so the same center image transforms twice!\n"
+            if (core_mode == "k3" or resolved_stages == 5)
+            else ""
+        )
         user_prompt = (
             f"Story ID: {sid}\n"
             f"Required stage count: EXACTLY {resolved_stages} stages (do not compress into fewer stages!)\n"
+            f"Outpaint spatial zoom scale: {resolved_scale}\n"
+            f"{k3_hint}"
             f"{style_hint}"
             f"{bible_hint}"
             f"Preferred operator hint: {pref_hint}\n"
             f"User story:\n{text}"
         )
+        t2_start = time.time()
         last_err: Optional[Exception] = None
         for attempt in range(3):
             try:
@@ -755,14 +989,38 @@ class StoryDirector:
                     parsed["story_bible"] = story_bible
                     if story_bible.get("visual_bible"):
                         parsed["visual_bible"] = story_bible["visual_bible"]
-                if style_preset == "monument_valley":
-                    parsed["style"] = "monument_valley"
-                    parsed["theme"] = "monument"
-                else:
-                    parsed.setdefault("style", "oil painting")
-                return StoryDirector.validate_storyboard(
+                parsed["style"] = style_preset if style_preset != "custom" else (custom_clean or "custom")
+                parsed["theme"] = preset["theme"]
+                parsed["skip_palette_anchor"] = resolved_skip_palette
+                for tr in parsed.get("transitions") or []:
+                    if tr.get("type") in ("zoom_in", "zoom_out") and "scale" not in tr:
+                        tr["scale"] = resolved_scale
+                validated = StoryDirector.validate_storyboard(
                     parsed, expected_stages=resolved_stages, require_narrative_metadata=True
                 )
+                if return_trace:
+                    trace = {
+                        "options": {
+                            "style_preset": style_preset,
+                            "custom_style": custom_clean,
+                            "preferred_op": pref_hint,
+                            "resolved_stages": resolved_stages,
+                            "core_mode": core_mode,
+                            "outpaint_scale": resolved_scale,
+                            "skip_palette_anchor": resolved_skip_palette,
+                        },
+                        "pass1": pass1_trace or {"skipped": bool(story_bible_override), "used_override": bool(story_bible_override)},
+                        "pass2": {
+                            "system_prompt": sys_prompt,
+                            "user_prompt": user_prompt,
+                            "attempts": attempt + 1,
+                            "model": cfg.get("model"),
+                            "latency_ms": int((time.time() - t2_start) * 1000),
+                        },
+                    }
+                    audit = StoryDirector.audit_storyboard_report(validated)
+                    return {"storyboard": validated, "trace": trace, "audit": audit}
+                return validated
             except Exception as exc:
                 last_err = exc
         raise ValueError(f"LLM storyboard generation failed after retries: {last_err}")

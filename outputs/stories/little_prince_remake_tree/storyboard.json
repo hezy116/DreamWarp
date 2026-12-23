@@ -1,0 +1,357 @@
+{
+  "id": "little_prince_remake_tree",
+  "title": "小王子：玫瑰、狐狸与星井的秘密 (v4.0 叙事树状重制)",
+  "style": "monument_valley",
+  "theme": "monument",
+  "interaction_mode": "freeform",
+  "story_input": "小王子告别 B612 星球玻璃罩里的珊瑚玫瑰，乘着 180 度倒转的纸鹤群鸟降落在撒哈拉沙漠十字路口。从同一片沙丘出发，你可以选择留下来在金色麦田驯服狐狸，也可以走向午夜星井仰望星空；领悟狐狸的秘密后，更能解锁重返 B612 的隐藏真结局。",
+  "visual_bible": "minimalist pastel isometric Monument Valley storybook illustration, soft coral-rose, warm apricot-gold, lavender dusk, mint-teal shadows, tiny figure in coral cloak and golden scarf, crisp matte geometry",
+  "causal_props": [
+    "glass rose dome",
+    "golden scarf"
+  ],
+  "fork_prompt_title": "🌿 撒哈拉十字路口 · 抉择你的小王子结局",
+  "fork_prompt_desc": "按住右键用波动魔镜探查沙丘秘密，松开后悬停或圈画传送门进入分支（先走完「狐狸线」可解锁隐藏真结局）",
+  "stages": [
+    {
+      "label": "S0 · B612 的告别",
+      "subtitle": "小王子披上金色围巾，最后一次望向玻璃罩里的玫瑰",
+      "narrative_role": "setup_action",
+      "action_beat": "第一幕 · 启程",
+      "narration_beats": [
+        "“如果有人爱上一朵花，在亿万颗星星里只有这一朵，那就够了。”",
+        "我在 B612 小行星最后一次擦亮玻璃罩，把玫瑰的骄傲与温柔收进心里。",
+        "披上金色围巾，我向着无边星海迈出了第一步。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a coral cloak and golden scarf standing beside a glass rose dome on an apricot asteroid terrace"
+    },
+    {
+      "label": "S1 · 玻璃罩中的玫瑰",
+      "subtitle": "珊瑚红玫瑰在琉璃罩中静静绽放，等待离别的风",
+      "narrative_role": "core_trigger",
+      "action_beat": "核心机关 I · 玫瑰低语",
+      "narration_beats": [
+        "玻璃罩里的珊瑚红玫瑰轻轻颤动，花瓣折射出柔和的暖光。",
+        "“再见了，小王子。”它在风里低声说，“请不要忘记你的承诺。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a glowing coral-red rose inside a glass dome on an ivory pedestal"
+    },
+    {
+      "label": "S2 · 倒转成群的纸鹤",
+      "subtitle": "星球 180 度倒转，花瓣化作振翅高飞的白色纸鹤",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "视觉隐喻 · 乘风远行",
+      "narration_beats": [
+        "世界在脚下 180 度倒转，红玫瑰的轮廓竟化作一群振翅高飞的白色纸鹤！",
+        "我抓紧金色围巾的丝带，乘着候鸟群越过淡紫云海。"
+      ],
+      "prompt": "an isometric matte Escher illustration of white origami birds soaring upward above lavender cloud arches and turquoise sky"
+    },
+    {
+      "label": "S3 · 降落撒哈拉沙丘",
+      "subtitle": "群鸟收拢羽翼，载着小王子滑向温暖的杏色沙丘",
+      "narrative_role": "causal_bridge",
+      "action_beat": "一镜到底 · 降落地球",
+      "narration_beats": [
+        "镜头缓缓拉远——群鸟收拢羽翼，载着我穿过薄暮云层，落向地球金色的沙丘。",
+        "远方的地平线上，一面麦田与一口古井正在等我做出抉择。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf riding white origami birds descending toward warm apricot desert dunes"
+    },
+    {
+      "label": "S4 · 沙漠十字路口",
+      "subtitle": "左望金色麦田，右见白色石井，命运在此分叉",
+      "narrative_role": "resolution_action",
+      "action_beat": "命运分叉口 · 三线同源",
+      "narration_beats": [
+        "我落在了撒哈拉的十字路口：左边是风吹麦浪的温暖山坡，右边是通往星夜的白色石井。",
+        "要留下来听狐狸的秘密，还是走向星井寻找归途？"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf standing at a desert crossroads between golden wheatfields and a white limestone well"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "fox",
+      "fork_stage": 4,
+      "choice_label": "留下来驯服狐狸 · 金色麦田线",
+      "region": [
+        0.26,
+        0.54
+      ],
+      "ending_title": "结局 A · 被驯服的金色麦田",
+      "ending_summary": "狐狸教会了小王子：正是你为玫瑰花费的时间，才让你的玫瑰如此重要。获得线索「狐狸的秘密」，可返回十字路口开启隐藏真结局！",
+      "grants_clue": {
+        "id": "fox_secret",
+        "label": "狐狸的秘密：用心才能看清"
+      },
+      "flashback": {
+        "image": "stage_0.png",
+        "title": "记忆回响 · B612 的玫瑰",
+        "quote": "“你现在看麦田，会想起我金色的头发，也会想起你星球的玫瑰。”"
+      },
+      "stages": [
+        {
+          "label": "A1 · 走向日光麦田",
+          "subtitle": "离开沙丘路口，踏入阳光铺满的金色麦田阶梯",
+          "narrative_role": "causal_bridge",
+          "action_beat": "分支 A · 麦田小径",
+          "narration_beats": [
+            "我选择走向温暖的麦浪，风里传来轻轻的沙沙声。",
+            "“请驯服我吧。”石阶后面，有人在低声呼唤。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf walking down sunlit apricot wheat terraces beside a wooden arch"
+        },
+        {
+          "label": "A2 · 风吹金色麦浪",
+          "subtitle": "饱满的金色麦穗在琥珀色微风中摇曳",
+          "narrative_role": "core_trigger",
+          "action_beat": "核心机关 A · 麦浪低语",
+          "narration_beats": [
+            "日光下的麦穗像一片凝固的金海，每一根都像你金色的头发。",
+            "对角线缓缓折叠，麦浪的纹理开始重新编织……"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of tall sunlit golden wheat stalks swaying in warm amber breeze"
+        },
+        {
+          "label": "A3 · 蜷卧的赤狐",
+          "subtitle": "对角线折叠，金色麦浪化作石阶旁蜷卧的赤狐",
+          "narrative_role": "core_metamorphosis",
+          "action_beat": "视觉隐喻 · 驯服之约",
+          "narration_beats": [
+            "麦浪在对角折叠中化作一只毛色如铜的狐狸，静静守在石阶旁。",
+            "“真正重要的东西，用眼睛是看不见的，只有用心才能看清。”"
+          ],
+          "prompt": "an isometric matte Escher illustration of a curled copper fox resting beside pastel stone steps under lavender twilight"
+        },
+        {
+          "label": "A4 · 黄昏麦田并肩",
+          "subtitle": "小王子与狐狸在落日麦田旁并肩而坐，领悟爱的秘密",
+          "narrative_role": "resolution_action",
+          "action_beat": "结局 A · 麦田的约定",
+          "narration_beats": [
+            "夕阳把整片麦田染成温柔的蜜糖色，我轻轻抚摸狐狸的耳朵。",
+            "我终于明白，为什么 B612 上的那朵玫瑰是全宇宙独一无二的。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf sitting beside a copper fox overlooking endless golden wheatfields at sunset"
+        }
+      ],
+      "transitions": [
+        {
+          "type": "zoom_out",
+          "scale": 2.0,
+          "center": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "type": "transition",
+          "transition_name": "ot_particles"
+        },
+        {
+          "type": "transpose",
+          "lock_op": true
+        },
+        {
+          "type": "zoom_out",
+          "scale": 2.0,
+          "center": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "well",
+      "fork_stage": 4,
+      "choice_label": "走向午夜星井 · 仰望 B612",
+      "region": [
+        0.74,
+        0.54
+      ],
+      "ending_title": "结局 B · 沙漠星井的告别",
+      "ending_summary": "在午夜星井的水波里，小王子听见了五亿颗星星像铃铛一样同时笑着。",
+      "flashback": {
+        "image": "stage_0.png",
+        "title": "记忆回响 · 离别前夕",
+        "quote": "“我今晚就会回到 B612，就像水井把星光还给夜空。”"
+      },
+      "stages": [
+        {
+          "label": "B1 · 白色石井庭院",
+          "subtitle": "走向沙漠深处孤寂而明亮的石灰岩古井庭院",
+          "narrative_role": "causal_bridge",
+          "action_beat": "分支 B · 寻找水源",
+          "narration_beats": [
+            "我转身走向沙漠另一端的石井，沙砾在脚下发出干渴的叹息。",
+            "正午的阳光将石灰岩井口照得雪白。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf approaching a bright ivory desert courtyard with a stone well"
+        },
+        {
+          "label": "B2 · 白昼石灰岩古井",
+          "subtitle": "烈日下洁白明亮的石灰岩古井，静静等待夜幕",
+          "narrative_role": "core_trigger",
+          "action_beat": "核心机关 B · 昼夜交替",
+          "narration_beats": [
+            "白昼的阳光逐渐褪去，井水开始倒映出第一颗遥远的星。",
+            "明暗在这一瞬翻转——"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a bright white limestone desert well under pale sunlit clouds"
+        },
+        {
+          "label": "B3 · 午夜星环神井",
+          "subtitle": "明暗翻转，白昼古井化作深邃夜空下的金色星环井",
+          "narrative_role": "core_metamorphosis",
+          "action_beat": "视觉隐喻 · 星光泉水",
+          "narration_beats": [
+            "白昼翻转成深蓝午夜，整口古井亮起金色的行星光环！",
+            "原来沙漠之所以美丽，是因为某处藏着一口映照星海的井。"
+          ],
+          "prompt": "an isometric matte Escher illustration of a midnight deep-indigo celestial well with glowing golden starlight rings and starry arches"
+        },
+        {
+          "label": "B4 · 井水中的小行星",
+          "subtitle": "小王子俯身望向星井，井水映出遥远发光的 B612",
+          "narrative_role": "resolution_action",
+          "action_beat": "结局 B · 五亿个铃铛",
+          "narration_beats": [
+            "我对着井水轻轻微笑，看见夜空里五亿颗星星同时像铃铛般清脆作响。",
+            "如果有一天你来到这里，请仰望星空，替我向玫瑰问好。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf gazing into a starry midnight well reflecting a glowing asteroid"
+        }
+      ],
+      "transitions": [
+        {
+          "type": "zoom_out",
+          "scale": 2.0,
+          "center": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "type": "transition",
+          "transition_name": "depth_peel"
+        },
+        {
+          "type": "luma_invert",
+          "lock_op": true
+        },
+        {
+          "type": "zoom_out",
+          "scale": 2.0,
+          "center": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "true_return",
+      "fork_stage": 4,
+      "choice_label": "带着狐狸的秘密重返 B612",
+      "region": [
+        0.5,
+        0.28
+      ],
+      "requires_clue": "fox_secret",
+      "locked_hint": "需先探索「金色麦田线」领悟狐狸的秘密",
+      "ending_title": "隐藏真结局 · 带着秘密回到玫瑰身旁",
+      "ending_summary": "带着「用心才能看清」的秘密，小王子重返 B612。这一次，玫瑰与五亿颗星星都在微笑。",
+      "flashback": {
+        "image": "branch_fox_stage_3.png",
+        "title": "羁绊回响 · 狐狸的赠言",
+        "quote": "“因为你为你的玫瑰花费了时间，她才变得如此重要。”"
+      },
+      "stages": [
+        {
+          "label": "C1 · 金色沙漏与玫瑰信物",
+          "subtitle": "星光在沙丘上方聚拢，浮现记录时光的黄铜沙漏与玻璃玫瑰",
+          "narrative_role": "core_trigger",
+          "action_beat": "隐藏线 · 星门重构",
+          "narration_beats": [
+            "因为领悟了狐狸的秘密，沙丘上方亮起一道通往故乡的星尘之门。",
+            "沙漏里的每一粒金沙，都是我为玫瑰守望过的时间。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of an ornate golden brass hourglass beside a glowing glass rose dome on pastel stone"
+        },
+        {
+          "label": "C2 · 旋转的星象罗盘",
+          "subtitle": "2×2 象限重组，沙漏化作指引归途的青碧星象仪",
+          "narrative_role": "core_metamorphosis",
+          "action_beat": "视觉隐喻 · 归途坐标",
+          "narration_beats": [
+            "四个象限咔哒一声咬合旋转，沙漏重组为指向 B612 的星象罗盘！",
+            "所有的迷途与等待，此刻都化作了回家的航线。"
+          ],
+          "prompt": "an isometric matte Escher illustration of a turquoise celestial astrolabe with swirling golden constellation rings in twilight"
+        },
+        {
+          "label": "C3 · 重返 B612 玫瑰身旁",
+          "subtitle": "小王子带着狐狸的秘密回到粉彩小行星，温柔抱起玻璃玫瑰",
+          "narrative_role": "resolution_action",
+          "action_beat": "隐藏真结局 · 永远守望",
+          "narration_beats": [
+            "我终于回到了 B612。玻璃罩里的珊瑚玫瑰依然在星光下轻轻绽放。",
+            "这一次，我不再逃走——因为我知道，我必须对她永远负责。"
+          ],
+          "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf returning to a pastel asteroid holding a glass rose dome under starlight"
+        }
+      ],
+      "transitions": [
+        {
+          "type": "transition",
+          "transition_name": "ot_particles"
+        },
+        {
+          "type": "quad_swap",
+          "lock_op": true
+        },
+        {
+          "type": "zoom_out",
+          "scale": 2.0,
+          "center": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    }
+  ]
+}

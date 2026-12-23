@@ -232,3 +232,20 @@ flowchart LR
 - **全新交互组件**：
   1. **交互式剧情星图与线索手账（`web/storymap.js`、`#storyMapBtn`）**：实时绘制当前故事的 SVG 有向分支星座图与已收集线索手账，点击任意已探索节点即可直接回溯跳转并保留跨支线线索。
   2. **程序化拟音音效与静音开关（`web/monument.js`、`#soundBtn`）**：新增琉璃碎裂声 `playGlassShatter`、魔镜水波共鸣 `playWaterShimmer`、线索拾取 `playClueChime` 与真结局解锁和弦 `playSecretUnlock`。
+
+---
+
+## Slide 16 · 阶段十六（v4.0）：双阶段叙事架构师、同源树状分叉编译与《小王子》重制
+
+- **当时的问题**：长故事虽有分镜与机关，但缺少统一的主角/色调圣经与三幕情感弧线，相邻场景偶尔色调跳跃；此外，早期分支只是共享逻辑节点而非真正从同一张分叉图生长出的视觉分支，结尾也缺乏对开篇伏笔的视觉回响。
+- **核心改进**：
+  1. **双阶段叙事架构师（`dreamwarp/director.py`）**：新增 Pass 1 `choreograph_story_bible`（主角造型、统一 `visual_bible`、三幕弧线、`causal_props` 与视错觉隐喻链 `metaphor_chain`），指导 Pass 2 生成带分段台词节拍 `narration_beats` 的连贯剧本，并扩展 `validate_branches` 校验树状分叉拓扑。
+  2. **温和全局色温锚定（`dreamwarp/color_transfer.py`）**：新增 `soft_palette_anchor(alpha_l=0.14, alpha_ab=0.32)`，在不影响核心双射校验与昼夜反相算子的前提下，让全片非核心 SDXL 镜头保持同一世界观色温。
+  3. **同源树状分叉编译器（`dreamwarp/compiler.py`）**：支持 `storyboard.json` 中的 `branches` 字段，从完全同一张 `stage_{fork_stage}.png` 分叉编译多条独立分支（生成 `branch_{id}_stage_*.png` 与独立 `contact_sheet_branch_{id}.png`），并自动导出带 `grants_clue`、`requires_clue` 与 `flashback` 的 `dag`。
+  4. **多节拍台词与伏笔回响卡片（`web/app.js`、`web/index.html`、`web/style.css`）**：支持 `narration_beats` 节拍点与暂停点击切换台词，并在分叉/结局幕右上角弹出 `#flashbackCard` 记忆缩略图与金句回响。
+- **基准重制作品（`little_prince_remake_tree`，Slurm Job `1160939`，01:05:32）**：
+  - 共享主干 `S0..S4`（B612 告别 → `rotate180` 玫瑰化纸鹤 → 一镜到底降落撒哈拉十字路口）从同一张 `stage_4.png` 分叉出 3 条视觉分支：
+    - **分支 A（`fox`，`transpose`）**：金色麦田与赤狐（`C=0.719`，获得线索「狐狸的秘密」）；
+    - **分支 B（`well`，`luma_invert`）**：白昼石井翻转午夜星井（`C=0.597, MAE=0.451/255`）；
+    - **隐藏真结局 C（`true_return`，`quad_swap`）**：携带狐狸的秘密重返 B612 玫瑰身旁（`C=0.773`）。
+  - 全片 16 张图像全部 `anatomy_penalty=0.0`，主干与全部 3 条分支核心零跳变校验通过。

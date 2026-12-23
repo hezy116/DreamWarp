@@ -51,7 +51,9 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 4. **WebGL2 2.5D POM 交互播放器、电影化字幕与 Story DAG（`web/shader.js`、`app.js`）**
    - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层与 **LRU 96 纹理显存回收**；
    - 新增 **电影宽银幕字幕与节奏停顿**、**画面特征互动转场**（`ot_particles` 64 桶分色 Move/Replicate/Vanish 真微粒重组 / `mosaic_flip` 点击敲碎琉璃彩砖 / `depth_peel` 2.5D 景深层剥离 + `ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**通用画布物理机关**（[mechanisms.js](web/mechanisms.js)：5 类算子自动推导旋转/翻折/滑块/脉冲/传送门机关 + `🎮 互动模式` / `🎬 自动影院` 严格分离）、**右键波动魔镜透视与画笔圈门**（[freeform.js](web/freeform.js)）、**跨支线线索解锁与剧情星图**（[storymap.js](web/storymap.js) SVG 分支星座图 + 线索手账快速回溯）与 **Web Audio 程序化拟音音效**（[monument.js](web/monument.js)）。
-5. **AI 故事导演与单文件离线打包（`dreamwarp/director.py`、`scripts/export_standalone_html.py`）**
+5. **AI 故事导演、同源树状分叉编译与单文件离线打包（`dreamwarp/director.py`、`compiler.py`、`scripts/export_standalone_html.py`）**
+   - **双阶段故事架构师（`v4.0`）**：`choreograph_story_bible` 先生成主角设定、`visual_bible`、三幕弧线与视错觉隐喻链，再拆解带 `narration_beats` 多节拍台词的分镜剧本；
+   - **同源树状分叉编译 & 全局色温锚定（`v4.0`）**：支持从同一张核心分叉图（`stage_fork.png`）向多条视觉分支（`branches`）平行外绘并自动导出 `dag`，非核心镜头通过 `soft_palette_anchor` 保持全局色调连贯；前端新增多节拍台词切换与 `#flashbackCard` 伏笔回响浮窗。
    - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 
 ---

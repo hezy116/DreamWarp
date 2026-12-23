@@ -912,3 +912,82 @@ select {
   color: #cbd5e1;
   line-height: 1.45;
 }
+
+.flashback-card {
+  position: absolute;
+  top: 86px;
+  right: 14px;
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 290px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 16px rgba(253, 230, 138, 0.2);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: flashbackIn 0.35s ease;
+}
+
+.flashback-card img {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  flex-shrink: 0;
+}
+
+.flashback-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.flashback-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+}
+
+.flashback-quote {
+  font-size: 0.74rem;
+  color: #f1f5f9;
+  line-height: 1.32;
+}
+
+@keyframes flashbackIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cinema-beats-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.beat-dot {
+  width: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  transition: background 0.2s ease, width 0.2s ease;
+}
+
+.beat-dot.active {
+  width: 28px;
+  background: #fde68a;
+  box-shadow: 0 0 8px rgba(253, 230, 138, 0.55);
+}
+
+.cinema-bar.climactic {
+  border-color: rgba(253, 230, 138, 0.72);
+  box-shadow: 0 0 22px rgba(253, 230, 138, 0.25);
+}

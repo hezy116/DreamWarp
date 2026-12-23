@@ -1,0 +1,197 @@
+{
+  "id": "little_prince_remake_tree",
+  "title": "小王子：玫瑰、狐狸与星井的秘密 (v4.0 叙事树状重制)",
+  "core_seeds": {
+    "1": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0051
+  },
+  "stage_scores": [
+    24.96,
+    26.66,
+    22.03,
+    24.13,
+    16.57
+  ],
+  "stage_realism": [
+    {
+      "pos": 6.72,
+      "neg": 9.81,
+      "anchor_gap": -3.09,
+      "anatomy_gap": 3.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2299,
+      "penalty": 10.27
+    },
+    {
+      "pos": 5.65,
+      "neg": 9.9,
+      "anchor_gap": -4.25,
+      "anatomy_gap": 8.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 12.953
+    },
+    {
+      "pos": 6.32,
+      "neg": 11.37,
+      "anchor_gap": -5.05,
+      "anatomy_gap": 7.23,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 13.909
+    },
+    {
+      "pos": 7.35,
+      "neg": 9.25,
+      "anchor_gap": -1.9,
+      "anatomy_gap": 9.29,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2313,
+      "penalty": 8.874
+    },
+    {
+      "pos": 9.03,
+      "neg": 8.12,
+      "anchor_gap": 0.91,
+      "anatomy_gap": 8.47,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1513,
+      "penalty": 3.26
+    }
+  ],
+  "branches": {
+    "fox": {
+      "fork_stage": 4,
+      "stage_scores": [
+        14.1,
+        17.34,
+        26.45,
+        23.46
+      ],
+      "stage_realism": [
+        {
+          "pos": 8.43,
+          "neg": 7.6,
+          "anchor_gap": 0.83,
+          "anatomy_gap": 8.91,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.2555,
+          "penalty": 6.281
+        },
+        {
+          "pos": 10.65,
+          "neg": 6.54,
+          "anchor_gap": 4.11,
+          "anatomy_gap": 12.0,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 0.0
+        },
+        {
+          "pos": 9.69,
+          "neg": 2.58,
+          "anchor_gap": 7.11,
+          "anatomy_gap": 13.41,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 0.0
+        },
+        {
+          "pos": 8.5,
+          "neg": 4.42,
+          "anchor_gap": 4.08,
+          "anatomy_gap": 13.02,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 0.0
+        }
+      ]
+    },
+    "well": {
+      "fork_stage": 4,
+      "stage_scores": [
+        10.91,
+        18.94,
+        24.34,
+        21.16
+      ],
+      "stage_realism": [
+        {
+          "pos": 9.45,
+          "neg": 8.67,
+          "anchor_gap": 0.78,
+          "anatomy_gap": 9.78,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.4597,
+          "penalty": 12.053
+        },
+        {
+          "pos": 7.81,
+          "neg": 10.95,
+          "anchor_gap": -3.14,
+          "anatomy_gap": 7.88,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0704,
+          "penalty": 5.859
+        },
+        {
+          "pos": 7.02,
+          "neg": 13.63,
+          "anchor_gap": -6.61,
+          "anatomy_gap": 8.38,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0804,
+          "penalty": 10.297
+        },
+        {
+          "pos": 8.5,
+          "neg": 13.11,
+          "anchor_gap": -4.61,
+          "anatomy_gap": 8.68,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0218,
+          "penalty": 7.327
+        }
+      ]
+    },
+    "true_return": {
+      "fork_stage": 4,
+      "stage_scores": [
+        23.0,
+        26.49,
+        25.01
+      ],
+      "stage_realism": [
+        {
+          "pos": 8.38,
+          "neg": 10.82,
+          "anchor_gap": -2.44,
+          "anatomy_gap": 11.34,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.2337,
+          "penalty": 9.588
+        },
+        {
+          "pos": 6.42,
+          "neg": 12.34,
+          "anchor_gap": -5.92,
+          "anatomy_gap": 12.55,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.2337,
+          "penalty": 13.764
+        },
+        {
+          "pos": 5.48,
+          "neg": 10.66,
+          "anchor_gap": -5.17,
+          "anatomy_gap": 9.57,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0837,
+          "penalty": 8.671
+        }
+      ]
+    }
+  }
+}

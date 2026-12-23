@@ -264,6 +264,10 @@ class StoryDirector:
                     raise ValueError(f"Stage {i} missing non-empty '{k}'")
             if re.search(r"[\u4e00-\u9fff]", st["prompt"]):
                 raise ValueError(f"Stage {i} prompt must be pure English (found Chinese chars): {st['prompt']}")
+            if "narration_beats" in st and st["narration_beats"] is not None:
+                beats = st["narration_beats"]
+                if not isinstance(beats, list) or not beats or any(not isinstance(b, str) or not b.strip() for b in beats):
+                    raise ValueError(f"Stage {i} narration_beats must be a non-empty list of non-empty strings")
 
         valid_ops = ANAGRAM_OPS | SPATIAL_OPS
         a_list: List[int] = []
@@ -364,7 +368,171 @@ class StoryDirector:
                     if err:
                         raise ValueError(f"Core stage {c_i}: {err}")
 
+        if "branches" in sb and sb["branches"] is not None:
+            StoryDirector.validate_branches(sb, require_narrative_metadata=require_narrative_metadata)
+
         return sb
+
+    @staticmethod
+    def validate_branches(sb: Dict[str, Any], require_narrative_metadata: bool = False) -> None:
+        """Validate optional same-origin tree branches anchored at trunk stages."""
+        branches = sb.get("branches")
+        if not isinstance(branches, list):
+            raise ValueError("Storyboard 'branches' must be a list")
+        trunk_stages = sb["stages"]
+        n_trunk = len(trunk_stages)
+        seen_ids: set[str] = set()
+        branch_valid_ops = ANAGRAM_OPS | SPATIAL_OPS | {"transition"}
+
+        for b_idx_item, br in enumerate(branches):
+            if not isinstance(br, dict):
+                raise ValueError(f"Branch {b_idx_item} must be a JSON object")
+            bid = str(br.get("id") or "").strip()
+            if not bid:
+                raise ValueError(f"Branch {b_idx_item} missing non-empty 'id'")
+            if bid in seen_ids:
+                raise ValueError(f"Duplicate branch id: {bid!r}")
+            seen_ids.add(bid)
+
+            fork_stage = br.get("fork_stage")
+            if not isinstance(fork_stage, int) or not (0 <= fork_stage < n_trunk):
+                raise ValueError(f"Branch {bid!r} has invalid fork_stage={fork_stage!r} (must be 0..{n_trunk - 1})")
+            if not str(br.get("choice_label") or "").strip():
+                raise ValueError(f"Branch {bid!r} missing non-empty 'choice_label'")
+
+            b_stages = br.get("stages")
+            b_trans = br.get("transitions")
+            if not isinstance(b_stages, list) or not b_stages:
+                raise ValueError(f"Branch {bid!r} must have non-empty 'stages'")
+            if not isinstance(b_trans, list) or len(b_trans) != len(b_stages):
+                raise ValueError(
+                    f"Branch {bid!r} transitions length ({len(b_trans) if isinstance(b_trans, list) else -1}) "
+                    f"must equal stages length ({len(b_stages)})"
+                )
+
+            for k, st in enumerate(b_stages):
+                for key in ("label", "subtitle", "prompt"):
+                    if not st.get(key):
+                        raise ValueError(f"Branch {bid!r} stage {k} missing non-empty '{key}'")
+                if re.search(r"[\u4e00-\u9fff]", st["prompt"]):
+                    raise ValueError(f"Branch {bid!r} stage {k} prompt must be pure English: {st['prompt']}")
+                if "narration_beats" in st and st["narration_beats"] is not None:
+                    beats = st["narration_beats"]
+                    if not isinstance(beats, list) or not beats or any(not isinstance(b, str) or not b.strip() for b in beats):
+                        raise ValueError(f"Branch {bid!r} stage {k} narration_beats must be non-empty strings")
+
+            core_indices: List[int] = []
+            for k, tr in enumerate(b_trans):
+                op = tr.get("type")
+                if op not in branch_valid_ops:
+                    raise ValueError(f"Branch {bid!r} transition {k} has unsupported operator: {op}")
+                if op in ANAGRAM_OPS:
+                    if k == 0:
+                        raise ValueError(f"Branch {bid!r} cannot place anagram op '{op}' at transition 0 (must enter a branch stage first)")
+                    core_indices.append(k)
+                elif op in ("zoom_in", "zoom_out"):
+                    tr.setdefault("scale", 2.0)
+                    tr.setdefault("center", [0.5, 0.5])
+                elif op == "dual_portal_out":
+                    tr.setdefault("scale", 2.4)
+                    tr.setdefault("center", [0.28, 0.5])
+                elif op == "dual_portal_in":
+                    tr.setdefault("scale", 2.4)
+                    tr.setdefault("center", [0.72, 0.5])
+                elif op == "transition":
+                    tr.setdefault("transition_name", "ot_particles")
+
+            # Check prompt constraints & overlap on branch anagram cores
+            for c_idx in core_indices:
+                for st_idx in (c_idx - 1, c_idx):
+                    c_prompt = b_stages[st_idx]["prompt"]
+                    wc = len(re.findall(r"[a-zA-Z]+", c_prompt))
+                    if wc > 32:
+                        raise ValueError(
+                            f"Branch {bid!r} core stage {st_idx} prompt too long ({wc} words > 32)"
+                        )
+                    low_p = c_prompt.lower()
+                    if any(bad in low_p for bad in ("twin ", "on the left", "on the right", "two portals")):
+                        raise ValueError(f"Branch {bid!r} core stage {st_idx} must NOT describe twin portals")
+                ov = StoryDirector.audit_prompt_overlap(b_stages[c_idx - 1]["prompt"], b_stages[c_idx]["prompt"])
+                if ov > 0.28:
+                    raise ValueError(
+                        f"Branch {bid!r} core {c_idx} prompts overlap too much (overlap={ov:.2f} > 0.28)"
+                    )
+                if require_narrative_metadata:
+                    for st_idx in (c_idx - 1, c_idx):
+                        err = StoryDirector.audit_core_human_safety(b_trans[c_idx]["type"], b_stages[st_idx]["prompt"])
+                        if err:
+                            raise ValueError(f"Branch {bid!r} core stage {st_idx}: {err}")
+
+            # Verify every branch stage is reachable from trunk[fork_stage] + branch cores
+            n_b = len(b_stages)
+            resolved = [False] * n_b
+            for c_idx in core_indices:
+                resolved[c_idx - 1] = True
+                resolved[c_idx] = True
+
+            # Validate dual_portal pairs inside branch
+            for k, tr in enumerate(b_trans):
+                if tr["type"] == "dual_portal_out":
+                    if k + 1 >= n_b or b_trans[k + 1]["type"] != "dual_portal_in":
+                        raise ValueError(f"Branch {bid!r} dual_portal_out at {k} must be followed by dual_portal_in at {k + 1}")
+                    prev_ok = (k == 0) or resolved[k - 1]
+                    next_ok = resolved[k + 1]
+                    if not (prev_ok and next_ok):
+                        raise ValueError(f"Branch {bid!r} dual_portal bridge at {k} requires resolved neighbors")
+                    resolved[k] = True
+
+            # Backward zoom_in from cores/resolved stages
+            changed = True
+            while changed:
+                changed = False
+                for k in range(n_b - 1, 0, -1):
+                    if b_trans[k]["type"] == "zoom_in" and resolved[k] and not resolved[k - 1]:
+                        resolved[k - 1] = True
+                        changed = True
+                for k in range(n_b):
+                    if b_trans[k]["type"] == "zoom_out":
+                        prev_ok = (k == 0) or resolved[k - 1]
+                        if prev_ok and not resolved[k]:
+                            resolved[k] = True
+                            changed = True
+
+            for k, ok in enumerate(resolved):
+                if not ok:
+                    raise ValueError(
+                        f"Branch {bid!r} stage {k} (after op='{b_trans[k]['type']}') is unreachable from trunk/cores"
+                    )
+
+    @staticmethod
+    def choreograph_story_bible(
+        story_text: str,
+        resolved_stages: int,
+        style_preset: str,
+        cfg: Dict[str, Any],
+    ) -> Optional[Dict[str, Any]]:
+        """Pass 1: Draft Story Bible (protagonist, visual bible, emotional arc, causal props, metaphor chain)."""
+        n_cores = max(1, (resolved_stages - 1) // 3)
+        sys_prompt = (
+            "You are a narrative architect for DreamWarp optical-illusion cinema.\n"
+            "Analyze the user's story and design a concise Story Bible BEFORE shot breakdown.\n"
+            "Return valid JSON ONLY with keys:\n"
+            "{\n"
+            '  "protagonist": "character identity + signature attire in English",\n'
+            '  "visual_bible": "unified art style, palette, lighting direction in English (20-35 words)",\n'
+            '  "emotional_arc": {"act1_setup": "...", "act2_conflict": "...", "act3_resolution": "..."},\n'
+            '  "causal_props": ["1-3 recurring English physical prop phrases"],\n'
+            '  "metaphor_chain": [\n'
+            '    {"core_index": 1, "operator": "rotate180|luma_invert|transpose|quad_swap|roll_x_half|rgb_cycle|flip_v|inner_circle|concentric_rings|hybrid", "causal_meaning": "why this visual metamorphosis happens in the plot"}\n'
+            "  ]\n"
+            "}"
+        )
+        user_prompt = (
+            f"Target core count: {n_cores} (total {resolved_stages} stages)\n"
+            f"Style preset: {style_preset}\n"
+            f"Story:\n{story_text}"
+        )
+        return StoryDirector._call_llm_json(sys_prompt, user_prompt, cfg, timeout=35, temperature=0.30)
 
     @staticmethod
     def _detect_operator(text: str, preferred_op: str | None = None) -> str:
@@ -440,7 +608,7 @@ class StoryDirector:
             "  - hybrid: dense fine textures hiding a bold iconic silhouette when blurred/viewed from afar.\n"
             "Prompt & Narrative Layering Rules:\n"
             "  - First plan `causal_props`: 1-3 recurring English physical props/motifs (e.g. [\"porcelain pillow\", \"millet pot\"]) that anchor story cause-and-effect from start to end.\n"
-            "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action} and optional `action_beat` (concise Chinese cause-effect note).\n"
+            "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action}, optional `action_beat` (concise Chinese cause-effect note), and `narration_beats` (array of 2-3 short dramatic Chinese dialogue/monologue lines advancing the scene!).\n"
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
             "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
             "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
@@ -453,7 +621,7 @@ class StoryDirector:
             "  - NEVER mention twin portals, mirrors framing two views, or circular borders inside CORE_k prompts (S_a / S_{a+1}).\n"
             "  - HYBRID RULE: When CORE_k is 'hybrid', View 0 (high-freq near) MUST be uniform fine-grained texture (e.g. tiny wildflowers, dense moss, pebbles, leaves) with NO giant single foreground silhouette; View 1 (low-freq far) MUST be a bold iconic silhouette on a dark background.\n"
             "  - For dual_portal bridge stage S_k (between S_{k-1} and S_{k+1}), describe a natural twin-view composition (e.g. twin glass arches, open split pocket watch, twin mirrors, or two swirling portals) bridging S_{k-1} on the left and S_{k+1} on the right inside S_k.prompt.\n"
-            "Return valid JSON ONLY with keys: {id, title, story_input, style, causal_props:[str], design_notes:[str], stages:[{label,subtitle,narrative_role,action_beat,prompt}], transitions:[{type, ...}]}."
+            "Return valid JSON ONLY with keys: {id, title, story_input, style, causal_props:[str], design_notes:[str], stages:[{label,subtitle,narrative_role,action_beat,narration_beats:[str],prompt}], transitions:[{type, ...}]}."
         )
         if target_stages is not None:
             resolved_stages = int(target_stages)
@@ -470,6 +638,12 @@ class StoryDirector:
             else:
                 resolved_stages = 4
 
+        story_bible: Optional[Dict[str, Any]] = None
+        try:
+            story_bible = StoryDirector.choreograph_story_bible(text, resolved_stages, style_preset, cfg)
+        except Exception:
+            story_bible = None
+
         style_hint = (
             "MONUMENT VALLEY STYLE: Use clean matte pastel isometric architectural illustration (soft coral, cream, "
             "lavender, mint-teal, Escher impossible staircases, geometric arches and minimalist silhouettes; avoid "
@@ -477,11 +651,18 @@ class StoryDirector:
             if style_preset == "monument_valley"
             else ""
         )
+        bible_hint = (
+            f"Story Bible (Pass 1 — strictly follow protagonist attire, visual_bible, causal_props & metaphor_chain):\n"
+            f"{json.dumps(story_bible, ensure_ascii=False)}\n"
+            if story_bible
+            else ""
+        )
         pref_hint = preferred_op if (preferred_op and preferred_op != "auto") else "auto (choose best per core)"
         user_prompt = (
             f"Story ID: {sid}\n"
             f"Required stage count: EXACTLY {resolved_stages} stages (do not compress into fewer stages!)\n"
             f"{style_hint}"
+            f"{bible_hint}"
             f"Preferred operator hint: {pref_hint}\n"
             f"User story:\n{text}"
         )
@@ -494,6 +675,10 @@ class StoryDirector:
                 parsed = StoryDirector._call_llm_json(sys_prompt, prompt_to_send, cfg)
                 parsed["id"] = sid
                 parsed["story_input"] = text
+                if story_bible:
+                    parsed["story_bible"] = story_bible
+                    if story_bible.get("visual_bible"):
+                        parsed["visual_bible"] = story_bible["visual_bible"]
                 if style_preset == "monument_valley":
                     parsed["style"] = "monument_valley"
                     parsed["theme"] = "monument"

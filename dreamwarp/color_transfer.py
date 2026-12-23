@@ -84,6 +84,32 @@ def reinhard_lab_transfer(src_pil: Image.Image, ref_pil: Image.Image, alpha: flo
     return Image.fromarray(lab_to_rgb(blended))
 
 
+def soft_palette_anchor(
+    src_pil: Image.Image,
+    ref_pil: Image.Image,
+    alpha_l: float = 0.14,
+    alpha_ab: float = 0.32,
+) -> Image.Image:
+    """Gently harmonize src_pil global color temperature toward ref_pil while preserving luminance contrast."""
+    a_l = float(max(0.0, min(1.0, alpha_l)))
+    a_ab = float(max(0.0, min(1.0, alpha_ab)))
+    if a_l <= 0.0 and a_ab <= 0.0:
+        return src_pil.convert("RGB")
+    src_lab = rgb_to_lab(np.asarray(src_pil.convert("RGB")))
+    ref_lab = rgb_to_lab(np.asarray(ref_pil.convert("RGB")))
+
+    mu_s = src_lab.mean(axis=(0, 1), keepdims=True)
+    sd_s = np.maximum(src_lab.std(axis=(0, 1), keepdims=True), 1e-4)
+    mu_r = ref_lab.mean(axis=(0, 1), keepdims=True)
+    sd_r = np.maximum(ref_lab.std(axis=(0, 1), keepdims=True), 1e-4)
+
+    ratio = np.clip(sd_r / sd_s, 0.75, 1.35)
+    matched = (src_lab - mu_s) * ratio + mu_r
+    w = np.array([a_l, a_ab, a_ab], dtype=np.float32)
+    blended = src_lab * (1.0 - w) + matched * w
+    return Image.fromarray(lab_to_rgb(blended))
+
+
 def _radial_dist(h: int, w: int) -> np.ndarray:
     cx = (w - 1) / 2.0
     cy = (h - 1) / 2.0

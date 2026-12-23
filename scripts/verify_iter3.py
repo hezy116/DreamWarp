@@ -19,6 +19,7 @@ from dreamwarp.color_transfer import (  # noqa: E402
     laplacian_pyramid_blend,
     reinhard_lab_transfer,
     rgb_to_lab,
+    soft_palette_anchor,
 )
 from dreamwarp.director import StoryDirector  # noqa: E402
 from dreamwarp.if_anagrams import DEFAULT_NEGATIVE_PROMPT as IF_NEG_PROMPT, _balance_guidance_deltas  # noqa: E402
@@ -153,11 +154,105 @@ def verify_outpaint_frame_inset() -> None:
     print(f"[PASS] Outpaint frame inset verified: clean=0px(keep={r_keep0}), framed={inset1}px(keep={r_keep1}){real_msg}")
 
 
+def verify_soft_palette_anchor() -> None:
+    src = Image.fromarray(np.full((64, 64, 3), [70, 150, 210], dtype=np.uint8))
+    ref = Image.fromarray(np.full((64, 64, 3), [210, 140, 80], dtype=np.uint8))
+    anchored = soft_palette_anchor(src, ref, alpha_l=0.14, alpha_ab=0.32)
+    src_lab = rgb_to_lab(np.asarray(src))
+    ref_lab = rgb_to_lab(np.asarray(ref))
+    anc_lab = rgb_to_lab(np.asarray(anchored))
+    ab_before = float(np.linalg.norm(src_lab[..., 1:].mean(axis=(0, 1)) - ref_lab[..., 1:].mean(axis=(0, 1))))
+    ab_after = float(np.linalg.norm(anc_lab[..., 1:].mean(axis=(0, 1)) - ref_lab[..., 1:].mean(axis=(0, 1))))
+    assert ab_after < ab_before * 0.80, f"soft_palette_anchor did not pull chrominance: {ab_before:.1f} -> {ab_after:.1f}"
+    print(f"[PASS] soft_palette_anchor verified: chroma_dist {ab_before:.1f} -> {ab_after:.1f}")
+
+
+def verify_tree_storyboard_validation() -> None:
+    mock_tree = {
+        "id": "mock_tree",
+        "title": "Mock Tree",
+        "story_input": "Mock story",
+        "causal_props": ["glass rose dome"],
+        "stages": [
+            {
+                "label": "S0",
+                "subtitle": "起点",
+                "narrative_role": "setup_action",
+                "narration_beats": ["第一句台词。", "第二句台词。"],
+                "prompt": "a tiny figure holding a glass rose dome on a pastel terrace with golden volcanoes",
+            },
+            {
+                "label": "S1",
+                "subtitle": "玫瑰",
+                "narrative_role": "core_trigger",
+                "prompt": "a glowing coral-red rose inside a glass dome on an ivory pedestal",
+            },
+            {
+                "label": "S2",
+                "subtitle": "飞鸟",
+                "narrative_role": "core_metamorphosis",
+                "prompt": "white origami birds soaring upward above lavender cloud arches and turquoise sky",
+            },
+            {
+                "label": "S3",
+                "subtitle": "沙漠十字路口",
+                "narrative_role": "resolution_action",
+                "prompt": "a tiny figure standing beside a desert sandstone well and sunlit wheat terrace holding a glass rose dome",
+            },
+        ],
+        "transitions": [
+            {"type": "zoom_in", "scale": 2.0, "center": [0.5, 0.5]},
+            {"type": "rotate180", "core": 1, "lock_op": True},
+            {"type": "zoom_out", "scale": 2.0, "center": [0.5, 0.5]},
+        ],
+        "branches": [
+            {
+                "id": "fox",
+                "fork_stage": 3,
+                "choice_label": "走向麦田",
+                "region": [0.28, 0.55],
+                "stages": [
+                    {
+                        "label": "B1",
+                        "subtitle": "麦田",
+                        "narrative_role": "core_trigger",
+                        "prompt": "tall sunlit golden wheat stalks swaying in warm amber breeze",
+                    },
+                    {
+                        "label": "B2",
+                        "subtitle": "狐狸",
+                        "narrative_role": "core_metamorphosis",
+                        "prompt": "a curled copper fox resting beside pastel stone steps under lavender twilight",
+                    },
+                ],
+                "transitions": [
+                    {"type": "transition", "transition_name": "ot_particles"},
+                    {"type": "transpose", "lock_op": True},
+                ],
+            }
+        ],
+    }
+    StoryDirector.validate_storyboard(mock_tree, require_narrative_metadata=True)
+
+    bad_tree = json.loads(json.dumps(mock_tree))
+    bad_tree["branches"][0]["fork_stage"] = 99
+    try:
+        StoryDirector.validate_storyboard(bad_tree, require_narrative_metadata=True)
+        raise AssertionError("Expected invalid fork_stage to raise ValueError")
+    except ValueError:
+        pass
+    print("[PASS] Tree storyboard & narration_beats schema validation verified")
+
+
 if __name__ == "__main__":
+    import json
+
     verify_color_transfer()
     verify_m2_seam_helpers()
     verify_prompt_overlap()
     verify_norm_balance()
     verify_anatomy_safety()
     verify_outpaint_frame_inset()
+    verify_soft_palette_anchor()
+    verify_tree_storyboard_validation()
     print("ALL ITERATION 3 UNIT TESTS PASSED.")

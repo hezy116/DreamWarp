@@ -175,9 +175,14 @@
   const topHudPill = document.getElementById("topHudPill");
   const interactCue = document.getElementById("interactCue");
   const clueTray = document.getElementById("clueTray");
+  const flashbackCard = document.getElementById("flashbackCard");
+  const flashbackImg = document.getElementById("flashbackImg");
+  const flashbackTag = document.getElementById("flashbackTag");
+  const flashbackQuote = document.getElementById("flashbackQuote");
   const cinemaBar = document.getElementById("cinemaBar");
   const cinemaBeat = document.getElementById("cinemaBeat");
   const cinemaText = document.getElementById("cinemaText");
+  const cinemaBeatsDots = document.getElementById("cinemaBeatsDots");
   const cinemaHint = document.getElementById("cinemaHint");
   const dagOverlay = document.getElementById("dagOverlay");
   const directorBtn = document.getElementById("directorBtn");
@@ -288,6 +293,8 @@
   let springSnapTarget = null;
   let lastTickStep = -1;
   let transitionOverride = "auto";
+  let manualBeatState = { segIdx: -1, beatIdx: -1 };
+  let lastDotsKey = "";
   let dwellRemaining = 0;
   let lastDwellSeg = -1;
   let lastEndDwellSeg = -1;
@@ -367,6 +374,23 @@
     return { idx, seg: segs[idx], localU };
   }
 
+  function updateFlashbackCard(seg, activeNode) {
+    if (!flashbackCard || !flashbackImg || !flashbackQuote || !flashbackTag) return;
+    const fb = (activeNode && activeNode.flashback) || (seg && seg.flashback) || null;
+    if (!fb || !fb.image) {
+      flashbackCard.classList.add("hidden");
+      return;
+    }
+    const targetSrc = resolveAssetUrl(fb.image, false);
+    if (flashbackImg.dataset.rel !== fb.image) {
+      flashbackImg.dataset.rel = fb.image;
+      flashbackImg.src = targetSrc;
+    }
+    flashbackTag.textContent = fb.title ? `✨ ${fb.title}` : "✨ 伏笔回响";
+    flashbackQuote.textContent = fb.quote || "";
+    flashbackCard.classList.remove("hidden");
+  }
+
   function updateHUD(idx, seg, localU) {
     const total = currentManifest.segments.length;
     const trLabel = (seg.type === "transition" ? (seg.transition || "ripple_dissolve") : seg.type).toUpperCase();
@@ -402,8 +426,45 @@
     hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
     topHudPill.classList.toggle("hidden", !cinemaSubEnabled);
     cinemaBar.classList.toggle("hidden", !cinemaSubEnabled);
+    const activeNode = (dagState && currentManifest && currentManifest.dag && currentManifest.dag.nodes)
+      ? currentManifest.dag.nodes[dagState.currentNodeId]
+      : null;
+    updateFlashbackCard(seg, activeNode);
+
     if (cinemaSubEnabled) {
-      const subText = seg.subtitle || seg.title || currentManifest.title;
+      const beats = Array.isArray(seg.narration_beats) && seg.narration_beats.length > 0
+        ? seg.narration_beats
+        : null;
+      let subText = seg.subtitle || seg.title || currentManifest.title;
+      let activeBeatIdx = 0;
+      if (beats) {
+        if (!playing && manualBeatState.segIdx === idx && manualBeatState.beatIdx >= 0) {
+          activeBeatIdx = manualBeatState.beatIdx % beats.length;
+        } else {
+          if (playing) manualBeatState.segIdx = -1;
+          activeBeatIdx = Math.min(beats.length - 1, Math.floor(Math.max(0, Math.min(0.9999, localU)) * beats.length));
+        }
+        subText = beats[activeBeatIdx];
+        if (cinemaBeatsDots) {
+          const dotsKey = `${idx}:${beats.length}:${activeBeatIdx}`;
+          if (dotsKey !== lastDotsKey) {
+            lastDotsKey = dotsKey;
+            cinemaBeatsDots.innerHTML = "";
+            for (let b = 0; b < beats.length; b++) {
+              const d = document.createElement("span");
+              d.className = "beat-dot" + (b === activeBeatIdx ? " active" : "");
+              cinemaBeatsDots.appendChild(d);
+            }
+          }
+          cinemaBeatsDots.classList.remove("hidden");
+        }
+      } else if (cinemaBeatsDots) {
+        cinemaBeatsDots.classList.add("hidden");
+      }
+      const isClimactic = Boolean(
+        beats && activeBeatIdx === beats.length - 1 && waitingForInteract && waitingForInteract.segIdx === idx
+      );
+      cinemaBar.classList.toggle("climactic", isClimactic);
       cinemaBeat.textContent = seg.action_beat || seg.title || `第 ${idx + 1} 幕`;
       cinemaText.textContent = subText;
       const isMidMorph = localU > 0.18 && localU < 0.82;
@@ -414,7 +475,9 @@
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
         cinemaHint.textContent = "✨ 移动/按住左键吸聚色块粒子 · 按住右键唤出波动魔镜";
       } else if (currentManifest.dag) {
-        cinemaHint.textContent = "🌿 按住右键用波动魔镜探查 · 到达分叉幕可圈画传送门";
+        cinemaHint.textContent = beats
+          ? "💬 点击字幕栏切换台词节拍 · 按住右键用波动魔镜探查 · 分叉口可圈画传送门"
+          : "🌿 按住右键用波动魔镜探查 · 到达分叉幕可圈画传送门";
       } else {
         cinemaHint.textContent = "🖱️ 拖拽拧动画面 · 按住右键唤出波动魔镜 · 鼠标晃动体验 2.5D 光影视差";
       }
@@ -1302,6 +1365,8 @@
   function showDagPromptForNode(node) {
     if (!node) return;
     grantNodeClue(node);
+    const { seg } = getSegmentAndLocalAlpha(timelineT);
+    updateFlashbackCard(seg, node);
     dagState.promptShownForNode = dagState.currentNodeId;
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
@@ -1501,6 +1566,21 @@
       render();
     }
     requestAnimationFrame(animate);
+  }
+
+  if (cinemaBar) {
+    cinemaBar.style.cursor = "pointer";
+    cinemaBar.addEventListener("click", () => {
+      if (!currentManifest || playing) return;
+      const { idx, seg } = getSegmentAndLocalAlpha(timelineT);
+      if (!Array.isArray(seg.narration_beats) || seg.narration_beats.length <= 1) return;
+      if (manualBeatState.segIdx !== idx) {
+        manualBeatState = { segIdx: idx, beatIdx: 1 };
+      } else {
+        manualBeatState.beatIdx = (manualBeatState.beatIdx + 1) % seg.narration_beats.length;
+      }
+      render();
+    });
   }
 
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -2005,6 +2085,7 @@
       const tReq = parseFloat(qs.get("t"));
       if (!Number.isNaN(tReq)) {
         timelineT = Math.max(0, Math.min(currentManifest.segments.length, tReq));
+        syncStateAfterSeek(timelineT);
         render();
       }
     }

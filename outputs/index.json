@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_little_prince_remake_tree",
+      "label": "🦊 小王子：玫瑰、狐狸与星井的秘密 (v4.0 树状叙事重制·3结局)",
+      "manifest": "stories/little_prince_remake_tree/manifest.json"
+    },
+    {
       "id": "story_chronos_clocktower_mystery_22",
       "label": "史诗解谜 22幕 v3.0：《零点钟楼：逆流时砂与双生真凶》(7核心·跨支线线索·4结局)",
       "manifest": "stories/chronos_clocktower_mystery_22/manifest.json"

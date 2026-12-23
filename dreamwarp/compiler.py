@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Sequence, Tuple
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from .color_transfer import soft_palette_anchor  # noqa: E402
 from .director import HUMAN_SUBJECT_RE, PATCH_SLICING_OPS  # noqa: E402
 from .if_anagrams import (
     DEFAULT_NEGATIVE_PROMPT,
@@ -79,14 +80,37 @@ def _build_webgl_segment(
     s_from: Dict[str, Any],
     s_to: Dict[str, Any],
     story_id: str,
+    src_tex: str | None = None,
+    dst_tex: str | None = None,
 ) -> Dict[str, Any]:
     t_type = tr["type"]
-    base = {
+    s_tex = src_tex or f"stories/{story_id}/stage_{idx}.png"
+    d_tex = dst_tex or f"stories/{story_id}/stage_{idx + 1}.png"
+    base: Dict[str, Any] = {
         "title": f"{idx + 1}. {s_from['label']} → {s_to['label']} ({t_type})",
         "subtitle": s_to.get("subtitle", ""),
         "prompt_from": s_from["label"],
         "prompt_to": s_to["label"],
     }
+    if s_to.get("action_beat"):
+        base["action_beat"] = s_to["action_beat"]
+    if s_to.get("narration_beats"):
+        base["narration_beats"] = s_to["narration_beats"]
+    fb = s_to.get("flashback") or tr.get("flashback")
+    if isinstance(fb, dict) and fb.get("image"):
+        fb_copy = dict(fb)
+        if not str(fb_copy["image"]).startswith("stories/"):
+            fb_copy["image"] = f"stories/{story_id}/{fb_copy['image']}"
+        base["flashback"] = fb_copy
+
+    if t_type == "transition":
+        return {
+            **base,
+            "type": "transition",
+            "transition": tr.get("transition_name", "ot_particles"),
+            "texture": s_tex,
+            "target_texture": d_tex,
+        }
     if t_type in ("zoom_in", "zoom_out", "dual_portal_out", "dual_portal_in"):
         is_in = t_type in ("zoom_in", "dual_portal_in")
         return {
@@ -94,15 +118,15 @@ def _build_webgl_segment(
             "type": "zoom_in" if is_in else "zoom_out",
             "scale": float(tr.get("scale", 2.0)),
             "center": tr.get("center", [0.5, 0.5]),
-            "outer_texture": f"stories/{story_id}/stage_{idx}.png" if is_in else f"stories/{story_id}/stage_{idx + 1}.png",
-            "inner_texture": f"stories/{story_id}/stage_{idx + 1}.png" if is_in else f"stories/{story_id}/stage_{idx}.png",
+            "outer_texture": s_tex if is_in else d_tex,
+            "inner_texture": d_tex if is_in else s_tex,
         }
     if t_type == "quad_swap":
         return {
             **base,
             "type": "quad_swap",
-            "texture": f"stories/{story_id}/stage_{idx}.png",
-            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+            "texture": s_tex,
+            "target_texture": d_tex,
             "jigsaw_perm": QUAD_PERM_2X2,
             "jigsaw_rots": QUAD_ROTS_2X2,
         }
@@ -110,8 +134,8 @@ def _build_webgl_segment(
         return {
             **base,
             "type": "jigsaw",
-            "texture": f"stories/{story_id}/stage_{idx}.png",
-            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+            "texture": s_tex,
+            "target_texture": d_tex,
             "jigsaw_perm": JIGSAW_PERM_4X4,
             "jigsaw_rots": JIGSAW_ROTS_4X4,
         }
@@ -121,8 +145,8 @@ def _build_webgl_segment(
             "type": "warp",
             "warp": "hybrid",
             "strength": HYBRID_VIEW_SIGMA_256,
-            "texture": f"stories/{story_id}/stage_{idx}.png",
-            "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+            "texture": s_tex,
+            "target_texture": d_tex,
         }
     strength = math.pi if t_type in ("rotate180", "inner_circle") else (math.pi / 2.0 if t_type == "rotate90" else 1.0)
     warp_name = "rotate180" if t_type in ("rotate180", "rotate90") else t_type
@@ -131,8 +155,8 @@ def _build_webgl_segment(
         "type": "warp",
         "warp": warp_name,
         "strength": strength,
-        "texture": f"stories/{story_id}/stage_{idx}.png",
-        "target_texture": f"stories/{story_id}/stage_{idx + 1}.png",
+        "texture": s_tex,
+        "target_texture": d_tex,
     }
 
 
@@ -194,11 +218,59 @@ class DreamCompiler:
         stories_dir = outputs_root / "stories"
         stories_dir.mkdir(parents=True, exist_ok=True)
 
-        # Collect ALL optical illusion cores across ALL storyboards
+        # Collect ALL optical illusion cores across ALL storyboards (trunk + optional tree branches)
         anagram_indices_map: Dict[str, List[int]] = {}
+        branch_anagram_indices_map: Dict[str, Dict[str, List[int]]] = {}
         core_keys: List[str] = []
+        core_targets: Dict[str, Tuple[Dict[str, Any], str, str]] = {}
         if_tasks: List[Dict[str, Any]] = []
         all_if_prompts: List[str] = []
+
+        def _enqueue_core(core_key: str, sid: str, idx_val: int, p0: str, p1: str, tr_dict: Dict[str, Any]) -> None:
+            core_keys.append(core_key)
+            core_targets[core_key] = (tr_dict, p0, p1)
+            all_if_prompts.extend([p0, p1])
+            op0 = tr_dict["type"]
+            lock_op = bool(tr_dict.get("lock_op", False))
+            has_human = bool(HUMAN_SUBJECT_RE.search(p0) or HUMAN_SUBJECT_RE.search(p1))
+            if lock_op or not enable_op_tournament:
+                cand_ops = [op0]
+            else:
+                if has_human:
+                    if op0 == "hybrid":
+                        cand_ops = ["hybrid"]
+                    elif op0 in COLOR_ANAGRAM_OPS:
+                        cand_ops = list(dict.fromkeys([op0, "luma_invert"]))[:2]
+                    else:
+                        pool = [
+                            op for op in [op0, "rotate180", "flip_v", "luma_invert"] if op not in PATCH_SLICING_OPS
+                        ]
+                        cand_ops = list(dict.fromkeys(pool))[:3] or ["rotate180"]
+                    print(
+                        f"[Compiler Anatomy Guard] Core {core_key} contains human subject -> "
+                        f"restricted tournament ops to {cand_ops}",
+                        flush=True,
+                    )
+                elif op0 == "hybrid":
+                    cand_ops = ["hybrid"]
+                elif op0 in COLOR_ANAGRAM_OPS:
+                    cand_ops = list(dict.fromkeys([op0, "luma_invert", "color_invert"]))[:2]
+                else:
+                    pool = [op0, "rotate180", "transpose", "quad_swap", "roll_x_half"]
+                    cand_ops = list(dict.fromkeys(pool))[:3]
+
+            for op_name in cand_ops:
+                if_tasks.append(
+                    {
+                        "name": f"{core_key}__{op_name}",
+                        "core_key": core_key,
+                        "story_id": sid,
+                        "a_idx": idx_val,
+                        "prompts": [p0, p1],
+                        "transform": op_name,
+                        "seeds": list(if_seeds),
+                    }
+                )
 
         for sb in storyboards:
             sid = sb["id"]
@@ -206,51 +278,27 @@ class DreamCompiler:
             assert len(a_list) >= 1, f"Storyboard {sid} must contain at least one anagram transition"
             anagram_indices_map[sid] = a_list
             for a_idx in a_list:
-                core_key = f"{sid}__core_{a_idx}"
-                core_keys.append(core_key)
-                p0 = sb["stages"][a_idx]["prompt"]
-                p1 = sb["stages"][a_idx + 1]["prompt"]
-                all_if_prompts.extend([p0, p1])
-                op0 = sb["transitions"][a_idx]["type"]
-                lock_op = bool(sb["transitions"][a_idx].get("lock_op", False))
-                has_human = bool(HUMAN_SUBJECT_RE.search(p0) or HUMAN_SUBJECT_RE.search(p1))
-                if lock_op or not enable_op_tournament:
-                    cand_ops = [op0]
-                else:
-                    if has_human:
-                        if op0 == "hybrid":
-                            cand_ops = ["hybrid"]
-                        elif op0 in COLOR_ANAGRAM_OPS:
-                            cand_ops = list(dict.fromkeys([op0, "luma_invert"]))[:2]
-                        else:
-                            pool = [
-                                op for op in [op0, "rotate180", "flip_v", "luma_invert"] if op not in PATCH_SLICING_OPS
-                            ]
-                            cand_ops = list(dict.fromkeys(pool))[:3] or ["rotate180"]
-                        print(
-                            f"[Compiler Anatomy Guard] Core {core_key} contains human subject -> "
-                            f"restricted tournament ops to {cand_ops}",
-                            flush=True,
-                        )
-                    elif op0 == "hybrid":
-                        cand_ops = ["hybrid"]
-                    elif op0 in COLOR_ANAGRAM_OPS:
-                        cand_ops = list(dict.fromkeys([op0, "luma_invert", "color_invert"]))[:2]
-                    else:
-                        pool = [op0, "rotate180", "transpose", "quad_swap", "roll_x_half"]
-                        cand_ops = list(dict.fromkeys(pool))[:3]
-
-                for op_name in cand_ops:
-                    if_tasks.append(
-                        {
-                            "name": f"{core_key}__{op_name}",
-                            "core_key": core_key,
-                            "story_id": sid,
-                            "a_idx": a_idx,
-                            "prompts": [p0, p1],
-                            "transform": op_name,
-                            "seeds": list(if_seeds),
-                        }
+                _enqueue_core(
+                    f"{sid}__core_{a_idx}",
+                    sid,
+                    a_idx,
+                    sb["stages"][a_idx]["prompt"],
+                    sb["stages"][a_idx + 1]["prompt"],
+                    sb["transitions"][a_idx],
+                )
+            branch_anagram_indices_map[sid] = {}
+            for br in sb.get("branches") or []:
+                bid = br["id"]
+                b_a_list = [k for k, tr in enumerate(br["transitions"]) if tr["type"] in ANAGRAM_OPS]
+                branch_anagram_indices_map[sid][bid] = b_a_list
+                for b_idx in b_a_list:
+                    _enqueue_core(
+                        f"{sid}__branch_{bid}__core_{b_idx}",
+                        sid,
+                        b_idx,
+                        br["stages"][b_idx - 1]["prompt"],
+                        br["stages"][b_idx]["prompt"],
+                        br["transitions"][b_idx],
                     )
 
         # Phase A: Batched DeepFloyd IF Stage I (64x64) + Tournament Selection + Stage II (256x256)
@@ -331,13 +379,12 @@ class DreamCompiler:
         )
 
         best_if_by_task: Dict[str, Dict[str, Any]] = {}
-        core_prompts = {t["core_key"]: t["prompts"] for t in if_tasks}
-        sb_by_id = {sb["id"]: sb for sb in storyboards}
         used_ops_by_story: Dict[str, Dict[str, int]] = {sb["id"]: {} for sb in storyboards}
         for ck in core_keys:
             group = [c for c in candidates_256 if c.get("core_key") == ck]
-            prompts = core_prompts[ck]
-            sid, _, idx_str = ck.rpartition("__core_")
+            tr_dict, p0, p1 = core_targets[ck]
+            prompts = [p0, p1]
+            sid = ck.split("__", 1)[0]
             story_op_counts = used_ops_by_story.get(sid, {})
             best_item, best_metrics, best_total = None, None, -1e9
             for item in group:
@@ -359,7 +406,7 @@ class DreamCompiler:
                 "scores": best_metrics["diag"],
                 "metrics": best_metrics,
             }
-            sb_by_id[sid]["transitions"][int(idx_str)]["type"] = best_item["transform"]
+            tr_dict["type"] = best_item["transform"]
             print(
                 f"[Compiler IF 256p] {ck} winner={best_item['transform']}@{best_item['seed']} "
                 f"Scores={[round(s, 1) for s in best_metrics['diag']]} "
@@ -538,6 +585,20 @@ class DreamCompiler:
 
             final_imgs = [img for img in stage_imgs if img is not None]
             assert len(final_imgs) == n_stages
+
+            # Gentle Global Palette Anchor across non-core SDXL stages (anchored to S0)
+            if enable_color_transfer and not sb.get("skip_palette_anchor"):
+                trunk_core_stages = {idx for a_i in a_list for idx in (a_i, a_i + 1)}
+                anchor_img = final_imgs[0]
+                for k in range(1, n_stages):
+                    if k in trunk_core_stages:
+                        continue
+                    prev_is_col = sb["transitions"][k - 1]["type"] in COLOR_ANAGRAM_OPS
+                    next_is_col = k < n_stages - 1 and sb["transitions"][k]["type"] in COLOR_ANAGRAM_OPS
+                    if prev_is_col or next_is_col:
+                        continue
+                    final_imgs[k] = soft_palette_anchor(final_imgs[k], anchor_img, alpha_l=0.14, alpha_ab=0.32)
+
             core_parity_mae: Dict[int, float] = {}
             for a_idx in a_list:
                 op_used = sb["transitions"][a_idx]["type"]
@@ -572,7 +633,179 @@ class DreamCompiler:
                     seg["max_neon_ratio"] = round(m["max_neon_ratio"], 4)
                     seg["min_anchor_gap"] = round(m["min_anchor_gap"], 2)
                 segments.append(seg)
-            manifest = {
+
+            # Compile optional same-origin tree branches starting from final_imgs[fork_stage]
+            branch_summaries: Dict[str, Any] = {}
+            branch_seg_ranges: Dict[str, Tuple[int, int]] = {}
+            for br in sb.get("branches") or []:
+                bid = br["id"]
+                fork_stage = int(br["fork_stage"])
+                trunk_ref_img = final_imgs[fork_stage]
+                trunk_ref_rel = f"stories/{sid}/stage_{fork_stage}.png"
+                b_stages = br["stages"]
+                b_trans = br["transitions"]
+                n_b = len(b_stages)
+                b_imgs: List[Image.Image | None] = [None] * n_b
+                b_scores: List[float] = [0.0] * n_b
+                b_a_list = branch_anagram_indices_map[sid].get(bid, [])
+
+                for b_idx in b_a_list:
+                    best_if = best_if_by_task[f"{sid}__branch_{bid}__core_{b_idx}"]
+                    b_imgs[b_idx - 1] = best_if.get("canonical_1024") or best_if["item"]["canonical_pil"].resize(
+                        (1024, 1024), Image.Resampling.LANCZOS
+                    )
+                    b_imgs[b_idx] = best_if.get("view1_1024") or best_if["item"]["view1_pil"].resize(
+                        (1024, 1024), Image.Resampling.LANCZOS
+                    )
+                    b_scores[b_idx - 1] = round(best_if["scores"][0], 2)
+                    b_scores[b_idx] = round(best_if["scores"][1], 2)
+
+                # Dual-portal bridges inside branch
+                for k in range(n_b - 1):
+                    if b_trans[k]["type"] == "dual_portal_out" and b_trans[k + 1]["type"] == "dual_portal_in":
+                        left_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
+                        right_img = b_imgs[k + 1]
+                        assert left_img is not None and right_img is not None
+                        prompt = b_stages[k]["prompt"]
+                        sc_val = float(b_trans[k].get("scale", 2.4))
+                        l_ctr = tuple(b_trans[k].get("center", [0.28, 0.5]))
+                        r_ctr = tuple(b_trans[k + 1].get("center", [0.72, 0.5]))
+                        best_cand, best_sc = None, -1e9
+                        for s_offset, ls in enumerate(sdxl_seeds):
+                            cand = zoomer.dual_portal_outpaint(
+                                left_img,
+                                right_img,
+                                prompt=prompt,
+                                scale=sc_val,
+                                left_center=(float(l_ctr[0]), float(l_ctr[1])),
+                                right_center=(float(r_ctr[0]), float(r_ctr[1])),
+                                seed=int(ls) + (k + 11) * 31 + s_offset,
+                            )
+                            sc = scorer.score_pairs([cand], [prompt])[0]
+                            if sc > best_sc:
+                                best_sc = sc
+                                best_cand = cand
+                        assert best_cand is not None
+                        b_imgs[k] = best_cand
+                        b_scores[k] = round(best_sc, 2)
+
+                # Backward zoom_in inside branch
+                for k in range(n_b - 1, 0, -1):
+                    if b_trans[k]["type"] == "zoom_in" and b_imgs[k] is not None and b_imgs[k - 1] is None:
+                        prompt = b_stages[k - 1]["prompt"]
+                        ref_img = b_imgs[k]
+                        assert ref_img is not None
+                        next_op = b_trans[k + 1]["type"] if k + 1 < n_b else ""
+                        is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                        best_cand, best_sc, best_adj = None, -1e9, -1e9
+                        for s_offset, ls in enumerate(sdxl_seeds):
+                            cand = zoomer.outpaint_layer(
+                                ref_img,
+                                prompt=prompt,
+                                seed=int(ls) + (k + 23) * 17 + s_offset,
+                                color_match=enable_color_transfer,
+                                color_match_alpha_l=0.50 if is_color_adj else None,
+                                color_match_alpha_ab=0.12 if is_color_adj else None,
+                                desaturate_ambient=0.55 if is_color_adj else 0.0,
+                            )
+                            sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                            real_pen = scorer.score_realism([cand])[0]["penalty"]
+                            adj_sc = sem_sc - 0.8 * real_pen
+                            if adj_sc > best_adj:
+                                best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
+                        assert best_cand is not None
+                        b_imgs[k - 1] = best_cand
+                        b_scores[k - 1] = round(best_sc, 2)
+
+                # Forward zoom_out from trunk_ref_img or previous branch stage
+                for k in range(n_b):
+                    if b_imgs[k] is not None:
+                        continue
+                    if b_trans[k]["type"] != "zoom_out":
+                        raise ValueError(f"Branch {bid} stage {k} unresolved for op={b_trans[k]['type']}")
+                    ref_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
+                    assert ref_img is not None
+                    prompt = b_stages[k]["prompt"]
+                    prev_op = b_trans[k - 1]["type"] if k > 0 else ""
+                    is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                    best_cand, best_sc, best_adj = None, -1e9, -1e9
+                    for s_offset, ls in enumerate(sdxl_seeds):
+                        cand = zoomer.outpaint_layer(
+                            ref_img,
+                            prompt=prompt,
+                            seed=int(ls) + (k + 37) * 19 + s_offset,
+                            color_match=enable_color_transfer,
+                            color_match_alpha_l=0.50 if is_color_adj else None,
+                            color_match_alpha_ab=0.12 if is_color_adj else None,
+                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+                        )
+                        sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                        real_pen = scorer.score_realism([cand])[0]["penalty"]
+                        adj_sc = sem_sc - 0.8 * real_pen
+                        if adj_sc > best_adj:
+                            best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
+                    assert best_cand is not None
+                    b_imgs[k] = best_cand
+                    b_scores[k] = round(best_sc, 2)
+
+                b_final = [img for img in b_imgs if img is not None]
+                assert len(b_final) == n_b
+                if enable_color_transfer and not sb.get("skip_palette_anchor") and not br.get("skip_palette_anchor"):
+                    b_core_stages = {idx for c_i in b_a_list for idx in (c_i - 1, c_i)}
+                    for k in range(n_b):
+                        if k in b_core_stages:
+                            continue
+                        prev_col = b_trans[k]["type"] in COLOR_ANAGRAM_OPS
+                        next_col = k + 1 < n_b and b_trans[k + 1]["type"] in COLOR_ANAGRAM_OPS
+                        if prev_col or next_col:
+                            continue
+                        b_final[k] = soft_palette_anchor(b_final[k], final_imgs[0], alpha_l=0.12, alpha_ab=0.28)
+
+                for b_idx in b_a_list:
+                    op_used = b_trans[b_idx]["type"]
+                    p_mae, p_max = verify_core_transition_parity(b_final[b_idx - 1], b_final[b_idx], op_used)
+                    print(
+                        f"[Compiler Branch Parity OK] {sid}/{bid} core_{b_idx} ({op_used}): "
+                        f"MAE={p_mae:.3f}/255 Max={p_max:.1f}/255",
+                        flush=True,
+                    )
+
+                for k, img in enumerate(b_final):
+                    img.save(story_out / f"branch_{bid}_stage_{k}.png")
+                _build_contact_sheet(
+                    b_stages,
+                    b_trans[1:] + [{"type": "end"}],
+                    b_final,
+                    b_scores,
+                    story_out / f"contact_sheet_branch_{bid}.png",
+                )
+
+                seg_start = len(segments)
+                for k, tr in enumerate(b_trans):
+                    s_from = sb["stages"][fork_stage] if k == 0 else b_stages[k - 1]
+                    s_to = b_stages[k]
+                    src_rel = trunk_ref_rel if k == 0 else f"stories/{sid}/branch_{bid}_stage_{k - 1}.png"
+                    dst_rel = f"stories/{sid}/branch_{bid}_stage_{k}.png"
+                    seg = _build_webgl_segment(
+                        tr, seg_start + k, s_from, s_to, sid, src_tex=src_rel, dst_tex=dst_rel
+                    )
+                    if k in b_a_list:
+                        m = best_if_by_task[f"{sid}__branch_{bid}__core_{k}"]["metrics"]
+                        seg["confusion_matrix"] = m["matrix"]
+                        seg["concealment"] = round(m["concealment"], 4)
+                        seg["margin"] = round(m["margin"], 2)
+                        seg["realism_penalty"] = round(m["realism_penalty"], 3)
+                        seg["max_neon_ratio"] = round(m["max_neon_ratio"], 4)
+                        seg["min_anchor_gap"] = round(m["min_anchor_gap"], 2)
+                    segments.append(seg)
+                branch_seg_ranges[bid] = (seg_start, n_b)
+                branch_summaries[bid] = {
+                    "fork_stage": fork_stage,
+                    "stage_scores": b_scores,
+                    "stage_realism": scorer.score_realism(b_final),
+                }
+
+            manifest: Dict[str, Any] = {
                 "id": f"story_{sid}",
                 "title": sb["title"],
                 "story_input": sb["story_input"],
@@ -580,10 +813,83 @@ class DreamCompiler:
             }
             if sb.get("theme"):
                 manifest["theme"] = sb["theme"]
+            if sb.get("branches"):
+                manifest["interaction_mode"] = sb.get("interaction_mode", "freeform")
+                dag_nodes: Dict[str, Any] = {}
+                n_trunk_segs = len(sb["transitions"])
+                choices_by_node: Dict[str, List[Dict[str, Any]]] = {}
+                for br in sb["branches"]:
+                    bid = br["id"]
+                    fork_stage = int(br["fork_stage"])
+                    fork_nid = f"n{max(0, fork_stage - 1)}"
+                    ch: Dict[str, Any] = {
+                        "label": br["choice_label"],
+                        "next": f"b_{bid}_0",
+                    }
+                    if br.get("region"):
+                        ch["region"] = br["region"]
+                    if br.get("requires_clue"):
+                        ch["requires_clue"] = br["requires_clue"]
+                    if br.get("locked_hint"):
+                        ch["locked_hint"] = br["locked_hint"]
+                    choices_by_node.setdefault(fork_nid, []).append(ch)
+
+                for i in range(n_trunk_segs):
+                    nid = f"n{i}"
+                    st_to = sb["stages"][i + 1]
+                    node_obj: Dict[str, Any] = {
+                        "segment": i,
+                        "title": st_to["label"],
+                        "subtitle": st_to["subtitle"],
+                    }
+                    if st_to.get("grants_clue"):
+                        node_obj["grants_clue"] = st_to["grants_clue"]
+                    if nid in choices_by_node:
+                        node_obj["prompt_title"] = sb.get("fork_prompt_title") or st_to["label"]
+                        node_obj["prompt_desc"] = sb.get("fork_prompt_desc") or st_to["subtitle"]
+                        node_obj["choices"] = choices_by_node[nid]
+                    elif i + 1 < n_trunk_segs:
+                        node_obj["next"] = f"n{i + 1}"
+                    else:
+                        node_obj["ending"] = True
+                        node_obj["ending_title"] = st_to["label"]
+                        node_obj["ending_summary"] = st_to["subtitle"]
+                    dag_nodes[nid] = node_obj
+
+                for br in sb["branches"]:
+                    bid = br["id"]
+                    seg_start, n_b = branch_seg_ranges[bid]
+                    for k, b_st in enumerate(br["stages"]):
+                        bnid = f"b_{bid}_{k}"
+                        bnode: Dict[str, Any] = {
+                            "segment": seg_start + k,
+                            "title": b_st["label"],
+                            "subtitle": b_st["subtitle"],
+                        }
+                        if b_st.get("grants_clue"):
+                            bnode["grants_clue"] = b_st["grants_clue"]
+                        fb = b_st.get("flashback") or (br.get("flashback") if k == n_b - 1 else None)
+                        if isinstance(fb, dict) and fb.get("image"):
+                            fb_copy = dict(fb)
+                            if not str(fb_copy["image"]).startswith("stories/"):
+                                fb_copy["image"] = f"stories/{sid}/{fb_copy['image']}"
+                            bnode["flashback"] = fb_copy
+                        if k + 1 < n_b:
+                            bnode["next"] = f"b_{bid}_{k + 1}"
+                        else:
+                            bnode["ending"] = True
+                            bnode["ending_title"] = br.get("ending_title") or b_st["label"]
+                            bnode["ending_summary"] = br.get("ending_summary") or b_st["subtitle"]
+                            if br.get("grants_clue"):
+                                bnode["grants_clue"] = br["grants_clue"]
+                        dag_nodes[bnid] = bnode
+
+                manifest["dag"] = {"start": "n0", "nodes": dag_nodes}
+
             (story_out / "storyboard.json").write_text(json.dumps(sb, indent=2, ensure_ascii=False), encoding="utf-8")
             (story_out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
-            summary = {
+            summary: Dict[str, Any] = {
                 "id": sid,
                 "title": sb["title"],
                 "core_seeds": core_seeds,
@@ -591,6 +897,8 @@ class DreamCompiler:
                 "stage_scores": stage_scores,
                 "stage_realism": stage_realism,
             }
+            if branch_summaries:
+                summary["branches"] = branch_summaries
             (story_out / "metrics.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
             summaries.append(summary)
 

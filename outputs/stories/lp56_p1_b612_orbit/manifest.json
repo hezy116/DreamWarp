@@ -1,0 +1,237 @@
+{
+  "id": "story_lp56_p1_b612_orbit",
+  "title": "小王子漫游记 · 上篇：B612 与近星群岛",
+  "story_input": "小王子告别 B612 的玻璃罩红玫瑰，乘纸鹤越过星海，依次造访只爱发号施令的国王星球与沉醉掌声的虚荣者星球。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 · B612 火山台阶的告别 → S1 · 玻璃罩里的珊瑚红玫瑰 (zoom_in)",
+      "subtitle": "水晶玻璃罩下，唯一的红玫瑰正散发柔和暖光",
+      "prompt_from": "S0 · B612 火山台阶的告别",
+      "prompt_to": "S1 · 玻璃罩里的珊瑚红玫瑰",
+      "action_beat": "玫瑰低语",
+      "narration_beats": [
+        "花瓣在玻璃罩中轻轻舒展，等待他归来。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_0.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_1.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_0_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 玻璃罩里的珊瑚红玫瑰 → S2 · 乘风振翅的白色纸鹤群 (rotate180)",
+      "subtitle": "世界倒转，玫瑰化作飞越淡紫星云的白色纸鹤群",
+      "prompt_from": "S1 · 玻璃罩里的珊瑚红玫瑰",
+      "prompt_to": "S2 · 乘风振翅的白色纸鹤群",
+      "action_beat": "乘风远行",
+      "narration_beats": [
+        "白色纸鹤展开翅膀，托起小王子飞向第一颗小行星。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/lp56_p1_b612_orbit/stage_1.png",
+      "target_texture": "stories/lp56_p1_b612_orbit/stage_2.png",
+      "confusion_matrix": [
+        [
+          25.77,
+          16.73
+        ],
+        [
+          16.19,
+          20.81
+        ]
+      ],
+      "concealment": 0.8834,
+      "margin": 4.62,
+      "realism_penalty": 15.539,
+      "max_neon_ratio": 0.2788,
+      "min_anchor_gap": -6.34,
+      "depth_texture": "stories/lp56_p1_b612_orbit/stage_1_depth.png",
+      "target_depth_texture": "stories/lp56_p1_b612_orbit/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 乘风振翅的白色纸鹤群 → S3 · 星门桥：从候鸟星云到国王王座 (dual_portal_out)",
+      "subtitle": "双拱门左接候鸟云海，右通紫红绒袍国王的赤金小行星",
+      "prompt_from": "S2 · 乘风振翅的白色纸鹤群",
+      "prompt_to": "S3 · 星门桥：从候鸟星云到国王王座",
+      "action_beat": "星域 II · 造访 B325 国王星",
+      "narration_beats": [
+        "远处传来威严却孤单的叹息：“臣民啊，靠近些。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_3.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_2.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：从候鸟星云到国王王座 → S4 · 孤单国王的紫红王座 (dual_portal_in)",
+      "subtitle": "整颗小行星都被厚重华丽的紫红王袍与赤金王冠占满",
+      "prompt_from": "S3 · 星门桥：从候鸟星云到国王王座",
+      "prompt_to": "S4 · 孤单国王的紫红王座",
+      "action_beat": "权力的空座",
+      "narration_beats": [
+        "“我命令太阳在傍晚才落下。”国王一本正经地说道。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_3.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_4.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 孤单国王的紫红王座 → S5 · 旋转日落星盘仪 (quad_swap)",
+      "subtitle": "四块星盘滑移咬合，王座化作记录黄昏与黎明的金色星象仪",
+      "prompt_from": "S4 · 孤单国王的紫红王座",
+      "prompt_to": "S5 · 旋转日落星盘仪",
+      "action_beat": "日落命令",
+      "narration_beats": [
+        "星盘缓缓转动，原来真正的王权只属于懂得等待日落的人。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/lp56_p1_b612_orbit/stage_4.png",
+      "target_texture": "stories/lp56_p1_b612_orbit/stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          28.88,
+          15.99
+        ],
+        [
+          22.81,
+          23.55
+        ]
+      ],
+      "concealment": 0.8392,
+      "margin": 0.74,
+      "realism_penalty": 10.179,
+      "max_neon_ratio": 0.1001,
+      "min_anchor_gap": -6.05,
+      "depth_texture": "stories/lp56_p1_b612_orbit/stage_4_depth.png",
+      "target_depth_texture": "stories/lp56_p1_b612_orbit/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 旋转日落星盘仪 → S6 · 星门桥：辞别国王赴虚荣剧场 (dual_portal_out)",
+      "subtitle": "双窗框左别国王日落星盘，右现高礼帽矗立的银白剧场",
+      "prompt_from": "S5 · 旋转日落星盘仪",
+      "prompt_to": "S6 · 星门桥：辞别国王赴虚荣剧场",
+      "action_beat": "星域 III · 造访 B326 虚荣者星",
+      "narration_beats": [
+        "“大人们真是奇怪。”小王子带着金色围巾飞向下一颗小星。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_6.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_5.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：辞别国王赴虚荣剧场 → S7 · 礼帽剧场的掌声高台 (dual_portal_in)",
+      "subtitle": "银白剧场中央立着一顶随时准备致敬的华丽高礼帽",
+      "prompt_from": "S6 · 星门桥：辞别国王赴虚荣剧场",
+      "prompt_to": "S7 · 礼帽剧场的掌声高台",
+      "action_beat": "独角戏舞台",
+      "narration_beats": [
+        "“崇拜我吧！”虚荣者只要听见掌声就立刻摘帽致意。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_6.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_7.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 礼帽剧场的掌声高台 → S8 · 镜湖倒影的空荡彩带剧场 (flip_v)",
+      "subtitle": "上下翻折，喧嚣舞台映出冷清寂静的彩带倒影长廊",
+      "prompt_from": "S7 · 礼帽剧场的掌声高台",
+      "prompt_to": "S8 · 镜湖倒影的空荡彩带剧场",
+      "action_beat": "掌声散尽",
+      "narration_beats": [
+        "当掌声停下，水面只剩下独自回响的风声。"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/lp56_p1_b612_orbit/stage_7.png",
+      "target_texture": "stories/lp56_p1_b612_orbit/stage_8.png",
+      "confusion_matrix": [
+        [
+          23.62,
+          22.78
+        ],
+        [
+          19.71,
+          25.82
+        ]
+      ],
+      "concealment": 0.7434,
+      "margin": 0.84,
+      "realism_penalty": 13.589,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -9.82,
+      "depth_texture": "stories/lp56_p1_b612_orbit/stage_7_depth.png",
+      "target_depth_texture": "stories/lp56_p1_b612_orbit/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 镜湖倒影的空荡彩带剧场 → S9 · 星桥回望近星群岛 (zoom_out)",
+      "subtitle": "小王子站在银白星桥上，手扶玻璃玫瑰信物望向远方更幽深的星海",
+      "prompt_from": "S8 · 镜湖倒影的空荡彩带剧场",
+      "prompt_to": "S9 · 星桥回望近星群岛",
+      "action_beat": "离开近星群岛",
+      "narration_beats": [
+        "前方还有四颗奇特的小行星，在夜色里闪着微光。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p1_b612_orbit/stage_9.png",
+      "inner_texture": "stories/lp56_p1_b612_orbit/stage_8.png",
+      "outer_depth_texture": "stories/lp56_p1_b612_orbit/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p1_b612_orbit/stage_8_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "monument_cloud_archipelago_16x9",
+  "title": "纪念碑谷 · 云海灯塔群岛 (16:9 宽银幕)",
+  "core_seeds": {
+    "1": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0178
+  },
+  "stage_scores": [
+    23.2,
+    23.63,
+    27.16,
+    24.32
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.74,
+      "neg": 9.09,
+      "anchor_gap": -3.35,
+      "anatomy_gap": 15.33,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0819,
+      "penalty": 6.436
+    },
+    {
+      "pos": 5.78,
+      "neg": 13.43,
+      "anchor_gap": -7.64,
+      "anatomy_gap": 13.32,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3697,
+      "penalty": 18.0
+    },
+    {
+      "pos": 5.51,
+      "neg": 11.55,
+      "anchor_gap": -6.04,
+      "anatomy_gap": 12.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3697,
+      "penalty": 17.718
+    },
+    {
+      "pos": 7.07,
+      "neg": 10.49,
+      "anchor_gap": -3.42,
+      "anatomy_gap": 12.67,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1326,
+      "penalty": 7.938
+    }
+  ]
+}

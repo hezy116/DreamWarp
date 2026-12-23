@@ -1,0 +1,118 @@
+{
+  "id": "lp56_p1_b612_orbit",
+  "title": "小王子漫游记 · 上篇：B612 与近星群岛",
+  "core_seeds": {
+    "1": 202,
+    "4": 202,
+    "7": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0058,
+    "4": 0.071,
+    "7": 0.0387
+  },
+  "stage_scores": [
+    25.07,
+    25.77,
+    20.81,
+    27.05,
+    28.88,
+    23.55,
+    24.49,
+    23.62,
+    25.82,
+    22.91
+  ],
+  "stage_realism": [
+    {
+      "pos": 4.76,
+      "neg": 12.07,
+      "anchor_gap": -7.31,
+      "anatomy_gap": 5.28,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0171,
+      "penalty": 10.575
+    },
+    {
+      "pos": 5.11,
+      "neg": 11.02,
+      "anchor_gap": -5.91,
+      "anatomy_gap": 8.58,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2788,
+      "penalty": 15.014
+    },
+    {
+      "pos": 5.66,
+      "neg": 12.0,
+      "anchor_gap": -6.35,
+      "anatomy_gap": 6.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2788,
+      "penalty": 15.543
+    },
+    {
+      "pos": 3.56,
+      "neg": 9.14,
+      "anchor_gap": -5.58,
+      "anatomy_gap": 13.39,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0364,
+      "penalty": 8.494
+    },
+    {
+      "pos": 5.4,
+      "neg": 9.27,
+      "anchor_gap": -3.88,
+      "anatomy_gap": 11.03,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1001,
+      "penalty": 7.573
+    },
+    {
+      "pos": 5.67,
+      "neg": 11.72,
+      "anchor_gap": -6.05,
+      "anatomy_gap": 12.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1001,
+      "penalty": 10.179
+    },
+    {
+      "pos": 2.62,
+      "neg": 10.09,
+      "anchor_gap": -7.46,
+      "anatomy_gap": 13.7,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0177,
+      "penalty": 10.753
+    },
+    {
+      "pos": 4.43,
+      "neg": 14.27,
+      "anchor_gap": -9.84,
+      "anatomy_gap": 9.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 13.603
+    },
+    {
+      "pos": 4.34,
+      "neg": 13.55,
+      "anchor_gap": -9.21,
+      "anatomy_gap": 10.42,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 12.853
+    },
+    {
+      "pos": 3.94,
+      "neg": 6.98,
+      "anchor_gap": -3.05,
+      "anatomy_gap": 10.85,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0006,
+      "penalty": 5.456
+    }
+  ]
+}

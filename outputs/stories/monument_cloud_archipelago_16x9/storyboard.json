@@ -1,0 +1,81 @@
+{
+  "id": "monument_cloud_archipelago_16x9",
+  "title": "纪念碑谷 · 云海灯塔群岛 (16:9 宽银幕)",
+  "aspect_ratio": "16:9",
+  "style": "monument_valley",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "story_input": "宽阔的粉彩等轴测云海之上，石桥回廊的四块几何露台突然滑移重组，拼成通往孤岛灯塔的浮空阶梯，最后全景拉开成整片粉色云海群岛。",
+  "causal_props": [
+    "pastel stone archway",
+    "ivory lighthouse"
+  ],
+  "stages": [
+    {
+      "label": "S0 云海粉彩长廊",
+      "subtitle": "晨雾中的纪念碑谷宽银幕长廊，尽头拱门正等待机关启动",
+      "narrative_role": "setup_action",
+      "action_beat": "穿行等轴测石桥望向中央拱门",
+      "narration_beats": [
+        "粉珊瑚色与薄荷绿的石阶悬浮在静谧云海上方。",
+        "远方那扇拱门后的四块石台正在发出微光。"
+      ],
+      "prompt": "a minimalist pastel isometric Monument Valley widescreen illustration of long coral-pink and mint-turquoise Escher stone bridges floating over soft lavender clouds, a tiny distant silhouette traveler approaching a central pastel stone archway"
+    },
+    {
+      "label": "S1 四象限回廊机关",
+      "subtitle": "四块对称的几何石台与阶梯静静咬合",
+      "narrative_role": "core_trigger",
+      "action_beat": "石台准备按 2x2 象限滑移",
+      "narration_beats": [
+        "四座小石塔分别占据画面的四个角落。",
+        "机关咬合声响起，石阶即将重新排列。"
+      ],
+      "prompt": "a minimalist pastel isometric Monument Valley illustration of four symmetrical geometric stone courtyards with turquoise stairs and coral arches over lavender mist"
+    },
+    {
+      "label": "S2 重组浮空灯塔",
+      "subtitle": "2×2 滑块顺滑错位重组，碎裂回廊竟合拢成一座发光的象牙灯塔",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "四象限滑块合拢为灯塔",
+      "narration_beats": [
+        "原本分散在四角的石台向中心交汇。",
+        "一座高耸的象牙白灯塔稳稳立在云海中央。"
+      ],
+      "prompt": "a minimalist pastel isometric Monument Valley illustration of a tall luminous ivory lighthouse tower rising from turquoise stepped terraces and pastel arches"
+    },
+    {
+      "label": "S3 群岛日出全景",
+      "subtitle": "镜头向宽银幕两侧拉远，整片云海灯塔群岛在晨曦中连成一体",
+      "narrative_role": "resolution_action",
+      "action_beat": "拉远展示宽银幕群岛全景",
+      "narration_beats": [
+        "金色晨光穿过每一座粉彩拱门。",
+        "灯塔的光束指引着下一段幻梦航程。"
+      ],
+      "prompt": "a minimalist pastel isometric Monument Valley widescreen panorama of floating pastel archipelago islands linked by impossible staircases around a glowing ivory lighthouse, warm apricot sunrise clouds and serene shadows"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

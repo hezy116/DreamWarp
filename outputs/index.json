@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_monument_cloud_archipelago_16x9",
+      "label": "🏛 云海群岛 · 几何浮空塔",
+      "manifest": "stories/monument_cloud_archipelago_16x9/manifest.json"
+    },
+    {
       "id": "story_artnouveau_celestial_tower_3x4",
       "label": "✨ 鎏金星盘 · 镜湖琉璃塔",
       "manifest": "stories/artnouveau_celestial_tower_3x4/manifest.json"

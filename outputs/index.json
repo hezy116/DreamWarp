@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_cyber_kyoto_rain_4x3",
+      "label": "🏮 雨夜京都 · 云端赤桥电车",
+      "manifest": "stories/cyber_kyoto_rain_4x3/manifest.json"
+    },
+    {
       "id": "story_watercolor_floating_garden_16x9",
       "label": "🌻 浮空花房 · 仲夏流萤夜",
       "manifest": "stories/watercolor_floating_garden_16x9/manifest.json"

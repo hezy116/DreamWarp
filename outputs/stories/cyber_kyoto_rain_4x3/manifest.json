@@ -1,0 +1,86 @@
+{
+  "id": "story_cyber_kyoto_rain_4x3",
+  "title": "霓虹雨夜京都与云端电车 (4:3 新海诚浮世绘)",
+  "story_input": "雨夜里我在积水的京都石板街撑伞等待，水面灯笼倒影竟倒转成驶向云端的空中电车站台。乘着电车穿过积雨云，最终停靠在夕阳金云环绕的海上天桥。",
+  "aspect_ratio": "4:3",
+  "width": 1024,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 雨巷石板与纸伞 → S1 霓虹水上木桥 (zoom_in)",
+      "subtitle": "水洼中浮现朱红木桥与满街霓虹灯笼倒影",
+      "prompt_from": "S0 雨巷石板与纸伞",
+      "prompt_to": "S1 霓虹水上木桥",
+      "action_beat": "聚焦桥影与灯火对称轴",
+      "narration_beats": [
+        "桥身倒映在深蓝水面上，分不清上下。",
+        "灯笼光影随涟漪轻轻晃动，即将翻转。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.54
+      ],
+      "outer_texture": "stories/cyber_kyoto_rain_4x3/stage_0.png",
+      "inner_texture": "stories/cyber_kyoto_rain_4x3/stage_1.png",
+      "outer_depth_texture": "stories/cyber_kyoto_rain_4x3/stage_0_depth.png",
+      "inner_depth_texture": "stories/cyber_kyoto_rain_4x3/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 霓虹水上木桥 → S2 180°云端空中电车 (rotate180)",
+      "subtitle": "世界 180 度倒转！水面桥梁竟翻成驶向积雨云的空中电车站台",
+      "prompt_from": "S1 霓虹水上木桥",
+      "prompt_to": "S2 180°云端空中电车",
+      "action_beat": "画面 180 度旋转变为云端电车",
+      "narration_beats": [
+        "地平线倒悬过来，深蓝水波化作高空夜云。",
+        "灯光连成一条悬在云海里的电车轨道。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/cyber_kyoto_rain_4x3/stage_1.png",
+      "target_texture": "stories/cyber_kyoto_rain_4x3/stage_2.png",
+      "confusion_matrix": [
+        [
+          28.18,
+          21.41
+        ],
+        [
+          21.49,
+          26.23
+        ]
+      ],
+      "concealment": 0.8675,
+      "margin": 4.73,
+      "realism_penalty": 0.853,
+      "max_neon_ratio": 0.0342,
+      "min_anchor_gap": 0.79,
+      "depth_texture": "stories/cyber_kyoto_rain_4x3/stage_1_depth.png",
+      "target_depth_texture": "stories/cyber_kyoto_rain_4x3/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 180°云端空中电车 → S3 夕阳海天站台 (zoom_out)",
+      "subtitle": "电车停在金色夕阳与海上铁轨交汇的天桥，纸伞靠在长椅旁",
+      "prompt_from": "S2 180°云端空中电车",
+      "prompt_to": "S3 夕阳海天站台",
+      "action_beat": "走出电车站在金色海上天桥",
+      "narration_beats": [
+        "积雨云散开，晚霞把整片海面染成玫瑰与琥珀色。",
+        "纸伞还静静倚在站台木椅边，雨已经停了。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.45
+      ],
+      "outer_texture": "stories/cyber_kyoto_rain_4x3/stage_3.png",
+      "inner_texture": "stories/cyber_kyoto_rain_4x3/stage_2.png",
+      "outer_depth_texture": "stories/cyber_kyoto_rain_4x3/stage_3_depth.png",
+      "inner_depth_texture": "stories/cyber_kyoto_rain_4x3/stage_2_depth.png"
+    }
+  ],
+  "theme": "default"
+}

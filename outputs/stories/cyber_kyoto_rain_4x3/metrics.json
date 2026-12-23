@@ -1,0 +1,54 @@
+{
+  "id": "cyber_kyoto_rain_4x3",
+  "title": "霓虹雨夜京都与云端电车 (4:3 新海诚浮世绘)",
+  "core_seeds": {
+    "1": 202
+  },
+  "core_parity_mae": {
+    "1": 0.2583
+  },
+  "stage_scores": [
+    22.21,
+    28.18,
+    26.23,
+    32.24
+  ],
+  "stage_realism": [
+    {
+      "pos": 8.78,
+      "neg": 1.81,
+      "anchor_gap": 6.97,
+      "anatomy_gap": 12.31,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0023,
+      "penalty": 0.0
+    },
+    {
+      "pos": 5.45,
+      "neg": 3.56,
+      "anchor_gap": 1.89,
+      "anatomy_gap": 11.91,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0342,
+      "penalty": 0.0
+    },
+    {
+      "pos": 4.04,
+      "neg": 3.25,
+      "anchor_gap": 0.79,
+      "anatomy_gap": 9.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0342,
+      "penalty": 0.853
+    },
+    {
+      "pos": 9.09,
+      "neg": 3.56,
+      "anchor_gap": 5.52,
+      "anatomy_gap": 16.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0346,
+      "penalty": 0.0
+    }
+  ]
+}

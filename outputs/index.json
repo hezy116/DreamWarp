@@ -2,247 +2,247 @@
   "demos": [
     {
       "id": "story_shadow_bookstore_monument",
-      "label": "🏛 影之书店：五风对照 · 纪念碑谷等轴测 (v5.1 AI编排)",
+      "label": "🏛 影之书店 · 几何雨巷",
       "manifest": "stories/shadow_bookstore_monument/manifest.json"
     },
     {
       "id": "story_shadow_bookstore_oil",
-      "label": "🎨 影之书店：五风对照 · 古典写实油画 (v5.1 AI编排)",
+      "label": "🎨 影之书店 · 烛火旧账",
       "manifest": "stories/shadow_bookstore_oil/manifest.json"
     },
     {
       "id": "story_shadow_bookstore_watercolor",
-      "label": "📖 影之书店：五风对照 · 治愈水彩绘本 (v5.1 AI编排)",
+      "label": "📖 影之书店 · 雨夜蓝墨",
       "manifest": "stories/shadow_bookstore_watercolor/manifest.json"
     },
     {
       "id": "story_shadow_bookstore_ukiyoe",
-      "label": "🌊 影之书店：五风对照 · 浮世绘木刻版画 (v5.1 AI编排)",
+      "label": "🌊 影之书店 · 站台朱印",
       "manifest": "stories/shadow_bookstore_ukiyoe/manifest.json"
     },
     {
       "id": "story_shadow_bookstore_ink",
-      "label": "🖌 影之书店：五风对照 · 东方水墨青绿长卷 (v5.1 AI编排)",
+      "label": "🖌 影之书店 · 巷尾微灯",
       "manifest": "stories/shadow_bookstore_ink/manifest.json"
     },
     {
       "id": "story_little_prince_v5_spatial_tree",
-      "label": "🌹 小王子：玫瑰、麦田与星井 (v5.0 纯净连续空间树·3传送门零切屏)",
+      "label": "🌹 小王子 · 玫瑰、麦田与星井",
       "manifest": "stories/little_prince_v5_spatial_tree/manifest.json"
     },
     {
       "id": "story_tri_view_chronos_observatory_v5",
-      "label": "🔭 时砂观星台：一画三变的白昼日晷与星海灯船 (v5.0 K=3 三视角)",
+      "label": "🔭 时砂观星台 · 白昼日晷与星海灯船",
       "manifest": "stories/tri_view_chronos_observatory_v5/manifest.json"
     },
     {
       "id": "story_little_prince_semantic_tree",
-      "label": "🌹 小王子：玫瑰、麦田与星井 (v4.1 语义对齐树状重制·3结局)",
+      "label": "🌹 小王子 · 麦田与星井的约定",
       "manifest": "stories/little_prince_semantic_tree/manifest.json"
     },
     {
       "id": "story_little_prince_remake_tree",
-      "label": "🦊 小王子：玫瑰、狐狸与星井的秘密 (v4.0 树状叙事重制·3结局)",
+      "label": "🦊 小王子 · 狐狸与星井的秘密",
       "manifest": "stories/little_prince_remake_tree/manifest.json"
     },
     {
       "id": "story_chronos_clocktower_mystery_22",
-      "label": "史诗解谜 22幕 v3.0：《零点钟楼：逆流时砂与双生真凶》(7核心·跨支线线索·4结局)",
+      "label": "🕰 零点钟楼 · 逆流时砂",
       "manifest": "stories/chronos_clocktower_mystery_22/manifest.json"
     },
     {
       "id": "story_monument_echoes_of_babel_22",
-      "label": "史诗纪念碑谷 22幕 v3.0：《巴别回声塔与遗忘之冠》(7核心·跨支线线索·4结局)",
+      "label": "🏛 巴别回声塔 · 遗忘之冠",
       "manifest": "stories/monument_echoes_of_babel_22/manifest.json"
     },
     {
       "id": "story_abyssal_lighthouse_paradox_22",
-      "label": "史诗解谜 22幕 v3.0：《深海灯塔：沉没游轮与雾中回信》(7核心·跨支线线索·4结局)",
+      "label": "🏮 深海灯塔 · 雾中回信",
       "manifest": "stories/abyssal_lighthouse_paradox_22/manifest.json"
     },
     {
       "id": "story_ink_scroll_nine_realms_22",
-      "label": "史诗解谜 22幕 v3.0：《山海长卷：墨龙觉醒与九重梦境》(7核心·跨支线线索·4结局)",
+      "label": "🐉 山海长卷 · 九重梦境",
       "manifest": "stories/ink_scroll_nine_realms_22/manifest.json"
     },
     {
       "id": "story_monument_glass_dreamscape_22",
-      "label": "史诗纪念碑谷 22幕 v3.0：《琉璃梦境与逆重力学院》(7核心·跨支线线索·4结局)",
+      "label": "🔮 琉璃梦境 · 逆重力学院",
       "manifest": "stories/monument_glass_dreamscape_22/manifest.json"
     },
     {
       "id": "story_monument_clockwork_garden",
-      "label": "纪念碑谷优化 v2.4：《纪念碑谷：星盘花钟与回廊暗门》(花钟转盘+折纸水渠·三结局DAG)",
+      "label": "🕰 星盘花钟 · 回廊暗门",
       "manifest": "stories/monument_clockwork_garden/manifest.json"
     },
     {
       "id": "story_monument_prism_lighthouse",
-      "label": "纪念碑谷优化 v2.4：《纪念碑谷：棱镜灯塔与昼夜潮汐》(QuadSwap方尖碑+昼夜潮汐)",
+      "label": "🗼 棱镜灯塔 · 昼夜潮汐",
       "manifest": "stories/monument_prism_lighthouse/manifest.json"
     },
     {
       "id": "story_little_prince_monument",
-      "label": "童话纪念碑谷版 v2.4：《小王子：玫瑰星球与星海群鸟》(等轴测玫瑰+午夜星殿)",
+      "label": "🌹 小王子 · 玫瑰星球与群鸟",
       "manifest": "stories/little_prince_monument/manifest.json"
     },
     {
       "id": "story_jack_beanstalk_monument",
-      "label": "童话纪念碑谷版 v2.4：《杰克与魔豆：云梯藤塔与天空巨堡》(云梯倒影+四宫格天堡)",
+      "label": "🌱 杰克与魔豆 · 云梯巨堡",
       "manifest": "stories/jack_beanstalk_monument/manifest.json"
     },
     {
       "id": "story_spirited_away_monument",
-      "label": "童话纪念碑谷版 v2.4：《千与千寻：汤屋红桥与水上电车》(汤屋昼夜+海上电车卷轴)",
+      "label": "🏮 千与千寻 · 汤屋红桥",
       "manifest": "stories/spirited_away_monument/manifest.json"
     },
     {
       "id": "story_mirror_clock_labyrinth",
-      "label": "阶段 C 自由交互 v12：《镜钟迷宫：白昼书房与星海秘门》(魔镜透视·画笔圈门·三结局DAG)",
+      "label": "🪞 镜钟迷宫 · 星海秘门",
       "manifest": "stories/mirror_clock_labyrinth/manifest.json"
     },
     {
       "id": "story_monument_sky_sanctuary",
-      "label": "阶段 C 自由交互 v12：《纪念碑谷：浮空圣殿的三种命运》(魔镜圈门+2.5D光影·三结局DAG)",
+      "label": "🏛 浮空圣殿 · 三重命运",
       "manifest": "stories/monument_sky_sanctuary/manifest.json"
     },
     {
       "id": "story_monument_impossible_spire",
-      "label": "阶段 B 纪念碑谷 v11：《纪念碑谷：不可能尖塔与回声阶梯》(2.5D光影·机关磁吸·八音盒)",
+      "label": "🏛 不可能尖塔 · 回声阶梯",
       "manifest": "stories/monument_impossible_spire/manifest.json"
     },
     {
       "id": "story_monument_pastel_citadel",
-      "label": "阶段 B 纪念碑谷 v11：《纪念碑谷：潮汐回廊与星辰方尖碑》(QuadSwap+昼夜方尖碑)",
+      "label": "🌟 潮汐回廊 · 星辰方尖碑",
       "manifest": "stories/monument_pastel_citadel/manifest.json"
     },
     {
       "id": "story_starlight_hourglass",
-      "label": "阶段 A 粒子转场 v10：《星砂沙漏：流金沙漠与银河蝶群》(65k发光灰尘·Hybrid+Luma)",
+      "label": "⏳ 星砂沙漏 · 银河蝶群",
       "manifest": "stories/starlight_hourglass/manifest.json"
     },
     {
       "id": "story_ember_phoenix_lantern",
-      "label": "阶段 A 粒子转场 v10：《余烬灯笼：红枫古寺与星火凤凰》(65k发光灰尘·QuadSwap+RGBCycle)",
+      "label": "🔥 余烬灯笼 · 星火凤凰",
       "manifest": "stories/ember_phoenix_lantern/manifest.json"
     },
     {
       "id": "story_lighthouse_branching_dag",
-      "label": "交互分支演示 v9：《暴风雨灯塔：双门抉择与三结局》(DAG分支·4种新转场·电影字幕)",
+      "label": "🌊 暴风雨灯塔 · 双门抉择",
       "manifest": "stories/lighthouse_branching_dag/manifest.json"
     },
     {
       "id": "story_ghibli_sky_observatory",
-      "label": "测试新作 v9：《云端天文台：星图少年与蒸汽飞艇》(人体护栏·边框自缩·180°+反相)",
+      "label": "🎈 云端天文台 · 蒸汽飞艇",
       "manifest": "stories/ghibli_sky_observatory/manifest.json"
     },
     {
       "id": "story_dunhuang_desert_oasis",
-      "label": "测试新作 v9：《敦煌月牙泉：鸣沙古琴与飞天星河》(Hybrid+180°·丝路绿洲)",
+      "label": "🏜 敦煌月牙泉 · 鸣沙绿洲",
       "manifest": "stories/dunhuang_desert_oasis/manifest.json"
     },
     {
       "id": "story_lighthouse_keeper_v8",
-      "label": "防残缺人体测试 v8：《暴风雨灯塔：守望者与金色航船》(四层人体护栏)",
+      "label": "⛵ 暴风雨灯塔 · 金色航船",
       "manifest": "stories/lighthouse_keeper_v8/manifest.json"
     },
     {
       "id": "story_four_seasons_scroll_22",
-      "label": "超长史诗 22 幕：《山河四季长卷：二十二幕东方画境》(7核心·春夏秋冬)",
+      "label": "🎋 山河四季 · 二十二幕长卷",
       "manifest": "stories/four_seasons_scroll_22/manifest.json"
     },
     {
       "id": "story_clockwork_odyssey_22",
-      "label": "超长史诗 22 幕：《时空怀表：二十二幕奇幻漫游》(7核心·怀表齿轮→归途)",
+      "label": "🕰 时空怀表 · 奇幻漫游",
       "manifest": "stories/clockwork_odyssey_22/manifest.json"
     },
     {
       "id": "story_custom_b02a0f",
-      "label": "网页端长篇 10 幕：《雨夜林间公交站的奇遇》(quad_swap + luma_invert + rgb_cycle)",
+      "label": "🌧 雨夜林间 · 公交站奇遇",
       "manifest": "stories/custom_b02a0f/manifest.json"
     },
     {
       "id": "story_encanto_living_tiles",
-      "label": "经典测试 v7：《魔法满屋：活砖阶梯与晚风山谷》(双 quad_swap · 叙事分层)",
+      "label": "🏡 魔法满屋 · 活砖晚风",
       "manifest": "stories/encanto_living_tiles/manifest.json"
     },
     {
       "id": "story_finding_nemo_escape",
-      "label": "经典测试 v7：《海底总动员：气泡诊所与珊瑚海》(Hybrid + 反相)",
+      "label": "🐠 海底总动员 · 珊瑚海奇遇",
       "manifest": "stories/finding_nemo_escape/manifest.json"
     },
     {
       "id": "story_toy_story_paper_plane",
-      "label": "经典测试 v7：《玩具总动员：地板攀绳与纸飞机飞翔》(双 quad_swap · 叙事分层)",
+      "label": "✈ 玩具总动员 · 纸飞机晴空",
       "manifest": "stories/toy_story_paper_plane/manifest.json"
     },
     {
       "id": "story_white_snake_west_lake",
-      "label": "经典新编 v6：《白蛇传：断桥烟雨与金山潮涌》(对角翻折 + 正交亮度反相)",
+      "label": "☂ 白蛇传 · 断桥烟雨",
       "manifest": "stories/white_snake_west_lake/manifest.json"
     },
     {
       "id": "story_golden_millet_dream_planB",
-      "label": "经典新编 v6：《枕中记：黄粱一梦》(正交亮度反相 luma_invert)",
+      "label": "🌙 枕中记 · 黄粱一梦",
       "manifest": "stories/golden_millet_dream_planB/manifest.json"
     },
     {
       "id": "story_peach_blossom_spring",
-      "label": "经典新编：《桃花源记：落英秘境》(Hybrid + 对角翻折)",
+      "label": "🌸 桃花源记 · 落英秘境",
       "manifest": "stories/peach_blossom_spring/manifest.json"
     },
     {
       "id": "story_jack_and_beanstalk",
-      "label": "经典新编：《杰克与魔豆：云端城堡》(双对角翻折)",
+      "label": "☁ 杰克与魔豆 · 云端城堡",
       "manifest": "stories/jack_and_beanstalk/manifest.json"
     },
     {
       "id": "story_golden_millet_dream",
-      "label": "旧版对比：《枕中记：黄粱一梦》(原版未加护栏 color_invert 对比)",
+      "label": "🌙 枕中记 · 梦醒时分",
       "manifest": "stories/golden_millet_dream/manifest.json"
     },
     {
       "id": "story_up_floating_house",
-      "label": "经典新编：《飞屋奇遇：云巅瀑布》(180°颠倒 + Hybrid)",
+      "label": "🎈 飞屋奇遇 · 云巅瀑布",
       "manifest": "stories/up_floating_house/manifest.json"
     },
     {
       "id": "story_spirited_away",
-      "label": "经典新编：《千与千寻：油屋与海原电车》(反相 + 180°颠倒)",
+      "label": "🚋 千与千寻 · 海原电车",
       "manifest": "stories/spirited_away/manifest.json"
     },
     {
       "id": "story_little_prince_v5",
-      "label": "新版 v5：小王子：星际漫游与沙漠星光 (多算子赛马·SigLIP·M2无缝)",
+      "label": "✨ 小王子 · 星际漫游",
       "manifest": "stories/little_prince_v5/manifest.json"
     },
     {
       "id": "story_custom_f58b0b",
-      "label": "旧版展示：小王子：星辰与玫瑰的归途 (保留对比)",
+      "label": "🌹 小王子 · 星辰归途",
       "manifest": "stories/custom_f58b0b/manifest.json"
     },
     {
       "id": "iter1_showcase",
-      "label": "精选算子库：频域瀑布骷髅 + 同心圆环船长 + 繁花金狮",
+      "label": "🎭 奇幻博物集 · 瀑布与海雾",
       "manifest": "iter1_showcase/manifest.json"
     },
     {
       "id": "iter3_ablation",
-      "label": "Iter 3 优化消融：互斥内圆转盘 + 频域混合 (POM + X-Ray)",
+      "label": "🧭 星盘秘境 · 轮盘幻影",
       "manifest": "iter3_ablation/manifest.json"
     },
     {
       "id": "story_checkerboard_greenhouse",
-      "label": "AI 故事长篇：《棋盘格温室》(10幕·3核心·2.5D视差)",
+      "label": "🦋 棋盘温室 · 星洞茶杯",
       "manifest": "stories/checkerboard_greenhouse/manifest.json"
     },
     {
       "id": "story_starry_owl_watch",
-      "label": "AI 故事短篇：《星夜怀表》(4幕·频域混合·2.5D视差)",
+      "label": "🦉 星夜怀表 · 幽林白枭",
       "manifest": "stories/starry_owl_watch/manifest.json"
     },
     {
       "id": "stage1_v3_village_oldman",
-      "label": "经典视觉错觉：雪山村落 ↔ 老人肖像 (Rotate 180°)",
+      "label": "🏔 雪山村落 · 岁月长者",
       "manifest": "stage1_v3/manifest_village_oldman.json"
     }
   ]

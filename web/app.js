@@ -387,6 +387,14 @@
     return c * c * (3 - 2 * c);
   }
 
+  function poeticSegTitle(rawTitle, fallbackIdx) {
+    const clean = String(rawTitle || `第 ${fallbackIdx + 1} 幕`)
+      .replace(/\s*\((?:zoom_in|zoom_out|rotate180|rotate90|flip_v|luma_invert|color_invert|quad_swap|jigsaw|hybrid|inner_circle|concentric_rings|roll_x_half|rgb_cycle|transpose|transition|dual_portal_in|dual_portal_out)\)\s*$/i, "")
+      .replace(/^\d+\.\s*/, "")
+      .trim();
+    return clean || `第 ${fallbackIdx + 1} 幕`;
+  }
+
   function getSegmentAndLocalAlpha(t) {
     const segs = currentManifest.segments;
     const maxT = segs.length;
@@ -967,9 +975,10 @@
     segmentPills.innerHTML = "";
     if (storyChronicleList) storyChronicleList.innerHTML = "";
     manifest.segments.forEach((seg, i) => {
+      const cleanTitle = poeticSegTitle(seg.title, i);
       const btn = document.createElement("button");
       btn.className = "seg-pill";
-      btn.textContent = seg.title || `${i + 1}. ${seg.type}`;
+      btn.textContent = cleanTitle;
       btn.onclick = () => {
         playing = false;
         playBtn.textContent = "▶ 自动穿行";
@@ -982,12 +991,10 @@
       if (storyChronicleList) {
         const card = document.createElement("button");
         card.className = "chronicle-item";
-        const opLbl = seg.type === "transition" ? (seg.transition || "transition") : (seg.warp || seg.type);
         const beatText = seg.action_beat || seg.subtitle || `${seg.prompt_from || ""} → ${seg.prompt_to || ""}`;
         card.innerHTML = `
           <div class="chronicle-item-head">
-            <span>${seg.title || `第 ${i + 1} 幕`}</span>
-            <span class="chronicle-item-op">${opLbl}</span>
+            <span>${cleanTitle}</span>
           </div>
           <div class="chronicle-item-sub">${beatText}</div>
         `;

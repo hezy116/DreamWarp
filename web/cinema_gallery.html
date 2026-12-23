@@ -267,23 +267,29 @@
 
     .btn-cta {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 9px 20px; border-radius: 999px;
+      padding: 9px 22px;
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
       background: var(--btn-bg); color: var(--btn-ink);
-      font-weight: 700; font-size: 0.84rem;
-      text-decoration: none; border: none; cursor: pointer;
-      transition: transform 0.15s ease;
+      font-family: var(--font-serif);
+      font-weight: 700; font-size: 0.86rem; letter-spacing: 0.04em;
+      text-decoration: none; border: 1.5px solid var(--accent); cursor: pointer;
+      box-shadow: 2px 3px 0 0 var(--frame-border), inset 0 0 0 1px rgba(255,255,255,0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .btn-cta:hover { transform: translateY(-1px); color: var(--btn-ink); }
+    .btn-cta:hover { transform: translate(-1px, -2px) rotate(-0.4deg); box-shadow: 3px 5px 0 0 var(--accent); color: var(--btn-ink); }
 
     .btn-ghost {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 15px; border-radius: 999px;
-      border: 1px solid var(--frame-border);
+      padding: 8px 17px;
+      border-radius: 225px 16px 255px 16px / 16px 255px 16px 225px;
+      border: 1.4px solid var(--frame-border);
       background: var(--ghost-bg); color: var(--ink);
-      font-size: 0.82rem; text-decoration: none; cursor: pointer;
-      transition: border-color 0.2s, color 0.2s;
+      font-family: var(--font-serif); font-size: 0.84rem; letter-spacing: 0.03em;
+      text-decoration: none; cursor: pointer;
+      box-shadow: 1.5px 2.5px 0 0 var(--frame-border);
+      transition: border-color 0.2s, color 0.2s, transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-2); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-2); transform: translate(-1px, -1.5px) rotate(0.35deg); box-shadow: 2.5px 4px 0 0 var(--frame-border); }
 
     .gradient-flow {
       background: var(--grad-poem);
@@ -380,22 +386,20 @@
       cursor: pointer;
     }
 
-    .planet-state-pill {
+    .planet-art-title {
       position: relative;
       z-index: 4;
-      margin-top: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--frame-border);
-      background: var(--surface);
-      color: var(--accent-2);
-      font-size: 0.75rem;
-      letter-spacing: 0.05em;
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 1.55vw, 1.28rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: border-color 0.2s, transform 0.15s;
+      text-align: center;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, opacity 0.25s ease;
     }
-    .planet-state-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .planet-art-title:hover { transform: translateY(-2px); }
 
     /* Right-edge Dream Depth Ruler */
     .depth-ruler {
@@ -527,7 +531,19 @@
     }
     .portal-pin:hover { background: #f4dfb4; color: #161108; }
 
-    .act-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--frame-border); background: transparent; color: var(--muted); font-size: 0.76rem; cursor: pointer; }
+    .act-pill {
+      padding: 6px 14px;
+      border-radius: 225px 14px 255px 14px / 14px 255px 14px 225px;
+      border: 1.3px solid var(--frame-border);
+      background: var(--ghost-bg);
+      color: var(--muted);
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      cursor: pointer;
+      box-shadow: 1.5px 2px 0 0 var(--frame-border);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .act-pill:hover { transform: translate(-1px, -1px); border-color: var(--accent); color: var(--ink); }
     .act-pill.active { background: var(--badge-bg); border-color: var(--accent); color: var(--accent-2); font-weight: 700; }
 
     /* CHAPTER III: 5-Style Curtains */
@@ -587,10 +603,14 @@
     }
     .theme-dock-lbl { color: #d9b578; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
     .theme-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #e5e0d6;
-      font-size: 0.74rem; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 225px 14px 255px 14px / 14px 255px 14px 225px;
+      border: 1.2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #e5e0d6;
+      font-family: var(--font-serif);
+      font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+      transition: transform 0.15s ease;
     }
+    .theme-btn:hover { transform: translateY(-1px); }
     .theme-btn.active { background: #f4dfb4; color: #151109; border-color: #f4dfb4; font-weight: 700; }
     .swatch-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
 
@@ -652,13 +672,13 @@
           <a class="btn-cta" href="index.html">▶ 步入全屏放映厅</a>
           <a class="btn-ghost" href="#chapter-operators">↓ 启幕漫游展馆</a>
         </div>
-        <div class="opening-hint">✨ 掠过右侧粒子星球，触发多语义星尘重组彩蛋（再次掠过返回 B612）</div>
+        <div class="opening-hint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
       </div>
 
       <div class="b612-float-wrap">
         <div class="b612-aura"></div>
-        <canvas id="b612ParticleCanvas" class="b612-particle-canvas" width="680" height="680" aria-label="B612 发光粒子星球 · 掠过触发多语义变形"></canvas>
-        <div class="planet-state-pill" id="planetStatePill">✦ B612 小王子星球 · 鼠标掠过星球唤醒多语义粒子变形</div>
+        <canvas id="b612ParticleCanvas" class="b612-particle-canvas" width="680" height="680" aria-label="B612 发光粒子星球"></canvas>
+        <div class="planet-art-title gradient-flow" id="planetStatePill">✦ B612 · 玻璃罩与红玫瑰</div>
       </div>
     </div>
 
@@ -1031,7 +1051,7 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v36"></script>
+  <script src="cinema_reel.js?v=v37"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
@@ -1053,10 +1073,14 @@
       }
 
       const PLANET_STATES = [
-        { id: "b612", title: "B612 小王子星球", hint: "鼠标掠过星球，唤醒多语义粒子变形", img: "assets/b612_planet.png", mask: "alpha", scale: 0.94 },
-        { id: "monument", title: "纪念碑谷 · 浮空圣殿", hint: "再次掠过返回 B612 小王子星球", img: "../outputs/stories/monument_sky_sanctuary/stage_0.png", mask: "circle", scale: 0.86 },
-        { id: "starwell", title: "小王子 · 沙漠星环神井", hint: "再次掠过返回 B612 小王子星球", img: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png", mask: "circle", scale: 0.86 },
-        { id: "ship", title: "时砂观星台 · 午夜星海灯船", hint: "再次掠过返回 B612 小王子星球", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_3.png", mask: "circle", scale: 0.86 },
+        { id: "b612", title: "B612 · 玻璃罩与红玫瑰", img: "assets/b612_planet.png", mask: "alpha", scale: 0.94 },
+        { id: "monument", title: "纪念碑谷 · 浮空圣殿", img: "../outputs/stories/monument_sky_sanctuary/stage_0.png", mask: "circle", scale: 0.86 },
+        { id: "starwell", title: "撒哈拉 · 午夜星环神井", img: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png", mask: "circle", scale: 0.86 },
+        { id: "ship", title: "时砂观星台 · 星海灯船", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_3.png", mask: "circle", scale: 0.86 },
+        { id: "bathhouse", title: "千与千寻 · 红桥汤屋", img: "../outputs/stories/spirited_away_monument/stage_0.png", mask: "circle", scale: 0.86 },
+        { id: "dunhuang", title: "敦煌月牙泉 · 鸣沙绿洲", img: "../outputs/stories/dunhuang_desert_oasis/stage_0.png", mask: "circle", scale: 0.86 },
+        { id: "airship", title: "云端天文台 · 蒸汽飞艇", img: "../outputs/stories/ghibli_sky_observatory/stage_0.png", mask: "circle", scale: 0.86 },
+        { id: "hourglass", title: "星砂沙漏 · 银河蝶群", img: "../outputs/stories/starlight_hourglass/stage_0.png", mask: "circle", scale: 0.86 },
       ];
 
       const particlePlanet = Reel.createMorphingParticlePlanet({
@@ -1065,7 +1089,7 @@
         initialStateIndex: qHeroState !== null ? Number(qHeroState) || 0 : 0,
         freezeMorphAlpha: qHeroMorph !== null ? Number(qHeroMorph) : null,
         onStateChange(st) {
-          if (planetPill) planetPill.textContent = `✦ ${st.title} · ${st.hint}`;
+          if (planetPill) planetPill.textContent = `✦ ${st.title}`;
         },
       });
       if (planetPill) {
@@ -1274,9 +1298,9 @@
       let allDemos = [];
       function renderCatalog(filter) {
         const list = allDemos.filter((d) => {
-          if (filter === "v5") return /v5\.0|v5\.1/i.test(d.label) || /_v5/.test(d.id) || /shadow_bookstore/.test(d.id);
-          if (filter === "tree") return /tree|dag|结局|解谜/i.test(d.label) || /tree|dag/.test(d.id);
-          if (filter === "monument") return /纪念碑谷|monument/i.test(d.label) || /monument/.test(d.id);
+          if (filter === "v5") return /_v5|shadow_bookstore|odyssey|watercolor_floating|cyber_kyoto|artnouveau|monument_cloud/.test(d.id);
+          if (filter === "tree") return /tree|dag|odyssey|_22|labyrinth|sanctuary/.test(d.id);
+          if (filter === "monument") return /monument/.test(d.id);
           return true;
         });
         catalogGrid.innerHTML = "";

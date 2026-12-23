@@ -631,7 +631,10 @@
     const canvas = opts.canvas;
     const states = opts.states || [];
     const N = 36000;
-    const MORPH_SEQ = [0, 1, 0, 2, 0, 3];
+    const MORPH_SEQ = [0];
+    for (let i = 1; i < states.length; i++) {
+      MORPH_SEQ.push(i, 0);
+    }
     const SAMPLE_SZ = 360;
 
     let pal = getThemeCanvasPalette();
@@ -1080,13 +1083,23 @@
       };
     }
 
-    Promise.all(states.map((st, idx) => loadImage(st.img).then((im) => sampleStateParticles(im, st, idx))))
-      .then((clouds) => {
-        clouds.forEach((c, i) => {
-          stateClouds[i] = c;
-          uploadCloudToGL(c, i);
+    // Load states 0 and initial target immediately; lazy-load remaining states in background
+    const priorityIndices = Array.from(new Set([0, initState, Math.min(1, states.length - 1)])).filter((i) => i >= 0 && i < states.length);
+    Promise.all(priorityIndices.map((idx) => loadImage(states[idx].img).then((im) => ({ idx, cloud: sampleStateParticles(im, states[idx], idx) }))))
+      .then((loaded) => {
+        loaded.forEach(({ idx, cloud }) => {
+          stateClouds[idx] = cloud;
+          uploadCloudToGL(cloud, idx);
         });
         notifyState(toIdx);
+        const rest = states.map((_, idx) => idx).filter((idx) => !priorityIndices.includes(idx));
+        rest.forEach((idx) => {
+          loadImage(states[idx].img).then((im) => {
+            const c = sampleStateParticles(im, states[idx], idx);
+            stateClouds[idx] = c;
+            uploadCloudToGL(c, idx);
+          });
+        });
       });
 
     function morphNext() {

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幻梦空间 DreamWarp — 8 种艺术画廊视觉基调选型展</title>
+  <style>
+    :root {
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --wall: #09080c;
+      --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(217, 181, 120, 0.12) 0%, #141218 46%, #08070a 92%);
+      --surface: rgba(18, 16, 22, 0.84);
+      --ink: #f3efe6;
+      --muted: #9e9589;
+      --accent: #d9b578;
+      --accent-2: #f4dfb4;
+      --frame-bg: #121016;
+      --frame-border: rgba(217, 181, 120, 0.36);
+      --frame-shadow: 0 0 0 6px rgba(18, 16, 22, 0.85), 0 0 0 7px rgba(217, 181, 120, 0.16), 0 28px 72px rgba(0, 0, 0, 0.78);
+      --grad-poem: linear-gradient(90deg, #f4dfb4 0%, #e7a977 38%, #f8f1e5 70%, #d9b578 100%);
+      --badge-bg: rgba(217, 181, 120, 0.14);
+      --badge-ink: #f4dfb4;
+      --btn-bg: linear-gradient(135deg, #f4dfb4, #d9b578);
+      --btn-ink: #161108;
+    }
+
+    /* 01 · 暗夜卢浮宫 */
+    body[data-theme="obsidian-louvre"] {
+      --wall: #09080c;
+      --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(217, 181, 120, 0.13) 0%, #141218 46%, #08070a 92%);
+      --surface: rgba(18, 16, 22, 0.84);
+      --ink: #f3efe6;
+      --muted: #9e9589;
+      --accent: #d9b578;
+      --accent-2: #f4dfb4;
+      --frame-bg: #110f15;
+      --frame-border: rgba(217, 181, 120, 0.38);
+      --frame-shadow: 0 0 0 6px rgba(18, 16, 22, 0.88), 0 0 0 7px rgba(217, 181, 120, 0.18), 0 32px 84px rgba(0, 0, 0, 0.82);
+      --grad-poem: linear-gradient(90deg, #f4dfb4 0%, #e6a87c 40%, #fff7e8 72%, #d9b578 100%);
+      --badge-bg: rgba(217, 181, 120, 0.14);
+      --badge-ink: #f4dfb4;
+      --btn-bg: linear-gradient(135deg, #f4dfb4, #d9b578);
+      --btn-ink: #161108;
+    }
+
+    /* 02 · 素白美术画册 */
+    body[data-theme="ivory-atelier"] {
+      --wall: #f6f2ea;
+      --wall-glow: radial-gradient(ellipse 72% 58% at 50% 18%, #ffffff 0%, #f6f2ea 55%, #ebe4d6 100%);
+      --surface: rgba(255, 252, 246, 0.88);
+      --ink: #221d18;
+      --muted: #70665a;
+      --accent: #a66c38;
+      --accent-2: #7c4922;
+      --frame-bg: #ffffff;
+      --frame-border: rgba(166, 108, 56, 0.35);
+      --frame-shadow: 0 0 0 8px #fcf9f3, 0 0 0 9px rgba(166, 108, 56, 0.22), 0 24px 60px rgba(68, 50, 32, 0.16);
+      --grad-poem: linear-gradient(90deg, #7c4922 0%, #c85c45 36%, #9d6834 72%, #4a3525 100%);
+      --badge-bg: rgba(166, 108, 56, 0.1);
+      --badge-ink: #7c4922;
+      --btn-bg: linear-gradient(135deg, #2b231b, #4a3828);
+      --btn-ink: #f9f5ed;
+    }
+
+    /* 03 · 东方宣纸水墨 */
+    body[data-theme="song-scroll"] {
+      --wall: #eceae2;
+      --wall-glow: radial-gradient(ellipse 76% 62% at 50% 20%, #f5f3ec 0%, #eceae2 58%, #dedad0 100%);
+      --surface: rgba(245, 243, 236, 0.9);
+      --ink: #1e2421;
+      --muted: #5d6660;
+      --accent: #b83b2a;
+      --accent-2: #245c4f;
+      --frame-bg: #f7f5ee;
+      --frame-border: rgba(30, 36, 33, 0.28);
+      --frame-shadow: 0 0 0 7px #f4f2ea, 0 0 0 8px rgba(30, 36, 33, 0.22), 0 22px 54px rgba(26, 32, 29, 0.16);
+      --grad-poem: linear-gradient(90deg, #1b4d42 0%, #b83b2a 42%, #2c6e60 76%, #1e2421 100%);
+      --badge-bg: rgba(184, 59, 42, 0.1);
+      --badge-ink: #b83b2a;
+      --btn-bg: linear-gradient(135deg, #214e43, #193b33);
+      --btn-ink: #f4f2ea;
+    }
+
+    /* 04 · 纪念碑谷粉彩馆 */
+    body[data-theme="pastel-pavilion"] {
+      --wall: #1d1a2c;
+      --wall-glow: radial-gradient(ellipse 75% 60% at 25% 15%, rgba(243, 166, 152, 0.22) 0%, transparent 55%),
+                   radial-gradient(ellipse 70% 60% at 80% 35%, rgba(139, 198, 202, 0.2) 0%, transparent 55%),
+                   linear-gradient(160deg, #1e1a2e 0%, #262038 50%, #171828 100%);
+      --surface: rgba(34, 29, 50, 0.78);
+      --ink: #faf5ef;
+      --muted: #c2b8d0;
+      --accent: #f3a698;
+      --accent-2: #98dfd6;
+      --frame-bg: #26213a;
+      --frame-border: rgba(243, 166, 152, 0.42);
+      --frame-shadow: 0 0 0 6px rgba(250, 245, 239, 0.08), 0 28px 72px rgba(10, 7, 22, 0.55);
+      --grad-poem: linear-gradient(90deg, #f8c3b4 0%, #98dfd6 40%, #e0c3fc 75%, #fde2b8 100%);
+      --badge-bg: rgba(152, 223, 214, 0.14);
+      --badge-ink: #98dfd6;
+      --btn-bg: linear-gradient(135deg, #f7b8a8, #98dfd6);
+      --btn-ink: #1b1629;
+    }
+
+    /* 05 · 艺术胶片影院 */
+    body[data-theme="velvet-cinema"] {
+      --wall: #12090c;
+      --wall-glow: radial-gradient(ellipse 66% 52% at 50% 26%, rgba(168, 56, 72, 0.16) 0%, #160b0f 48%, #090406 95%);
+      --surface: rgba(24, 12, 16, 0.86);
+      --ink: #f6ede8;
+      --muted: #aa8e94;
+      --accent: #e4a862;
+      --accent-2: #f7d9a8;
+      --frame-bg: #0f070a;
+      --frame-border: rgba(228, 168, 98, 0.36);
+      --frame-shadow: 0 0 0 6px #170b0f, 0 0 0 7px rgba(228, 168, 98, 0.2), 0 36px 90px rgba(0, 0, 0, 0.88);
+      --grad-poem: linear-gradient(90deg, #f7d9a8 0%, #e57c7c 42%, #fbe8cb 76%, #e4a862 100%);
+      --badge-bg: rgba(228, 168, 98, 0.14);
+      --badge-ink: #f7d9a8;
+      --btn-bg: linear-gradient(135deg, #f7d9a8, #d48948);
+      --btn-ink: #1a0b0d;
+    }
+
+    /* 06 · 午夜星象馆 */
+    body[data-theme="celestial-atlas"] {
+      --wall: #060c18;
+      --wall-glow: radial-gradient(ellipse 70% 56% at 50% 22%, rgba(92, 152, 240, 0.16) 0%, #0a1428 46%, #040811 94%);
+      --surface: rgba(10, 20, 40, 0.82);
+      --ink: #ebf2ff;
+      --muted: #8ea4cc;
+      --accent: #7ec8ff;
+      --accent-2: #f3d796;
+      --frame-bg: #081020;
+      --frame-border: rgba(126, 200, 255, 0.36);
+      --frame-shadow: 0 0 0 5px rgba(10, 20, 40, 0.9), 0 0 0 6px rgba(243, 215, 150, 0.22), 0 30px 80px rgba(0, 4, 16, 0.84);
+      --grad-poem: linear-gradient(90deg, #9ed8ff 0%, #f3d796 42%, #ffffff 74%, #7ec8ff 100%);
+      --badge-bg: rgba(126, 200, 255, 0.14);
+      --badge-ink: #9ed8ff;
+      --btn-bg: linear-gradient(135deg, #9ed8ff, #f3d796);
+      --btn-ink: #061022;
+    }
+
+    /* 07 · 极简现代白盒 */
+    body[data-theme="moma-whitecube"] {
+      --wall: #ffffff;
+      --wall-glow: linear-gradient(180deg, #ffffff 0%, #f7f7f8 100%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --ink: #111113;
+      --muted: #6e6e77;
+      --accent: #111113;
+      --accent-2: #4f46e5;
+      --frame-bg: #ffffff;
+      --frame-border: rgba(17, 17, 19, 0.14);
+      --frame-shadow: 0 24px 64px rgba(17, 17, 19, 0.1);
+      --grad-poem: linear-gradient(90deg, #111113 0%, #4f46e5 38%, #db2777 72%, #111113 100%);
+      --badge-bg: rgba(17, 17, 19, 0.06);
+      --badge-ink: #111113;
+      --btn-bg: #111113;
+      --btn-ink: #ffffff;
+    }
+
+    /* 08 · 幽林琉璃秘境 */
+    body[data-theme="emerald-salon"] {
+      --wall: #081512;
+      --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(72, 187, 146, 0.14) 0%, #0d201b 46%, #050d0b 92%);
+      --surface: rgba(12, 29, 24, 0.84);
+      --ink: #eef5f0;
+      --muted: #8fb2a4;
+      --accent: #6ce0b3;
+      --accent-2: #e7cf8e;
+      --frame-bg: #0a1915;
+      --frame-border: rgba(231, 207, 142, 0.34);
+      --frame-shadow: 0 0 0 6px #0b1c17, 0 0 0 7px rgba(108, 224, 179, 0.2), 0 32px 84px rgba(0, 8, 6, 0.84);
+      --grad-poem: linear-gradient(90deg, #8ff0c8 0%, #e7cf8e 42%, #f4fbf7 74%, #6ce0b3 100%);
+      --badge-bg: rgba(108, 224, 179, 0.14);
+      --badge-ink: #8ff0c8;
+      --btn-bg: linear-gradient(135deg, #8ff0c8, #e7cf8e);
+      --btn-ink: #071913;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--wall-glow);
+      background-color: var(--wall);
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background 0.45s ease, color 0.35s ease;
+      padding-bottom: 92px;
+    }
+
+    /* Subtle museum grain/grid accent for celestial & song */
+    body[data-theme="celestial-atlas"]::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.25;
+    }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 36px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--frame-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-en {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.86rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-cta:hover { transform: translateY(-1px); }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 36px 32px 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      align-items: center;
+      padding: 16px 0 48px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      border: 1px solid var(--frame-border);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+      line-height: 1.24;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .gradient-flow {
+      background: var(--grad-poem);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 7s ease-in-out infinite;
+    }
+
+    @keyframes shimmerText {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero-desc {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-subhint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hero-frame {
+      position: relative;
+      width: min(470px, 100%);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .hero-stage-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .hero-stage-inner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .hero-frame:hover .hero-img-a {
+      transform: rotate(180deg);
+      opacity: 0;
+    }
+
+    .hero-img-b {
+      transform: rotate(-180deg);
+      opacity: 0;
+    }
+
+    .hero-frame:hover .hero-img-b {
+      transform: rotate(0deg);
+      opacity: 1;
+    }
+
+    .hero-plaque {
+      text-align: center;
+      margin-top: 14px;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 26px 0 22px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--frame-border);
+    }
+
+    .sec-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .sec-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Interactive 4-Card Exhibition Wall */
+    .exhibition-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 42px;
+    }
+
+    .art-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .art-frame {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      padding: 9px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+      transition: transform 0.28s ease;
+      perspective: 900px;
+    }
+
+    .art-card:hover .art-frame {
+      transform: translateY(-4px);
+    }
+
+    .art-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .art-viewport img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.65s ease;
+    }
+
+    .art-plaque-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Op-specific hover morphs */
+    .op-rotate .img-b { transform: rotate(-180deg); opacity: 0; }
+    .art-card.op-rotate:hover .img-a { transform: rotate(180deg); opacity: 0; }
+    .art-card.op-rotate:hover .img-b { transform: rotate(0deg); opacity: 1; }
+
+    .op-flip .img-b { transform: scaleY(-1); opacity: 0; }
+    .art-card.op-flip:hover .img-a { transform: scaleY(-1); opacity: 0; }
+    .art-card.op-flip:hover .img-b { transform: scaleY(1); opacity: 1; }
+
+    .op-luma .img-b { opacity: 0; filter: brightness(1.3); }
+    .art-card.op-luma:hover .img-a { opacity: 0; filter: brightness(0.45); }
+    .art-card.op-luma:hover .img-b { opacity: 1; filter: brightness(1); }
+
+    .op-k3 .img-b, .op-k3 .img-c { opacity: 0; }
+
+    .art-meta {
+      padding: 2px 4px;
+    }
+
+    .art-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .art-poem {
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      opacity: 0.76;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .art-card:hover .art-poem {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    /* 5-Style Parallel Universe Strip */
+    .five-style-strip {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .strip-preview-frame {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+    }
+
+    .strip-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .style-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+
+    .style-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--frame-border);
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .style-pill.active, .style-pill:hover {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Sticky Theme Switcher Dock */
+    .theme-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(14, 12, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(16px);
+      max-width: 96vw;
+      overflow-x: auto;
+    }
+
+    .theme-dock-lbl {
+      color: #d9b578;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e5e0d6;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn.active {
+      background: #f4dfb4;
+      color: #151109;
+      border-color: #f4dfb4;
+      font-weight: 700;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; }
+      .exhibition-grid { grid-template-columns: repeat(2, 1fr); }
+      .five-style-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="obsidian-louvre">
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-title">幻梦空间</span>
+      <span class="brand-en">DREAMWARP GALLERY</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#exhibition">典藏展墙</a>
+      <a href="#parallels">五风平行宇宙</a>
+      <a href="../docs/DreamWarp_Architecture_Guide.html">技术画册</a>
+      <a class="btn-cta" href="index.html">进入沉浸展厅 →</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-eyebrow" id="themeTagBadge">THEME 01 · 暗夜卢浮宫 · 聚光灯影院</span>
+        <h1 class="hero-title">
+          一画藏两界，<br />
+          <span class="gradient-flow">一镜入幻梦。</span>
+        </h1>
+        <p class="hero-desc">
+          告别静态画册与生硬翻页。在像素空间构造精确可逆的双语义视错觉，配合 2.8× 无界空间外绘与 60fps 2.5D 景深，让鼠标经过的每一次凝视都成为故事的转折。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-cta" href="index.html">步入沉浸展厅</a>
+          <span class="hero-subhint">💡 将鼠标移至右侧画作上方体验 180° 实时变身</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="hero-frame" id="heroFrame">
+          <div class="hero-stage-inner">
+            <img class="hero-img-a" src="../outputs/stories/little_prince_v5_spatial_tree/stage_1.png" alt="B612 Rose" />
+            <img class="hero-img-b" src="../outputs/stories/little_prince_v5_spatial_tree/stage_2.png" alt="Origami Birds" />
+          </div>
+        </div>
+        <div class="hero-plaque gradient-flow">
+          “玻璃罩里的红玫瑰 180° 倒转，化作越过云海的白纸鹤。”
+        </div>
+      </div>
+    </section>
+
+    <section id="exhibition">
+      <div class="sec-head">
+        <h2>镇馆典藏 · 悬停唤醒画作</h2>
+        <span>鼠标经过画框触发真实算子变换 · 下方浮现故事心流</span>
+      </div>
+
+      <div class="exhibition-grid">
+        <a class="art-card op-rotate" href="index.html">
+          <div class="art-frame">
+            <span class="art-plaque-tag">NO.01 · ROTATE 180°</span>
+            <div class="art-viewport">
+              <img class="img-a" src="../outputs/stories/little_prince_v5_spatial_tree/branch_fox_stage_0.png" alt="Wheat" />
+              <img class="img-b" src="../outputs/stories/little_prince_v5_spatial_tree/branch_fox_stage_1.png" alt="Fox" />
+            </div>
+          </div>
+          <div class="art-meta">
+            <div class="art-title">《小王子 · 麦田与赤狐》</div>
+            <div class="art-poem gradient-flow">风吹过金色的麦穗，倒转后竟坐着等待被驯服的狐狸。</div>
+          </div>
+        </a>
+
+        <a class="art-card op-k3" id="k3Card" href="index.html">
+          <div class="art-frame">
+            <span class="art-plaque-tag">NO.02 · K=3 三视角</span>
+            <div class="art-viewport">
+              <img class="img-a" src="../outputs/stories/tri_view_chronos_observatory_v5/stage_1.png" alt="Sundial" />
+              <img class="img-b" src="../outputs/stories/tri_view_chronos_observatory_v5/stage_2.png" alt="Day Ship" />
+              <img class="img-c" src="../outputs/stories/tri_view_chronos_observatory_v5/stage_3.png" alt="Night Ship" />
+            </div>
+          </div>
+          <div class="art-meta">
+            <div class="art-title">《时砂观星台 · 一画三变》</div>
+            <div class="art-poem gradient-flow">白昼日晷先化碧海白帆，再翻入午夜星海灯船。</div>
+          </div>
+        </a>
+
+        <a class="art-card op-luma" href="index.html">
+          <div class="art-frame">
+            <span class="art-plaque-tag">NO.03 · LUMA INVERT</span>
+            <div class="art-viewport">
+              <img class="img-a" src="../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_0.png" alt="Day Well" />
+              <img class="img-b" src="../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png" alt="Star Well" />
+            </div>
+          </div>
+          <div class="art-meta">
+            <div class="art-title">《沙漠白昼井与星环神井》</div>
+            <div class="art-poem gradient-flow">正午烈日褪去的一瞬，井水把整片银河都盛进了碗里。</div>
+          </div>
+        </a>
+
+        <a class="art-card op-flip" href="index.html">
+          <div class="art-frame">
+            <span class="art-plaque-tag">NO.04 · FLIP 镜像</span>
+            <div class="art-viewport">
+              <img class="img-a" src="../outputs/stories/shadow_bookstore_ukiyoe/stage_1.png" alt="Train" />
+              <img class="img-b" src="../outputs/stories/shadow_bookstore_ukiyoe/stage_2.png" alt="Book" />
+            </div>
+          </div>
+          <div class="art-meta">
+            <div class="art-title">《影之书店 · 浮世绘》</div>
+            <div class="art-poem gradient-flow">剪下火车站台的告别缝进书页，巷尾的灯从此替我亮着。</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="parallels">
+      <div class="sec-head">
+        <h2>一则故事 · 五种美学平行宇宙</h2>
+        <span>同一段《影之书店》，由 AI 故事导演自动编排的 5 种画风实测对照</span>
+      </div>
+
+      <div class="five-style-strip">
+        <div class="strip-preview-frame">
+          <img id="stylePreviewImg" src="../outputs/stories/shadow_bookstore_monument/stage_0.png" alt="Style Preview" />
+        </div>
+        <div>
+          <span class="hero-eyebrow">CURATED STYLE PARALLELS</span>
+          <h3 id="stylePreviewTitle" style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:8px;">🏛 纪念碑谷等轴测 · 影书店的告别</h3>
+          <p id="stylePreviewPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:0.98rem;line-height:1.6;">
+            “雨夜的粉彩几何窄巷尽头，我随手抽出一本没有封皮的薄册子。”
+          </p>
+          <div class="style-pills" id="stylePills">
+            <button class="style-pill active" data-img="../outputs/stories/shadow_bookstore_monument/stage_0.png" data-title="🏛 纪念碑谷等轴测 · 影书店的告别" data-poem="“雨夜的粉彩几何窄巷尽头，我随手抽出一本没有封皮的薄册子。”">纪念碑谷等轴测</button>
+            <button class="style-pill" data-img="../outputs/stories/shadow_bookstore_oil/stage_0.png" data-title="🎨 古典写实油画 · 影之书店" data-poem="“暖黄油灯映着雨水打湿的木门，木牌写着：需押下一段遗忘的影子。”">古典写实油画</button>
+            <button class="style-pill" data-img="../outputs/stories/shadow_bookstore_watercolor/stage_0.png" data-title="📖 治愈水彩绘本 · 影之书店" data-poem="“透明水彩晕开雨夜的青灰与暖橙，褪色蓝墨水记满童年遗落的玩具。”">治愈水彩绘本</button>
+            <button class="style-pill" data-img="../outputs/stories/shadow_bookstore_ukiyoe/stage_0.png" data-title="🌊 浮世绘木刻版画 · 剪下一段再见" data-poem="“普鲁士蓝雨丝与朱砂木牌交错，木版刻下站台告别的一瞬。”">浮世绘木刻版画</button>
+            <button class="style-pill" data-img="../outputs/stories/shadow_bookstore_ink/stage_0.png" data-title="🖌 东方水墨青绿长卷 · 影书斋" data-poem="“青绿重彩与墨韵留白之间，一盏微灯替我保管那段没说完的再见。”">东方水墨青绿</button>
+          </div>
+          <a class="btn-cta" href="index.html">在播放器中对比全部 5 部 →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="theme-dock" id="themeDock" aria-label="切换主页视觉基调">
+    <span class="theme-dock-lbl">🎨 基调选型:</span>
+    <button class="theme-btn active" data-theme="obsidian-louvre" data-label="THEME 01 · 暗夜卢浮宫 · 聚光灯影院"><span class="swatch-dot" style="background:linear-gradient(135deg,#09080c,#d9b578)"></span>01 暗夜卢浮宫</button>
+    <button class="theme-btn" data-theme="ivory-atelier" data-label="THEME 02 · 素白美术画册 · 纸本艺术志"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f2ea,#a66c38)"></span>02 素白画册</button>
+    <button class="theme-btn" data-theme="song-scroll" data-label="THEME 03 · 东方宣纸水墨 · 朱砂印泥"><span class="swatch-dot" style="background:linear-gradient(135deg,#eceae2,#b83b2a)"></span>03 东方宣纸</button>
+    <button class="theme-btn" data-theme="pastel-pavilion" data-label="THEME 04 · 纪念碑谷粉彩馆 · 柔光幻境"><span class="swatch-dot" style="background:linear-gradient(135deg,#262038,#f3a698)"></span>04 粉彩幻境</button>
+    <button class="theme-btn" data-theme="velvet-cinema" data-label="THEME 05 · 艺术胶片影院 · 酒红丝绒"><span class="swatch-dot" style="background:linear-gradient(135deg,#160b0f,#e4a862)"></span>05 丝绒影院</button>
+    <button class="theme-btn" data-theme="celestial-atlas" data-label="THEME 06 · 午夜星象馆 · 经纬星图"><span class="swatch-dot" style="background:linear-gradient(135deg,#060c18,#7ec8ff)"></span>06 午夜星象</button>
+    <button class="theme-btn" data-theme="moma-whitecube" data-label="THEME 07 · 极简现代白盒 · 瑞士网格"><span class="swatch-dot" style="background:linear-gradient(135deg,#ffffff,#4f46e5)"></span>07 现代白盒</button>
+    <button class="theme-btn" data-theme="emerald-salon" data-label="THEME 08 · 幽林琉璃秘境 · 祖母绿黄铜"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
+  </nav>
+
+  <script>
+    (function () {
+      const btns = Array.from(document.querySelectorAll(".theme-btn"));
+      const badge = document.getElementById("themeTagBadge");
+
+      function applyTheme(id) {
+        const target = btns.find((b) => b.dataset.theme === id) || btns[0];
+        document.body.setAttribute("data-theme", target.dataset.theme);
+        badge.textContent = target.dataset.label;
+        btns.forEach((b) => b.classList.toggle("active", b === target));
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("theme", target.dataset.theme);
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      }
+
+      btns.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+
+      const qTheme = new URLSearchParams(window.location.search).get("theme");
+      if (qTheme) applyTheme(qTheme);
+
+      // Keyboard 1-8 quick switch
+      document.addEventListener("keydown", (e) => {
+        const n = Number(e.key);
+        if (n >= 1 && n <= btns.length) applyTheme(btns[n - 1].dataset.theme);
+      });
+
+      // Subtle 2.5D tilt on hero + art frames
+      document.querySelectorAll(".hero-frame, .art-frame").forEach((frame) => {
+        frame.addEventListener("mousemove", (e) => {
+          const r = frame.getBoundingClientRect();
+          const dx = (e.clientX - r.left) / r.width - 0.5;
+          const dy = (e.clientY - r.top) / r.height - 0.5;
+          frame.style.transform = `perspective(900px) rotateY(${(dx * 7).toFixed(2)}deg) rotateX(${(-dy * 7).toFixed(2)}deg)`;
+        });
+        frame.addEventListener("mouseleave", () => {
+          frame.style.transform = "";
+        });
+      });
+
+      // K=3 Triple-view hover stepper
+      const k3Card = document.getElementById("k3Card");
+      if (k3Card) {
+        const imgs = [k3Card.querySelector(".img-a"), k3Card.querySelector(".img-b"), k3Card.querySelector(".img-c")];
+        let timer = null;
+        let step = 0;
+        const showStep = (idx) => imgs.forEach((im, i) => { if (im) im.style.opacity = i === idx ? "1" : "0"; });
+        k3Card.addEventListener("mouseenter", () => {
+          step = 1;
+          showStep(step);
+          timer = setInterval(() => {
+            step = (step + 1) % 3;
+            showStep(step);
+          }, 950);
+        });
+        k3Card.addEventListener("mouseleave", () => {
+          if (timer) clearInterval(timer);
+          timer = null;
+          showStep(0);
+        });
+      }
+
+      // 5-style parallel strip switcher
+      const sImg = document.getElementById("stylePreviewImg");
+      const sTitle = document.getElementById("stylePreviewTitle");
+      const sPoem = document.getElementById("stylePreviewPoem");
+      const pills = Array.from(document.querySelectorAll(".style-pill"));
+      function activatePill(btn) {
+        pills.forEach((p) => p.classList.toggle("active", p === btn));
+        sImg.src = btn.dataset.img;
+        sTitle.textContent = btn.dataset.title;
+        sPoem.textContent = btn.dataset.poem;
+      }
+      pills.forEach((p) => {
+        p.addEventListener("mouseenter", () => activatePill(p));
+        p.addEventListener("click", () => activatePill(p));
+      });
+    })();
+  </script>
+</body>
+</html>

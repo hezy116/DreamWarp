@@ -211,11 +211,11 @@
     }
     @keyframes shimmerText { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
-    /* ACT 0: Full-Bleed 3D Planet & Spiral Starlight Galaxy Opening */
+    /* ACT 0: Storybook Floating B612 Planet + Dense Starfield & Fireflies */
     .cinema-opening {
       position: relative;
       height: 100vh;
-      min-height: 640px;
+      min-height: 660px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -223,58 +223,73 @@
       border-bottom: 1px solid var(--frame-border);
     }
 
-    #dreamPlanetCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+    #dreamSkyBg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    #dreamFirefliesFg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
     .letterbox-top, .letterbox-bottom {
-      position: absolute; left: 0; right: 0; height: 20px;
-      background: rgba(0, 0, 0, 0.38); z-index: 3; pointer-events: none;
+      position: absolute; left: 0; right: 0; height: 18px;
+      background: rgba(0, 0, 0, 0.36); z-index: 6; pointer-events: none;
     }
     .letterbox-top { top: 53px; border-bottom: 1px solid var(--frame-border); }
     .letterbox-bottom { bottom: 0; border-top: 1px solid var(--frame-border); }
 
-    .opening-center {
+    .opening-stage {
       position: relative;
-      z-index: 5;
-      text-align: center;
-      max-width: 820px;
-      padding: 0 28px;
-      pointer-events: none;
+      z-index: 3;
+      max-width: 1260px;
+      width: 100%;
+      padding: 40px 44px 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 32px;
+      align-items: center;
     }
-    .opening-actions {
-      display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
-      margin-bottom: 14px; pointer-events: auto;
-    }
-    .opening-credit { font-size: 0.74rem; letter-spacing: 0.32em; color: var(--accent); margin-bottom: 16px; }
-    .opening-rule { width: 120px; height: 1px; margin: 0 auto 20px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+    .opening-credit { font-size: 0.74rem; letter-spacing: 0.28em; color: var(--accent); margin-bottom: 14px; }
+    .opening-rule { width: 110px; height: 1px; margin-bottom: 18px; background: linear-gradient(90deg, var(--accent), transparent); }
     .opening-title {
       font-family: var(--font-serif);
-      font-size: clamp(3.3rem, 6.6vw, 5.5rem);
+      font-size: clamp(3rem, 5.6vw, 4.9rem);
       font-weight: 700;
-      letter-spacing: 0.26em;
-      text-indent: 0.26em;
+      letter-spacing: 0.22em;
       line-height: 1.15;
-      margin-bottom: 10px;
-      text-shadow: 0 10px 42px rgba(0, 0, 0, 0.35);
+      margin-bottom: 8px;
     }
-    .opening-en {
-      font-size: clamp(0.88rem, 1.4vw, 1.15rem);
-      letter-spacing: 0.56em;
-      text-indent: 0.56em;
-      color: var(--muted);
-      margin-bottom: 22px;
+    .opening-en { font-size: clamp(0.86rem, 1.3vw, 1.08rem); letter-spacing: 0.48em; color: var(--muted); margin-bottom: 22px; }
+    .opening-poem { font-family: var(--font-serif); font-size: clamp(1.04rem, 1.5vw, 1.24rem); line-height: 1.72; margin-bottom: 28px; max-width: 540px; }
+    .opening-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .opening-hint { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.06em; }
+
+    /* Floating Transparent B612 Planet (ZERO square box!) */
+    .b612-float-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
     }
-    .opening-poem {
-      font-family: var(--font-serif);
-      font-size: clamp(1.06rem, 1.65vw, 1.3rem);
-      line-height: 1.7;
-      margin-bottom: 28px;
+    .b612-aura {
+      position: absolute;
+      width: min(500px, 44vw);
+      height: min(500px, 44vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 223, 180, 0.22) 0%, rgba(243, 166, 152, 0.12) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: auraPulse 5.5s ease-in-out infinite;
+      pointer-events: none;
     }
-    .opening-hint { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.08em; }
+    @keyframes auraPulse { 0%,100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+
+    .b612-planet-img {
+      position: relative;
+      width: min(490px, 44vw);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 32px rgba(244, 223, 180, 0.34)) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.45));
+      transition: transform 0.18s ease-out;
+      animation: planetBob 6.5s ease-in-out infinite;
+    }
+    @keyframes planetBob { 0%,100% { margin-top: 0; } 50% { margin-top: -12px; } }
 
     /* Right-edge Dream Depth Ruler */
     .depth-ruler {
@@ -287,13 +302,26 @@
     .ruler-dot.active { color: var(--accent-2); font-weight: 700; }
     .ruler-dot.active::before { background: var(--accent); opacity: 1; box-shadow: 0 0 10px var(--accent); }
 
-    /* Thematic Chapters + 4-Style Corner Illustrations */
+    /* Chapters & Large Alternating Style A/B Background Illustrations */
     .container { max-width: 1320px; margin: 0 auto; padding: 28px 36px; }
-    .chapter-sec { position: relative; padding-top: 12px; }
+    .chapter-sec { position: relative; padding-top: 24px; overflow: visible; }
+
+    .bg-illus {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+      transition: opacity 0.4s ease;
+    }
+    .bg-illus svg { width: 100%; height: 100%; display: block; }
+    .bg-illus-tr { top: -18px; right: -28px; width: 410px; height: 410px; }
+    .bg-illus-bl { bottom: -16px; left: -36px; width: 420px; height: 400px; }
+    .bg-illus-br { bottom: -10px; right: -24px; width: 390px; height: 370px; }
+
+    .chapter-head, .split-showcase, .curtains, .creator-banner, .catalog-grid { position: relative; z-index: 2; }
 
     .chapter-head {
-      position: relative;
-      margin: 44px 0 28px;
+      margin: 36px 0 28px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--frame-border);
       display: flex;
@@ -304,28 +332,9 @@
     }
     .chapter-num { font-size: 0.74rem; letter-spacing: 0.2em; color: var(--accent); display: block; margin-bottom: 4px; }
     .chapter-head h2 { font-family: var(--font-serif); font-size: clamp(1.55rem, 2.4vw, 2.15rem); letter-spacing: 0.06em; }
-    .chapter-sub { font-size: 0.86rem; color: var(--muted); max-width: 520px; }
-
-    /* Corner Illustration Motifs (Styles A, B, C, D) */
-    .corner-illus {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 0.84;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-      cursor: default;
-    }
-    .corner-illus:hover { opacity: 1; transform: translateY(-3px) scale(1.04); }
-    .corner-illus svg { width: 92px; height: 92px; flex-shrink: 0; }
-    .illus-badge {
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--frame-border);
-      background: var(--badge-bg);
-      color: var(--badge-ink);
-      white-space: nowrap;
+    .illus-tag {
+      font-size: 0.7rem; letter-spacing: 0.08em; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--frame-border); background: var(--surface); color: var(--accent-2);
     }
 
     /* CHAPTER I: Per-Operator Native Playground + Minimalist Tabs */
@@ -334,7 +343,7 @@
       grid-template-columns: 1.06fr 1fr;
       gap: 40px;
       align-items: center;
-      margin-bottom: 48px;
+      margin-bottom: 56px;
     }
     .stage-frame {
       position: relative;
@@ -350,66 +359,30 @@
     }
     .stage-frame canvas { width: 100%; height: 100%; border-radius: 8px; display: block; }
     .stage-cue {
-      position: absolute;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(12, 10, 16, 0.78);
-      border: 1px solid var(--frame-border);
-      font-size: 0.72rem;
-      color: #f4dfb4;
-      pointer-events: none;
-      white-space: nowrap;
-      backdrop-filter: blur(8px);
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(12, 10, 16, 0.78); border: 1px solid var(--frame-border);
+      font-size: 0.72rem; color: #f4dfb4; pointer-events: none; white-space: nowrap; backdrop-filter: blur(8px);
     }
 
-    /* Minimalist 1-line underline operator tabs */
-    .op-tabs {
-      display: flex;
-      gap: 20px;
-      border-bottom: 1px solid var(--frame-border);
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-    }
+    .op-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--frame-border); margin-bottom: 22px; flex-wrap: wrap; }
     .op-tab {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 8px 2px 10px;
-      font-family: var(--font-serif);
-      font-size: 0.96rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
+      background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 2px 10px;
+      font-family: var(--font-serif); font-size: 0.96rem; color: var(--muted); cursor: pointer;
     }
     .op-tab:hover { color: var(--ink); }
-    .op-tab.active {
-      color: var(--accent-2);
-      border-bottom-color: var(--accent);
-      font-weight: 700;
-    }
+    .op-tab.active { color: var(--accent-2); border-bottom-color: var(--accent); font-weight: 700; }
 
-    .plain-note {
-      font-size: 0.9rem;
-      line-height: 1.68;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
+    .plain-note { font-size: 0.9rem; line-height: 1.68; color: var(--muted); margin-bottom: 20px; }
     .plain-note strong { color: var(--ink); }
 
-    /* CHAPTER II: Spatial Tree SVG + Exact Shader Zoom */
+    /* CHAPTER II: Story Tree SVG + Exact Shader Zoom */
     .tree-box {
-      background: var(--surface);
-      border: 1px solid var(--frame-border);
-      border-radius: 14px;
-      padding: 14px 14px 10px;
-      margin: 14px 0 18px;
-      backdrop-filter: blur(10px);
+      background: var(--surface); border: 1px solid var(--frame-border); border-radius: 14px;
+      padding: 14px 14px 10px; margin: 14px 0 18px; backdrop-filter: blur(10px);
     }
-    .tree-svg { width: 100%; height: 220px; display: block; }
-    .tree-node { cursor: pointer; transition: transform 0.2s; }
+    .tree-svg { width: 100%; height: 210px; display: block; }
+    .tree-node { cursor: pointer; }
     .tree-node circle { fill: var(--frame-bg); stroke: var(--frame-border); stroke-width: 1.8; transition: all 0.25s; }
     .tree-node.active circle { fill: var(--accent); stroke: var(--accent-2); stroke-width: 2.5; }
     .tree-node text { fill: var(--ink); font-size: 11px; font-family: var(--font-sans); }
@@ -417,28 +390,20 @@
     .tree-node.branch circle { stroke-dasharray: 3 2; }
     .tree-node.branch:hover circle { fill: var(--accent); }
 
-    .shaft-portals {
-      position: absolute; inset: 10px; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
-    }
+    .shaft-portals { position: absolute; inset: 10px; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; }
     .shaft-portals.visible { opacity: 1; pointer-events: auto; }
     .portal-pin {
-      position: absolute; transform: translate(-50%, -50%);
-      padding: 6px 12px; border-radius: 999px;
+      position: absolute; transform: translate(-50%, -50%); padding: 6px 12px; border-radius: 999px;
       background: rgba(12, 10, 16, 0.88); border: 1px solid var(--accent); color: var(--accent-2);
       font-size: 0.74rem; font-weight: 700; text-decoration: none;
       box-shadow: 0 0 18px rgba(217, 181, 120, 0.45); white-space: nowrap;
     }
 
-    .act-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
-    .act-pill {
-      padding: 5px 12px; border-radius: 999px;
-      border: 1px solid var(--frame-border); background: transparent;
-      color: var(--muted); font-size: 0.76rem; cursor: pointer;
-    }
+    .act-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--frame-border); background: transparent; color: var(--muted); font-size: 0.76rem; cursor: pointer; }
     .act-pill.active { background: var(--badge-bg); border-color: var(--accent); color: var(--accent-2); font-weight: 700; }
 
-    /* CHAPTER III: 5-Style Accordion Curtains */
-    .curtains { display: flex; gap: 12px; height: 450px; margin-bottom: 44px; }
+    /* CHAPTER III: 5-Style Curtains */
+    .curtains { display: flex; gap: 12px; height: 450px; margin-bottom: 48px; }
     .curtain {
       position: relative; flex: 1; border-radius: 14px; overflow: hidden;
       border: 1px solid var(--frame-border); background: var(--frame-bg);
@@ -458,11 +423,10 @@
     .curtain-poem { font-family: var(--font-serif); font-size: 0.88rem; line-height: 1.5; max-height: 0; opacity: 0; overflow: hidden; transition: all 0.35s; }
     .curtain.active .curtain-poem, .curtain:hover .curtain-poem { max-height: 110px; opacity: 1; margin-bottom: 10px; }
 
-    /* Creator Banner & Catalog */
     .creator-banner {
       background: var(--surface); border: 1px solid var(--frame-border); border-radius: 18px;
-      padding: 26px 30px; display: flex; align-items: center; justify-content: space-between;
-      gap: 20px; flex-wrap: wrap; margin-bottom: 34px;
+      padding: 28px 32px; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 34px; backdrop-filter: blur(10px);
     }
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
     .catalog-item {
@@ -491,10 +455,14 @@
     .swatch-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
 
     @media (max-width: 1024px) {
-      .split-showcase { grid-template-columns: 1fr; }
+      .opening-stage, .split-showcase { grid-template-columns: 1fr; text-align: center; }
+      .opening-rule { margin: 0 auto 18px; }
+      .opening-poem { margin: 0 auto 24px; }
+      .opening-actions { justify-content: center; }
+      .b612-planet-img { width: min(320px, 70vw); }
       .curtains { flex-direction: column; height: auto; }
       .curtain { min-height: 110px; }
-      .depth-ruler { display: none; }
+      .depth-ruler, .bg-illus { display: none; }
     }
   </style>
 </head>
@@ -505,7 +473,7 @@
       <span class="brand-en">DREAMWARP CINEMA</span>
     </div>
     <nav class="nav-links">
-      <a href="#act-opening">星河开幕</a>
+      <a href="#act-opening">B612 星河</a>
       <a href="#chapter-operators">魔术算子</a>
       <a href="#chapter-spatial">空间剧情树</a>
       <a href="#chapter-aesthetics">五重画风</a>
@@ -523,49 +491,69 @@
     <a class="ruler-dot" href="#chapter-catalog">04 片库</a>
   </aside>
 
-  <!-- ACT 0: 3D Particle Dream Planet & Spiral Starlight Galaxy Opening -->
+  <!-- ACT 0: Storybook B612 Planet + Dense Starfield & Flowing Fireflies -->
   <section class="cinema-opening" id="act-opening">
-    <canvas id="dreamPlanetCanvas"></canvas>
+    <canvas id="dreamSkyBg"></canvas>
     <div class="letterbox-top"></div>
     <div class="letterbox-bottom"></div>
 
-    <div class="opening-center">
-      <div class="opening-credit">A CS172 INTERACTIVE OPTICAL DREAM CINEMA</div>
-      <div class="opening-rule"></div>
-      <h1 class="opening-title">幻梦空间</h1>
-      <div class="opening-en">D R E A M W A R P</div>
-      <p class="opening-poem gradient-flow">
-        “无需切屏的像素级视错觉 · 在一颗漂浮的星球里坠入三重梦境”
-      </p>
-      <div class="opening-actions">
-        <a class="btn-cta" href="index.html">▶ 步入全屏放映厅</a>
-        <a class="btn-ghost" href="#chapter-operators">↓ 启幕漫游展馆</a>
+    <div class="opening-stage">
+      <div>
+        <div class="opening-credit">A CS172 INTERACTIVE OPTICAL DREAM CINEMA</div>
+        <div class="opening-rule"></div>
+        <h1 class="opening-title">幻梦空间</h1>
+        <div class="opening-en">D R E A M W A R P</div>
+        <p class="opening-poem gradient-flow">
+          “无需切屏的像素级视错觉 · 在漂浮的 B612 星球里坠入三重梦境”
+        </p>
+        <div class="opening-actions">
+          <a class="btn-cta" href="index.html">▶ 步入全屏放映厅</a>
+          <a class="btn-ghost" href="#chapter-operators">↓ 启幕漫游展馆</a>
+        </div>
+        <div class="opening-hint">✨ 移动鼠标可拨动流萤与星海 · 轻晃体验星球微倾</div>
       </div>
-      <div class="opening-hint">✨ 移动鼠标可 3D 倾转星河与行星环</div>
+
+      <div class="b612-float-wrap">
+        <div class="b612-aura"></div>
+        <img id="b612PlanetImg" class="b612-planet-img" src="assets/b612_planet.png" alt="B612 Planet with Glass Rose and Little Prince" />
+      </div>
     </div>
+
+    <canvas id="dreamFirefliesFg"></canvas>
   </section>
 
   <main class="container">
-    <!-- CHAPTER I: Native Per-Operator Playground (Zero Numbers, Minimalist Tabs) -->
+    <!-- CHAPTER I: Style A Large Copperplate Astrolabe Background + Operator Playground -->
     <section class="chapter-sec" id="chapter-operators">
+      <div class="bg-illus bg-illus-tr" aria-hidden="true">
+        <!-- Large Rich Style A: Etched Copperplate Celestial Astrolabe -->
+        <svg viewBox="0 0 400 400" fill="none">
+          <circle cx="220" cy="180" r="158" stroke="var(--accent)" stroke-width="1.2" />
+          <circle cx="220" cy="180" r="144" stroke="var(--accent)" stroke-width="0.7" stroke-dasharray="2 4" />
+          <circle cx="220" cy="180" r="118" stroke="var(--accent-2)" stroke-width="1" />
+          <circle cx="220" cy="180" r="88" stroke="var(--accent)" stroke-width="0.8" stroke-dasharray="6 4" />
+          <ellipse cx="220" cy="180" rx="158" ry="52" transform="rotate(-26 220 180)" stroke="var(--accent-2)" stroke-width="1" />
+          <ellipse cx="220" cy="180" rx="158" ry="52" transform="rotate(26 220 180)" stroke="var(--accent)" stroke-width="0.9" />
+          <ellipse cx="220" cy="180" rx="118" ry="34" transform="rotate(64 220 180)" stroke="var(--accent)" stroke-width="0.7" stroke-dasharray="3 3" />
+          <path d="M220 10 V350 M50 180 H390 M100 60 L340 300 M340 60 L100 300" stroke="var(--accent)" stroke-width="0.6" opacity="0.65" />
+          <circle cx="220" cy="180" r="18" stroke="var(--accent-2)" stroke-width="1.2" />
+          <circle cx="220" cy="180" r="6" fill="var(--accent-2)" />
+          <!-- 8 Moon phases & star sparks -->
+          <circle cx="220" cy="36" r="7" stroke="var(--accent-2)" stroke-width="1" />
+          <path d="M220 29 A7 7 0 0 1 220 43 Z" fill="var(--accent-2)" />
+          <circle cx="344" cy="108" r="6" fill="var(--accent)" opacity="0.7" />
+          <circle cx="96" cy="252" r="5" fill="var(--accent-2)" opacity="0.7" />
+          <path d="M352 46 L355 56 L365 59 L355 62 L352 72 L349 62 L339 59 L349 56 Z" fill="var(--accent-2)" opacity="0.8" />
+          <path d="M72 86 L74 92 L80 94 L74 96 L72 102 L70 96 L64 94 L70 92 Z" fill="var(--accent)" opacity="0.75" />
+        </svg>
+      </div>
+
       <div class="chapter-head">
         <div>
           <span class="chapter-num">CHAPTER I · OPTICAL OPERATORS</span>
           <h2>魔术算子 × 故事情节</h2>
         </div>
-
-        <!-- Illustration Style A: Etched Copperplate Astrolabe -->
-        <div class="corner-illus" title="风格 A：鎏金蚀刻铜版画（古典天文星盘）">
-          <svg viewBox="0 0 100 100" fill="none">
-            <circle cx="50" cy="50" r="38" stroke="var(--accent)" stroke-width="1.2" />
-            <circle cx="50" cy="50" r="30" stroke="var(--accent)" stroke-width="0.8" stroke-dasharray="2 3" />
-            <ellipse cx="50" cy="50" rx="38" ry="14" transform="rotate(-24 50 50)" stroke="var(--accent-2)" stroke-width="0.9" />
-            <ellipse cx="50" cy="50" rx="38" ry="14" transform="rotate(24 50 50)" stroke="var(--accent-2)" stroke-width="0.9" />
-            <path d="M50 6 V94 M6 50 H94 M20 20 L80 80 M80 20 L20 80" stroke="var(--accent)" stroke-width="0.6" opacity="0.55" />
-            <circle cx="50" cy="50" r="6" fill="var(--accent-2)" opacity="0.85" />
-          </svg>
-          <span class="illus-badge">插画风 A · 鎏金铜版星盘</span>
-        </div>
+        <span class="illus-tag">背景插画风 A · 鎏金蚀刻铜版星盘</span>
       </div>
 
       <div class="split-showcase">
@@ -587,7 +575,7 @@
             “正午烈日褪去的一瞬，白昼古井在月光下直接翻入银河午夜。”
           </p>
           <p class="plain-note" id="opPlain">
-            <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现生硬的荧光负片色。
+            <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。
           </p>
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -598,25 +586,38 @@
       </div>
     </section>
 
-    <!-- CHAPTER II: Spatial Scene Transformation & Interactive Story Tree -->
+    <!-- CHAPTER II: Style B Large Monument Valley Citadel Background + Story Tree -->
     <section class="chapter-sec" id="chapter-spatial">
+      <div class="bg-illus bg-illus-bl" aria-hidden="true">
+        <!-- Large Rich Style B: Monument Valley Pastel Isometric Citadel, Archways, Waterfall & Cranes -->
+        <svg viewBox="0 0 420 400" fill="none">
+          <!-- Left floating pastel tower -->
+          <polygon points="88,120 144,88 200,120 144,152" fill="#f3a698" opacity="0.72" />
+          <polygon points="88,120 144,152 144,290 88,258" fill="#8bc6ca" opacity="0.65" />
+          <polygon points="144,152 200,120 200,258 144,290" fill="#d9c6e8" opacity="0.68" />
+          <!-- Impossible archway -->
+          <path d="M108 265 V195 A20 20 0 0 1 148 195 V288 Z" fill="#181426" opacity="0.65" />
+          <!-- Connecting floating bridge & steps -->
+          <polygon points="144,210 264,140 302,162 182,232" fill="#fde2b8" opacity="0.75" />
+          <polygon points="182,232 302,162 302,184 182,254" fill="#c7b8e0" opacity="0.68" />
+          <!-- Right spire with glass dome -->
+          <polygon points="264,104 316,74 368,104 316,134" fill="#f7b8a8" opacity="0.74" />
+          <polygon points="264,104 316,134 316,256 264,226" fill="#7fc8c9" opacity="0.65" />
+          <polygon points="316,134 368,104 368,226 316,256" fill="#b9aed8" opacity="0.68" />
+          <path d="M294 104 V72 A22 22 0 0 1 338 72 V104 Z" fill="rgba(255,255,255,0.22)" stroke="#fde2b8" stroke-width="1.2" />
+          <circle cx="316" cy="78" r="8" fill="#fb7185" opacity="0.88" />
+          <!-- Origami cranes flying upward -->
+          <path d="M210 74 L244 62 L226 88 Z" fill="#fff7ed" opacity="0.85" />
+          <path d="M250 48 L278 39 L262 60 Z" fill="#fde2b8" opacity="0.8" />
+        </svg>
+      </div>
+
       <div class="chapter-head">
         <div>
           <span class="chapter-num">CHAPTER II · SPATIAL SCENE TREE</span>
           <h2>场景变换 × 多传送门剧情树</h2>
         </div>
-
-        <!-- Illustration Style B: Monument Valley Pastel Isometric Geometry -->
-        <div class="corner-illus" title="风格 B：纪念碑谷粉彩几何（不可能拱门与玫瑰）">
-          <svg viewBox="0 0 100 100" fill="none">
-            <polygon points="50,14 82,32 50,50 18,32" fill="#f3a698" opacity="0.88" />
-            <polygon points="18,32 50,50 50,86 18,68" fill="#8bc6ca" opacity="0.82" />
-            <polygon points="50,50 82,32 82,68 50,86" fill="#d9c6e8" opacity="0.85" />
-            <path d="M36 74 V52 A14 14 0 0 1 64 52 V74 Z" fill="#1d1a2c" opacity="0.72" />
-            <circle cx="50" cy="30" r="6" fill="#fde2b8" />
-          </svg>
-          <span class="illus-badge">插画风 B · 粉彩等轴测几何</span>
-        </div>
+        <span class="illus-tag">背景插画风 B · 纪念碑谷粉彩几何城堡</span>
       </div>
 
       <div class="split-showcase">
@@ -630,7 +631,6 @@
             <strong>一画藏三路：</strong>把麦田、古井、飞鹤三条支线入口直接画进同一张撒哈拉全景中，点击树上任意节点即可一镜钻入。
           </p>
 
-          <!-- Interactive Bidirectional Story Tree SVG -->
           <div class="tree-box">
             <svg class="tree-svg" viewBox="0 0 520 210">
               <g stroke="var(--frame-border)" stroke-width="2" fill="none">
@@ -641,42 +641,13 @@
                 <path d="M326 105 C372 105, 378 105, 424 105" stroke-dasharray="4 3" />
                 <path d="M326 105 C368 105, 376 168, 424 168" stroke-dasharray="4 3" />
               </g>
-
-              <g class="tree-node active" data-t="0">
-                <circle cx="56" cy="105" r="14" />
-                <text x="56" y="138" text-anchor="middle">S0 告别</text>
-              </g>
-              <g class="tree-node" data-t="1">
-                <circle cx="146" cy="105" r="14" />
-                <text x="146" y="138" text-anchor="middle">S1 红玫瑰</text>
-              </g>
-              <g class="tree-node" data-t="2">
-                <circle cx="236" cy="105" r="14" />
-                <text x="236" y="138" text-anchor="middle">S2 白纸鹤</text>
-              </g>
-              <g class="tree-node" data-t="3">
-                <circle cx="326" cy="105" r="16" />
-                <text x="326" y="138" text-anchor="middle">S3 三叉山谷</text>
-              </g>
-
-              <a href="index.html?story=story_little_prince_v5_spatial_tree">
-                <g class="tree-node branch">
-                  <circle cx="424" cy="42" r="12" />
-                  <text x="444" y="46">🌾 麦田赤狐</text>
-                </g>
-              </a>
-              <a href="index.html?story=story_little_prince_v5_spatial_tree">
-                <g class="tree-node branch">
-                  <circle cx="424" cy="105" r="12" />
-                  <text x="444" y="109">🌟 沙漠星井</text>
-                </g>
-              </a>
-              <a href="index.html?story=story_little_prince_v5_spatial_tree">
-                <g class="tree-node branch">
-                  <circle cx="424" cy="168" r="12" />
-                  <text x="444" y="172">🕊 重返 B612</text>
-                </g>
-              </a>
+              <g class="tree-node active" data-t="0"><circle cx="56" cy="105" r="14" /><text x="56" y="138" text-anchor="middle">S0 告别</text></g>
+              <g class="tree-node" data-t="1"><circle cx="146" cy="105" r="14" /><text x="146" y="138" text-anchor="middle">S1 红玫瑰</text></g>
+              <g class="tree-node" data-t="2"><circle cx="236" cy="105" r="14" /><text x="236" y="138" text-anchor="middle">S2 白纸鹤</text></g>
+              <g class="tree-node" data-t="3"><circle cx="326" cy="105" r="16" /><text x="326" y="138" text-anchor="middle">S3 三叉山谷</text></g>
+              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="42" r="12" /><text x="444" y="46">🌾 麦田赤狐</text></g></a>
+              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="105" r="12" /><text x="444" y="109">🌟 沙漠星井</text></g></a>
+              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="168" r="12" /><text x="444" y="172">🕊 重返 B612</text></g></a>
             </svg>
           </div>
 
@@ -698,25 +669,33 @@
       </div>
     </section>
 
-    <!-- CHAPTER III: Storytelling Aesthetics & 5-Style Parallel Curtains -->
+    <!-- CHAPTER III: Style A Large Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
     <section class="chapter-sec" id="chapter-aesthetics">
+      <div class="bg-illus bg-illus-tr" aria-hidden="true">
+        <!-- Large Rich Style A: Etched Copperplate Open Book, Lantern, Scissors & Quill -->
+        <svg viewBox="0 0 420 400" fill="none">
+          <!-- Open vintage book -->
+          <path d="M60 270 Q135 236 210 264 Q285 236 360 270 L345 335 Q275 304 210 328 Q145 304 75 335 Z" stroke="var(--accent)" stroke-width="1.4" />
+          <path d="M210 264 V328 M95 278 Q145 262 192 276 M228 276 Q275 262 325 278" stroke="var(--accent-2)" stroke-width="0.9" opacity="0.7" />
+          <!-- Etched kerosene lantern behind book -->
+          <path d="M280 236 H334 L326 214 H288 Z" stroke="var(--accent)" stroke-width="1.2" />
+          <path d="M290 214 C274 176 280 128 307 120 C334 128 340 176 324 214 Z" stroke="var(--accent-2)" stroke-width="1.3" />
+          <path d="M307 154 C300 168 314 176 307 190 C301 178 303 164 307 154 Z" fill="var(--accent-2)" opacity="0.75" />
+          <path d="M290 116 H324 M307 96 V116" stroke="var(--accent)" stroke-width="1.1" />
+          <!-- Antique scissors & crescent moon -->
+          <circle cx="118" cy="186" r="14" stroke="var(--accent)" stroke-width="1.2" />
+          <circle cx="144" cy="210" r="14" stroke="var(--accent)" stroke-width="1.2" />
+          <path d="M128 176 L220 118 M152 198 L228 128" stroke="var(--accent-2)" stroke-width="1.3" />
+          <path d="M168 74 A28 28 0 1 0 198 112 A22 22 0 1 1 168 74 Z" stroke="var(--accent-2)" stroke-width="1.2" />
+        </svg>
+      </div>
+
       <div class="chapter-head">
         <div>
           <span class="chapter-num">CHAPTER III · STORYTELLING AESTHETICS</span>
           <h2>叙事美学 × 五重梦境帷幕</h2>
         </div>
-
-        <!-- Illustration Style C: Chinese Ink-Wash & Mineral Green Scroll -->
-        <div class="corner-illus" title="风格 C：东方水墨淡彩写意（青绿远山与朱砂印）">
-          <svg viewBox="0 0 100 100" fill="none">
-            <path d="M12 72 Q32 38 52 62 T90 54 L90 82 L12 82 Z" fill="#2c6e60" opacity="0.34" />
-            <path d="M24 78 Q50 28 78 78" stroke="var(--ink)" stroke-width="1.4" opacity="0.72" />
-            <path d="M10 66 Q45 50 88 64" stroke="var(--accent-2)" stroke-width="1" opacity="0.55" />
-            <rect x="68" y="22" width="14" height="14" rx="2" fill="#b83b2a" opacity="0.88" />
-            <path d="M72 26 H78 M75 26 V32 M72 32 H78" stroke="#f4f2ea" stroke-width="1.2" />
-          </svg>
-          <span class="illus-badge">插画风 C · 东方水墨淡彩</span>
-        </div>
+        <span class="illus-tag">背景插画风 A · 鎏金铜版旧书与煤油灯</span>
       </div>
 
       <div class="curtains" id="curtainsRow">
@@ -768,33 +747,28 @@
       </div>
     </section>
 
-    <!-- Creator Studio & Full Catalog -->
+    <!-- CHAPTER IV: Style B Large Observatory & Telescope Background + Creator Studio & Catalog -->
     <section class="chapter-sec" id="chapter-catalog">
+      <div class="bg-illus bg-illus-br" aria-hidden="true">
+        <!-- Large Rich Style B: Monument Valley Isometric Observatory, Telescope & Starlight Terrace -->
+        <svg viewBox="0 0 400 360" fill="none">
+          <polygon points="100,190 220,120 340,190 220,260" fill="#8bc6ca" opacity="0.58" />
+          <polygon points="100,190 220,260 220,310 100,240" fill="#4f6d8f" opacity="0.52" />
+          <polygon points="220,260 340,190 340,240 220,310" fill="#324666" opacity="0.58" />
+          <!-- Observatory dome & brass telescope -->
+          <path d="M168 175 V125 A52 52 0 0 1 272 125 V175 Z" fill="#f3a698" opacity="0.62" />
+          <path d="M220 125 L296 76 L306 90 L232 140 Z" fill="#fde2b8" opacity="0.82" />
+          <circle cx="301" cy="83" r="8" fill="#fef08a" opacity="0.9" />
+          <circle cx="136" cy="108" r="5" fill="#fde2b8" opacity="0.8" />
+          <circle cx="326" cy="134" r="4" fill="#98dfd6" opacity="0.8" />
+        </svg>
+      </div>
+
       <div class="creator-banner">
-        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
-          <!-- Illustration Style D: Translucent Stained-Glass Lantern -->
-          <div class="corner-illus" title="风格 D：半透明微光琉璃彩绘（旧书店煤油灯）">
-            <svg viewBox="0 0 100 100" fill="none">
-              <defs>
-                <radialGradient id="glassGlow" cx="50%" cy="48%" r="45%">
-                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0.75" />
-                  <stop offset="60%" stop-color="#e59866" stop-opacity="0.28" />
-                  <stop offset="100%" stop-color="#e59866" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="48" r="36" fill="url(#glassGlow)" />
-              <path d="M36 76 H64 L60 66 H40 Z" fill="rgba(217,181,120,0.32)" stroke="var(--accent)" stroke-width="1.2" />
-              <path d="M40 66 C32 52 34 32 50 28 C66 32 68 52 60 66 Z" fill="rgba(244,223,180,0.22)" stroke="var(--accent-2)" stroke-width="1.2" />
-              <path d="M50 40 C46 47 54 51 50 57 C47 52 48 45 50 40 Z" fill="#fef08a" />
-              <path d="M38 26 H62 M50 14 V26" stroke="var(--accent)" stroke-width="1.2" />
-            </svg>
-            <span class="illus-badge">插画风 D · 微光琉璃彩绘</span>
-          </div>
-          <div>
-            <span class="chapter-num">BECOME THE DREAM ARCHITECT</span>
-            <h2 style="font-family:var(--font-serif);font-size:1.58rem;margin-bottom:6px;">写下你的故事，由全透明 AI 导演编排入画</h2>
-            <p style="color:var(--muted);font-size:0.86rem;">支持 6 种画风、故事圣经修改、Prompt 与转场参数逐幕微调，并可查看完整推理过程。</p>
-          </div>
+        <div>
+          <span class="chapter-num">BECOME THE DREAM ARCHITECT · 插画风 B 观星台</span>
+          <h2 style="font-family:var(--font-serif);font-size:1.58rem;margin-bottom:6px;">写下你的故事，由全透明 AI 导演编排入画</h2>
+          <p style="color:var(--muted);font-size:0.86rem;">支持 6 种画风、故事圣经修改、Prompt 与转场参数逐幕微调，并可查看完整推理过程。</p>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
           <a class="btn-cta" href="index.html?open=director">🎬 打开全透明 AI 故事导演</a>
@@ -807,7 +781,7 @@
           <span class="chapter-num">FULL ARCHIVE · 49 EXHIBITS</span>
           <h2>全部馆藏片库</h2>
         </div>
-        <div class="act-bar" id="catalogFilters" style="margin:0;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="catalogFilters">
           <button class="act-pill active" data-filter="v5">精选 v5.0 / v5.1</button>
           <button class="act-pill" data-filter="tree">多结局互动树</button>
           <button class="act-pill" data-filter="monument">纪念碑谷系列</button>
@@ -830,11 +804,24 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v29"></script>
+  <script src="cinema_reel.js?v=v30"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
-      const planet3D = Reel.createDreamPlanet3D(document.getElementById("dreamPlanetCanvas"));
+      const skyCtrl = Reel.createDreamSkyAndFireflies(
+        document.getElementById("dreamSkyBg"),
+        document.getElementById("dreamFirefliesFg")
+      );
+
+      // Gentle 3D mouse tilt on the floating B612 planet
+      const b612Img = document.getElementById("b612PlanetImg");
+      if (b612Img) {
+        window.addEventListener("mousemove", (e) => {
+          const dx = (e.clientX / Math.max(1, window.innerWidth) - 0.5);
+          const dy = (e.clientY / Math.max(1, window.innerHeight) - 0.5);
+          b612Img.style.transform = `rotateY(${(dx * 14).toFixed(2)}deg) rotateX(${(-dy * 12).toFixed(2)}deg)`;
+        }, { passive: true });
+      }
 
       // 1. 8-Theme Switcher + ?theme= + keyboard 1..8
       const themeBtns = Array.from(document.querySelectorAll(".theme-btn"));
@@ -842,7 +829,7 @@
         const target = themeBtns.find((b) => b.dataset.theme === id) || themeBtns[0];
         document.body.setAttribute("data-theme", target.dataset.theme);
         themeBtns.forEach((b) => b.classList.toggle("active", b === target));
-        planet3D.syncThemeColors();
+        skyCtrl.syncThemeColors();
         try {
           const u = new URL(window.location.href);
           u.searchParams.set("theme", target.dataset.theme);

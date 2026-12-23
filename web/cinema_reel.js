@@ -2,7 +2,7 @@
  * DreamWarp Cinema Reel Engine:
  * - Exact WebGL-matched projective zoom (renderZoomPair)
  * - Per-operator native physics playground (luma_invert, hybrid, concentric_rings, quad_swap)
- * - 3D Particle Dream Planet & Spiral Starlight Galaxy (createDreamPlanet3D)
+ * - Dense 2,400+ Ultra-Fine Starfield + 48 Flowing Dream Fireflies (createDreamSkyAndFireflies)
  * Exposes window.DreamCinemaReel.
  */
 (function () {
@@ -198,7 +198,6 @@
     ctx.save();
     ctx.drawImage(img, 0, 0, W, H);
 
-    // Middle ring: rotate -a * pi/2
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R2, 0, Math.PI * 2);
@@ -208,7 +207,6 @@
     ctx.drawImage(img, -cx, -cy, W, H);
     ctx.restore();
 
-    // Inner disk: rotate +a * pi
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R1, 0, Math.PI * 2);
@@ -218,7 +216,6 @@
     ctx.drawImage(img, -cx, -cy, W, H);
     ctx.restore();
 
-    // Subtle golden ring seam glow
     const seamAlpha = 0.22 + 0.55 * Math.sin(a * Math.PI);
     ctx.strokeStyle = `rgba(244, 223, 180, ${seamAlpha.toFixed(2)})`;
     ctx.lineWidth = 2;
@@ -322,13 +319,6 @@
     };
   }
 
-  /**
-   * Native per-operator interactive playground:
-   * - luma_invert: moving moonlight aperture
-   * - hybrid: vertical mouse pullback + defocus blur revealing hidden silhouette
-   * - concentric_rings: horizontal mouse twist rotating 3 concentric rings
-   * - quad_swap: horizontal mouse slide rearranging 2x2 quadrants
-   */
   function createOperatorPlayground(opts) {
     const canvas = opts.canvas;
     const ctx = canvas.getContext("2d");
@@ -340,7 +330,7 @@
     let tgtX = 0.5;
     let tgtY = 0.5;
     let hovering = false;
-    let demoAnim = null; // { alpha, dir }
+    let demoAnim = null;
     let t0 = 0;
 
     function setOperator(cfg) {
@@ -448,24 +438,23 @@
 
     return {
       setOperator,
-      triggerDemo() {
-        demoAnim = { alpha: 0, dir: 1 };
-      },
+      triggerDemo() { demoAnim = { alpha: 0, dir: 1 }; },
     };
   }
 
   /**
-   * 3D Floating Dream Planet + Tilted Stardust Rings + 3D Spiral Starlight Galaxy.
-   * Depth-sorted back-to-front with smooth mouse-steered 3D perspective & theme reactivity.
+   * Minimalist 2,400+ ultra-fine pinpoint starfield (bgCanvas) +
+   * 48 flowing luminous dream fireflies with bokeh glow & trails (fgCanvas).
    */
-  function createDreamPlanet3D(canvas) {
-    const ctx = canvas.getContext("2d");
+  function createDreamSkyAndFireflies(bgCanvas, fgCanvas) {
+    const bgCtx = bgCanvas.getContext("2d");
+    const fgCtx = fgCanvas.getContext("2d");
     let W = 0;
     let H = 0;
     let mx = 0.5;
     let my = 0.5;
-    let curYaw = 0;
-    let curPitch = 0;
+    let curMx = 0.5;
+    let curMy = 0.5;
     let accent = "#d9b578";
     let accent2 = "#f4dfb4";
     let isLight = false;
@@ -480,11 +469,14 @@
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas.clientWidth || window.innerWidth;
-      H = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      W = bgCanvas.clientWidth || window.innerWidth;
+      H = bgCanvas.clientHeight || window.innerHeight;
+      [bgCanvas, fgCanvas].forEach((c) => {
+        c.width = Math.round(W * dpr);
+        c.height = Math.round(H * dpr);
+      });
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     window.addEventListener("resize", resize);
@@ -495,162 +487,120 @@
     resize();
     syncThemeColors();
 
-    // Build Fibonacci Sphere (600 planet surface particles)
-    const spherePts = [];
-    const N_SPHERE = 600;
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < N_SPHERE; i++) {
-      const y = 1 - (i / (N_SPHERE - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = golden * i;
-      spherePts.push({
-        x: Math.cos(theta) * r,
+    // 2,400+ ultra-fine pinpoint stars (diagonal Milky Way band + uniform deep sky)
+    function hash(n) {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    const stars = Array.from({ length: 2400 }, (_, i) => {
+      const inBand = i < 1100;
+      let x = hash(i * 3 + 1);
+      let y;
+      if (inBand) {
+        const bandCenter = 0.78 - x * 0.58;
+        const offset = (hash(i * 3 + 2) + hash(i * 3 + 3) - 1.0) * 0.24;
+        y = Math.max(0.01, Math.min(0.99, bandCenter + offset));
+      } else {
+        y = hash(i * 3 + 2);
+      }
+      const depth = 0.15 + hash(i * 5 + 4) * 0.85;
+      return {
+        x,
         y,
-        z: Math.sin(theta) * r,
-        sz: 1.05 + (i % 5) * 0.25,
-        bright: 0.55 + ((i * 19) % 45) / 100,
-      });
-    }
+        depth,
+        r: 0.35 + hash(i * 7 + 5) * 0.82,
+        phase: hash(i * 11 + 6) * Math.PI * 2,
+        speed: 0.6 + hash(i * 13 + 7) * 1.4,
+        tint: i % 5 === 0 ? 1 : (i % 7 === 0 ? 2 : 0),
+      };
+    });
 
-    // Build 2 tilted 3D planetary rings (380 particles)
-    const ringPts = [];
-    for (let i = 0; i < 380; i++) {
-      const band = i < 240 ? 0 : 1;
-      const rad = band === 0 ? 1.48 + ((i * 17) % 100) / 260 : 1.92 + ((i * 23) % 100) / 340;
-      const ang = (i * 0.137) % (Math.PI * 2);
-      const tilt = band === 0 ? 0.42 : -0.32;
-      const x0 = Math.cos(ang) * rad;
-      const z0 = Math.sin(ang) * rad;
-      const y0 = Math.sin(ang) * rad * Math.sin(tilt);
-      ringPts.push({
-        x: x0,
-        y: y0,
-        z: z0 * Math.cos(tilt),
-        sz: band === 0 ? 1.25 : 0.95,
-        band,
-      });
-    }
-
-    // Build 3D Spiral Starlight Galaxy River (750 perspective particles)
-    const galaxyPts = [];
-    for (let i = 0; i < 750; i++) {
-      const u = ((i * 37) % 1000) / 1000;
-      const arm = i % 2 === 0 ? 1 : -1;
-      const spread = (((i * 71) % 100) / 100 - 0.5) * (0.28 + 0.45 * Math.sin(u * Math.PI));
-      const rx = (u - 0.5) * 2.5;
-      const ry = arm * Math.sin(u * Math.PI * 1.4) * 0.18 + spread * 0.72 + (u - 0.5) * -0.58;
-      const rz = (((i * 53) % 1000) / 1000 - 0.5) * 2.2;
-      galaxyPts.push({
-        x: rx,
-        y: ry,
-        z: rz,
-        r: 0.75 + ((i * 13) % 18) / 10,
-        phase: i * 0.43,
-        warm: i % 3 !== 0,
-      });
-    }
+    // 48 flowing dream fireflies with smooth organic wave currents & light trails
+    const fireflies = Array.from({ length: 48 }, (_, i) => ({
+      x: hash(i * 17 + 100),
+      y: hash(i * 19 + 200),
+      vx: 0.018 + hash(i * 23 + 300) * 0.022,
+      ampY: 0.03 + hash(i * 29 + 400) * 0.05,
+      freq: 0.7 + hash(i * 31 + 500) * 0.9,
+      phase: hash(i * 37 + 600) * Math.PI * 2,
+      r: 1.8 + hash(i * 41 + 700) * 2.2,
+      mint: i % 3 === 0,
+      trail: [],
+    }));
 
     let t0 = 0;
     function draw(ts) {
       if (!t0) t0 = ts;
       const t = (ts - t0) / 1000;
-      ctx.clearRect(0, 0, W, H);
+      curMx += (mx - curMx) * 0.06;
+      curMy += (my - curMy) * 0.06;
 
-      const tgtYaw = (mx - 0.5) * 0.65;
-      const tgtPitch = (my - 0.5) * 0.42;
-      curYaw += (tgtYaw - curYaw) * 0.06;
-      curPitch += (tgtPitch - curPitch) * 0.06;
-
-      const cx = W * 0.5;
-      const cy = H * 0.48;
-      const focal = Math.min(W, H) * 1.15;
-      const planetR = Math.min(W, H) * 0.185;
-
-      // 1. Project & draw 3D Spiral Starlight Galaxy
-      const gSin = Math.sin(curYaw * 0.35 + t * 0.025);
-      const gCos = Math.cos(curYaw * 0.35 + t * 0.025);
-      galaxyPts.forEach((p) => {
-        const x1 = p.x * gCos - p.z * gSin;
-        const z1 = p.x * gSin + p.z * gCos;
-        const y1 = p.y + Math.sin(t * 0.4 + p.phase) * 0.015;
-        const depth = 2.6 + z1;
-        if (depth <= 0.25) return;
-        const sc = focal / (depth * Math.min(W, H) * 0.58);
-        const sx = cx + x1 * Math.min(W, H) * 0.42 * sc;
-        const sy = cy + (y1 - curPitch * 0.22) * Math.min(W, H) * 0.42 * sc;
-        if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
-        const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.4 + p.phase));
-        const alpha = Math.min(0.85, (isLight ? 0.34 : 0.72) * tw * (1.35 / depth));
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.warm ? accent2 : accent;
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(0.6, p.r * sc * 0.78), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      // --- 1. Background Ultra-Fine Starfield ---
+      bgCtx.clearRect(0, 0, W, H);
+      stars.forEach((s) => {
+        const px = ((s.x + (curMx - 0.5) * -0.035 * s.depth + 1) % 1) * W;
+        const py = ((s.y + (curMy - 0.5) * -0.025 * s.depth + 1) % 1) * H;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
+        const baseA = isLight ? 0.34 : 0.78;
+        bgCtx.globalAlpha = baseA * tw * (0.4 + 0.6 * s.depth);
+        if (s.tint === 1) bgCtx.fillStyle = accent2;
+        else if (s.tint === 2) bgCtx.fillStyle = accent;
+        else bgCtx.fillStyle = isLight ? "#3a3128" : "#f8f5ec";
+        bgCtx.fillRect(px, py, s.r * 1.4, s.r * 1.4);
       });
+      bgCtx.globalAlpha = 1;
 
-      // 2. Soft Planet Atmosphere Halo
-      const halo = ctx.createRadialGradient(cx, cy, planetR * 0.35, cx, cy, planetR * 1.75);
-      halo.addColorStop(0.0, isLight ? "rgba(166,108,56,0.12)" : "rgba(217,181,120,0.18)");
-      halo.addColorStop(0.55, isLight ? "rgba(166,108,56,0.04)" : "rgba(217,181,120,0.06)");
-      halo.addColorStop(1.0, "transparent");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, planetR * 1.75, 0, Math.PI * 2);
-      ctx.fill();
+      // --- 2. Foreground Flowing Luminous Fireflies ---
+      fgCtx.clearRect(0, 0, W, H);
+      fireflies.forEach((f) => {
+        const rawX = (f.x + t * f.vx) % 1.08 - 0.04;
+        const rawY = f.y + Math.sin(t * f.freq + f.phase) * f.ampY;
+        let px = rawX * W;
+        let py = ((rawY + 1) % 1) * H;
 
-      // 3. Rotate & Depth-Sort Planet Surface + 3D Rings
-      const pYaw = t * 0.16 + curYaw;
-      const pPitch = 0.24 + curPitch;
-      const cyY = Math.cos(pYaw), syY = Math.sin(pYaw);
-      const cpX = Math.cos(pPitch), spX = Math.sin(pPitch);
+        // Gentle cursor swirl interaction
+        const dx = px - curMx * W;
+        const dy = py - curMy * H;
+        const d = Math.hypot(dx, dy);
+        if (d < 180 && d > 1) {
+          const push = (1 - d / 180) * 28;
+          px += (dx / d) * push;
+          py += (dy / d) * push;
+        }
 
-      const renderList = [];
-      spherePts.forEach((p) => {
-        const x1 = p.x * cyY - p.z * syY;
-        const z1 = p.x * syY + p.z * cyY;
-        const y2 = p.y * cpX - z1 * spX;
-        const z2 = p.y * spX + z1 * cpX;
-        // Lambertian lighting from upper-right-front
-        const light = Math.max(0.14, x1 * 0.55 - y2 * 0.45 + z2 * 0.65);
-        renderList.push({
-          x: x1, y: y2, z: z2,
-          r: p.sz,
-          alpha: (isLight ? 0.55 : 0.88) * light * p.bright,
-          color: light > 0.58 ? accent2 : accent,
-        });
+        if (f.trail.length > 0 && Math.abs(px - f.trail[0].x) > W * 0.5) {
+          f.trail.length = 0;
+        }
+        f.trail.unshift({ x: px, y: py });
+        if (f.trail.length > 7) f.trail.pop();
+
+        const pulse = 0.45 + 0.55 * Math.sin(t * 2.2 + f.phase);
+        const coreCol = f.mint ? "#a7f3d0" : "#fde68a";
+        const glowCol = f.mint ? "rgba(110, 231, 183, 0.24)" : "rgba(253, 224, 130, 0.28)";
+
+        // Delicate fading trail
+        for (let k = f.trail.length - 1; k >= 1; k--) {
+          const tp = f.trail[k];
+          fgCtx.globalAlpha = (1 - k / f.trail.length) * 0.34 * pulse;
+          fgCtx.fillStyle = coreCol;
+          fgCtx.beginPath();
+          fgCtx.arc(tp.x, tp.y, f.r * (1 - k * 0.11), 0, Math.PI * 2);
+          fgCtx.fill();
+        }
+
+        // Soft radial bokeh halo
+        const grad = fgCtx.createRadialGradient(px, py, 0, px, py, f.r * 5.2);
+        grad.addColorStop(0, coreCol);
+        grad.addColorStop(0.28, glowCol);
+        grad.addColorStop(1, "transparent");
+        fgCtx.globalAlpha = (isLight ? 0.55 : 0.92) * pulse;
+        fgCtx.fillStyle = grad;
+        fgCtx.beginPath();
+        fgCtx.arc(px, py, f.r * 5.2, 0, Math.PI * 2);
+        fgCtx.fill();
       });
-
-      const rYaw = -t * 0.22 + curYaw * 1.25;
-      const rcY = Math.cos(rYaw), rsY = Math.sin(rYaw);
-      ringPts.forEach((p) => {
-        const x1 = p.x * rcY - p.z * rsY;
-        const z1 = p.x * rsY + p.z * rcY;
-        const y2 = p.y * cpX - z1 * spX;
-        const z2 = p.y * spX + z1 * cpX;
-        renderList.push({
-          x: x1, y: y2, z: z2,
-          r: p.sz,
-          alpha: (isLight ? 0.42 : 0.72) * (z2 > 0 ? 1.0 : 0.45),
-          color: p.band === 0 ? accent2 : accent,
-        });
-      });
-
-      renderList.sort((a, b) => a.z - b.z);
-      renderList.forEach((pt) => {
-        const dist = 3.6 - pt.z;
-        const sc = 3.6 / Math.max(1.2, dist);
-        const sx = cx + pt.x * planetR * sc;
-        const sy = cy + pt.y * planetR * sc;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.06, Math.min(0.95, pt.alpha));
-        ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, pt.r * sc, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
+      fgCtx.globalAlpha = 1;
 
       requestAnimationFrame(draw);
     }
@@ -662,6 +612,6 @@
   window.DreamCinemaReel = {
     createReelController,
     createOperatorPlayground,
-    createDreamPlanet3D,
+    createDreamSkyAndFireflies,
   };
 })();

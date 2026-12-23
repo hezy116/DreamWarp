@@ -1,0 +1,81 @@
+{
+  "id": "artnouveau_celestial_tower_3x4",
+  "title": "新艺术星盘塔与镜湖星海 (3:4 穆夏鎏金)",
+  "aspect_ratio": "3:4",
+  "style": "art_nouveau",
+  "theme": "default",
+  "skip_palette_anchor": false,
+  "story_input": "仰望新艺术鎏金拱门上的彩绘星盘穹顶，垂直镜像翻折后化作深谷镜湖中的倒影星座，最后推远成整座伫立在繁星群峰间的琉璃观星塔。",
+  "causal_props": [
+    "gilded brass astrolabe",
+    "stained glass arch"
+  ],
+  "stages": [
+    {
+      "label": "S0 鎏金拱门与星盘",
+      "subtitle": "穿过藤蔓缠绕的新艺术鎏金拱门，仰望高悬的彩绘玻璃星盘",
+      "narrative_role": "setup_action",
+      "action_beat": "手持黄铜星盘走进鎏金拱门",
+      "narration_beats": [
+        "铜铃在拱门顶端轻响，金色藤蔓纹理沿着石柱攀升。",
+        "正中央的彩绘玻璃星盘正倒映着远方星云。"
+      ],
+      "prompt": "an Alphonse Mucha Art Nouveau gilded storybook portrait illustration of an ornate botanical stained-glass archway framing a cosmic observatory hall, a gilded brass astrolabe resting on a carved marble pedestal, flowing golden filigree borders, rich jewel tones"
+    },
+    {
+      "label": "S1 彩绘星盘穹顶",
+      "subtitle": "鎏金星环与玫瑰花窗在穹顶正中展开",
+      "narrative_role": "core_trigger",
+      "action_beat": "星盘穹顶纹理向水平轴聚拢",
+      "narration_beats": [
+        "十二星座的鎏金线条缓缓亮起。",
+        "穹顶正下方似乎有一面看不见的水面。"
+      ],
+      "prompt": "an Alphonse Mucha Art Nouveau illustration of an ornate gilded celestial stained-glass rose dome with swirling gold stars and ivory floral filigree, symmetrical jewel palette"
+    },
+    {
+      "label": "S2 镜湖倒影星海",
+      "subtitle": "上下镜像翻折：高悬的鎏金穹顶竟变成深谷镜湖里的倒影星宫",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "垂直镜像翻转揭示水下星宫",
+      "narration_beats": [
+        "穹顶沿着中轴线折入湖面。",
+        "原本向上延伸的花窗倒悬成水波深处的琉璃城。"
+      ],
+      "prompt": "an Alphonse Mucha Art Nouveau illustration of a mirror-calm mountain lake reflecting a luminous golden underwater star palace and crescent moon, emerald and gold filigree"
+    },
+    {
+      "label": "S3 群峰琉璃观星塔",
+      "subtitle": "镜头沿塔身纵向退远，观星塔与湖底星宫在夜色群峰间上下呼应",
+      "narrative_role": "resolution_action",
+      "action_beat": "纵向拉远展现竖构图天地对称塔景",
+      "narration_beats": [
+        "高耸的琉璃塔尖刺破靛蓝夜空。",
+        "石阶上的黄铜星盘仍在微微旋转，记录着这段奇遇。"
+      ],
+      "prompt": "an Alphonse Mucha Art Nouveau gilded vertical poster illustration of a towering stained-glass celestial tower rising between misty pine peaks above a mirror lake, a gilded brass astrolabe glowing on the foreground balcony, intricate gold leaf borders"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.42
+      ]
+    },
+    {
+      "type": "flip_v",
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.56
+      ]
+    }
+  ]
+}

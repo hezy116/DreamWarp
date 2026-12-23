@@ -1,0 +1,54 @@
+{
+  "id": "artnouveau_celestial_tower_3x4",
+  "title": "新艺术星盘塔与镜湖星海 (3:4 穆夏鎏金)",
+  "core_seeds": {
+    "1": 404
+  },
+  "core_parity_mae": {
+    "1": 0.2267
+  },
+  "stage_scores": [
+    26.23,
+    23.95,
+    23.79,
+    25.93
+  ],
+  "stage_realism": [
+    {
+      "pos": 12.1,
+      "neg": 3.75,
+      "anchor_gap": 8.35,
+      "anatomy_gap": 19.68,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0036,
+      "penalty": 0.0
+    },
+    {
+      "pos": 7.78,
+      "neg": 4.61,
+      "anchor_gap": 3.17,
+      "anatomy_gap": 15.13,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0181,
+      "penalty": 0.0
+    },
+    {
+      "pos": 8.62,
+      "neg": 4.33,
+      "anchor_gap": 4.3,
+      "anatomy_gap": 15.98,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0181,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.3,
+      "neg": 4.56,
+      "anchor_gap": 5.74,
+      "anatomy_gap": 18.57,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0008,
+      "penalty": 0.0
+    }
+  ]
+}

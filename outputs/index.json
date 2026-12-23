@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_artnouveau_celestial_tower_3x4",
+      "label": "✨ 鎏金星盘 · 镜湖琉璃塔",
+      "manifest": "stories/artnouveau_celestial_tower_3x4/manifest.json"
+    },
+    {
       "id": "story_cyber_kyoto_rain_4x3",
       "label": "🏮 雨夜京都 · 云端赤桥电车",
       "manifest": "stories/cyber_kyoto_rain_4x3/manifest.json"

@@ -213,23 +213,49 @@ class DreamCompiler:
         enable_depth: bool = True,
         enable_color_transfer: bool = True,
         enable_op_tournament: bool = True,
+        enable_sdxl_domain_refine: bool = True,
         stage2_top_k: int = 2,
     ) -> List[Dict[str, Any]]:
         stories_dir = outputs_root / "stories"
         stories_dir.mkdir(parents=True, exist_ok=True)
 
-        # Collect ALL optical illusion cores across ALL storyboards (trunk + optional tree branches)
+        # Collect ALL optical illusion cores across ALL storyboards (K=2 or K=3 trunk + optional tree branches)
         anagram_indices_map: Dict[str, List[int]] = {}
+        anagram_groups_map: Dict[str, List[Tuple[int, int]]] = {}
         branch_anagram_indices_map: Dict[str, Dict[str, List[int]]] = {}
         core_keys: List[str] = []
-        core_targets: Dict[str, Tuple[Dict[str, Any], str, str]] = {}
+        core_targets: Dict[str, Dict[str, Any]] = {}
         if_tasks: List[Dict[str, Any]] = []
         all_if_prompts: List[str] = []
 
-        def _enqueue_core(core_key: str, sid: str, idx_val: int, p0: str, p1: str, tr_dict: Dict[str, Any]) -> None:
+        def _enqueue_core(
+            core_key: str,
+            sid: str,
+            idx_val: int,
+            prompts: List[str],
+            tr_list: List[Dict[str, Any]],
+            transforms: List[str],
+        ) -> None:
             core_keys.append(core_key)
-            core_targets[core_key] = (tr_dict, p0, p1)
-            all_if_prompts.extend([p0, p1])
+            core_targets[core_key] = {"tr_list": tr_list, "prompts": prompts, "transforms": transforms}
+            all_if_prompts.extend(prompts)
+            if len(transforms) >= 3:
+                if_tasks.append(
+                    {
+                        "name": f"{core_key}__{'_'.join(transforms[1:])}",
+                        "core_key": core_key,
+                        "story_id": sid,
+                        "a_idx": idx_val,
+                        "prompts": prompts,
+                        "transforms": transforms,
+                        "transform": transforms[1],
+                        "seeds": list(if_seeds),
+                    }
+                )
+                return
+
+            tr_dict = tr_list[0]
+            p0, p1 = prompts[0], prompts[1]
             op0 = tr_dict["type"]
             lock_op = bool(tr_dict.get("lock_op", False))
             has_human = bool(HUMAN_SUBJECT_RE.search(p0) or HUMAN_SUBJECT_RE.search(p1))
@@ -267,6 +293,7 @@ class DreamCompiler:
                         "story_id": sid,
                         "a_idx": idx_val,
                         "prompts": [p0, p1],
+                        "transforms": ["identity", op_name],
                         "transform": op_name,
                         "seeds": list(if_seeds),
                     }
@@ -277,15 +304,42 @@ class DreamCompiler:
             a_list = [i for i, tr in enumerate(sb["transitions"]) if tr["type"] in ANAGRAM_OPS]
             assert len(a_list) >= 1, f"Storyboard {sid} must contain at least one anagram transition"
             anagram_indices_map[sid] = a_list
-            for a_idx in a_list:
-                _enqueue_core(
-                    f"{sid}__core_{a_idx}",
-                    sid,
-                    a_idx,
-                    sb["stages"][a_idx]["prompt"],
-                    sb["stages"][a_idx + 1]["prompt"],
-                    sb["transitions"][a_idx],
-                )
+            groups: List[Tuple[int, int]] = []
+            pos = 0
+            while pos < len(a_list):
+                a_idx = a_list[pos]
+                if pos + 1 < len(a_list) and a_list[pos + 1] == a_idx + 1:
+                    op1 = sb["transitions"][a_idx]["type"]
+                    op2 = sb["transitions"][a_idx + 1]["type"]
+                    if (op1, op2) == ("rotate90", "rotate90"):
+                        txs_k3 = ["identity", "rotate90", "rotate180"]
+                    elif (op1, op2) == ("rotate180", "luma_invert"):
+                        txs_k3 = ["identity", "rotate180", "rot180_luma"]
+                    else:
+                        raise ValueError(f"Unsupported 3-view op pair {(op1, op2)} at {a_idx}")
+                    groups.append((a_idx, 3))
+                    _enqueue_core(
+                        f"{sid}__core_{a_idx}",
+                        sid,
+                        a_idx,
+                        [sb["stages"][a_idx]["prompt"], sb["stages"][a_idx + 1]["prompt"], sb["stages"][a_idx + 2]["prompt"]],
+                        [sb["transitions"][a_idx], sb["transitions"][a_idx + 1]],
+                        txs_k3,
+                    )
+                    pos += 2
+                else:
+                    groups.append((a_idx, 2))
+                    _enqueue_core(
+                        f"{sid}__core_{a_idx}",
+                        sid,
+                        a_idx,
+                        [sb["stages"][a_idx]["prompt"], sb["stages"][a_idx + 1]["prompt"]],
+                        [sb["transitions"][a_idx]],
+                        ["identity", sb["transitions"][a_idx]["type"]],
+                    )
+                    pos += 1
+            anagram_groups_map[sid] = groups
+
             branch_anagram_indices_map[sid] = {}
             for br in sb.get("branches") or []:
                 bid = br["id"]
@@ -296,9 +350,9 @@ class DreamCompiler:
                         f"{sid}__branch_{bid}__core_{b_idx}",
                         sid,
                         b_idx,
-                        br["stages"][b_idx - 1]["prompt"],
-                        br["stages"][b_idx]["prompt"],
-                        br["transitions"][b_idx],
+                        [br["stages"][b_idx - 1]["prompt"], br["stages"][b_idx]["prompt"]],
+                        [br["transitions"][b_idx]],
+                        ["identity", br["transitions"][b_idx]["type"]],
                     )
 
         # Phase A: Batched DeepFloyd IF Stage I (64x64) + Tournament Selection + Stage II (256x256)
@@ -334,23 +388,22 @@ class DreamCompiler:
         task_map = {t["name"]: t for t in if_tasks}
         stage2_pool: List[Dict[str, Any]] = []
         if enable_op_tournament:
-            by_core_64: Dict[str, List[Tuple[float, Dict[str, Any]]]] = {ck: [] for ck in core_keys}
+            by_core_64: Dict[str, List[Tuple[Tuple[int, float], Dict[str, Any]]]] = {ck: [] for ck in core_keys}
             for item in candidates_64:
                 t_meta = task_map[item["task_name"]]
-                op_name = item["transform"]
+                t_names = list(t_meta.get("transforms", ["identity", item["transform"]]))
                 x64 = item["img_64"].float()
-                v1_64 = (
-                    gaussian_lowpass(x64, HYBRID_SIGMA_64)
-                    if op_name == "hybrid"
-                    else apply_pixel_transform(x64, op_name, inverse=False)
-                )
-                v0_pil, v1_pil = tensor_to_pil(x64), tensor_to_pil(v1_64)
-                sim64 = scorer.score_matrix([v0_pil, v1_pil], item["prompts"])
-                r64 = scorer.score_realism([v0_pil, v1_pil])
+                if "hybrid" in t_names:
+                    v_pils = [tensor_to_pil(x64), tensor_to_pil(gaussian_lowpass(x64, HYBRID_SIGMA_64))]
+                else:
+                    v_pils = [tensor_to_pil(apply_pixel_transform(x64, tn, inverse=False)) for tn in t_names]
+                sim64 = scorer.score_matrix(v_pils, item["prompts"])
+                r64 = scorer.score_realism(v_pils)
                 m64 = scorer.anagram_selection_score(sim64, realism_reports=r64)
                 item["core_key"] = t_meta["core_key"]
                 item["stage1_metrics"] = m64
-                by_core_64[t_meta["core_key"]].append((m64["total"], item))
+                rank_key = (1 if m64["margin"] > 0.0 else 0, m64["total"])
+                by_core_64[t_meta["core_key"]].append((rank_key, item))
 
             for ck in core_keys:
                 ranked = sorted(by_core_64[ck], key=lambda x: x[0], reverse=True)
@@ -358,8 +411,8 @@ class DreamCompiler:
                 stage2_pool.extend(picked)
                 summary_str = ", ".join(
                     f"{it['transform']}@{it['seed']}(C={it['stage1_metrics']['concealment']:.2f},"
-                    f"neon={it['stage1_metrics']['max_neon_ratio']:.2f},pen={it['stage1_metrics']['realism_penalty']:.2f},tot={sc:.1f})"
-                    for sc, it in ranked[:4]
+                    f"M={it['stage1_metrics']['margin']:.2f},pen={it['stage1_metrics']['realism_penalty']:.1f},tot={rk[1]:.1f})"
+                    for rk, it in ranked[:4]
                 )
                 print(f"[Compiler Tournament 64p] {ck}: {summary_str}", flush=True)
         else:
@@ -382,31 +435,37 @@ class DreamCompiler:
         used_ops_by_story: Dict[str, Dict[str, int]] = {sb["id"]: {} for sb in storyboards}
         for ck in core_keys:
             group = [c for c in candidates_256 if c.get("core_key") == ck]
-            tr_dict, p0, p1 = core_targets[ck]
-            prompts = [p0, p1]
+            c_meta = core_targets[ck]
+            prompts = c_meta["prompts"]
+            tr_list = c_meta["tr_list"]
             sid = ck.split("__", 1)[0]
             story_op_counts = used_ops_by_story.get(sid, {})
-            best_item, best_metrics, best_total = None, None, -1e9
+            best_item, best_metrics, best_rank = None, None, (-1, -1e9)
             for item in group:
-                sim_mat = scorer.score_matrix([item["canonical_pil"], item["view1_pil"]], prompts)
-                r_rep = scorer.score_realism([item["canonical_pil"], item["view1_pil"]])
+                v_pils = item.get("view_pils") or [item["canonical_pil"], item["view1_pil"]]
+                sim_mat = scorer.score_matrix(v_pils, prompts)
+                r_rep = scorer.score_realism(v_pils)
                 metrics = scorer.anagram_selection_score(sim_mat, realism_reports=r_rep)
-                div_pen = 2.5 * float(story_op_counts.get(item["transform"], 0))
+                div_pen = 2.5 * float(story_op_counts.get(item["transform"], 0)) if len(tr_list) == 1 else 0.0
                 adj_total = metrics["total"] - div_pen
-                if adj_total > best_total:
-                    best_total = adj_total
+                r_key = (1 if metrics["margin"] > 0.0 else 0, adj_total)
+                if r_key > best_rank:
+                    best_rank = r_key
                     best_item = item
                     best_metrics = metrics
             assert best_item is not None and best_metrics is not None
             story_op_counts[best_item["transform"]] = story_op_counts.get(best_item["transform"], 0) + 1
+            eff_txs = list(best_item.get("transforms", ["identity", best_item["transform"]]))
             best_if_by_task[ck] = {
                 "item": best_item,
                 "prompts": prompts,
+                "transforms": eff_txs,
                 "transform": best_item["transform"],
                 "scores": best_metrics["diag"],
                 "metrics": best_metrics,
             }
-            tr_dict["type"] = best_item["transform"]
+            if len(tr_list) == 1:
+                tr_list[0]["type"] = best_item["transform"]
             print(
                 f"[Compiler IF 256p] {ck} winner={best_item['transform']}@{best_item['seed']} "
                 f"Scores={[round(s, 1) for s in best_metrics['diag']]} "
@@ -424,15 +483,13 @@ class DreamCompiler:
                 for ck in core_keys:
                     entry = best_if_by_task[ck]
                     old_m = entry["metrics"]
-                    canon_1024, view1_1024 = sr.upscale_anagram_pair(
-                        entry["item"]["canonical_pil"],
-                        entry["transform"],
-                    )
-                    new_mat = scorer.score_matrix([canon_1024, view1_1024], entry["prompts"])
-                    new_r = scorer.score_realism([canon_1024, view1_1024])
+                    views_1024 = sr.upscale_anagram_views(entry["item"]["canonical_pil"], entry["transforms"])
+                    new_mat = scorer.score_matrix(views_1024, entry["prompts"])
+                    new_r = scorer.score_realism(views_1024)
                     new_m = scorer.anagram_selection_score(new_mat, realism_reports=new_r)
-                    entry["canonical_1024"] = canon_1024
-                    entry["view1_1024"] = view1_1024
+                    entry["views_1024"] = views_1024
+                    entry["canonical_1024"] = views_1024[0]
+                    entry["view1_1024"] = views_1024[1]
                     entry["scores"] = new_m["diag"]
                     entry["metrics"] = new_m
                     print(
@@ -443,10 +500,49 @@ class DreamCompiler:
             finally:
                 sr.unload()
 
-        # Phase B: SDXL 1024 Spatial Expansion (Bridges + Backward + Forward)
+        # Phase B: SDXL 1024 Domain Alignment + Spatial Expansion (Off-center 2.8x + Multi-Portal Tree)
         from .sdxl_zoom import SDXLInfiniteZoom
 
         zoomer = SDXLInfiniteZoom(model_dir=self.sdxl_dir)
+        if enable_sdxl_domain_refine:
+            for ck in core_keys:
+                entry = best_if_by_task[ck]
+                if "hybrid" in entry["transforms"]:
+                    continue
+                base_views = entry.get("views_1024") or [
+                    v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in entry["item"]["view_pils"]
+                ]
+                old_m = entry["metrics"]
+                try:
+                    ref_views = zoomer.refine_anagram_views_symmetric(
+                        base_views,
+                        entry["transforms"],
+                        entry["prompts"],
+                        strength=0.16,
+                        num_steps=20,
+                        seed=int(entry["item"]["seed"]) + 500,
+                    )
+                    new_mat = scorer.score_matrix(ref_views, entry["prompts"])
+                    new_r = scorer.score_realism(ref_views)
+                    new_m = scorer.anagram_selection_score(new_mat, realism_reports=new_r)
+                    if new_m["margin"] >= old_m["margin"] - 0.5 and new_m["concealment"] >= old_m["concealment"] - 0.03:
+                        entry["views_1024"] = ref_views
+                        entry["canonical_1024"] = ref_views[0]
+                        entry["view1_1024"] = ref_views[1]
+                        entry["scores"] = new_m["diag"]
+                        entry["metrics"] = new_m
+                        print(
+                            f"[Compiler SDXL Refine] {ck}: ACCEPTED C {old_m['concealment']:.3f}->{new_m['concealment']:.3f} "
+                            f"M {old_m['margin']:.2f}->{new_m['margin']:.2f}",
+                            flush=True,
+                        )
+                    else:
+                        print(
+                            f"[Compiler SDXL Refine] {ck}: REJECTED (kept Swin2SR) C={new_m['concealment']:.3f} M={new_m['margin']:.2f}",
+                            flush=True,
+                        )
+                except Exception as exc:
+                    print(f"[Compiler SDXL Refine] {ck}: skipped ({exc})", flush=True)
         summaries: List[Dict[str, Any]] = []
 
         def _render_sdxl_with_semantic_gate(
@@ -486,22 +582,47 @@ class DreamCompiler:
         for sb in storyboards:
             sid = sb["id"]
             a_list = anagram_indices_map[sid]
+            a_groups = anagram_groups_map[sid]
             n_stages = len(sb["stages"])
             stage_imgs: List[Image.Image | None] = [None] * n_stages
             stage_scores: List[float] = [0.0] * n_stages
             core_seeds: Dict[int, int] = {}
 
-            for a_idx in a_list:
+            for a_idx, k_views in a_groups:
                 best_if = best_if_by_task[f"{sid}__core_{a_idx}"]
-                stage_imgs[a_idx] = best_if.get("canonical_1024") or best_if["item"]["canonical_pil"].resize(
-                    (1024, 1024), Image.Resampling.LANCZOS
-                )
-                stage_imgs[a_idx + 1] = best_if.get("view1_1024") or best_if["item"]["view1_pil"].resize(
-                    (1024, 1024), Image.Resampling.LANCZOS
-                )
-                stage_scores[a_idx] = round(best_if["scores"][0], 2)
-                stage_scores[a_idx + 1] = round(best_if["scores"][1], 2)
+                views_1024 = best_if.get("views_1024") or [
+                    v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
+                ]
+                for v_i in range(k_views):
+                    stage_imgs[a_idx + v_i] = views_1024[v_i]
+                    stage_scores[a_idx + v_i] = round(best_if["scores"][v_i], 2)
                 core_seeds[a_idx] = best_if["item"]["seed"]
+
+            # Pre-populate branch core images so multi_portal forks can embed branch entry portals into trunk
+            branch_imgs_pre: Dict[str, List[Image.Image | None]] = {}
+            branch_scores_pre: Dict[str, List[float]] = {}
+            for br in sb.get("branches") or []:
+                bid = br["id"]
+                n_b = len(br["stages"])
+                b_imgs: List[Image.Image | None] = [None] * n_b
+                b_scores: List[float] = [0.0] * n_b
+                for k, b_st in enumerate(br["stages"]):
+                    if b_st.get("reuse_trunk_stage") is not None:
+                        r_idx = int(b_st["reuse_trunk_stage"])
+                        if stage_imgs[r_idx] is not None:
+                            b_imgs[k] = stage_imgs[r_idx]
+                            b_scores[k] = stage_scores[r_idx]
+                for b_idx in branch_anagram_indices_map[sid].get(bid, []):
+                    best_if = best_if_by_task[f"{sid}__branch_{bid}__core_{b_idx}"]
+                    views_1024 = best_if.get("views_1024") or [
+                        v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
+                    ]
+                    b_imgs[b_idx - 1] = views_1024[0]
+                    b_imgs[b_idx] = views_1024[1]
+                    b_scores[b_idx - 1] = round(best_if["scores"][0], 2)
+                    b_scores[b_idx] = round(best_if["scores"][1], 2)
+                branch_imgs_pre[bid] = b_imgs
+                branch_scores_pre[bid] = b_scores
 
             # 1. Resolve standalone stages (and transition destinations not resolved by cores/zoom_in)
             for k in range(n_stages):
@@ -521,6 +642,56 @@ class DreamCompiler:
                     stage_imgs[k] = cand
                     stage_scores[k] = round(sc, 2)
                     print(f"[Compiler SDXL Standalone] {sid} stage_{k} CLIP={sc:.2f}", flush=True)
+
+            # 1.5 Resolve multi_portal fork_stage (embeds trunk incoming portal + branch entry portals)
+            if sb.get("fork_mode") == "multi_portal" and sb.get("branches"):
+                fork_stages = {int(br["fork_stage"]) for br in sb["branches"]}
+                for f_st in sorted(fork_stages):
+                    if stage_imgs[f_st] is not None:
+                        continue
+                    portal_specs: List[Tuple[Image.Image, Tuple[float, float], float]] = []
+                    if f_st > 0 and stage_imgs[f_st - 1] is not None:
+                        tr_in = sb["transitions"][f_st - 1]
+                        ctr_in = tr_in.get("center", [0.5, 0.25])
+                        portal_specs.append(
+                            (
+                                stage_imgs[f_st - 1],
+                                (float(ctr_in[0]), float(ctr_in[1])),
+                                float(tr_in.get("scale", 2.8)),
+                            )
+                        )
+                    for br in sb["branches"]:
+                        if int(br["fork_stage"]) != f_st:
+                            continue
+                        if br.get("portal_from_trunk_stage") is not None or br["stages"][0].get("reuse_trunk_stage") is not None:
+                            continue
+                        b_entry = branch_imgs_pre[br["id"]][0]
+                        if b_entry is None:
+                            continue
+                        tr_b0 = br["transitions"][0]
+                        ctr_b = tr_b0.get("center", [0.5, 0.5])
+                        portal_specs.append(
+                            (
+                                b_entry,
+                                (float(ctr_b[0]), float(ctr_b[1])),
+                                float(tr_b0.get("scale", 2.8)),
+                            )
+                        )
+                    if len(portal_specs) >= 2:
+                        prompt = sb["stages"][f_st]["prompt"]
+                        cand, sc = _render_sdxl_with_semantic_gate(
+                            lambda s, ps=portal_specs, p=prompt: zoomer.multi_portal_outpaint(
+                                portal_specs=ps,
+                                prompt=p,
+                                seed=s,
+                            ),
+                            prompt,
+                            seed_salt=f_st * 53,
+                            tag=f"{sid} stage_{f_st} (multi_portal)",
+                        )
+                        stage_imgs[f_st] = cand
+                        stage_scores[f_st] = round(sc, 2)
+                        print(f"[Compiler SDXL MultiPortal] {sid} stage_{f_st} ({len(portal_specs)} portals) CLIP={sc:.2f}", flush=True)
 
             # 2. Resolve dual_portal stages connecting adjacent resolved stages
             for k in range(1, n_stages - 1):
@@ -560,12 +731,15 @@ class DreamCompiler:
                 changed = False
                 for idx in range(n_stages - 2, -1, -1):
                     if stage_imgs[idx] is None and stage_imgs[idx + 1] is not None and sb["transitions"][idx]["type"] == "zoom_in":
+                        tr = sb["transitions"][idx]
                         prompt = sb["stages"][idx]["prompt"]
                         ref_img = stage_imgs[idx + 1]
                         next_op = sb["transitions"][idx + 1]["type"] if idx + 1 < len(sb["transitions"]) else ""
                         is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                        sc_v = float(tr.get("scale", 2.6))
+                        ctr_v = tuple(float(x) for x in tr.get("center", [0.5, 0.5]))
                         cand, best_sc = _render_sdxl_with_semantic_gate(
-                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj, sv=sc_v, cv=ctr_v: zoomer.outpaint_layer(
                                 r,
                                 prompt=p,
                                 seed=s,
@@ -573,6 +747,8 @@ class DreamCompiler:
                                 color_match_alpha_l=0.50 if ca else None,
                                 color_match_alpha_ab=0.12 if ca else None,
                                 desaturate_ambient=0.55 if ca else 0.0,
+                                scale=sv,
+                                center=cv,
                             ),
                             prompt,
                             seed_salt=idx * 17,
@@ -581,15 +757,18 @@ class DreamCompiler:
                         stage_imgs[idx] = cand
                         stage_scores[idx] = round(best_sc, 2)
                         changed = True
-                        print(f"[Compiler SDXL <-] {sid} stage_{idx} (zoom_in) CLIP={best_sc:.2f}", flush=True)
+                        print(f"[Compiler SDXL <-] {sid} stage_{idx} (zoom_in, s={sc_v}) CLIP={best_sc:.2f}", flush=True)
                 for idx in range(n_stages - 1):
                     if stage_imgs[idx + 1] is None and stage_imgs[idx] is not None and sb["transitions"][idx]["type"] == "zoom_out":
+                        tr = sb["transitions"][idx]
                         prompt = sb["stages"][idx + 1]["prompt"]
                         ref_img = stage_imgs[idx]
                         prev_op = sb["transitions"][idx - 1]["type"] if idx > 0 else ""
                         is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                        sc_v = float(tr.get("scale", 2.6))
+                        ctr_v = tuple(float(x) for x in tr.get("center", [0.5, 0.5]))
                         cand, best_sc = _render_sdxl_with_semantic_gate(
-                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj, sv=sc_v, cv=ctr_v: zoomer.outpaint_layer(
                                 r,
                                 prompt=p,
                                 seed=s,
@@ -597,6 +776,8 @@ class DreamCompiler:
                                 color_match_alpha_l=0.50 if ca else None,
                                 color_match_alpha_ab=0.12 if ca else None,
                                 desaturate_ambient=0.55 if ca else 0.0,
+                                scale=sv,
+                                center=cv,
                             ),
                             prompt,
                             seed_salt=(idx + 5) * 19,
@@ -605,7 +786,7 @@ class DreamCompiler:
                         stage_imgs[idx + 1] = cand
                         stage_scores[idx + 1] = round(best_sc, 2)
                         changed = True
-                        print(f"[Compiler SDXL ->] {sid} stage_{idx + 1} (zoom_out) CLIP={best_sc:.2f}", flush=True)
+                        print(f"[Compiler SDXL ->] {sid} stage_{idx + 1} (zoom_out, s={sc_v}) CLIP={best_sc:.2f}", flush=True)
 
             final_imgs = [img for img in stage_imgs if img is not None]
             assert len(final_imgs) == n_stages
@@ -645,10 +826,11 @@ class DreamCompiler:
                 sb["stages"], sb["transitions"], final_imgs, stage_scores, story_out / "contact_sheet.png"
             )
 
+            group_head_map = {a_idx: (a_idx, k_views) for a_idx, k_views in a_groups}
             segments = []
             for idx, tr in enumerate(sb["transitions"]):
                 seg = _build_webgl_segment(tr, idx, sb["stages"][idx], sb["stages"][idx + 1], sid)
-                if idx in a_list:
+                if idx in group_head_map:
                     m = best_if_by_task[f"{sid}__core_{idx}"]["metrics"]
                     seg["confusion_matrix"] = m["matrix"]
                     seg["concealment"] = round(m["concealment"], 4)
@@ -669,20 +851,9 @@ class DreamCompiler:
                 b_stages = br["stages"]
                 b_trans = br["transitions"]
                 n_b = len(b_stages)
-                b_imgs: List[Image.Image | None] = [None] * n_b
-                b_scores: List[float] = [0.0] * n_b
+                b_imgs = branch_imgs_pre[bid]
+                b_scores = branch_scores_pre[bid]
                 b_a_list = branch_anagram_indices_map[sid].get(bid, [])
-
-                for b_idx in b_a_list:
-                    best_if = best_if_by_task[f"{sid}__branch_{bid}__core_{b_idx}"]
-                    b_imgs[b_idx - 1] = best_if.get("canonical_1024") or best_if["item"]["canonical_pil"].resize(
-                        (1024, 1024), Image.Resampling.LANCZOS
-                    )
-                    b_imgs[b_idx] = best_if.get("view1_1024") or best_if["item"]["view1_pil"].resize(
-                        (1024, 1024), Image.Resampling.LANCZOS
-                    )
-                    b_scores[b_idx - 1] = round(best_if["scores"][0], 2)
-                    b_scores[b_idx] = round(best_if["scores"][1], 2)
 
                 # Standalone stages inside branch
                 for k in range(n_b):
@@ -738,12 +909,15 @@ class DreamCompiler:
                     b_changed = False
                     for k in range(n_b - 1, 0, -1):
                         if b_trans[k]["type"] == "zoom_in" and b_imgs[k] is not None and b_imgs[k - 1] is None:
+                            tr_b = b_trans[k]
                             prompt = b_stages[k - 1]["prompt"]
                             ref_img = b_imgs[k]
                             next_op = b_trans[k + 1]["type"] if k + 1 < n_b else ""
                             is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                            sc_v = float(tr_b.get("scale", 2.6))
+                            ctr_v = tuple(float(x) for x in tr_b.get("center", [0.5, 0.5]))
                             cand, best_sc = _render_sdxl_with_semantic_gate(
-                                lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                                lambda s, r=ref_img, p=prompt, ca=is_color_adj, sv=sc_v, cv=ctr_v: zoomer.outpaint_layer(
                                     r,
                                     prompt=p,
                                     seed=s,
@@ -751,6 +925,8 @@ class DreamCompiler:
                                     color_match_alpha_l=0.50 if ca else None,
                                     color_match_alpha_ab=0.12 if ca else None,
                                     desaturate_ambient=0.55 if ca else 0.0,
+                                    scale=sv,
+                                    center=cv,
                                 ),
                                 prompt,
                                 seed_salt=(k + 23) * 17,
@@ -764,14 +940,17 @@ class DreamCompiler:
                             continue
                         if b_trans[k]["type"] != "zoom_out":
                             continue
+                        tr_b = b_trans[k]
                         ref_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
                         if ref_img is None:
                             continue
                         prompt = b_stages[k]["prompt"]
                         prev_op = b_trans[k - 1]["type"] if k > 0 else ""
                         is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                        sc_v = float(tr_b.get("scale", 2.6))
+                        ctr_v = tuple(float(x) for x in tr_b.get("center", [0.5, 0.5]))
                         cand, best_sc = _render_sdxl_with_semantic_gate(
-                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj, sv=sc_v, cv=ctr_v: zoomer.outpaint_layer(
                                 r,
                                 prompt=p,
                                 seed=s,
@@ -779,6 +958,8 @@ class DreamCompiler:
                                 color_match_alpha_l=0.50 if ca else None,
                                 color_match_alpha_ab=0.12 if ca else None,
                                 desaturate_ambient=0.55 if ca else 0.0,
+                                scale=sv,
+                                center=cv,
                             ),
                             prompt,
                             seed_salt=(k + 37) * 19,
@@ -793,7 +974,7 @@ class DreamCompiler:
                 if enable_color_transfer and not sb.get("skip_palette_anchor") and not br.get("skip_palette_anchor"):
                     b_core_stages = {idx for c_i in b_a_list for idx in (c_i - 1, c_i)}
                     for k in range(n_b):
-                        if k in b_core_stages or b_stages[k].get("skip_palette_anchor"):
+                        if k in b_core_stages or b_stages[k].get("skip_palette_anchor") or b_stages[k].get("reuse_trunk_stage") is not None:
                             continue
                         prev_col = b_trans[k]["type"] in COLOR_ANAGRAM_OPS
                         next_col = k + 1 < n_b and b_trans[k + 1]["type"] in COLOR_ANAGRAM_OPS
@@ -810,8 +991,15 @@ class DreamCompiler:
                         flush=True,
                     )
 
+                def _branch_tex_rel(idx_b: int) -> str:
+                    r_st = b_stages[idx_b].get("reuse_trunk_stage")
+                    if r_st is not None:
+                        return f"stories/{sid}/stage_{int(r_st)}.png"
+                    return f"stories/{sid}/branch_{bid}_stage_{idx_b}.png"
+
                 for k, img in enumerate(b_final):
-                    img.save(story_out / f"branch_{bid}_stage_{k}.png")
+                    if b_stages[k].get("reuse_trunk_stage") is None:
+                        img.save(story_out / f"branch_{bid}_stage_{k}.png")
                 _build_contact_sheet(
                     b_stages,
                     b_trans[1:] + [{"type": "end"}],
@@ -824,8 +1012,8 @@ class DreamCompiler:
                 for k, tr in enumerate(b_trans):
                     s_from = sb["stages"][fork_stage] if k == 0 else b_stages[k - 1]
                     s_to = b_stages[k]
-                    src_rel = trunk_ref_rel if k == 0 else f"stories/{sid}/branch_{bid}_stage_{k - 1}.png"
-                    dst_rel = f"stories/{sid}/branch_{bid}_stage_{k}.png"
+                    src_rel = trunk_ref_rel if k == 0 else _branch_tex_rel(k - 1)
+                    dst_rel = _branch_tex_rel(k)
                     seg = _build_webgl_segment(
                         tr, seg_start + k, s_from, s_to, sid, src_tex=src_rel, dst_tex=dst_rel
                     )

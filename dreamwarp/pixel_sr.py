@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import gc
 from pathlib import Path
-from typing import Tuple
+from typing import List, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -23,6 +23,7 @@ BIJECTIVE_TRANSFORMS = {
     "flip_v",
     "color_invert",
     "luma_invert",
+    "rot180_luma",
     "jigsaw",
     "quad_swap",
     "roll_x_half",
@@ -39,6 +40,29 @@ def pil_to_unit_tensor(img: Image.Image) -> torch.Tensor:
     return torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0).contiguous()
 
 
+def fuse_symmetric_sr_k(
+    upscaled_views: Sequence[torch.Tensor],
+    transforms: Sequence[str],
+) -> Tuple[torch.Tensor, ...]:
+    """
+    Symmetrically fuse K >= 2 1024x1024 SR views in canonical [-1, 1] pixel space
+    so that T_k(canon_1024) == view_k_1024 holds with exact pixel equivariance across all K views.
+    """
+    k = len(upscaled_views)
+    assert k == len(transforms) and k >= 2
+    inv_views = [apply_pixel_transform(u_k, t_k, inverse=True) for u_k, t_k in zip(upscaled_views, transforms)]
+    canon_1024 = (sum(inv_views) / float(k)).clamp(-1.0, 1.0)
+    if any(t_k in ("luma_invert", "rot180_luma") for t_k in transforms):
+        m = canon_1024.mean(dim=1, keepdim=True).clamp(-1.0, 1.0)
+        d = canon_1024 - m
+        d_max = d.abs().amax(dim=1, keepdim=True).clamp(min=1e-6)
+        headroom = (1.0 - m.abs() - 1e-5).clamp(min=0.0)
+        scale = torch.minimum(torch.ones_like(d_max), headroom / d_max)
+        canon_1024 = (m + d * scale).clamp(-1.0, 1.0)
+    out_views = [apply_pixel_transform(canon_1024, t_k, inverse=False).clamp(-1.0, 1.0) for t_k in transforms]
+    return tuple(out_views)
+
+
 def fuse_symmetric_sr(
     u0: torch.Tensor,
     u1: torch.Tensor,
@@ -48,18 +72,8 @@ def fuse_symmetric_sr(
     Symmetrically fuse two 1024x1024 SR views in canonical [-1, 1] pixel space
     so that T(canon_1024) == view1_1024 holds with exact pixel equivariance.
     """
-    u1_back = apply_pixel_transform(u1, transform, inverse=True)
-    canon_1024 = (0.5 * (u0 + u1_back)).clamp(-1.0, 1.0)
-    if transform == "luma_invert":
-        # Project (m*1 + d) into [-1, 1]^3 \cap T([-1, 1]^3): |m| + ||d||_inf <= 1
-        m = canon_1024.mean(dim=1, keepdim=True).clamp(-1.0, 1.0)
-        d = canon_1024 - m
-        d_max = d.abs().amax(dim=1, keepdim=True).clamp(min=1e-6)
-        headroom = (1.0 - m.abs() - 1e-5).clamp(min=0.0)
-        scale = torch.minimum(torch.ones_like(d_max), headroom / d_max)
-        canon_1024 = (m + d * scale).clamp(-1.0, 1.0)
-    view1_1024 = apply_pixel_transform(canon_1024, transform, inverse=False).clamp(-1.0, 1.0)
-    return canon_1024, view1_1024
+    v0, v1 = fuse_symmetric_sr_k([u0, u1], ["identity", transform])
+    return v0, v1
 
 
 class PixelSuperRes:
@@ -89,6 +103,21 @@ class PixelSuperRes:
         out = out[:, :, :target_h, :target_w].clamp(0.0, 1.0)
         arr = (out[0].permute(1, 2, 0).cpu().numpy() * 255.0).round().astype(np.uint8)
         return Image.fromarray(arr)
+
+    def upscale_anagram_views(
+        self,
+        canonical_pil: Image.Image,
+        transforms: Sequence[str],
+    ) -> List[Image.Image]:
+        """Upscale a K-view (K >= 2) visual anagram to 1024x1024 with exact equivariance."""
+        canon_t_256 = pil_to_unit_tensor(canonical_pil)
+        u_tensors: List[torch.Tensor] = []
+        for t_k in transforms:
+            vt_256 = apply_pixel_transform(canon_t_256, t_k, inverse=False)
+            up_pil = self.upscale_pil(tensor_to_pil(vt_256))
+            u_tensors.append(pil_to_unit_tensor(up_pil))
+        fused = fuse_symmetric_sr_k(u_tensors, transforms)
+        return [tensor_to_pil(t) for t in fused]
 
     def upscale_anagram_pair(
         self,

@@ -31,6 +31,7 @@ def verify_index_and_manifests() -> None:
 
 def verify_dag_manifest() -> None:
     dag_ids = [
+        "little_prince_v5_spatial_tree",
         "little_prince_semantic_tree",
         "little_prince_remake_tree",
         "lighthouse_branching_dag",

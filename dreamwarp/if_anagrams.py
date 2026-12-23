@@ -162,6 +162,12 @@ def _get_pixel_transforms(
         )
     if transform == "luma_invert":
         return _luma_invert, _luma_invert, 1.0
+    if transform == "rot180_luma":
+        return (
+            lambda x: _luma_invert(torch.rot90(x, k=2, dims=(-2, -1))),
+            lambda y: torch.rot90(_luma_invert(y), k=2, dims=(-2, -1)),
+            math.pi,
+        )
     if transform == "jigsaw":
         return _jigsaw_fwd, _jigsaw_inv, 1.0
     if transform == "quad_swap":

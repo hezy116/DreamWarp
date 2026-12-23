@@ -1,0 +1,167 @@
+{
+  "id": "little_prince_v5_spatial_tree",
+  "title": "小王子：玫瑰、麦田与星井 (v5.0 纯净连续空间树)",
+  "core_seeds": {
+    "1": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0042
+  },
+  "stage_scores": [
+    27.71,
+    24.09,
+    21.34,
+    23.71
+  ],
+  "stage_realism": [
+    {
+      "pos": 7.58,
+      "neg": 12.21,
+      "anchor_gap": -4.63,
+      "anatomy_gap": 7.14,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0338,
+      "penalty": 7.359
+    },
+    {
+      "pos": 5.84,
+      "neg": 10.32,
+      "anchor_gap": -4.48,
+      "anatomy_gap": 7.35,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2878,
+      "penalty": 13.55
+    },
+    {
+      "pos": 5.07,
+      "neg": 13.12,
+      "anchor_gap": -8.05,
+      "anatomy_gap": 6.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2878,
+      "penalty": 17.844
+    },
+    {
+      "pos": 8.21,
+      "neg": 9.3,
+      "anchor_gap": -1.09,
+      "anatomy_gap": 11.38,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0432,
+      "penalty": 3.112
+    }
+  ],
+  "branches": {
+    "fox": {
+      "fork_stage": 3,
+      "stage_scores": [
+        25.62,
+        25.82,
+        27.82
+      ],
+      "stage_realism": [
+        {
+          "pos": 6.48,
+          "neg": 8.33,
+          "anchor_gap": -1.84,
+          "anatomy_gap": 5.85,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0029,
+          "penalty": 4.013
+        },
+        {
+          "pos": 5.72,
+          "neg": 4.52,
+          "anchor_gap": 1.2,
+          "anatomy_gap": 7.14,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0029,
+          "penalty": 0.356
+        },
+        {
+          "pos": 6.63,
+          "neg": 5.44,
+          "anchor_gap": 1.2,
+          "anatomy_gap": 8.03,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0006,
+          "penalty": 0.366
+        }
+      ]
+    },
+    "well": {
+      "fork_stage": 3,
+      "stage_scores": [
+        22.3,
+        30.68,
+        29.57
+      ],
+      "stage_realism": [
+        {
+          "pos": 11.55,
+          "neg": 11.62,
+          "anchor_gap": -0.08,
+          "anatomy_gap": 8.97,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.1383,
+          "penalty": 4.086
+        },
+        {
+          "pos": 9.64,
+          "neg": 13.41,
+          "anchor_gap": -3.77,
+          "anatomy_gap": 9.06,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.1293,
+          "penalty": 8.259
+        },
+        {
+          "pos": 6.63,
+          "neg": 7.47,
+          "anchor_gap": -0.84,
+          "anatomy_gap": 13.0,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0174,
+          "penalty": 2.803
+        }
+      ]
+    },
+    "rose_reunion": {
+      "fork_stage": 3,
+      "stage_scores": [
+        21.61,
+        25.6,
+        28.82
+      ],
+      "stage_realism": [
+        {
+          "pos": 6.45,
+          "neg": 11.19,
+          "anchor_gap": -4.74,
+          "anatomy_gap": 8.7,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.3137,
+          "penalty": 14.595
+        },
+        {
+          "pos": 7.02,
+          "neg": 11.72,
+          "anchor_gap": -4.7,
+          "anatomy_gap": 6.84,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.3137,
+          "penalty": 14.548
+        },
+        {
+          "pos": 2.72,
+          "neg": 7.15,
+          "anchor_gap": -4.43,
+          "anatomy_gap": 10.45,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.024,
+          "penalty": 7.116
+        }
+      ]
+    }
+  }
+}

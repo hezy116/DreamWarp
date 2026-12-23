@@ -320,6 +320,22 @@ class StoryDirector:
                     raise ValueError(f"dual_portal bridge at {i} requires resolved left and right neighbors")
                 resolved[i + 1] = True
 
+        # Allow K=3 consecutive bijective anagram cores: (rotate90, rotate90) or (rotate180, luma_invert)
+        tri_pairs = {("rotate90", "rotate90"), ("rotate180", "luma_invert")}
+        for idx in range(len(transitions) - 1):
+            op1, op2 = transitions[idx]["type"], transitions[idx + 1]["type"]
+            if op1 in ANAGRAM_OPS and op2 in ANAGRAM_OPS:
+                if (op1, op2) not in tri_pairs:
+                    raise ValueError(
+                        f"Consecutive anagram ops {(op1, op2)} at {idx}->{idx+1} not supported for K=3; "
+                        f"use one of {sorted(tri_pairs)}."
+                    )
+                ov_02 = StoryDirector.audit_prompt_overlap(stages[idx]["prompt"], stages[idx + 2]["prompt"])
+                if ov_02 > 0.28:
+                    raise ValueError(
+                        f"3-view core {idx}..{idx+2} outer prompts overlap too much (overlap={ov_02:.2f} > 0.28)"
+                    )
+
         changed = True
         while changed:
             changed = False
@@ -518,8 +534,12 @@ class StoryDirector:
                 resolved[c_idx - 1] = True
                 resolved[c_idx] = True
             for k, st in enumerate(b_stages):
-                if st.get("generation") == "standalone":
+                if st.get("reuse_trunk_stage") is not None:
                     resolved[k] = True
+                elif st.get("generation") == "standalone":
+                    resolved[k] = True
+            if sb.get("fork_mode") == "multi_portal" and b_trans[0]["type"] == "zoom_in":
+                resolved[0] = True
             for k, tr in enumerate(b_trans):
                 if tr["type"] == "transition":
                     resolved[k] = True
@@ -660,8 +680,8 @@ class StoryDirector:
             "  - hybrid: dense fine textures hiding a bold iconic silhouette when blurred/viewed from afar.\n"
             "Prompt & Narrative Layering Rules:\n"
             "  - SEMANTIC-TO-OPERATOR ROUTING: (1) Focus each stage on 1-2 concrete visual entities (never cram 4-5 landmarks into one prompt); "
-            "(2) Use single zoom_in/zoom_out ONLY for same-location framing shifts (NEVER 2 consecutive zoom_outs); "
-            "(3) Use generation='standalone' + transition ('ot_particles', 'depth_peel', 'page_curl', 'ripple_dissolve') for cross-location jumps or returning to an opening landmark; "
+            "(2) Prefer pure continuous optical + spatial zoom (scale 2.6-2.8, off-center center=[cx,cy], asymmetric dual_portal_out+dual_portal_in bridges) — AVOID PPT-style 'transition' cuts unless explicitly requested; "
+            "(3) NEVER put 2 consecutive zoom_outs; alternate zoom_in -> CORE -> dual_portal_out -> dual_portal_in -> CORE -> zoom_out; "
             "(4) For optical cores, pick two equally concrete, strong foreground silhouettes so neither view dominates.\n"
             "  - First plan `causal_props`: 1-3 recurring English physical props/motifs (e.g. [\"porcelain pillow\", \"millet pot\"]) that anchor story cause-and-effect from start to end.\n"
             "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action}, optional `action_beat` (concise Chinese cause-effect note), and `narration_beats` (array of 2-3 short dramatic Chinese dialogue/monologue lines advancing the scene!).\n"

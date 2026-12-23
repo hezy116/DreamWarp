@@ -19,7 +19,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compile a single storyboard.json on GPU.")
     parser.add_argument("--storyboard", required=True, help="Path to storyboard.json")
     parser.add_argument("--outputs", default=str(ROOT / "outputs"), help="Outputs root directory")
-    parser.add_argument("--if-seeds", nargs="+", type=int, default=[101, 202, 303, 404])
+    parser.add_argument("--if-seeds", nargs="+", type=int, default=[101, 202, 303, 404, 505, 606])
     parser.add_argument("--sdxl-seeds", nargs="+", type=int, default=[701, 702])
     args = parser.parse_args()
 

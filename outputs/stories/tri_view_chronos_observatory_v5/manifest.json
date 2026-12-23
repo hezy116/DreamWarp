@@ -1,0 +1,108 @@
+{
+  "id": "story_tri_view_chronos_observatory_v5",
+  "title": "时砂观星台：一画三变的白昼日晷与星海灯船 (v5.0 三视角试验)",
+  "story_input": "白昼悬崖观星台上，小学者望向右侧的象牙日晷塔。镜头拉近，同一张中心画连续触发两次视错觉：先 180 度倒转化作碧蓝白昼海面上的白色帆船，紧接着明暗翻转，化作午夜星海下点亮金色星灯的引航神船；最后镜头拉远，星海灯船停泊在午夜天文台露台左侧，小学者在右侧望远镜旁记录下这趟奇幻航程。",
+  "segments": [
+    {
+      "title": "1. S0 · 白昼悬崖观星台 → S1 · 象牙几何日晷 (zoom_in)",
+      "subtitle": "视角一（原图）：明亮日光下纯白与淡金交错的几何日晷塔",
+      "prompt_from": "S0 · 白昼悬崖观星台",
+      "prompt_to": "S1 · 象牙几何日晷",
+      "action_beat": "三视角核心 I · 白昼日晷",
+      "narration_beats": [
+        "镜头推近纯白的几何日晷，日光在洁白石阶上投出锋利的倒影。",
+        "旋转 180 度，石阶竟化作了海浪——"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.62,
+        0.48
+      ],
+      "outer_texture": "stories/tri_view_chronos_observatory_v5/stage_0.png",
+      "inner_texture": "stories/tri_view_chronos_observatory_v5/stage_1.png",
+      "outer_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_0_depth.png",
+      "inner_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 象牙几何日晷 → S2 · 碧海白昼帆船 (rotate180)",
+      "subtitle": "视角二（180°倒转）：同一张画倒转后化作碧蓝海面上破浪的白帆船",
+      "prompt_from": "S1 · 象牙几何日晷",
+      "prompt_to": "S2 · 碧海白昼帆船",
+      "action_beat": "三视角核心 II · 碧海帆船",
+      "narration_beats": [
+        "180 度倒转！同一个象牙日晷竟化作碧海日光下扬帆远航的白色帆船！",
+        "紧接着夜幕骤降，明暗翻转——"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/tri_view_chronos_observatory_v5/stage_1.png",
+      "target_texture": "stories/tri_view_chronos_observatory_v5/stage_2.png",
+      "confusion_matrix": [
+        [
+          19.64,
+          23.12,
+          16.69
+        ],
+        [
+          13.77,
+          22.15,
+          15.45
+        ],
+        [
+          6.64,
+          18.94,
+          21.52
+        ]
+      ],
+      "concealment": 0.6263,
+      "margin": -3.48,
+      "realism_penalty": 16.467,
+      "max_neon_ratio": 0.5791,
+      "min_anchor_gap": -0.15,
+      "depth_texture": "stories/tri_view_chronos_observatory_v5/stage_1_depth.png",
+      "target_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 碧海白昼帆船 → S3 · 午夜星海灯船 (luma_invert)",
+      "subtitle": "视角三（明暗翻转）：同一张画再翻转明暗，化作午夜星海中的金色灯船",
+      "prompt_from": "S2 · 碧海白昼帆船",
+      "prompt_to": "S3 · 午夜星海灯船",
+      "action_beat": "三视角核心 III · 星海灯船",
+      "narration_beats": [
+        "同一张画在同一瞬间翻入午夜！白昼帆船化作深蓝星海中点亮金色星灯的引航神船！",
+        "镜头缓缓向午夜天文台拉远……"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/tri_view_chronos_observatory_v5/stage_2.png",
+      "target_texture": "stories/tri_view_chronos_observatory_v5/stage_3.png",
+      "depth_texture": "stories/tri_view_chronos_observatory_v5/stage_2_depth.png",
+      "target_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_3_depth.png"
+    },
+    {
+      "title": "4. S3 · 午夜星海灯船 → S4 · 午夜天文台露台 (zoom_out)",
+      "subtitle": "镜头拉远，金色灯船漂浮在左侧星海，小学者站在右侧黄铜望远镜旁",
+      "prompt_from": "S3 · 午夜星海灯船",
+      "prompt_to": "S4 · 午夜天文台露台",
+      "action_beat": "尾声 · 一镜拉远",
+      "narration_beats": [
+        "镜头从星海灯船缓缓拉远，它正静静停泊在午夜天文台露台的左侧星海里。",
+        "小学者在右侧黄铜望远镜旁记录下这枚“一画三变”的时间奇点。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.36,
+        0.54
+      ],
+      "outer_texture": "stories/tri_view_chronos_observatory_v5/stage_4.png",
+      "inner_texture": "stories/tri_view_chronos_observatory_v5/stage_3.png",
+      "outer_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_4_depth.png",
+      "inner_depth_texture": "stories/tri_view_chronos_observatory_v5/stage_3_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

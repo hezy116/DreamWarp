@@ -17,6 +17,7 @@ from dreamwarp.color_transfer import (  # noqa: E402
     boundary_ring_lab_match,
     lab_to_rgb,
     laplacian_pyramid_blend,
+    localized_boundary_lab_match,
     reinhard_lab_transfer,
     rgb_to_lab,
     soft_palette_anchor,
@@ -270,6 +271,43 @@ def verify_tree_storyboard_validation() -> None:
     print("[PASS] Tree storyboard, standalone routing & consecutive zoom_out guard verified")
 
 
+def verify_localized_lab_and_v5_schemas() -> None:
+    # 1. Localized Lab match aligns seam near center while leaving outer corners un-hijacked
+    outer = Image.fromarray(np.full((512, 512, 3), [30, 80, 190], dtype=np.uint8))
+    inner = Image.fromarray(np.full((256, 256, 3), [220, 170, 80], dtype=np.uint8))
+    loc = localized_boundary_lab_match(
+        outer, inner, center_xy=(0.5, 0.5), patch_size=192, r_in=145.0, r_out=220.0, alpha_l=0.8, alpha_ab=0.8, falloff_sigma=45.0
+    )
+    loc_arr = np.asarray(loc, dtype=np.float32)
+    seam_px = loc_arr[256, 256 + 70]
+    corner_px = loc_arr[10, 10]
+    assert seam_px[0] > 90.0, f"Seam did not warm up toward inner patch: {seam_px}"
+    assert abs(float(corner_px[0]) - 30.0) < 4.0, f"Outer corner was color-hijacked: {corner_px}"
+
+    # 2. 3-view K=3 storyboard + multi_portal spatial tree validation
+    tri_sb = {
+        "id": "mock_tri",
+        "title": "Mock Tri",
+        "story_input": "Mock",
+        "causal_props": ["sundial"],
+        "stages": [
+            {"label": "S0", "subtitle": "起", "narrative_role": "setup_action", "prompt": "a tiny scholar beside an ivory sundial on a sunlit cliff terrace"},
+            {"label": "S1", "subtitle": "日晷", "narrative_role": "core_trigger", "prompt": "a bright ivory geometric sundial monument under sunlit clouds"},
+            {"label": "S2", "subtitle": "帆船", "narrative_role": "core_metamorphosis", "prompt": "a white pastel sailing galleon crossing turquoise ocean waves"},
+            {"label": "S3", "subtitle": "星船", "narrative_role": "core_metamorphosis", "prompt": "a midnight indigo celestial lantern ship glowing with golden starlight"},
+            {"label": "S4", "subtitle": "终", "narrative_role": "resolution_action", "prompt": "a vast midnight observatory balcony framing the lantern ship and scholar beside a sundial"},
+        ],
+        "transitions": [
+            {"type": "zoom_in", "scale": 2.8, "center": [0.6, 0.5]},
+            {"type": "rotate180", "lock_op": True},
+            {"type": "luma_invert", "lock_op": True},
+            {"type": "zoom_out", "scale": 2.8, "center": [0.36, 0.54]},
+        ],
+    }
+    StoryDirector.validate_storyboard(tri_sb, require_narrative_metadata=True)
+    print("[PASS] Localized radial Lab match (zero outer hijack) & K=3 schema verified")
+
+
 if __name__ == "__main__":
     import json
 
@@ -281,4 +319,5 @@ if __name__ == "__main__":
     verify_outpaint_frame_inset()
     verify_soft_palette_anchor()
     verify_tree_storyboard_validation()
+    verify_localized_lab_and_v5_schemas()
     print("ALL ITERATION 3 UNIT TESTS PASSED.")

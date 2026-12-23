@@ -55,6 +55,7 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
    - **双阶段故事架构师（`v4.0`）**：`choreograph_story_bible` 先生成主角设定、`visual_bible`、三幕弧线与视错觉隐喻链，再拆解带 `narration_beats` 多节拍台词的分镜剧本；
    - **同源树状分叉编译 & 全局色温锚定（`v4.0`）**：支持从同一张核心分叉图（`stage_fork.png`）向多条视觉分支（`branches`）平行外绘并自动导出 `dag`，非核心镜头通过 `soft_palette_anchor` 保持全局色调连贯；前端新增多节拍台词切换与 `#flashbackCard` 伏笔回响浮窗。
    - **语义驱动场景路由 & 独立场景生图（`v4.1`）**：`sdxl_zoom.py` 新增 `generate_scene`（全白掩膜 `strength=1.0` 无中心劫持生图），`director.py` / `compiler.py` 禁止连续两次 `zoom_out` 并启用 `CLIP < 21.5` 语义门控重抽，确保跨地点跳转与结局重逢 100% 字图对应。
+   - **回归纯净光学核心与多传送门连续空间树（`v5.0`）**：将外绘升级为 `2.6×–2.8×` 偏心扩展、中性外环底布 + 窄缝光晕与局部径向 CIE Lab 边界对齐（`localized_boundary_lab_match`），根治中心劫持与色温漂移；新增 `multi_portal_outpaint` 在同一全景图内嵌入 2–3 个非对称坐标传送门实现零切屏空间分叉；引入 6 种子正 Margin 优先赛马、单图三视角 `K=3` 核心（`rot180_luma` + `fuse_symmetric_sr_k`）与零退化 SDXL 等变域对齐（`refine_anagram_views_symmetric`）；前端实现深度边界连续对齐（`align_zoom_depth_maps`）并将 PPT 式切换退居可选「实验滤镜」。
    - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
 
 ---
@@ -73,6 +74,8 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 | 交互分支与新转场 | `lighthouse_branching_dag` | 9 节点 / **3 结局** / 4 种新转场 | 支持双门热区抉择与电影宽银幕字幕 |
 | 65k 发光灰尘粒子转场 | `starlight_hourglass` / `ember_phoenix_lantern` | **`65,536` 粒子** / 3 种 3D 轨迹 | 深度引导剥离 + 鼠标实时引力漩涡拨动 |
 | 纪念碑谷主题套件 | `monument_impossible_spire` / `monument_pastel_citadel` | **`C = 0.830 / 0.964`** | 等轴测无恐怖谷几何建筑 + 2.5D 法线阳光 + 八音盒磁吸 |
+| `v5.0` 纯净连续空间树 | `little_prince_v5_spatial_tree` | **`C = 0.901, Δ = +4.95`**, 3-Portal `CLIP = 23.71` | 13 幕全 `anatomy_penalty = 0.0`；`MAE = 0.0042/255`；零 PPT 切屏 |
+| `v5.0` 单图三视角 `K=3` | `tri_view_chronos_observatory_v5` | **`[19.64, 22.15, 21.52]`**, `MAE = 0.1467 / 0.4106` | `rotate180 + luma_invert` 单图三变；`S0=22.35, S4=23.79`；全 `0.0` 惩罚 |
 
 ---
 

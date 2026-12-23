@@ -1,0 +1,440 @@
+{
+  "id": "story_little_prince_v5_spatial_tree",
+  "title": "小王子：玫瑰、麦田与星井 (v5.0 纯净连续空间树)",
+  "story_input": "小王子在 B612 星球告别玻璃罩里的珊瑚红玫瑰，镜头拉近玫瑰并 180 度倒转化作白色纸鹤群鸟。镜头拉远，群鸟与远方的金色麦捆、白色石灰岩古井一起嵌进广阔的撒哈拉沙漠山谷全景中——全程零切屏，玩家可从同一张全景图直接拉近钻入左边麦田驯服赤狐，或钻入右边古井见证昼夜星环；领悟狐狸的秘密后，更能拉近高空纸鹤飞回 B612 重逢红玫瑰。",
+  "segments": [
+    {
+      "title": "1. S0 · B612 的告别 → S1 · 玻璃罩中的红玫瑰 (zoom_in)",
+      "subtitle": "镜头推近，珊瑚红玫瑰在晶莹玻璃罩中轻轻颤动",
+      "prompt_from": "S0 · B612 的告别",
+      "prompt_to": "S1 · 玻璃罩中的红玫瑰",
+      "action_beat": "核心机关 I · 玫瑰低语",
+      "narration_beats": [
+        "玻璃罩里的珊瑚红玫瑰散发出柔和暖光，花瓣随离别的风轻轻摇曳。",
+        "“再见了，小王子。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/stage_0.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/stage_1.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 玻璃罩中的红玫瑰 → S2 · 倒转成群的纸鹤 (rotate180)",
+      "subtitle": "180 度倒转，红玫瑰化作越过淡紫云海的白色纸鹤群鸟",
+      "prompt_from": "S1 · 玻璃罩中的红玫瑰",
+      "prompt_to": "S2 · 倒转成群的纸鹤",
+      "action_beat": "视觉隐喻 · 乘风远行",
+      "narration_beats": [
+        "世界在脚下 180 度倒转，红玫瑰的轮廓化作一群振翅高飞的白色纸鹤！",
+        "候鸟群乘风越过淡紫云海，镜头向整个撒哈拉山谷缓缓拉远……"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_v5_spatial_tree/stage_1.png",
+      "target_texture": "stories/little_prince_v5_spatial_tree/stage_2.png",
+      "confusion_matrix": [
+        [
+          24.09,
+          15.21
+        ],
+        [
+          16.39,
+          21.34
+        ]
+      ],
+      "concealment": 0.9008,
+      "margin": 4.95,
+      "realism_penalty": 17.839,
+      "max_neon_ratio": 0.2878,
+      "min_anchor_gap": -8.05,
+      "depth_texture": "stories/little_prince_v5_spatial_tree/stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_v5_spatial_tree/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 倒转成群的纸鹤 → S3 · 撒哈拉三叉山谷全景 (zoom_out)",
+      "subtitle": "空中纸鹤、左下金色麦捆与右下白色古井同框于广袤撒哈拉沙漠山谷",
+      "prompt_from": "S2 · 倒转成群的纸鹤",
+      "prompt_to": "S3 · 撒哈拉三叉山谷全景",
+      "action_beat": "多传送门空间分叉 · 零切屏",
+      "narration_beats": [
+        "镜头拉远至整座撒哈拉山谷：高空盘旋着纸鹤，左下山坡立着金色麦捆，右下沙地藏着白色古井。",
+        "选择任意地标，镜头将直接一镜拉近带你进入该世界！"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.5,
+        0.25
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/stage_3.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/stage_2.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 撒哈拉三叉山谷全景 → A1 · 阳光下的金色麦捆 (zoom_in)",
+      "subtitle": "镜头一镜拉近左下麦田，饱满金色麦穗束立在阳光石台上",
+      "prompt_from": "S3 · 撒哈拉三叉山谷全景",
+      "prompt_to": "A1 · 阳光下的金色麦捆",
+      "action_beat": "分支 A · 拉近麦捆",
+      "narration_beats": [
+        "镜头俯冲进左下方的金色麦田，阳光下的麦穗束闪耀着金发般的光芒。",
+        "“请驯服我吧。”石台缓缓 180 度翻转——"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.25,
+        0.68
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/stage_3.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_0_depth.png"
+    },
+    {
+      "title": "5. A1 · 阳光下的金色麦捆 → A2 · 暮色石阶上的赤狐 (rotate180)",
+      "subtitle": "180 度倒转，金色麦捆化作暮色石阶上静坐的橙红赤狐",
+      "prompt_from": "A1 · 阳光下的金色麦捆",
+      "prompt_to": "A2 · 暮色石阶上的赤狐",
+      "action_beat": "视觉隐喻 · 驯服之约",
+      "narration_beats": [
+        "麦捆翻转化作一只尾巴尖雪白的赤狐，端坐在淡紫暮色石阶上！",
+        "“真正重要的东西，用眼睛是看不见的，只有用心才能看清。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_0.png",
+      "target_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_1.png",
+      "confusion_matrix": [
+        [
+          25.62,
+          23.16
+        ],
+        [
+          17.85,
+          25.82
+        ]
+      ],
+      "concealment": 0.8166,
+      "margin": 2.45,
+      "realism_penalty": 4.003,
+      "max_neon_ratio": 0.0029,
+      "min_anchor_gap": -1.84,
+      "depth_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_0_depth.png",
+      "target_depth_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_1_depth.png"
+    },
+    {
+      "title": "6. A2 · 暮色石阶上的赤狐 → A3 · 金色麦浪山坡看夕阳 (zoom_out)",
+      "subtitle": "镜头拉远，小王子坐在左侧山坡，与右侧赤狐一同望向漫山金色麦田夕阳",
+      "prompt_from": "A2 · 暮色石阶上的赤狐",
+      "prompt_to": "A3 · 金色麦浪山坡看夕阳",
+      "action_beat": "结局 A · 麦田夕阳",
+      "narration_beats": [
+        "镜头缓缓拉远，滚滚金色麦田山坡铺满大地，小王子与赤狐在夕阳下并肩而坐。",
+        "我终于明白，为什么 B612 上的那朵玫瑰是全宇宙独一无二的。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.62,
+        0.54
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_2.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_2_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/branch_fox_stage_1_depth.png"
+    },
+    {
+      "title": "7. S3 · 撒哈拉三叉山谷全景 → B1 · 白昼石灰岩古井 (zoom_in)",
+      "subtitle": "镜头一镜拉近右下沙地，烈日下的洁白石灰岩古井闪烁着碧蓝井水",
+      "prompt_from": "S3 · 撒哈拉三叉山谷全景",
+      "prompt_to": "B1 · 白昼石灰岩古井",
+      "action_beat": "分支 B · 拉近古井",
+      "narration_beats": [
+        "镜头俯冲进右下方的白色古井庭院，清澈井水倒映着正午的天空。",
+        "明暗在这一瞬翻转——"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.75,
+        0.68
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/stage_3.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_0_depth.png"
+    },
+    {
+      "title": "8. B1 · 白昼石灰岩古井 → B2 · 午夜星环神井 (luma_invert)",
+      "subtitle": "明暗翻转，白昼古井化作深蓝夜空下发光的金色星环井",
+      "prompt_from": "B1 · 白昼石灰岩古井",
+      "prompt_to": "B2 · 午夜星环神井",
+      "action_beat": "视觉隐喻 · 星光泉水",
+      "narration_beats": [
+        "白昼翻转成深蓝午夜，古井井沿亮起金色的行星光环与星门！",
+        "井水把整片银河都盛在了碗里。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_0.png",
+      "target_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_1.png",
+      "confusion_matrix": [
+        [
+          22.3,
+          23.85
+        ],
+        [
+          18.84,
+          30.68
+        ]
+      ],
+      "concealment": 0.7553,
+      "margin": -1.55,
+      "realism_penalty": 8.268,
+      "max_neon_ratio": 0.1383,
+      "min_anchor_gap": -3.77,
+      "depth_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_0_depth.png",
+      "target_depth_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_1_depth.png"
+    },
+    {
+      "title": "9. B2 · 午夜星环神井 → B3 · 星空庭院的告别 (zoom_out)",
+      "subtitle": "镜头拉远，小王子站在古井左侧仰望午夜星空里闪烁的金色启明星",
+      "prompt_from": "B2 · 午夜星环神井",
+      "prompt_to": "B3 · 星空庭院的告别",
+      "action_beat": "结局 B · 五亿个铃铛",
+      "narration_beats": [
+        "镜头缓缓拉远，午夜星空庭院环绕神井，小王子抬头望向属于自己的 B612 星辰。",
+        "“今晚我就会回去，祝你听见五亿颗星星的笑声。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.62,
+        0.54
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_2.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_2_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/branch_well_stage_1_depth.png"
+    },
+    {
+      "title": "10. S3 · 撒哈拉三叉山谷全景 → C1 · 飞回高空纸鹤群 (zoom_in)",
+      "subtitle": "镜头直冲正上方高空纸鹤群，准备逆转时空回到 B612",
+      "prompt_from": "S3 · 撒哈拉三叉山谷全景",
+      "prompt_to": "C1 · 飞回高空纸鹤群",
+      "action_beat": "隐藏线 · 逆转归途",
+      "narration_beats": [
+        "带着狐狸的秘密，镜头直冲向山谷上空翱翔的白色纸鹤群！",
+        "时空再次 180 度倒转——"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.5,
+        0.25
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/stage_3.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/stage_2.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/stage_2_depth.png"
+    },
+    {
+      "title": "11. C1 · 飞回高空纸鹤群 → C2 · 重见玻璃罩红玫瑰 (rotate180)",
+      "subtitle": "纸鹤倒转回晶莹玻璃罩中发光的珊瑚红玫瑰",
+      "prompt_from": "C1 · 飞回高空纸鹤群",
+      "prompt_to": "C2 · 重见玻璃罩红玫瑰",
+      "action_beat": "视觉隐喻 · 初心重现",
+      "narration_beats": [
+        "群鸟倒转聚拢，重新化作玻璃罩里那朵独一无二的珊瑚红玫瑰。",
+        "镜头向外拉远，星光正温柔洒满整个 B612……"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_v5_spatial_tree/stage_2.png",
+      "target_texture": "stories/little_prince_v5_spatial_tree/stage_1.png",
+      "confusion_matrix": [
+        [
+          21.61,
+          18.47
+        ],
+        [
+          20.17,
+          25.6
+        ]
+      ],
+      "concealment": 0.783,
+      "margin": 3.14,
+      "realism_penalty": 14.605,
+      "max_neon_ratio": 0.3137,
+      "min_anchor_gap": -4.75,
+      "depth_texture": "stories/little_prince_v5_spatial_tree/stage_2_depth.png",
+      "target_depth_texture": "stories/little_prince_v5_spatial_tree/stage_1_depth.png"
+    },
+    {
+      "title": "12. C2 · 重见玻璃罩红玫瑰 → C3 · 星夜 B612 守护玫瑰 (zoom_out)",
+      "subtitle": "镜头拉远，小王子站在繁星闪烁的 B612 露台左侧，温柔守护右侧的玻璃红玫瑰",
+      "prompt_from": "C2 · 重见玻璃罩红玫瑰",
+      "prompt_to": "C3 · 星夜 B612 守护玫瑰",
+      "action_beat": "隐藏真结局 · 永远负责",
+      "narration_beats": [
+        "星光洒满 B612，小王子站在露台左侧微笑着守护玻璃罩里的珊瑚红玫瑰。",
+        "这一次，我不再逃走——因为我知道，我必须对她永远负责。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_v5_spatial_tree/branch_rose_reunion_stage_2.png",
+      "inner_texture": "stories/little_prince_v5_spatial_tree/stage_1.png",
+      "outer_depth_texture": "stories/little_prince_v5_spatial_tree/branch_rose_reunion_stage_2_depth.png",
+      "inner_depth_texture": "stories/little_prince_v5_spatial_tree/stage_1_depth.png"
+    }
+  ],
+  "theme": "monument",
+  "interaction_mode": "freeform",
+  "dag": {
+    "start": "n0",
+    "nodes": {
+      "n0": {
+        "segment": 0,
+        "title": "S1 · 玻璃罩中的红玫瑰",
+        "subtitle": "镜头推近，珊瑚红玫瑰在晶莹玻璃罩中轻轻颤动",
+        "next": "n1"
+      },
+      "n1": {
+        "segment": 1,
+        "title": "S2 · 倒转成群的纸鹤",
+        "subtitle": "180 度倒转，红玫瑰化作越过淡紫云海的白色纸鹤群鸟",
+        "next": "n2"
+      },
+      "n2": {
+        "segment": 2,
+        "title": "S3 · 撒哈拉三叉山谷全景",
+        "subtitle": "空中纸鹤、左下金色麦捆与右下白色古井同框于广袤撒哈拉沙漠山谷",
+        "prompt_title": "🌿 撒哈拉全景分叉口 · 一镜钻入你的选择",
+        "prompt_desc": "零切屏空间分叉：左下可一镜拉近「金色麦田」，右下可一镜拉近「沙漠古井」，完成狐狸线后正上方可乘纸鹤重返 B612！",
+        "choices": [
+          {
+            "label": "拉近左下 · 金色麦田与狐狸",
+            "next": "b_fox_0",
+            "region": [
+              0.25,
+              0.68
+            ]
+          },
+          {
+            "label": "拉近右下 · 沙漠古井与星夜",
+            "next": "b_well_0",
+            "region": [
+              0.75,
+              0.68
+            ]
+          },
+          {
+            "label": "拉近正上 · 乘纸鹤重返 B612 玫瑰",
+            "next": "b_rose_reunion_0",
+            "region": [
+              0.5,
+              0.25
+            ],
+            "requires_clue": "fox_secret",
+            "locked_hint": "需先拉近左下「金色麦田」领悟狐狸的秘密"
+          }
+        ]
+      },
+      "b_fox_0": {
+        "segment": 3,
+        "title": "A1 · 阳光下的金色麦捆",
+        "subtitle": "镜头一镜拉近左下麦田，饱满金色麦穗束立在阳光石台上",
+        "next": "b_fox_1"
+      },
+      "b_fox_1": {
+        "segment": 4,
+        "title": "A2 · 暮色石阶上的赤狐",
+        "subtitle": "180 度倒转，金色麦捆化作暮色石阶上静坐的橙红赤狐",
+        "next": "b_fox_2"
+      },
+      "b_fox_2": {
+        "segment": 5,
+        "title": "A3 · 金色麦浪山坡看夕阳",
+        "subtitle": "镜头拉远，小王子坐在左侧山坡，与右侧赤狐一同望向漫山金色麦田夕阳",
+        "flashback": {
+          "image": "stories/little_prince_v5_spatial_tree/stage_0.png",
+          "title": "记忆回响 · B612 的玫瑰",
+          "quote": "“你现在看麦田，会想起我金色的头发，也会想起你星球的玫瑰。”"
+        },
+        "ending": true,
+        "ending_title": "结局 A · 夕阳麦田与狐狸的秘密",
+        "ending_summary": "一镜钻入左下金色麦捆并 180 度翻转唤醒赤狐，再拉远展现漫山金色麦浪与夕阳。获得线索「狐狸的秘密」，可返回山谷全景拉近正上方纸鹤重返 B612！",
+        "grants_clue": {
+          "id": "fox_secret",
+          "label": "狐狸的秘密：用心才能看清"
+        }
+      },
+      "b_well_0": {
+        "segment": 6,
+        "title": "B1 · 白昼石灰岩古井",
+        "subtitle": "镜头一镜拉近右下沙地，烈日下的洁白石灰岩古井闪烁着碧蓝井水",
+        "next": "b_well_1"
+      },
+      "b_well_1": {
+        "segment": 7,
+        "title": "B2 · 午夜星环神井",
+        "subtitle": "明暗翻转，白昼古井化作深蓝夜空下发光的金色星环井",
+        "next": "b_well_2"
+      },
+      "b_well_2": {
+        "segment": 8,
+        "title": "B3 · 星空庭院的告别",
+        "subtitle": "镜头拉远，小王子站在古井左侧仰望午夜星空里闪烁的金色启明星",
+        "flashback": {
+          "image": "stories/little_prince_v5_spatial_tree/stage_0.png",
+          "title": "记忆回响 · 离别前夕",
+          "quote": "“我今晚就会回到 B612，就像水井把星光还给夜空。”"
+        },
+        "ending": true,
+        "ending_title": "结局 B · 沙漠星井与五亿颗铃铛",
+        "ending_summary": "一镜钻入右下白昼石灰岩古井，明暗翻转化作午夜星环神井，再拉远展现星空庭院与仰望启明星的小王子。"
+      },
+      "b_rose_reunion_0": {
+        "segment": 9,
+        "title": "C1 · 飞回高空纸鹤群",
+        "subtitle": "镜头直冲正上方高空纸鹤群，准备逆转时空回到 B612",
+        "next": "b_rose_reunion_1"
+      },
+      "b_rose_reunion_1": {
+        "segment": 10,
+        "title": "C2 · 重见玻璃罩红玫瑰",
+        "subtitle": "纸鹤倒转回晶莹玻璃罩中发光的珊瑚红玫瑰",
+        "next": "b_rose_reunion_2"
+      },
+      "b_rose_reunion_2": {
+        "segment": 11,
+        "title": "C3 · 星夜 B612 守护玫瑰",
+        "subtitle": "镜头拉远，小王子站在繁星闪烁的 B612 露台左侧，温柔守护右侧的玻璃红玫瑰",
+        "flashback": {
+          "image": "stories/little_prince_v5_spatial_tree/branch_fox_stage_2.png",
+          "title": "羁绊回响 · 狐狸的赠言",
+          "quote": "“因为你为你的玫瑰花费了时间，她才变得如此重要。”"
+        },
+        "ending": true,
+        "ending_title": "隐藏真结局 · 一镜重返 B612 玫瑰身旁",
+        "ending_summary": "镜头直接拉近高空纸鹤并 180 度倒转回到玻璃罩中的珊瑚红玫瑰，随后拉远呈现小王子在星夜 B612 温柔守护玫瑰的真结局！"
+      }
+    }
+  }
+}

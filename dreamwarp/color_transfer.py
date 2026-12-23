@@ -160,6 +160,68 @@ def boundary_ring_lab_match(
     return Image.fromarray(lab_to_rgb(blended))
 
 
+def localized_boundary_lab_match(
+    outer_pil: Image.Image,
+    inner_patch: Image.Image,
+    center_xy: Tuple[float, float] = (0.5, 0.5),
+    patch_size: int = 512,
+    r_in: float = 145.0,
+    r_out: float = 220.0,
+    alpha_l: float = 0.55,
+    alpha_ab: float = 0.55,
+    falloff_sigma: float = 140.0,
+) -> Image.Image:
+    """
+    Match outer_pil CIE Lab statistics toward inner_patch ONLY near the seam around center_xy,
+    decaying smoothly to 0 in the outer canvas so global color is never hijacked.
+    """
+    a_l = float(alpha_l)
+    a_ab = float(alpha_ab)
+    if a_l <= 0.0 and a_ab <= 0.0:
+        return outer_pil.convert("RGB")
+    out_rgb = outer_pil.convert("RGB")
+    oh, ow = out_rgb.height, out_rgb.width
+    ps = max(64, int(patch_size))
+    in_resized = inner_patch.convert("RGB").resize((ps, ps), Image.Resampling.LANCZOS)
+
+    out_lab = rgb_to_lab(np.asarray(out_rgb, dtype=np.uint8))
+    in_lab = rgb_to_lab(np.asarray(in_resized, dtype=np.uint8))
+
+    scale_p = ps / 512.0
+    r_in_grid = _radial_dist(ps, ps)
+    ann_in = (r_in_grid >= r_in * scale_p) & (r_in_grid <= r_out * scale_p)
+    if not np.any(ann_in):
+        ann_in = r_in_grid >= (ps * 0.25)
+
+    cx = float(center_xy[0]) * (ow - 1)
+    cy = float(center_xy[1]) * (oh - 1)
+    yy, xx = np.mgrid[0:oh, 0:ow].astype(np.float32)
+    r_out_grid = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+
+    r_seam_lo = max(16.0, float(r_in) * scale_p)
+    r_seam_hi = max(r_seam_lo + 24.0, float(r_out) * scale_p + 48.0 * (oh / 1024.0))
+    ann_out = (r_out_grid >= r_seam_lo) & (r_out_grid <= r_seam_hi)
+    if not np.any(ann_out):
+        ann_out = r_out_grid <= r_seam_hi
+
+    src_pixels = out_lab[ann_out]
+    ref_pixels = in_lab[ann_in]
+    src_mu = src_pixels.mean(axis=0)
+    src_sd = src_pixels.std(axis=0) + 1e-5
+    ref_mu = ref_pixels.mean(axis=0)
+    ref_sd = np.clip(ref_pixels.std(axis=0), 1.0, None)
+
+    scale = np.clip(ref_sd / src_sd, 0.72, 1.40)
+    matched = (out_lab - src_mu) * scale + ref_mu
+
+    r_excess = np.maximum(0.0, r_out_grid - r_seam_hi)
+    sig = max(24.0, float(falloff_sigma))
+    radial_w = np.exp(-0.5 * (r_excess / sig) ** 2)[..., None]
+    w = np.array([a_l, a_ab, a_ab], dtype=np.float32) * radial_w
+    blended = (1.0 - w) * out_lab + w * matched
+    return Image.fromarray(lab_to_rgb(blended))
+
+
 def _downsample2x(t: torch.Tensor) -> torch.Tensor:
     b = gaussian_lowpass(t, sigma=1.2)
     return F.interpolate(b, scale_factor=0.5, mode="bilinear", align_corners=False)

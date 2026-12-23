@@ -18,7 +18,7 @@ from dreamwarp.if_anagrams import (  # noqa: E402
     apply_pixel_transform,
     gaussian_lowpass,
 )
-from dreamwarp.pixel_sr import BIJECTIVE_TRANSFORMS, fuse_symmetric_sr  # noqa: E402
+from dreamwarp.pixel_sr import BIJECTIVE_TRANSFORMS, fuse_symmetric_sr, fuse_symmetric_sr_k  # noqa: E402
 from dreamwarp.scorer import CLIPScorer  # noqa: E402
 
 
@@ -122,9 +122,21 @@ def verify_concealment_scorer() -> None:
     )
 
 
+def verify_3view_equivariance() -> None:
+    torch.manual_seed(11)
+    for txs in (["identity", "rotate90", "rotate180"], ["identity", "rotate180", "rot180_luma"]):
+        u_views = [torch.rand((1, 3, 64, 64)) * 2.0 - 1.0 for _ in range(3)]
+        v0, v1, v2 = fuse_symmetric_sr_k(u_views, txs)
+        err01 = float((apply_pixel_transform(v0, txs[1], inverse=False) - v1).abs().max().item())
+        err02 = float((apply_pixel_transform(v0, txs[2], inverse=False) - v2).abs().max().item())
+        assert err01 < 1e-6 and err02 < 1e-6, f"3-view equivariance failed for {txs}: {err01}, {err02}"
+    print("[PASS] 3-view (K=3) fuse_symmetric_sr_k exact equivariance verified")
+
+
 if __name__ == "__main__":
     verify_bijections()
     verify_glsl_concentric_parity()
     verify_gaussian_lowpass()
     verify_concealment_scorer()
+    verify_3view_equivariance()
     print("ALL ITERATION 1 UNIT TESTS PASSED.")

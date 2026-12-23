@@ -1,6 +1,16 @@
 {
   "demos": [
     {
+      "id": "story_little_prince_v5_spatial_tree",
+      "label": "🌹 小王子：玫瑰、麦田与星井 (v5.0 纯净连续空间树·3传送门零切屏)",
+      "manifest": "stories/little_prince_v5_spatial_tree/manifest.json"
+    },
+    {
+      "id": "story_tri_view_chronos_observatory_v5",
+      "label": "🔭 时砂观星台：一画三变的白昼日晷与星海灯船 (v5.0 K=3 三视角)",
+      "manifest": "stories/tri_view_chronos_observatory_v5/manifest.json"
+    },
+    {
       "id": "story_little_prince_semantic_tree",
       "label": "🌹 小王子：玫瑰、麦田与星井 (v4.1 语义对齐树状重制·3结局)",
       "manifest": "stories/little_prince_semantic_tree/manifest.json"

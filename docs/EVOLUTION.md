@@ -1,4 +1,4 @@
-# DreamWarp（幻梦空间）完整演进史（v1 → v15）
+# DreamWarp（幻梦空间）完整演进史（v1 → v18）
 
 > 一句话定位：**像素空间多视图视错觉生成 + 无边框空间外绘 + 60fps 2.5D WebGL2 故事互动影院**（CS172 Final Project）
 
@@ -22,6 +22,9 @@ flowchart LR
   S12 --> S13["阶段13 v2.4<br/>通用画布机关·纪念碑谷童话"]
   S13 --> S14["阶段14 v3.0<br/>5部22幕超长解谜DAG"]
   S14 --> S15["阶段15 v3.1<br/>剧情星图·拟音音效"]
+  S15 --> S16["阶段16 v4.0<br/>双阶段叙事·树状分叉"]
+  S16 --> S17["阶段17 v4.1<br/>语义路由·字图对齐"]
+  S17 --> S18["阶段18 v5.0<br/>纯净光学空间回归"]
 ```
 
 | 核心维度 | 演进成果量化指标 |
@@ -261,3 +264,17 @@ flowchart LR
 - **《小王子》v4.1 实测（`little_prince_semantic_tree`，Slurm `1162454`，01:22:44）**：
   - `S3` 撒哈拉沙丘山脊 `CLIP=25.32`、`A1` 金色麦田山坡 `CLIP=23.68`、`B1` 沙漠石灰岩古井 `CLIP=21.62`、`C3` 重逢红玫瑰 `CLIP=25.52`；
   - `fox` 核心（麦捆 ↔ 赤狐 `rotate180`）`C=0.886, Margin=+3.88`、`well` 核心 `C=0.841, Margin=+0.50`、`true_return` 核心 `C=0.885, Margin=+3.69`；全片 15 幕 `anatomy_penalty=0.0`。
+
+---
+
+## Slide 18 · 阶段十八（v5.0）：回归纯净光学核心与多传送门连续空间树
+
+- **当时的问题**：`v4.1` 引入过多独立镜头与 `page_curl` / `ripple_dissolve` 等过渡效果，反而冲淡了“中心图多语义视错觉 + 连续空间外绘拉远/拉近”的原始沉浸感；同时标准 `2.0×` 居中外绘留白偏少，容易被中心物体劫持外围构图。
+- **核心改进**：
+  1. **零劫持偏心多实体外绘（`dreamwarp/color_transfer.py`、`sdxl_zoom.py`）**：外绘比例提升至 `2.6×–2.8×`（释放约 `85–87%` 周围画布）并支持任意偏心坐标 `center=[cx, cy]`；采用中性外环底布 + 窄缝光晕 + 局部径向高斯权重 CIE Lab 边界对齐（`localized_boundary_lab_match`），防止核心颜色污染外围新实体。
+  2. **多传送门空间树分叉（`dreamwarp/sdxl_zoom.py`、`compiler.py`、`director.py`）**：新增 `multi_portal_outpaint` 与 `fork_mode="multi_portal"`，在单张全景图的不同非对称坐标嵌入 2–3 个分支入口传送门，选分支时直接一镜 `zoom_in` 钻入对应位置，主流程实现**零 PPT 切屏**。
+  3. **更强多语义核心（`dreamwarp/if_anagrams.py`、`pixel_sr.py`、`compiler.py`）**：默认 6 种子（`101..606`）并发筛选并优先正 Margin 候选；新增复合双射算子 `rot180_luma` 与 `K=3` 对称超分融合 `fuse_symmetric_sr_k`；新增零退化对称 SDXL 域对齐 `refine_anagram_views_symmetric`（`strength=0.16`），仅在 Concealment 与 Margin 双提升时采纳。
+  4. **2.5D 深度连续与纯净播放器（`dreamwarp/depth.py`、`web/index.html`、`web/shader.js`）**：新增 `align_zoom_depth_maps` 对齐缩放边界深度，并在前端将 PPT 式转场全部降级为可选「实验滤镜」（默认「原片连续镜头 (推荐)」）。
+- **v5.0 双旗舰测试作品实测**：
+  - `little_prince_v5_spatial_tree`（Slurm `1163097`，`00:11:57`）：`core_1` SDXL 精修采纳（`C: 0.866 → 0.901`, `Margin: 2.79 → 4.95`, `MAE=0.0042/255`）；`S3` 撒哈拉三传送门全景（`CLIP=23.71`）同框嵌入纸鹤群、金色麦捆与白色古井并一镜直钻 A/B/C 三条支线；13 张图全部 `anatomy_penalty=0.0`。
+  - `tri_view_chronos_observatory_v5`（Slurm `1163098`，`00:34:50`）：`K=3` 单图三视角核心（白昼日晷 ↔ `rotate180` 碧海帆船 ↔ `luma_invert` 午夜星海灯船）得分 `[19.64, 22.15, 21.52]`（`MAE=0.1467 / 0.4106`），首尾外绘 `S0=22.35`、`S4=23.79`，全部 5 幕 `anatomy_penalty=0.0`。

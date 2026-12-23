@@ -1,0 +1,65 @@
+{
+  "id": "tri_view_chronos_observatory_v5",
+  "title": "时砂观星台：一画三变的白昼日晷与星海灯船 (v5.0 三视角试验)",
+  "core_seeds": {
+    "1": 606
+  },
+  "core_parity_mae": {
+    "1": 0.1467,
+    "2": 0.4106
+  },
+  "stage_scores": [
+    22.35,
+    19.64,
+    22.15,
+    21.52,
+    23.79
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.52,
+      "neg": 6.15,
+      "anchor_gap": -0.63,
+      "anatomy_gap": 8.28,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0315,
+      "penalty": 2.559
+    },
+    {
+      "pos": 7.05,
+      "neg": 7.2,
+      "anchor_gap": -0.15,
+      "anatomy_gap": 10.18,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.5301,
+      "penalty": 15.141
+    },
+    {
+      "pos": 9.23,
+      "neg": 4.44,
+      "anchor_gap": 4.79,
+      "anatomy_gap": 7.64,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.5301,
+      "penalty": 13.163
+    },
+    {
+      "pos": 9.06,
+      "neg": 9.17,
+      "anchor_gap": -0.11,
+      "anatomy_gap": 6.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.5791,
+      "penalty": 16.467
+    },
+    {
+      "pos": 5.76,
+      "neg": 6.33,
+      "anchor_gap": -0.57,
+      "anatomy_gap": 10.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0448,
+      "penalty": 2.484
+    }
+  ]
+}

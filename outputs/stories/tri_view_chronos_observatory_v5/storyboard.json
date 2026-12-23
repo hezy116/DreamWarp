@@ -1,0 +1,98 @@
+{
+  "id": "tri_view_chronos_observatory_v5",
+  "title": "时砂观星台：一画三变的白昼日晷与星海灯船 (v5.0 三视角试验)",
+  "style": "monument_valley",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "story_input": "白昼悬崖观星台上，小学者望向右侧的象牙日晷塔。镜头拉近，同一张中心画连续触发两次视错觉：先 180 度倒转化作碧蓝白昼海面上的白色帆船，紧接着明暗翻转，化作午夜星海下点亮金色星灯的引航神船；最后镜头拉远，星海灯船停泊在午夜天文台露台左侧，小学者在右侧望远镜旁记录下这趟奇幻航程。",
+  "visual_bible": "minimalist pastel isometric Monument Valley storybook illustration, crisp matte geometry, ivory marble, turquoise sea, midnight indigo starlight, golden brass accents",
+  "causal_props": [
+    "ivory sundial",
+    "brass telescope"
+  ],
+  "stages": [
+    {
+      "label": "S0 · 白昼悬崖观星台",
+      "subtitle": "小学者站在阳光明媚的悬崖观星台左侧，望向右侧高耸的象牙日晷",
+      "narrative_role": "setup_action",
+      "action_beat": "第一幕 · 偏置拉近",
+      "narration_beats": [
+        "正午的阳光洒满悬崖观星台，小学者站在左侧，凝望右侧高耸的象牙日晷。",
+        "当指针越过正午刻度，时间开始了奇异的折叠……"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a sunlit cliffside observatory terrace with a tiny scholar on the left looking at an ivory sundial tower on the right"
+    },
+    {
+      "label": "S1 · 象牙几何日晷",
+      "subtitle": "视角一（原图）：明亮日光下纯白与淡金交错的几何日晷塔",
+      "narrative_role": "core_trigger",
+      "action_beat": "三视角核心 I · 白昼日晷",
+      "narration_beats": [
+        "镜头推近纯白的几何日晷，日光在洁白石阶上投出锋利的倒影。",
+        "旋转 180 度，石阶竟化作了海浪——"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a bright white ivory geometric sundial monument under pale sunlit clouds"
+    },
+    {
+      "label": "S2 · 碧海白昼帆船",
+      "subtitle": "视角二（180°倒转）：同一张画倒转后化作碧蓝海面上破浪的白帆船",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "三视角核心 II · 碧海帆船",
+      "narration_beats": [
+        "180 度倒转！同一个象牙日晷竟化作碧海日光下扬帆远航的白色帆船！",
+        "紧接着夜幕骤降，明暗翻转——"
+      ],
+      "prompt": "an isometric matte Escher illustration of a white pastel sailing galleon crossing sunlit turquoise ocean waves"
+    },
+    {
+      "label": "S3 · 午夜星海灯船",
+      "subtitle": "视角三（明暗翻转）：同一张画再翻转明暗，化作午夜星海中的金色灯船",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "三视角核心 III · 星海灯船",
+      "narration_beats": [
+        "同一张画在同一瞬间翻入午夜！白昼帆船化作深蓝星海中点亮金色星灯的引航神船！",
+        "镜头缓缓向午夜天文台拉远……"
+      ],
+      "prompt": "an isometric matte Escher illustration of a midnight deep-indigo celestial lantern ship glowing with golden starlight across starry night waves"
+    },
+    {
+      "label": "S4 · 午夜天文台露台",
+      "subtitle": "镜头拉远，金色灯船漂浮在左侧星海，小学者站在右侧黄铜望远镜旁",
+      "narrative_role": "resolution_action",
+      "action_beat": "尾声 · 一镜拉远",
+      "narration_beats": [
+        "镜头从星海灯船缓缓拉远，它正静静停泊在午夜天文台露台的左侧星海里。",
+        "小学者在右侧黄铜望远镜旁记录下这枚“一画三变”的时间奇点。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a vast midnight starry observatory balcony framing the glowing lantern ship on the left while a tiny scholar stands beside a brass telescope on the right"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.62,
+        0.48
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "luma_invert",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.36,
+        0.54
+      ]
+    }
+  ]
+}

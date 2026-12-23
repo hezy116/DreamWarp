@@ -450,7 +450,7 @@ vec4 computeScene() {
   vec4 colOuter = sampleOut(u_tex0, u_depthTex0, uvOuterC);
 
   float rInner = length(uvInner - vec2(0.5));
-  float coreMask = 1.0 - smoothstep(0.28, 0.38, rInner);
+  float coreMask = 1.0 - smoothstep(0.24, 0.36, rInner);
 
   if (u_hasDepth == 1 && u_depthPreview == 0) {
     float dOuter = texture(u_depthTex0, uvOuterC).r;

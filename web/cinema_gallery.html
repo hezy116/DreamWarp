@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幻梦空间 DreamWarp — 交互式多幕梦境影院</title>
+  <style>
+    :root {
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --wall: #09080c;
+      --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(217, 181, 120, 0.13) 0%, #141218 46%, #08070a 92%);
+      --surface: rgba(18, 16, 22, 0.84);
+      --ink: #f3efe6;
+      --muted: #9e9589;
+      --accent: #d9b578;
+      --accent-2: #f4dfb4;
+      --frame-bg: #110f15;
+      --frame-border: rgba(217, 181, 120, 0.36);
+      --frame-shadow: 0 0 0 6px rgba(18, 16, 22, 0.88), 0 0 0 7px rgba(217, 181, 120, 0.18), 0 34px 90px rgba(0, 0, 0, 0.84);
+      --grad-poem: linear-gradient(90deg, #f4dfb4 0%, #e6a87c 40%, #fff7e8 72%, #d9b578 100%);
+      --badge-bg: rgba(217, 181, 120, 0.14);
+      --badge-ink: #f4dfb4;
+      --btn-bg: linear-gradient(135deg, #f4dfb4, #d9b578);
+      --btn-ink: #161108;
+    }
+
+    body[data-theme="ivory-atelier"] {
+      --wall: #f6f2ea;
+      --wall-glow: radial-gradient(ellipse 72% 58% at 50% 18%, #ffffff 0%, #f6f2ea 55%, #ebe4d6 100%);
+      --surface: rgba(255, 252, 246, 0.88);
+      --ink: #221d18;
+      --muted: #70665a;
+      --accent: #a66c38;
+      --accent-2: #7c4922;
+      --frame-bg: #ffffff;
+      --frame-border: rgba(166, 108, 56, 0.35);
+      --frame-shadow: 0 0 0 8px #fcf9f3, 0 0 0 9px rgba(166, 108, 56, 0.22), 0 24px 60px rgba(68, 50, 32, 0.16);
+      --grad-poem: linear-gradient(90deg, #7c4922 0%, #c85c45 36%, #9d6834 72%, #4a3525 100%);
+      --badge-bg: rgba(166, 108, 56, 0.1);
+      --badge-ink: #7c4922;
+      --btn-bg: linear-gradient(135deg, #2b231b, #4a3828);
+      --btn-ink: #f9f5ed;
+    }
+
+    body[data-theme="song-scroll"] {
+      --wall: #eceae2;
+      --wall-glow: radial-gradient(ellipse 76% 62% at 50% 20%, #f5f3ec 0%, #eceae2 58%, #dedad0 100%);
+      --surface: rgba(245, 243, 236, 0.9);
+      --ink: #1e2421;
+      --muted: #5d6660;
+      --accent: #b83b2a;
+      --accent-2: #245c4f;
+      --frame-bg: #f7f5ee;
+      --frame-border: rgba(30, 36, 33, 0.28);
+      --frame-shadow: 0 0 0 7px #f4f2ea, 0 0 0 8px rgba(30, 36, 33, 0.22), 0 22px 54px rgba(26, 32, 29, 0.16);
+      --grad-poem: linear-gradient(90deg, #1b4d42 0%, #b83b2a 42%, #2c6e60 76%, #1e2421 100%);
+      --badge-bg: rgba(184, 59, 42, 0.1);
+      --badge-ink: #b83b2a;
+      --btn-bg: linear-gradient(135deg, #214e43, #193b33);
+      --btn-ink: #f4f2ea;
+    }
+
+    body[data-theme="pastel-pavilion"] {
+      --wall: #1d1a2c;
+      --wall-glow: radial-gradient(ellipse 75% 60% at 25% 15%, rgba(243, 166, 152, 0.22) 0%, transparent 55%),
+                   radial-gradient(ellipse 70% 60% at 80% 35%, rgba(139, 198, 202, 0.2) 0%, transparent 55%),
+                   linear-gradient(160deg, #1e1a2e 0%, #262038 50%, #171828 100%);
+      --surface: rgba(34, 29, 50, 0.78);
+      --ink: #faf5ef;
+      --muted: #c2b8d0;
+      --accent: #f3a698;
+      --accent-2: #98dfd6;
+      --frame-bg: #26213a;
+      --frame-border: rgba(243, 166, 152, 0.42);
+      --frame-shadow: 0 0 0 6px rgba(250, 245, 239, 0.08), 0 28px 72px rgba(10, 7, 22, 0.55);
+      --grad-poem: linear-gradient(90deg, #f8c3b4 0%, #98dfd6 40%, #e0c3fc 75%, #fde2b8 100%);
+      --badge-bg: rgba(152, 223, 214, 0.14);
+      --badge-ink: #98dfd6;
+      --btn-bg: linear-gradient(135deg, #f7b8a8, #98dfd6);
+      --btn-ink: #1b1629;
+    }
+
+    body[data-theme="velvet-cinema"] {
+      --wall: #12090c;
+      --wall-glow: radial-gradient(ellipse 66% 52% at 50% 26%, rgba(168, 56, 72, 0.18) 0%, #160b0f 48%, #090406 95%);
+      --surface: rgba(24, 12, 16, 0.86);
+      --ink: #f6ede8;
+      --muted: #aa8e94;
+      --accent: #e4a862;
+      --accent-2: #f7d9a8;
+      --frame-bg: #0f070a;
+      --frame-border: rgba(228, 168, 98, 0.36);
+      --frame-shadow: 0 0 0 6px #170b0f, 0 0 0 7px rgba(228, 168, 98, 0.2), 0 36px 90px rgba(0, 0, 0, 0.88);
+      --grad-poem: linear-gradient(90deg, #f7d9a8 0%, #e57c7c 42%, #fbe8cb 76%, #e4a862 100%);
+      --badge-bg: rgba(228, 168, 98, 0.14);
+      --badge-ink: #f7d9a8;
+      --btn-bg: linear-gradient(135deg, #f7d9a8, #d48948);
+      --btn-ink: #1a0b0d;
+    }
+
+    body[data-theme="celestial-atlas"] {
+      --wall: #060c18;
+      --wall-glow: radial-gradient(ellipse 70% 56% at 50% 22%, rgba(92, 152, 240, 0.16) 0%, #0a1428 46%, #040811 94%);
+      --surface: rgba(10, 20, 40, 0.82);
+      --ink: #ebf2ff;
+      --muted: #8ea4cc;
+      --accent: #7ec8ff;
+      --accent-2: #f3d796;
+      --frame-bg: #081020;
+      --frame-border: rgba(126, 200, 255, 0.36);
+      --frame-shadow: 0 0 0 5px rgba(10, 20, 40, 0.9), 0 0 0 6px rgba(243, 215, 150, 0.22), 0 30px 80px rgba(0, 4, 16, 0.84);
+      --grad-poem: linear-gradient(90deg, #9ed8ff 0%, #f3d796 42%, #ffffff 74%, #7ec8ff 100%);
+      --badge-bg: rgba(126, 200, 255, 0.14);
+      --badge-ink: #9ed8ff;
+      --btn-bg: linear-gradient(135deg, #9ed8ff, #f3d796);
+      --btn-ink: #061022;
+    }
+
+    body[data-theme="moma-whitecube"] {
+      --wall: #ffffff;
+      --wall-glow: linear-gradient(180deg, #ffffff 0%, #f7f7f8 100%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --ink: #111113;
+      --muted: #6e6e77;
+      --accent: #111113;
+      --accent-2: #4f46e5;
+      --frame-bg: #ffffff;
+      --frame-border: rgba(17, 17, 19, 0.14);
+      --frame-shadow: 0 24px 64px rgba(17, 17, 19, 0.1);
+      --grad-poem: linear-gradient(90deg, #111113 0%, #4f46e5 38%, #db2777 72%, #111113 100%);
+      --badge-bg: rgba(17, 17, 19, 0.06);
+      --badge-ink: #111113;
+      --btn-bg: #111113;
+      --btn-ink: #ffffff;
+    }
+
+    body[data-theme="emerald-salon"] {
+      --wall: #081512;
+      --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(72, 187, 146, 0.14) 0%, #0d201b 46%, #050d0b 92%);
+      --surface: rgba(12, 29, 24, 0.84);
+      --ink: #eef5f0;
+      --muted: #8fb2a4;
+      --accent: #6ce0b3;
+      --accent-2: #e7cf8e;
+      --frame-bg: #0a1915;
+      --frame-border: rgba(231, 207, 142, 0.34);
+      --frame-shadow: 0 0 0 6px #0b1c17, 0 0 0 7px rgba(108, 224, 179, 0.2), 0 32px 84px rgba(0, 8, 6, 0.84);
+      --grad-poem: linear-gradient(90deg, #8ff0c8 0%, #e7cf8e 42%, #f4fbf7 74%, #6ce0b3 100%);
+      --badge-bg: rgba(108, 224, 179, 0.14);
+      --badge-ink: #8ff0c8;
+      --btn-bg: linear-gradient(135deg, #8ff0c8, #e7cf8e);
+      --btn-ink: #071913;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--wall-glow);
+      background-color: var(--wall);
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background 0.45s ease, color 0.35s ease;
+      padding-bottom: 96px;
+      overflow-x: clip;
+    }
+
+    .nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 34px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--frame-border);
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand-title { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-en { font-size: 0.72rem; letter-spacing: 0.2em; color: var(--accent); }
+
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.84rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn-cta {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 18px; border-radius: 999px;
+      background: var(--btn-bg); color: var(--btn-ink);
+      font-weight: 700; font-size: 0.82rem;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-cta:hover { transform: translateY(-1px); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--frame-border);
+      background: transparent; color: var(--ink);
+      font-size: 0.8rem; text-decoration: none; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-2); }
+
+    .gradient-flow {
+      background: var(--grad-poem);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 7s ease-in-out infinite;
+    }
+    @keyframes shimmerText { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+    /* Right-edge vertical Dream Depth Ruler */
+    .depth-ruler {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      backdrop-filter: blur(10px);
+    }
+    .ruler-dot {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.68rem; color: var(--muted);
+      text-decoration: none; white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .ruler-dot::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--muted); opacity: 0.45; transition: all 0.2s;
+    }
+    .ruler-dot.active { color: var(--accent-2); font-weight: 700; }
+    .ruler-dot.active::before { background: var(--accent); opacity: 1; box-shadow: 0 0 10px var(--accent); }
+
+    /* ACT 0: Sticky Scrollytelling Dream Shaft */
+    .dream-shaft {
+      position: relative;
+      height: 320vh;
+      padding-top: 54px;
+    }
+
+    .dream-shaft-sticky {
+      position: sticky;
+      top: 54px;
+      height: calc(100vh - 54px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 36px 24px;
+      gap: 14px;
+    }
+
+    .shaft-header {
+      text-align: center;
+      max-width: 780px;
+    }
+
+    .shaft-layer-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      border: 1px solid var(--frame-border);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+    }
+
+    .shaft-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+      letter-spacing: 0.06em;
+    }
+
+    .shaft-stage-wrap {
+      position: relative;
+      width: min(56vh, 84vw, 560px);
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+    }
+
+    .shaft-stage-wrap canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .shaft-portals {
+      position: absolute;
+      inset: 10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .shaft-portals.visible { opacity: 1; pointer-events: auto; }
+
+    .portal-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(12, 10, 16, 0.86);
+      border: 1px solid var(--accent);
+      color: var(--accent-2);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 0 18px rgba(217, 181, 120, 0.45);
+      white-space: nowrap;
+    }
+
+    .shaft-poem {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 1.5vw, 1.24rem);
+      text-align: center;
+      min-height: 1.8em;
+    }
+
+    .shaft-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .shaft-controls input[type="range"] { width: 220px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Main Cinema Sections */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 36px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 42px 0 26px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--frame-border);
+    }
+    .sec-head h2 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.2vw, 2rem); letter-spacing: 0.06em; }
+    .sec-head span { font-size: 0.84rem; color: var(--muted); }
+
+    /* ACT I/II: Asymmetric Wide Film-Set Showcases */
+    .film-set {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 58px;
+    }
+    .film-set.reverse { grid-template-columns: 1fr 1.28fr; }
+    .film-set.reverse .film-canvas-col { order: 2; }
+    .film-set.reverse .film-info-col { order: 1; }
+
+    .film-frame {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      max-width: 620px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+      cursor: ew-resize;
+    }
+    .film-frame canvas { width: 100%; height: 100%; border-radius: 8px; display: block; }
+
+    .film-scrub-hint {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      font-size: 0.7rem;
+      color: var(--accent-2);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .film-credits {
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .film-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+      line-height: 1.28;
+      margin-bottom: 14px;
+    }
+    .film-poem {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      line-height: 1.68;
+      min-height: 3.4em;
+      margin-bottom: 18px;
+    }
+
+    .film-acts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .act-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--frame-border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .act-pill.active {
+      background: var(--badge-bg);
+      border-color: var(--accent);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    /* ACT III: Subconscious Flashlight */
+    .flashlight-panel {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 34px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      border-radius: 18px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 54px;
+    }
+    .flash-canvas-wrap {
+      aspect-ratio: 1 / 1;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 12px;
+      padding: 8px;
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      box-shadow: var(--frame-shadow);
+      cursor: none;
+    }
+    .flash-canvas-wrap canvas { width: 100%; height: 100%; border-radius: 6px; display: block; }
+
+    /* ACT IV: 5-Style Accordion Curtains */
+    .curtains {
+      display: flex;
+      gap: 12px;
+      height: 460px;
+      margin-bottom: 56px;
+    }
+    .curtain {
+      position: relative;
+      flex: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--frame-border);
+      background: var(--frame-bg);
+      cursor: pointer;
+      transition: flex 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .curtain.active, .curtain:hover {
+      flex: 4.4;
+      border-color: var(--accent);
+    }
+    .curtain img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.58;
+      transition: opacity 0.45s ease, transform 0.7s ease;
+    }
+    .curtain.active img, .curtain:hover img {
+      opacity: 0.96;
+      transform: scale(1.03);
+    }
+    .curtain-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 28px 18px 18px;
+      background: linear-gradient(180deg, rgba(8,7,10,0) 0%, rgba(8,7,10,0.88) 58%, rgba(8,7,10,0.96) 100%);
+      color: #f6f2ea;
+    }
+    .curtain-num { font-size: 0.72rem; letter-spacing: 0.14em; color: #f4dfb4; margin-bottom: 4px; }
+    .curtain-name { font-family: var(--font-serif); font-size: 1.18rem; font-weight: 700; margin-bottom: 6px; }
+    .curtain-poem {
+      font-family: var(--font-serif);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: all 0.35s ease;
+    }
+    .curtain.active .curtain-poem, .curtain:hover .curtain-poem {
+      max-height: 110px;
+      opacity: 1;
+      margin-bottom: 10px;
+    }
+
+    /* ACT V: Catalog & Creator Entry */
+    .creator-banner {
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      border-radius: 18px;
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+    .catalog-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .catalog-item {
+      display: block;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--frame-border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .catalog-item:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--accent-2); }
+
+    /* Bottom Theme Switcher Dock */
+    .theme-dock {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60;
+      display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(14, 12, 18, 0.92); border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58); backdrop-filter: blur(16px);
+      max-width: 96vw; overflow-x: auto;
+    }
+    .theme-dock-lbl { color: #d9b578; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #e5e0d6;
+      font-size: 0.74rem; cursor: pointer; white-space: nowrap;
+    }
+    .theme-btn.active { background: #f4dfb4; color: #151109; border-color: #f4dfb4; font-weight: 700; }
+    .swatch-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
+
+    @media (max-width: 1024px) {
+      .film-set, .film-set.reverse, .flashlight-panel { grid-template-columns: 1fr; }
+      .film-set.reverse .film-canvas-col, .film-set.reverse .film-info-col { order: unset; }
+      .curtains { flex-direction: column; height: auto; }
+      .curtain { min-height: 110px; }
+      .depth-ruler { display: none; }
+    }
+  </style>
+</head>
+<body data-theme="obsidian-louvre">
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-title">幻梦空间</span>
+      <span class="brand-en">DREAMWARP CINEMA</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#act-prologue">入梦序幕</a>
+      <a href="#act-sets">多幕片场</a>
+      <a href="#act-flashlight">潜意识探照</a>
+      <a href="#act-curtains">五重帷幕</a>
+      <a href="#act-catalog">典藏片库</a>
+      <a class="btn-ghost" href="index.html?open=director">🎬 造梦工坊</a>
+      <a class="btn-cta" href="index.html">进入放映厅 →</a>
+    </nav>
+  </header>
+
+  <aside class="depth-ruler" aria-label="入梦深度标尺">
+    <a class="ruler-dot active" href="#act-prologue">00 序幕</a>
+    <a class="ruler-dot" href="#act-sets">01 片场</a>
+    <a class="ruler-dot" href="#act-flashlight">02 探照</a>
+    <a class="ruler-dot" href="#act-curtains">03 帷幕</a>
+    <a class="ruler-dot" href="#act-catalog">04 片库</a>
+  </aside>
+
+  <!-- ACT 0: Sticky Scrollytelling 4-Act Prologue -->
+  <section class="dream-shaft" id="act-prologue">
+    <div class="dream-shaft-sticky">
+      <div class="shaft-header">
+        <span class="shaft-layer-tag" id="shaftLayerTag">LAYER 00 · PROLOGUE · B612 的告别</span>
+        <h1 class="shaft-title">一画藏两界，<span class="gradient-flow">一镜入幻梦。</span></h1>
+      </div>
+
+      <div class="shaft-stage-wrap">
+        <canvas id="shaftCanvas" width="768" height="768"></canvas>
+        <div class="shaft-portals" id="shaftPortals">
+          <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_v5_spatial_tree">🌾 钻入麦田与赤狐</a>
+          <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_v5_spatial_tree">🌟 钻入沙漠星井</a>
+          <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_v5_spatial_tree">🕊 重返 B612</a>
+        </div>
+      </div>
+
+      <div class="shaft-poem gradient-flow" id="shaftPoem">
+        “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
+      </div>
+
+      <div class="shaft-controls">
+        <span>⬇ 向下滚动网页或拖动滑块穿越 4 幕：</span>
+        <input id="shaftScrubber" type="range" min="0" max="3" step="0.01" value="0" />
+        <a class="btn-ghost" href="index.html?story=story_little_prince_v5_spatial_tree">全屏完整体验 →</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- ACT I & II: Wide Film-Set Showcases (Multi-Act Scrub-on-Hover) -->
+    <section id="act-sets">
+      <div class="sec-head">
+        <h2>多幕电影片场 · 划过即演完一镜到底</h2>
+        <span>鼠标在画幅上横向滑动，实时连续推演 4–6 幕（告别静态两图切换）</span>
+      </div>
+
+      <!-- Set 1: Chronos Observatory K=3 (5 Acts) -->
+      <article class="film-set">
+        <div class="film-canvas-col">
+          <div class="film-frame">
+            <span class="film-scrub-hint">↔ 横向划过画幅 · 连续演绎 5 幕</span>
+            <canvas id="reelChronos" width="768" height="768"></canvas>
+          </div>
+        </div>
+        <div class="film-info-col">
+          <div class="film-credits">ACT I · K=3 TRIPLE-VIEW ANAGRAM · 5 CONTINUOUS ACTS</div>
+          <h3 class="film-title">《时砂观星台 · 一画三变》</h3>
+          <p class="film-poem gradient-flow" id="poemChronos">
+            正午阳光照亮悬崖观星台，小学者凝望右侧高耸的象牙几何日晷。
+          </p>
+          <div class="film-acts-bar" id="actsChronos"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="playChronosBtn">⏸ 暂停预告</button>
+            <a class="btn-cta" href="index.html?story=story_tri_view_chronos_observatory_v5">进入全屏放映厅 →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Set 2: Little Prince Fox Branch (4 Acts) -->
+      <article class="film-set reverse">
+        <div class="film-canvas-col">
+          <div class="film-frame">
+            <span class="film-scrub-hint">↔ 横向划过画幅 · 钻入空间树支线</span>
+            <canvas id="reelFox" width="768" height="768"></canvas>
+          </div>
+        </div>
+        <div class="film-info-col">
+          <div class="film-credits">ACT II · 2.8× SPATIAL TREE BRANCH · ZERO PPT CUTS</div>
+          <h3 class="film-title">《小王子 · 撒哈拉麦田支线》</h3>
+          <p class="film-poem gradient-flow" id="poemFox">
+            镜头俯冲进撒哈拉左下方的金色麦田，一镜钻入夕阳石台。
+          </p>
+          <div class="film-acts-bar" id="actsFox"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="playFoxBtn">⏸ 暂停预告</button>
+            <a class="btn-cta" href="index.html?story=story_little_prince_v5_spatial_tree">进入全屏放映厅 →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Set 3: Shadow Bookstore Monument (6 Acts) -->
+      <article class="film-set">
+        <div class="film-canvas-col">
+          <div class="film-frame">
+            <span class="film-scrub-hint">↔ 横向划过画幅 · 6 幕完整剧情链</span>
+            <canvas id="reelBookstore" width="768" height="768"></canvas>
+          </div>
+        </div>
+        <div class="film-info-col">
+          <div class="film-credits">ACT III · AI STORY DIRECTOR · QUAD_SWAP + LUMA_INVERT</div>
+          <h3 class="film-title">《影之书店 · 纪念碑谷版》</h3>
+          <p class="film-poem gradient-flow" id="poemBookstore">
+            雨夜的地图尽头，我推开旧书店阳台门，抽出一本褪色蓝墨薄册子。
+          </p>
+          <div class="film-acts-bar" id="actsBookstore"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="playBookstoreBtn">⏸ 暂停预告</button>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_monument">进入全屏放映厅 →</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ACT III: Subconscious Flashlight -->
+    <section id="act-flashlight">
+      <div class="sec-head">
+        <h2>潜意识探照灯 · 揭开梦境裂隙</h2>
+        <span>移动鼠标扫过画布，如月光探照灯般提前窥见隐藏的第二重世界</span>
+      </div>
+
+      <div class="flashlight-panel">
+        <div class="flash-canvas-wrap">
+          <canvas id="flashCanvas" width="768" height="768"></canvas>
+        </div>
+        <div>
+          <div class="film-credits">SUBCONSCIOUS APERTURE · DUAL-SEMANTIC X-RAY</div>
+          <h3 class="film-title" id="flashTitle">《白昼古井 ↔ 午夜星环神井》</h3>
+          <p class="film-poem gradient-flow" id="flashPoem">
+            “表意识里是正午烈日下的洁白古井；光圈扫过之处，井水已把整片银河盛进碗里。”
+          </p>
+          <div class="film-acts-bar" id="flashPairs">
+            <button class="act-pill active" data-a="../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_0.png" data-b="../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png" data-title="《白昼古井 ↔ 午夜星环神井》" data-poem="“表意识里是正午烈日下的洁白古井；光圈扫过之处，井水已把整片银河盛进碗里。”">沙漠古井 (明暗反相)</button>
+            <button class="act-pill" data-a="../outputs/stories/tri_view_chronos_observatory_v5/stage_2.png" data-b="../outputs/stories/tri_view_chronos_observatory_v5/stage_3.png" data-title="《碧海白帆 ↔ 午夜星海灯船》" data-poem="“同一艘帆船，在探照灯下骤然翻入午夜深蓝，桅杆亮起金色引航星灯。”">星海灯船 (夜航切换)</button>
+            <button class="act-pill" data-a="../outputs/stories/shadow_bookstore_monument/stage_4.png" data-b="../outputs/stories/shadow_bookstore_monument/stage_5.png" data-title="《剪刀薄册 ↔ 午夜灯影记忆》" data-poem="“生锈剪刀剪下站台的告别，合上书页的一瞬，巷口煤油灯替我亮起。”">影之书店 (剪影显影)</button>
+          </div>
+          <a class="btn-cta" href="index.html">在放映厅按住右键体验波动魔镜 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV: 5-Style Accordion Cinema Curtains -->
+    <section id="act-curtains">
+      <div class="sec-head">
+        <h2>五重梦境帷幕 · 同题美学平行宇宙</h2>
+        <span>悬停或点击展开任意帷幕，自动轮播该画风的多幕连续剧照</span>
+      </div>
+
+      <div class="curtains" id="curtainsRow">
+        <div class="curtain active" data-story="story_shadow_bookstore_monument" data-frames="../outputs/stories/shadow_bookstore_monument/stage_0.png,../outputs/stories/shadow_bookstore_monument/stage_1.png,../outputs/stories/shadow_bookstore_monument/stage_3.png,../outputs/stories/shadow_bookstore_monument/stage_6.png">
+          <img src="../outputs/stories/shadow_bookstore_monument/stage_0.png" alt="Monument" />
+          <div class="curtain-overlay">
+            <div class="curtain-num">CURTAIN I · MONUMENT VALLEY</div>
+            <div class="curtain-name">纪念碑谷等轴测</div>
+            <div class="curtain-poem gradient-flow">粉彩几何窄巷尽头，雨伞与敞开书页在等轴测光影里静静等候。</div>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_monument">观映此画风 →</a>
+          </div>
+        </div>
+        <div class="curtain" data-story="story_shadow_bookstore_oil" data-frames="../outputs/stories/shadow_bookstore_oil/stage_0.png,../outputs/stories/shadow_bookstore_oil/stage_1.png,../outputs/stories/shadow_bookstore_oil/stage_3.png,../outputs/stories/shadow_bookstore_oil/stage_6.png">
+          <img src="../outputs/stories/shadow_bookstore_oil/stage_0.png" alt="Oil" />
+          <div class="curtain-overlay">
+            <div class="curtain-num">CURTAIN II · CLASSICAL OIL</div>
+            <div class="curtain-name">古典写实油画</div>
+            <div class="curtain-poem gradient-flow">厚涂暖黄灯火与湿润石阶，剪刀与旧账本在油画肌理中交错。</div>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_oil">观映此画风 →</a>
+          </div>
+        </div>
+        <div class="curtain" data-story="story_shadow_bookstore_watercolor" data-frames="../outputs/stories/shadow_bookstore_watercolor/stage_0.png,../outputs/stories/shadow_bookstore_watercolor/stage_1.png,../outputs/stories/shadow_bookstore_watercolor/stage_3.png,../outputs/stories/shadow_bookstore_watercolor/stage_6.png">
+          <img src="../outputs/stories/shadow_bookstore_watercolor/stage_0.png" alt="Watercolor" />
+          <div class="curtain-overlay">
+            <div class="curtain-num">CURTAIN III · WATERCOLOR</div>
+            <div class="curtain-name">治愈水彩绘本</div>
+            <div class="curtain-poem gradient-flow">透明水彩晕开雨夜青灰与暖橙，褪色蓝墨水记满童年的玩具。</div>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_watercolor">观映此画风 →</a>
+          </div>
+        </div>
+        <div class="curtain" data-story="story_shadow_bookstore_ukiyoe" data-frames="../outputs/stories/shadow_bookstore_ukiyoe/stage_0.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_1.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_3.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_6.png">
+          <img src="../outputs/stories/shadow_bookstore_ukiyoe/stage_0.png" alt="Ukiyo-e" />
+          <div class="curtain-overlay">
+            <div class="curtain-num">CURTAIN IV · UKIYO-E</div>
+            <div class="curtain-name">浮世绘木刻版画</div>
+            <div class="curtain-poem gradient-flow">普鲁士蓝雨丝与朱砂木牌交错，木版刻下站台告别的一瞬。</div>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_ukiyoe">观映此画风 →</a>
+          </div>
+        </div>
+        <div class="curtain" data-story="story_shadow_bookstore_ink" data-frames="../outputs/stories/shadow_bookstore_ink/stage_0.png,../outputs/stories/shadow_bookstore_ink/stage_1.png,../outputs/stories/shadow_bookstore_ink/stage_3.png,../outputs/stories/shadow_bookstore_ink/stage_6.png">
+          <img src="../outputs/stories/shadow_bookstore_ink/stage_0.png" alt="Ink" />
+          <div class="curtain-overlay">
+            <div class="curtain-num">CURTAIN V · INK SCROLL</div>
+            <div class="curtain-name">东方水墨青绿长卷</div>
+            <div class="curtain-poem gradient-flow">青绿重彩与墨韵留白之间，巷尾一盏微灯替我保管没说完的再见。</div>
+            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_ink">观映此画风 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT V: Creator Studio Entry + Full 49-Film Catalog -->
+    <section id="act-catalog">
+      <div class="creator-banner">
+        <div>
+          <div class="film-credits">ACT IV · BECOME THE DREAM ARCHITECT</div>
+          <h2 style="font-family:var(--font-serif);font-size:1.7rem;margin-bottom:6px;">写下你的故事，由 AI 导演编排入画</h2>
+          <p style="color:var(--muted);font-size:0.9rem;">支持 6 种画风、Pass 1 故事圣经修改、Prompt 与转场参数逐幕微调，一键提交 GPU 出片。</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a class="btn-cta" href="index.html?open=director">🎬 打开全透明 AI 故事导演</a>
+          <a class="btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">📖 阅读技术原理画册</a>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2>全部馆藏片库（49 部）</h2>
+        <span>点击任意作品直接进入沉浸放映厅</span>
+      </div>
+      <div class="catalog-filters" id="catalogFilters">
+        <button class="act-pill active" data-filter="v5">精选 v5.0 / v5.1</button>
+        <button class="act-pill" data-filter="tree">多结局互动树</button>
+        <button class="act-pill" data-filter="monument">纪念碑谷系列</button>
+        <button class="act-pill" data-filter="all">全部典藏</button>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <nav class="theme-dock" id="themeDock" aria-label="切换主页视觉基调">
+    <span class="theme-dock-lbl">🎨 基调:</span>
+    <button class="theme-btn active" data-theme="obsidian-louvre"><span class="swatch-dot" style="background:linear-gradient(135deg,#09080c,#d9b578)"></span>01 暗夜卢浮宫</button>
+    <button class="theme-btn" data-theme="ivory-atelier"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f2ea,#a66c38)"></span>02 素白画册</button>
+    <button class="theme-btn" data-theme="song-scroll"><span class="swatch-dot" style="background:linear-gradient(135deg,#eceae2,#b83b2a)"></span>03 东方宣纸</button>
+    <button class="theme-btn" data-theme="pastel-pavilion"><span class="swatch-dot" style="background:linear-gradient(135deg,#262038,#f3a698)"></span>04 粉彩幻境</button>
+    <button class="theme-btn" data-theme="velvet-cinema"><span class="swatch-dot" style="background:linear-gradient(135deg,#160b0f,#e4a862)"></span>05 丝绒影院</button>
+    <button class="theme-btn" data-theme="celestial-atlas"><span class="swatch-dot" style="background:linear-gradient(135deg,#060c18,#7ec8ff)"></span>06 午夜星象</button>
+    <button class="theme-btn" data-theme="moma-whitecube"><span class="swatch-dot" style="background:linear-gradient(135deg,#ffffff,#4f46e5)"></span>07 现代白盒</button>
+    <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
+  </nav>
+
+  <script src="cinema_reel.js?v=v27"></script>
+  <script>
+    (function () {
+      const Reel = window.DreamCinemaReel;
+
+      // 1. 8-Theme Switcher + URL ?theme= + keyboard 1..8
+      const themeBtns = Array.from(document.querySelectorAll(".theme-btn"));
+      function applyTheme(id) {
+        const target = themeBtns.find((b) => b.dataset.theme === id) || themeBtns[0];
+        document.body.setAttribute("data-theme", target.dataset.theme);
+        themeBtns.forEach((b) => b.classList.toggle("active", b === target));
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("theme", target.dataset.theme);
+          window.history.replaceState({}, "", u.toString());
+        } catch (_) {}
+      }
+      themeBtns.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+      const qTheme = new URLSearchParams(window.location.search).get("theme");
+      if (qTheme) applyTheme(qTheme);
+      document.addEventListener("keydown", (e) => {
+        const n = Number(e.key);
+        if (n >= 1 && n <= themeBtns.length) applyTheme(themeBtns[n - 1].dataset.theme);
+      });
+
+      // 2. ACT 0: Sticky Scrollytelling 4-Act Prologue (Little Prince v5.0)
+      const shaft = document.getElementById("act-prologue");
+      const shaftLayerTag = document.getElementById("shaftLayerTag");
+      const shaftPoem = document.getElementById("shaftPoem");
+      const shaftPortals = document.getElementById("shaftPortals");
+      const shaftScrubber = document.getElementById("shaftScrubber");
+      const shaftLabels = [
+        ["LAYER 00 · PROLOGUE · B612 的告别", "“小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”"],
+        ["LAYER 01 · ZOOM IN 2.8× · 玻璃罩红玫瑰", "“如果有人爱上一朵花，在亿万颗星星里只有这一朵，那就够了。”"],
+        ["LAYER 02 · ROTATE 180° · 倒转白纸鹤", "“世界在脚下 180 度倒转，红玫瑰的轮廓化作一群越过云海的白纸鹤！”"],
+        ["LAYER 03 · 2.8× 空间全景 · 撒哈拉三叉山谷", "“一镜拉远至整座撒哈拉山谷：选择麦田、古井或纸鹤，零切屏直钻下一重梦境。”"],
+      ];
+      const shaftReel = Reel.createReelController({
+        canvas: document.getElementById("shaftCanvas"),
+        stages: [
+          { img: "../outputs/stories/little_prince_v5_spatial_tree/stage_0.png" },
+          { img: "../outputs/stories/little_prince_v5_spatial_tree/stage_1.png" },
+          { img: "../outputs/stories/little_prince_v5_spatial_tree/stage_2.png" },
+          { img: "../outputs/stories/little_prince_v5_spatial_tree/stage_3.png" },
+        ],
+        transitions: [
+          { type: "zoom_in", scale: 2.8, center: [0.6, 0.5] },
+          { type: "rotate180" },
+          { type: "zoom_out", scale: 2.8, center: [0.5, 0.25] },
+        ],
+        onUpdate(t, stageIdx) {
+          shaftLayerTag.textContent = shaftLabels[stageIdx][0];
+          shaftPoem.textContent = shaftLabels[stageIdx][1];
+          shaftPortals.classList.toggle("visible", t >= 2.68);
+          shaftScrubber.value = t.toFixed(2);
+        },
+      });
+      shaftScrubber.addEventListener("input", () => shaftReel.setTargetT(parseFloat(shaftScrubber.value)));
+
+      const rulerDots = Array.from(document.querySelectorAll(".ruler-dot"));
+      const sections = ["#act-prologue", "#act-sets", "#act-flashlight", "#act-curtains", "#act-catalog"].map((s) => document.querySelector(s));
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = Math.max(1, shaft.offsetHeight - window.innerHeight);
+        const y = window.scrollY;
+        if (y <= maxScroll) {
+          shaftReel.setTargetT((y / maxScroll) * 3.0);
+        }
+        const mid = y + window.innerHeight * 0.45;
+        let activeIdx = 0;
+        sections.forEach((sec, i) => { if (sec && sec.offsetTop <= mid) activeIdx = i; });
+        rulerDots.forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+      }, { passive: true });
+
+      // 3. Helper to build Multi-Act Film-Set Controller
+      function setupFilmSet(opts) {
+        const poemEl = document.getElementById(opts.poemId);
+        const barEl = document.getElementById(opts.actsId);
+        const btnEl = document.getElementById(opts.btnId);
+        barEl.innerHTML = "";
+        const pills = opts.stages.map((st, i) => {
+          const b = document.createElement("button");
+          b.className = `act-pill${i === 0 ? " active" : ""}`;
+          b.textContent = st.short;
+          barEl.appendChild(b);
+          return b;
+        });
+        const ctrl = Reel.createReelController({
+          canvas: document.getElementById(opts.canvasId),
+          stages: opts.stages,
+          transitions: opts.transitions,
+          enableHoverScrub: true,
+          autoPlay: true,
+          autoSpeed: 0.42,
+          onUpdate(_, stageIdx) {
+            poemEl.textContent = opts.stages[stageIdx].poem;
+            pills.forEach((p, i) => p.classList.toggle("active", i === stageIdx));
+          },
+        });
+        pills.forEach((p, i) => p.addEventListener("click", () => {
+          ctrl.setAutoPlay(false);
+          btnEl.textContent = "▶ 自动预告";
+          ctrl.setTargetT(i);
+        }));
+        btnEl.addEventListener("click", () => {
+          const next = !ctrl.isAutoPlay();
+          ctrl.setAutoPlay(next);
+          btnEl.textContent = next ? "⏸ 暂停预告" : "▶ 自动预告";
+        });
+      }
+
+      setupFilmSet({
+        canvasId: "reelChronos", poemId: "poemChronos", actsId: "actsChronos", btnId: "playChronosBtn",
+        stages: [
+          { short: "S0 悬崖", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_0.png", poem: "正午阳光照亮悬崖观星台，小学者凝望右侧高耸的象牙几何日晷。" },
+          { short: "S1 日晷", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_1.png", poem: "视角一（原图）：镜头推近纯白日晷，日光在石阶上投出锋利倒影。" },
+          { short: "S2 帆船", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_2.png", poem: "视角二（180°倒转）：石阶化作碧海白浪，白昼帆船扬帆破浪！" },
+          { short: "S3 星船", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_3.png", poem: "视角三（明暗翻转）：同一艘船骤然翻入午夜星海，亮起金色引航灯！" },
+          { short: "S4 露台", img: "../outputs/stories/tri_view_chronos_observatory_v5/stage_4.png", poem: "一镜拉远至午夜天文台露台，小学者在望远镜旁记下时间奇点。" },
+        ],
+        transitions: [
+          { type: "zoom_in", scale: 2.8, center: [0.62, 0.48] },
+          { type: "rotate180" },
+          { type: "luma_invert" },
+          { type: "zoom_out", scale: 2.8, center: [0.36, 0.54] },
+        ],
+      });
+
+      setupFilmSet({
+        canvasId: "reelFox", poemId: "poemFox", actsId: "actsFox", btnId: "playFoxBtn",
+        stages: [
+          { short: "S3 山谷", img: "../outputs/stories/little_prince_v5_spatial_tree/stage_3.png", poem: "从撒哈拉三叉山谷全景左下角，一镜直钻向金色麦田。" },
+          { short: "A1 麦捆", img: "../outputs/stories/little_prince_v5_spatial_tree/branch_fox_stage_0.png", poem: "阳光下的金色麦穗束闪耀着金发般的光芒：“请驯服我吧。”" },
+          { short: "A2 赤狐", img: "../outputs/stories/little_prince_v5_spatial_tree/branch_fox_stage_1.png", poem: "180° 倒转！麦捆化作端坐在淡紫暮色石阶上的橙红赤狐。" },
+          { short: "A3 夕阳", img: "../outputs/stories/little_prince_v5_spatial_tree/branch_fox_stage_2.png", poem: "镜头拉远至漫山金色麦浪山坡，小王子与赤狐在夕阳下并肩而坐。" },
+        ],
+        transitions: [
+          { type: "zoom_in", scale: 2.8, center: [0.25, 0.68] },
+          { type: "rotate180" },
+          { type: "zoom_out", scale: 2.8, center: [0.62, 0.54] },
+        ],
+      });
+
+      setupFilmSet({
+        canvasId: "reelBookstore", poemId: "poemBookstore", actsId: "actsBookstore", btnId: "playBookstoreBtn",
+        stages: [
+          { short: "S0 书店", img: "../outputs/stories/shadow_bookstore_monument/stage_0.png", poem: "雨夜地图尽头的窄巷阳台，我推开写着「押下遗忘影子」的旧书店。" },
+          { short: "S1 薄册", img: "../outputs/stories/shadow_bookstore_monument/stage_1.png", poem: "褪色蓝墨水的无封皮薄册子，记满了童年时丢失的玩具。" },
+          { short: "S2 木椅", img: "../outputs/stories/shadow_bookstore_monument/stage_2.png", poem: "2×2 空间重组！书页化作火车站台的长椅，封存着还没说完的告别。" },
+          { short: "S4 剪影", img: "../outputs/stories/shadow_bookstore_monument/stage_4.png", poem: "用生锈小剪刀剪下站台那一幕，缝进书页的蓝色夜晚。" },
+          { short: "S5 暖灯", img: "../outputs/stories/shadow_bookstore_monument/stage_5.png", poem: "明暗翻转！合上书页瞬间，温暖煤油灯光亮彻整本旧册子。" },
+          { short: "S6 归途", img: "../outputs/stories/shadow_bookstore_monument/stage_6.png", poem: "雨已经停了，脚下影子短了一截，巷子深处那盏灯从此替我亮着。" },
+        ],
+        transitions: [
+          { type: "zoom_in", scale: 2.8, center: [0.58, 0.5] },
+          { type: "quad_swap" },
+          { type: "dual_portal" },
+          { type: "luma_invert" },
+          { type: "zoom_out", scale: 2.8, center: [0.48, 0.52] },
+        ],
+      });
+
+      // 4. ACT III: Subconscious Flashlight
+      const flashCtrl = Reel.createFlashlightStage({
+        canvas: document.getElementById("flashCanvas"),
+        imgA: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_0.png",
+        imgB: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png",
+      });
+      const flashTitle = document.getElementById("flashTitle");
+      const flashPoem = document.getElementById("flashPoem");
+      const flashBtns = Array.from(document.querySelectorAll("#flashPairs .act-pill"));
+      flashBtns.forEach((b) => b.addEventListener("click", () => {
+        flashBtns.forEach((x) => x.classList.toggle("active", x === b));
+        flashCtrl.setPair(b.dataset.a, b.dataset.b);
+        flashTitle.textContent = b.dataset.title;
+        flashPoem.textContent = b.dataset.poem;
+      }));
+
+      // 5. ACT IV: 5-Style Accordion Curtains with multi-frame cycling
+      const curtains = Array.from(document.querySelectorAll("#curtainsRow .curtain"));
+      let curtainTimer = null;
+      function activateCurtain(c) {
+        curtains.forEach((x) => x.classList.toggle("active", x === c));
+        if (curtainTimer) clearInterval(curtainTimer);
+        const frames = (c.dataset.frames || "").split(",").filter(Boolean);
+        const imgEl = c.querySelector("img");
+        let idx = 0;
+        curtainTimer = setInterval(() => {
+          idx = (idx + 1) % frames.length;
+          imgEl.src = frames[idx];
+        }, 1450);
+      }
+      curtains.forEach((c) => {
+        c.addEventListener("mouseenter", () => activateCurtain(c));
+        c.addEventListener("click", (e) => {
+          if (e.target.tagName !== "A") activateCurtain(c);
+        });
+      });
+      activateCurtain(curtains[0]);
+
+      // 6. ACT V: Dynamic 49-Film Catalog from outputs/index.json
+      const catalogGrid = document.getElementById("catalogGrid");
+      const filterBtns = Array.from(document.querySelectorAll("#catalogFilters .act-pill"));
+      let allDemos = [];
+      function renderCatalog(filter) {
+        const list = allDemos.filter((d) => {
+          if (filter === "v5") return /v5\.0|v5\.1/i.test(d.label) || /_v5/.test(d.id) || /shadow_bookstore/.test(d.id);
+          if (filter === "tree") return /tree|dag|结局|解谜/i.test(d.label) || /tree|dag/.test(d.id);
+          if (filter === "monument") return /纪念碑谷|monument/i.test(d.label) || /monument/.test(d.id);
+          return true;
+        });
+        catalogGrid.innerHTML = "";
+        list.forEach((d) => {
+          const a = document.createElement("a");
+          a.className = "catalog-item";
+          a.href = `index.html?story=${encodeURIComponent(d.id)}`;
+          a.textContent = d.label;
+          catalogGrid.appendChild(a);
+        });
+      }
+      filterBtns.forEach((b) => b.addEventListener("click", () => {
+        filterBtns.forEach((x) => x.classList.toggle("active", x === b));
+        renderCatalog(b.dataset.filter);
+      }));
+      fetch(`../outputs/index.json?v=${Date.now()}`)
+        .then((r) => r.json())
+        .then((idx) => {
+          allDemos = idx.demos || [];
+          renderCatalog("v5");
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

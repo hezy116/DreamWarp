@@ -2225,11 +2225,19 @@
     loadApiPrefs();
     await detectBackendApi();
     const qs = new URLSearchParams(window.location.search || "");
-    const demoParam = qs.get("demo");
+    const storyParam = qs.get("story");
+    let demoParam = qs.get("demo");
+    if (!demoParam && storyParam) {
+      const slug = storyParam.replace(/^story_/, "");
+      demoParam = `stories/${slug}/manifest.json`;
+    }
     try {
       await refreshIndexAndSelect(demoParam || null);
     } catch (err) {
       await selectManifest("stage0_test/manifest.json");
+    }
+    if (qs.get("open") === "director" && directorDrawer) {
+      directorDrawer.classList.remove("hidden");
     }
     if (qs.get("mode") === "auto") {
       interactiveMode = false;

@@ -1,0 +1,86 @@
+{
+  "id": "shadow_bookstore_ukiyoe",
+  "title": "影之书店：剪下一段再见",
+  "core_seeds": {
+    "1": 606,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.2616,
+    "4": 0.5053
+  },
+  "stage_scores": [
+    25.79,
+    26.37,
+    22.73,
+    26.71,
+    19.53,
+    22.38,
+    15.55
+  ],
+  "stage_realism": [
+    {
+      "pos": 8.51,
+      "neg": 1.41,
+      "anchor_gap": 7.1,
+      "anatomy_gap": 14.9,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0257,
+      "penalty": 0.0
+    },
+    {
+      "pos": 8.68,
+      "neg": 4.77,
+      "anchor_gap": 3.91,
+      "anatomy_gap": 12.6,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1421,
+      "penalty": 2.298
+    },
+    {
+      "pos": 8.14,
+      "neg": 5.8,
+      "anchor_gap": 2.34,
+      "anatomy_gap": 10.03,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1421,
+      "penalty": 2.298
+    },
+    {
+      "pos": 9.59,
+      "neg": 1.53,
+      "anchor_gap": 8.06,
+      "anatomy_gap": 14.62,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0703,
+      "penalty": 0.288
+    },
+    {
+      "pos": 11.58,
+      "neg": 6.73,
+      "anchor_gap": 4.84,
+      "anatomy_gap": 11.6,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2493,
+      "penalty": 5.301
+    },
+    {
+      "pos": 11.59,
+      "neg": 6.04,
+      "anchor_gap": 5.55,
+      "anatomy_gap": 10.85,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2319,
+      "penalty": 4.814
+    },
+    {
+      "pos": 10.42,
+      "neg": 0.59,
+      "anchor_gap": 9.83,
+      "anatomy_gap": 12.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0117,
+      "penalty": 0.0
+    }
+  ]
+}

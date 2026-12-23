@@ -1,0 +1,168 @@
+{
+  "id": "story_shadow_bookstore_ink",
+  "title": "影书斋·墨痕",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "站台告别，倒悬记忆",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "剪下记忆的瞬间，站台告别被倒置，视角翻转。",
+      "narration_beats": [
+        "剪刀落下，站台的告别被翻了个面。",
+        "倒过来的记忆里，我看见了没说出口的再见。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ink/stage_0.png",
+      "inner_texture": "stories/shadow_bookstore_ink/stage_1.png",
+      "outer_depth_texture": "stories/shadow_bookstore_ink/stage_0_depth.png",
+      "inner_depth_texture": "stories/shadow_bookstore_ink/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "倒影成书，墨痕初现",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "倒置的站台化为书页上的蓝墨痕迹，记忆被压进纸中。",
+      "narration_beats": [
+        "站台倒影沉入纸页，蓝墨慢慢晕开。",
+        "那段告别，被压成了一行褪色的字。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/shadow_bookstore_ink/stage_1.png",
+      "target_texture": "stories/shadow_bookstore_ink/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          26.05,
+          23.87
+        ],
+        [
+          24.04,
+          27.04
+        ]
+      ],
+      "concealment": 0.7024,
+      "margin": 2.19,
+      "realism_penalty": 1.179,
+      "max_neon_ratio": 0.1021,
+      "min_anchor_gap": 1.85,
+      "depth_texture": "stories/shadow_bookstore_ink/stage_1_depth.png",
+      "target_depth_texture": "stories/shadow_bookstore_ink/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双门之间，记忆流转",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "双生漩涡门连接倒置站台与书页，记忆从一端流向另一端。",
+      "narration_beats": [
+        "两扇门之间，站台的倒影流向书页。",
+        "老人说，影子太轻，换不走这么沉的故事。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ink/stage_3.png",
+      "inner_texture": "stories/shadow_bookstore_ink/stage_2.png",
+      "outer_depth_texture": "stories/shadow_bookstore_ink/stage_3_depth.png",
+      "inner_depth_texture": "stories/shadow_bookstore_ink/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "灯下缝书，墨迹渐暖",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "煤油灯下，老人将剪下的记忆缝进书页，书页开始发暖。",
+      "narration_beats": [
+        "灯下，老人把那段记忆缝进书页。",
+        "书页合上时，煤油灯轻轻晃了晃。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ink/stage_3.png",
+      "inner_texture": "stories/shadow_bookstore_ink/stage_4.png",
+      "outer_depth_texture": "stories/shadow_bookstore_ink/stage_3_depth.png",
+      "inner_depth_texture": "stories/shadow_bookstore_ink/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "影短书温，轻重互换",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "影子变短变轻，书册变暖变沉，情感重量完成转移。",
+      "narration_beats": [
+        "影子短了一截，书却暖了起来。",
+        "原来重量，从脚下换到了怀里。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/shadow_bookstore_ink/stage_4.png",
+      "target_texture": "stories/shadow_bookstore_ink/stage_5.png",
+      "confusion_matrix": [
+        [
+          21.3,
+          23.16
+        ],
+        [
+          22.97,
+          24.49
+        ]
+      ],
+      "concealment": 0.4867,
+      "margin": -1.87,
+      "realism_penalty": 6.538,
+      "max_neon_ratio": 0.2716,
+      "min_anchor_gap": 0.64,
+      "depth_texture": "stories/shadow_bookstore_ink/stage_4_depth.png",
+      "target_depth_texture": "stories/shadow_bookstore_ink/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "雨停出巷，灯守余温",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "远人走出书店，雨已停，影子短了，怀里旧册温热，巷深处灯火仍守。",
+      "narration_beats": [
+        "走出店门，雨停了，影子短了一截。",
+        "巷子深处，那盏灯还替我守着没说完了的再见。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/shadow_bookstore_ink/stage_6.png",
+      "inner_texture": "stories/shadow_bookstore_ink/stage_5.png",
+      "outer_depth_texture": "stories/shadow_bookstore_ink/stage_6_depth.png",
+      "inner_depth_texture": "stories/shadow_bookstore_ink/stage_5_depth.png"
+    }
+  ],
+  "theme": "default"
+}

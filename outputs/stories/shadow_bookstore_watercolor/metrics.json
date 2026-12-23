@@ -1,0 +1,86 @@
+{
+  "id": "shadow_bookstore_watercolor",
+  "title": "影之书店：剪下的告别",
+  "core_seeds": {
+    "1": 404,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.1078,
+    "4": 0.4637
+  },
+  "stage_scores": [
+    26.88,
+    23.4,
+    27.2,
+    26.34,
+    22.38,
+    21.27,
+    31.84
+  ],
+  "stage_realism": [
+    {
+      "pos": 9.8,
+      "neg": 0.19,
+      "anchor_gap": 9.62,
+      "anatomy_gap": 12.44,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.88,
+      "neg": 5.66,
+      "anchor_gap": 5.22,
+      "anatomy_gap": 11.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.27,
+      "neg": 7.84,
+      "anchor_gap": 1.44,
+      "anatomy_gap": 6.89,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.075
+    },
+    {
+      "pos": 11.2,
+      "neg": 3.95,
+      "anchor_gap": 7.25,
+      "anatomy_gap": 13.19,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0037,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.34,
+      "neg": 9.36,
+      "anchor_gap": 1.98,
+      "anatomy_gap": -0.79,
+      "anatomy_penalty": 3.936,
+      "neon_ratio": 0.0325,
+      "penalty": 3.936
+    },
+    {
+      "pos": 11.15,
+      "neg": 9.58,
+      "anchor_gap": 1.57,
+      "anatomy_gap": 4.4,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0537,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.53,
+      "neg": 1.39,
+      "anchor_gap": 8.14,
+      "anatomy_gap": 10.33,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0212,
+      "penalty": 0.0
+    }
+  ]
+}

@@ -1,6 +1,31 @@
 {
   "demos": [
     {
+      "id": "story_shadow_bookstore_monument",
+      "label": "🏛 影之书店：五风对照 · 纪念碑谷等轴测 (v5.1 AI编排)",
+      "manifest": "stories/shadow_bookstore_monument/manifest.json"
+    },
+    {
+      "id": "story_shadow_bookstore_oil",
+      "label": "🎨 影之书店：五风对照 · 古典写实油画 (v5.1 AI编排)",
+      "manifest": "stories/shadow_bookstore_oil/manifest.json"
+    },
+    {
+      "id": "story_shadow_bookstore_watercolor",
+      "label": "📖 影之书店：五风对照 · 治愈水彩绘本 (v5.1 AI编排)",
+      "manifest": "stories/shadow_bookstore_watercolor/manifest.json"
+    },
+    {
+      "id": "story_shadow_bookstore_ukiyoe",
+      "label": "🌊 影之书店：五风对照 · 浮世绘木刻版画 (v5.1 AI编排)",
+      "manifest": "stories/shadow_bookstore_ukiyoe/manifest.json"
+    },
+    {
+      "id": "story_shadow_bookstore_ink",
+      "label": "🖌 影之书店：五风对照 · 东方水墨青绿长卷 (v5.1 AI编排)",
+      "manifest": "stories/shadow_bookstore_ink/manifest.json"
+    },
+    {
       "id": "story_little_prince_v5_spatial_tree",
       "label": "🌹 小王子：玫瑰、麦田与星井 (v5.0 纯净连续空间树·3传送门零切屏)",
       "manifest": "stories/little_prince_v5_spatial_tree/manifest.json"

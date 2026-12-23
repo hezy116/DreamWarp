@@ -1,0 +1,86 @@
+{
+  "id": "shadow_bookstore_monument",
+  "title": "影书店的告别",
+  "core_seeds": {
+    "1": 606,
+    "4": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0071,
+    "4": 0.4321
+  },
+  "stage_scores": [
+    27.21,
+    27.45,
+    20.29,
+    25.76,
+    17.51,
+    20.89,
+    31.1
+  ],
+  "stage_realism": [
+    {
+      "pos": 6.06,
+      "neg": 4.23,
+      "anchor_gap": 1.84,
+      "anatomy_gap": 8.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 4.79,
+      "neg": 3.27,
+      "anchor_gap": 1.52,
+      "anatomy_gap": 11.58,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 6.38,
+      "neg": 4.87,
+      "anchor_gap": 1.51,
+      "anatomy_gap": 17.18,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 6.87,
+      "neg": 7.67,
+      "anchor_gap": -0.8,
+      "anatomy_gap": 13.13,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0116,
+      "penalty": 2.766
+    },
+    {
+      "pos": 6.4,
+      "neg": 8.5,
+      "anchor_gap": -2.1,
+      "anatomy_gap": 3.91,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 4.322
+    },
+    {
+      "pos": 10.5,
+      "neg": 13.5,
+      "anchor_gap": -3.0,
+      "anatomy_gap": 4.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 5.405
+    },
+    {
+      "pos": 8.12,
+      "neg": 9.58,
+      "anchor_gap": -1.45,
+      "anatomy_gap": 10.14,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 3.544
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "shadow_bookstore_ink",
+  "title": "影书斋·墨痕",
+  "core_seeds": {
+    "1": 202,
+    "4": 606
+  },
+  "core_parity_mae": {
+    "1": 0.0919,
+    "4": 0.4925
+  },
+  "stage_scores": [
+    21.1,
+    26.05,
+    27.04,
+    28.82,
+    21.3,
+    24.49,
+    25.48
+  ],
+  "stage_realism": [
+    {
+      "pos": 12.34,
+      "neg": 8.56,
+      "anchor_gap": 3.78,
+      "anatomy_gap": 12.16,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0076,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.95,
+      "neg": 10.1,
+      "anchor_gap": 1.85,
+      "anatomy_gap": 11.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1021,
+      "penalty": 1.179
+    },
+    {
+      "pos": 11.84,
+      "neg": 8.58,
+      "anchor_gap": 3.27,
+      "anatomy_gap": 11.42,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1021,
+      "penalty": 1.179
+    },
+    {
+      "pos": 15.3,
+      "neg": 8.77,
+      "anchor_gap": 6.54,
+      "anatomy_gap": 18.9,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0351,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.42,
+      "neg": 13.0,
+      "anchor_gap": 1.41,
+      "anatomy_gap": 10.06,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2716,
+      "penalty": 6.027
+    },
+    {
+      "pos": 11.25,
+      "neg": 10.61,
+      "anchor_gap": 0.64,
+      "anatomy_gap": 10.77,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2567,
+      "penalty": 6.538
+    },
+    {
+      "pos": 10.75,
+      "neg": 1.83,
+      "anchor_gap": 8.92,
+      "anatomy_gap": 11.25,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0156,
+      "penalty": 0.0
+    }
+  ]
+}

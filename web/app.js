@@ -229,8 +229,16 @@
   const speedSlider = document.getElementById("speedSlider");
   const speedValue = document.getElementById("speedValue");
   const segmentPills = document.getElementById("segmentPills");
+  const playerThemeSelect = document.getElementById("playerThemeSelect");
+  const galleryHomeLink = document.getElementById("galleryHomeLink");
+  const aspectRatioSelect = document.getElementById("aspectRatioSelect");
+  const aspectBadge = document.getElementById("aspectBadge");
+  const storyChronicleList = document.getElementById("storyChronicleList");
+  const playerSkyBg = document.getElementById("playerSkyBg");
+  const playerFirefliesFg = document.getElementById("playerFirefliesFg");
 
   const textureCache = new Map();
+  let playerSkyCtrl = null;
   let currentManifest = null;
   let timelineT = 0;
   let playing = false;
@@ -547,6 +555,17 @@
         p.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }
     });
+
+    if (storyChronicleList) {
+      const cItems = storyChronicleList.querySelectorAll(".chronicle-item");
+      cItems.forEach((cItem, i) => {
+        const wasActive = cItem.classList.contains("active");
+        cItem.classList.toggle("active", i === idx);
+        if (i === idx && !wasActive) {
+          cItem.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
 
     if (compareOpen) {
       const refPath = seg.inner_texture || seg.right_texture || seg.texture;
@@ -892,6 +911,21 @@
     await Promise.all([...toLoad].map(loadTexture));
     pruneTextureCache(toLoad);
 
+    const firstSeg = (manifest.segments && manifest.segments[0]) || {};
+    const probeKey = firstSeg.texture || firstSeg.outer_texture || firstSeg.inner_texture || firstSeg.left_texture;
+    const probeEntry = probeKey ? textureCache.get(probeKey) : null;
+    const natW = Number(manifest.width) || (probeEntry && probeEntry.img && probeEntry.img.naturalWidth) || 1024;
+    const natH = Number(manifest.height) || (probeEntry && probeEntry.img && probeEntry.img.naturalHeight) || 1024;
+    canvas.width = natW;
+    canvas.height = natH;
+    if (mechCanvas) { mechCanvas.width = natW; mechCanvas.height = natH; }
+    if (interactCanvas) { interactCanvas.width = natW; interactCanvas.height = natH; }
+    document.documentElement.style.setProperty("--stage-aspect", String(natW / Math.max(1, natH)));
+    if (aspectBadge) {
+      const arTxt = manifest.aspect_ratio || (natW === natH ? "1:1" : `${natW}:${natH}`);
+      aspectBadge.textContent = `${arTxt} · ${natW}×${natH}`;
+    }
+
     currentManifest = manifest;
     timelineT = 0;
     dwellRemaining = 0;
@@ -931,6 +965,7 @@
     }
 
     segmentPills.innerHTML = "";
+    if (storyChronicleList) storyChronicleList.innerHTML = "";
     manifest.segments.forEach((seg, i) => {
       const btn = document.createElement("button");
       btn.className = "seg-pill";
@@ -943,7 +978,34 @@
         render();
       };
       segmentPills.appendChild(btn);
+
+      if (storyChronicleList) {
+        const card = document.createElement("button");
+        card.className = "chronicle-item";
+        const opLbl = seg.type === "transition" ? (seg.transition || "transition") : (seg.warp || seg.type);
+        const beatText = seg.action_beat || seg.subtitle || `${seg.prompt_from || ""} → ${seg.prompt_to || ""}`;
+        card.innerHTML = `
+          <div class="chronicle-item-head">
+            <span>${seg.title || `第 ${i + 1} 幕`}</span>
+            <span class="chronicle-item-op">${opLbl}</span>
+          </div>
+          <div class="chronicle-item-sub">${beatText}</div>
+        `;
+        card.onclick = () => {
+          playing = false;
+          playBtn.textContent = "▶ 自动穿行";
+          timelineT = i;
+          syncStateAfterSeek(timelineT);
+          render();
+        };
+        storyChronicleList.appendChild(card);
+      }
     });
+
+    if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
+      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
+      playerSkyCtrl.syncThemeColors();
+    }
 
     render();
   }
@@ -1158,6 +1220,7 @@
       core_mode: coreModeSelect ? coreModeSelect.value : "k2",
       outpaint_scale: outpaintScaleSelect ? Number(outpaintScaleSelect.value) : 2.8,
       skip_palette_anchor: skipPaletteChk ? Boolean(skipPaletteChk.checked) : true,
+      aspect_ratio: aspectRatioSelect ? aspectRatioSelect.value : "1:1",
     };
   }
 
@@ -2221,10 +2284,40 @@
     selectManifest(e.target.value).catch(console.error);
   });
 
+  function applyPlayerTheme(themeId) {
+    const valid = [
+      "obsidian-louvre", "ivory-atelier", "song-scroll", "pastel-pavilion",
+      "velvet-cinema", "celestial-atlas", "moma-whitecube", "emerald-salon",
+    ];
+    const resolved = valid.includes(themeId) ? themeId : "obsidian-louvre";
+    document.body.setAttribute("data-theme", resolved);
+    if (playerThemeSelect) playerThemeSelect.value = resolved;
+    if (galleryHomeLink) galleryHomeLink.href = `cinema_gallery.html?theme=${encodeURIComponent(resolved)}`;
+    try { localStorage.setItem("dreamwarp_theme", resolved); } catch (_) {}
+    if (playerSkyCtrl) playerSkyCtrl.syncThemeColors();
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("theme", resolved);
+      window.history.replaceState({}, "", u.toString());
+    } catch (_) {}
+  }
+
+  if (playerThemeSelect) {
+    playerThemeSelect.addEventListener("change", () => applyPlayerTheme(playerThemeSelect.value));
+  }
+
   async function init() {
     loadApiPrefs();
     await detectBackendApi();
     const qs = new URLSearchParams(window.location.search || "");
+    let initTheme = qs.get("theme");
+    if (!initTheme) {
+      try { initTheme = localStorage.getItem("dreamwarp_theme"); } catch (_) {}
+    }
+    if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
+      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
+    }
+    applyPlayerTheme(initTheme || "obsidian-louvre");
     const storyParam = qs.get("story");
     let demoParam = qs.get("demo");
     if (!demoParam && storyParam) {

@@ -125,62 +125,70 @@ class SDXLInfiniteZoom:
         scale: float = 2.6,
         center: Tuple[float, float] = (0.5, 0.5),
         neutral_outer: bool = True,
-    ) -> Tuple[Image.Image, Image.Image, Image.Image, Tuple[float, float], int, int]:
+        target_size: Tuple[int, int] = (1024, 1024),
+    ) -> Tuple[Image.Image, Image.Image, Image.Image, Tuple[float, float], Tuple[int, int], Tuple[int, int]]:
         """
-        Place `inner_pil` resized to `sz = 1024 / scale` at `center=(cx, cy)` through a soft circular disk
-        onto a neutral outer canvas (when neutral_outer=True) or blurred ambient background, so SDXL
-        has up to 87% unconstrained canvas for multi-entity spatial storytelling.
+        Place `inner_pil` resized to `(W/scale, H/scale)` at `center=(cx, cy)` through a soft
+        elliptical disk onto a neutral outer canvas or blurred ambient background.
         """
+        tw, th = max(256, int(target_size[0])), max(256, int(target_size[1]))
         sc = max(1.5, float(scale))
-        sz = max(128, min(768, int(round(1024.0 / sc))))
-        patch_ratio = sz / 512.0
+        pw = max(128, min(tw - 64, int(round(tw / sc))))
+        ph = max(128, min(th - 64, int(round(th / sc))))
+        rx_ratio = pw / 512.0
+        ry_ratio = ph / 512.0
+        min_ratio = min(rx_ratio, ry_ratio)
 
         inner_512 = inner_pil.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
         auto_disk, auto_freeze, auto_keep, _ = compute_safe_outpaint_radii(inner_512)
         r_disk_512 = auto_disk if r_disk is None else r_disk
         r_freeze_512 = auto_freeze if r_freeze is None else r_freeze
 
-        r_disk_s = max(48, int(round(r_disk_512 * patch_ratio)))
-        r_freeze_s = max(40, int(round(r_freeze_512 * patch_ratio)))
-        r_keep_s = max(42, int(round(auto_keep * patch_ratio)))
+        rx_disk = max(48, int(round(r_disk_512 * rx_ratio)))
+        ry_disk = max(48, int(round(r_disk_512 * ry_ratio)))
+        rx_freeze = max(40, int(round(r_freeze_512 * rx_ratio)))
+        ry_freeze = max(40, int(round(r_freeze_512 * ry_ratio)))
+        rx_keep = max(42, int(round(auto_keep * rx_ratio)))
+        ry_keep = max(42, int(round(auto_keep * ry_ratio)))
 
-        half = sz // 2
-        cx = int(round(max(half, min(1024 - half, float(center[0]) * 1024.0))))
-        cy = int(round(max(half, min(1024 - half, float(center[1]) * 1024.0))))
-        eff_center = (cx / 1024.0, cy / 1024.0)
+        half_w, half_h = pw // 2, ph // 2
+        cx = int(round(max(half_w, min(tw - half_w, float(center[0]) * tw))))
+        cy = int(round(max(half_h, min(th - half_h, float(center[1]) * th))))
+        eff_center = (cx / float(tw), cy / float(th))
 
-        inner_patch = inner_pil.convert("RGB").resize((sz, sz), Image.Resampling.LANCZOS)
+        inner_patch = inner_pil.convert("RGB").resize((pw, ph), Image.Resampling.LANCZOS)
         if neutral_outer:
             mean_rgb = tuple(int(v) for v in np.asarray(inner_patch, dtype=np.float32).mean(axis=(0, 1)))
             neutral_rgb = tuple(int(0.65 * 138 + 0.35 * c) for c in mean_rgb)
-            ambient = Image.new("RGB", (1024, 1024), neutral_rgb)
-            halo = Image.new("RGB", (1024, 1024), neutral_rgb)
-            halo.paste(inner_patch, (cx - half, cy - half))
+            ambient = Image.new("RGB", (tw, th), neutral_rgb)
+            halo = Image.new("RGB", (tw, th), neutral_rgb)
+            halo.paste(inner_patch, (cx - half_w, cy - half_h))
             halo_blur = halo.filter(ImageFilter.GaussianBlur(radius=30))
-            halo_mask = Image.new("L", (1024, 1024), 0)
-            r_halo = r_disk_s + 36
-            ImageDraw.Draw(halo_mask).ellipse([cx - r_halo, cy - r_halo, cx + r_halo, cy + r_halo], fill=255)
+            halo_mask = Image.new("L", (tw, th), 0)
+            ImageDraw.Draw(halo_mask).ellipse(
+                [cx - (rx_disk + 36), cy - (ry_disk + 36), cx + (rx_disk + 36), cy + (ry_disk + 36)], fill=255
+            )
             halo_mask = halo_mask.filter(ImageFilter.GaussianBlur(radius=28))
             ambient = Image.composite(halo_blur, ambient, halo_mask)
         else:
-            ambient = inner_512.resize((1024, 1024), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(radius=44))
+            ambient = inner_512.resize((tw, th), Image.Resampling.BILINEAR).filter(ImageFilter.GaussianBlur(radius=44))
 
         if desaturate_ambient > 0.0:
             frac = float(np.clip(desaturate_ambient, 0.0, 1.0))
             ambient = Image.blend(ambient, ambient.convert("L").convert("RGB"), frac)
 
         inner_canvas = ambient.copy()
-        inner_canvas.paste(inner_patch, (cx - half, cy - half))
+        inner_canvas.paste(inner_patch, (cx - half_w, cy - half_h))
 
-        disk_alpha = Image.new("L", (1024, 1024), 0)
-        ImageDraw.Draw(disk_alpha).ellipse([cx - r_disk_s, cy - r_disk_s, cx + r_disk_s, cy + r_disk_s], fill=255)
-        disk_alpha = disk_alpha.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(22 * patch_ratio)))))
+        disk_alpha = Image.new("L", (tw, th), 0)
+        ImageDraw.Draw(disk_alpha).ellipse([cx - rx_disk, cy - ry_disk, cx + rx_disk, cy + ry_disk], fill=255)
+        disk_alpha = disk_alpha.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(22 * min_ratio)))))
         canvas = Image.composite(inner_canvas, ambient, disk_alpha)
 
-        mask = Image.new("L", (1024, 1024), 255)
-        ImageDraw.Draw(mask).ellipse([cx - r_freeze_s, cy - r_freeze_s, cx + r_freeze_s, cy + r_freeze_s], fill=0)
-        mask = mask.filter(ImageFilter.GaussianBlur(radius=max(14, int(round(34 * patch_ratio)))))
-        return canvas, mask, inner_patch, eff_center, sz, r_keep_s
+        mask = Image.new("L", (tw, th), 255)
+        ImageDraw.Draw(mask).ellipse([cx - rx_freeze, cy - ry_freeze, cx + rx_freeze, cy + ry_freeze], fill=0)
+        mask = mask.filter(ImageFilter.GaussianBlur(radius=max(14, int(round(34 * min_ratio)))))
+        return canvas, mask, inner_patch, eff_center, (pw, ph), (rx_keep, ry_keep)
 
     @torch.no_grad()
     def outpaint_layer(
@@ -201,7 +209,9 @@ class SDXLInfiniteZoom:
         scale: float = 2.6,
         center: Tuple[float, float] = (0.5, 0.5),
         neutral_outer: bool = True,
+        target_size: Tuple[int, int] = (1024, 1024),
     ) -> Image.Image:
+        tw, th = max(256, int(target_size[0])), max(256, int(target_size[1]))
         inner_512_probe = inner_pil.convert("RGB").resize((512, 512), Image.Resampling.LANCZOS)
         r_disk, r_freeze, _, inset = compute_safe_outpaint_radii(inner_512_probe)
         if inset > 0:
@@ -210,7 +220,7 @@ class SDXLInfiniteZoom:
                 f"shrinking masks (disk={r_disk}, freeze={r_freeze})",
                 flush=True,
             )
-        canvas, mask, inner_patch, eff_center, sz, r_keep_s = self._build_ambient_canvas_and_mask(
+        canvas, mask, inner_patch, eff_center, (pw, ph), (rx_keep, ry_keep) = self._build_ambient_canvas_and_mask(
             inner_pil,
             desaturate_ambient=desaturate_ambient,
             r_disk=r_disk,
@@ -218,6 +228,7 @@ class SDXLInfiniteZoom:
             scale=scale,
             center=center,
             neutral_outer=neutral_outer,
+            target_size=(tw, th),
         )
         eff_prompt = _with_bezel_hint(prompt, dual=False) if bezel_hint else prompt
         gen = torch.Generator(device="cpu").manual_seed(int(seed))
@@ -227,8 +238,8 @@ class SDXLInfiniteZoom:
             negative_prompt=negative_prompt,
             image=canvas,
             mask_image=mask,
-            height=1024,
-            width=1024,
+            height=th,
+            width=tw,
             num_inference_steps=num_steps,
             guidance_scale=guidance_scale,
             strength=1.0 if neutral_outer else 0.99,
@@ -242,21 +253,21 @@ class SDXLInfiniteZoom:
                 out,
                 inner_patch,
                 center_xy=eff_center,
-                patch_size=sz,
-                r_in=max(95.0, float((r_keep_s / max(sz, 1)) * 512.0 - 42.0)),
-                r_out=max(165.0, float((r_keep_s / max(sz, 1)) * 512.0 + 24.0)),
+                patch_size=(pw, ph),
+                r_in=max(95.0, float((rx_keep / max(pw, 1)) * 512.0 - 42.0)),
+                r_out=max(165.0, float((rx_keep / max(pw, 1)) * 512.0 + 24.0)),
                 alpha_l=a_l,
                 alpha_ab=a_ab,
-                falloff_sigma=max(90.0, float(sz) * 0.36),
+                falloff_sigma=max(90.0, float(min(pw, ph)) * 0.36),
             )
 
-        cx_px = int(round(eff_center[0] * 1024.0))
-        cy_px = int(round(eff_center[1] * 1024.0))
-        keep_mask = Image.new("L", (1024, 1024), 0)
+        cx_px = int(round(eff_center[0] * tw))
+        cy_px = int(round(eff_center[1] * th))
+        keep_mask = Image.new("L", (tw, th), 0)
         ImageDraw.Draw(keep_mask).ellipse(
-            [cx_px - r_keep_s, cy_px - r_keep_s, cx_px + r_keep_s, cy_px + r_keep_s], fill=255
+            [cx_px - rx_keep, cy_px - ry_keep, cx_px + rx_keep, cy_px + ry_keep], fill=255
         )
-        keep_mask = keep_mask.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(18 * (sz / 512.0))))))
+        keep_mask = keep_mask.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(18 * (min(pw, ph) / 512.0))))))
         mask_01 = np.asarray(keep_mask, dtype=np.float32) / 255.0
         return laplacian_pyramid_blend(canvas, out, mask_01, levels=pyramid_levels)
 
@@ -268,18 +279,20 @@ class SDXLInfiniteZoom:
         num_steps: int = 35,
         guidance_scale: float = 7.5,
         seed: int = 42,
+        target_size: Tuple[int, int] = (1024, 1024),
     ) -> Image.Image:
-        """Generate an unconstrained 1024x1024 standalone scene with zero center-context hijacking."""
-        canvas = Image.new("RGB", (1024, 1024), (128, 128, 128))
-        mask = Image.new("L", (1024, 1024), 255)
+        """Generate an unconstrained (W, H) standalone scene with zero center-context hijacking."""
+        tw, th = max(256, int(target_size[0])), max(256, int(target_size[1]))
+        canvas = Image.new("RGB", (tw, th), (128, 128, 128))
+        mask = Image.new("L", (tw, th), 255)
         gen = torch.Generator(device="cpu").manual_seed(int(seed))
         return self.pipe(
             prompt=prompt,
             negative_prompt=negative_prompt,
             image=canvas,
             mask_image=mask,
-            height=1024,
-            width=1024,
+            height=th,
+            width=tw,
             num_inference_steps=num_steps,
             guidance_scale=guidance_scale,
             strength=1.0,
@@ -297,40 +310,42 @@ class SDXLInfiniteZoom:
         seed: int = 42,
         bezel_hint: bool = False,
         pyramid_levels: int = 6,
+        target_size: Tuple[int, int] = (1024, 1024),
     ) -> Image.Image:
         """
-        Generate a 1024x1024 scene embedding 2+ portals at arbitrary asymmetric coordinates and scales.
-        `portal_specs`: list of `(pil_img, (cx, cy), scale)`.
+        Generate a (W, H) scene embedding 2+ portals at arbitrary asymmetric coordinates and scales.
         """
         assert len(portal_specs) >= 1, "multi_portal_outpaint requires at least 1 portal"
-        canvas = Image.new("RGB", (1024, 1024), (138, 138, 142))
-        mask = Image.new("L", (1024, 1024), 255)
+        tw, th = max(256, int(target_size[0])), max(256, int(target_size[1]))
+        canvas = Image.new("RGB", (tw, th), (138, 138, 142))
+        mask = Image.new("L", (tw, th), 255)
         draw_m = ImageDraw.Draw(mask)
-        keep_alpha = Image.new("L", (1024, 1024), 0)
+        keep_alpha = Image.new("L", (tw, th), 0)
         draw_k = ImageDraw.Draw(keep_alpha)
 
         resolved_portals = []
         for pil_patch, (cx_f, cy_f), sc_val in portal_specs:
-            sz = max(96, min(640, int(round(1024.0 / max(1.5, float(sc_val))))))
-            half = sz // 2
-            cx = int(round(max(half, min(1024 - half, float(cx_f) * 1024.0))))
-            cy = int(round(max(half, min(1024 - half, float(cy_f) * 1024.0))))
-            p_resized = pil_patch.convert("RGB").resize((sz, sz), Image.Resampling.LANCZOS)
+            sc_v = max(1.5, float(sc_val))
+            pw = max(96, min(tw - 64, int(round(tw / sc_v))))
+            ph = max(96, min(th - 64, int(round(th / sc_v))))
+            half_w, half_h = pw // 2, ph // 2
+            cx = int(round(max(half_w, min(tw - half_w, float(cx_f) * tw))))
+            cy = int(round(max(half_h, min(th - half_h, float(cy_f) * th))))
+            p_resized = pil_patch.convert("RGB").resize((pw, ph), Image.Resampling.LANCZOS)
 
-            rad_paste = int(round(sz * 0.44))
-            rad_m = int(round(sz * 0.37))
-            rad_k = int(round(sz * 0.37))
+            rx_p, ry_p = int(round(pw * 0.44)), int(round(ph * 0.44))
+            rx_m, ry_m = int(round(pw * 0.37)), int(round(ph * 0.37))
 
             patch_layer = canvas.copy()
-            patch_layer.paste(p_resized, (cx - half, cy - half))
-            disk_m = Image.new("L", (1024, 1024), 0)
-            ImageDraw.Draw(disk_m).ellipse([cx - rad_paste, cy - rad_paste, cx + rad_paste, cy + rad_paste], fill=255)
-            disk_m = disk_m.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(sz * 0.045)))))
+            patch_layer.paste(p_resized, (cx - half_w, cy - half_h))
+            disk_m = Image.new("L", (tw, th), 0)
+            ImageDraw.Draw(disk_m).ellipse([cx - rx_p, cy - ry_p, cx + rx_p, cy + ry_p], fill=255)
+            disk_m = disk_m.filter(ImageFilter.GaussianBlur(radius=max(10, int(round(min(pw, ph) * 0.045)))))
             canvas = Image.composite(patch_layer, canvas, disk_m)
 
-            draw_m.ellipse([cx - rad_m, cy - rad_m, cx + rad_m, cy + rad_m], fill=0)
-            draw_k.ellipse([cx - rad_k, cy - rad_k, cx + rad_k, cy + rad_k], fill=255)
-            resolved_portals.append((p_resized, (cx / 1024.0, cy / 1024.0), sz))
+            draw_m.ellipse([cx - rx_m, cy - ry_m, cx + rx_m, cy + ry_m], fill=0)
+            draw_k.ellipse([cx - rx_m, cy - ry_m, cx + rx_m, cy + ry_m], fill=255)
+            resolved_portals.append((p_resized, (cx / float(tw), cy / float(th)), (pw, ph)))
 
         mask = mask.filter(ImageFilter.GaussianBlur(radius=20))
         keep_alpha = keep_alpha.filter(ImageFilter.GaussianBlur(radius=14))
@@ -342,25 +357,25 @@ class SDXLInfiniteZoom:
             negative_prompt=negative_prompt,
             image=canvas,
             mask_image=mask,
-            height=1024,
-            width=1024,
+            height=th,
+            width=tw,
             num_inference_steps=num_steps,
             guidance_scale=guidance_scale,
             strength=1.0,
             generator=gen,
         ).images[0]
 
-        for p_resized, eff_ctr, sz in resolved_portals:
+        for p_resized, eff_ctr, (pw, ph) in resolved_portals:
             out = localized_boundary_lab_match(
                 out,
                 p_resized,
                 center_xy=eff_ctr,
-                patch_size=sz,
+                patch_size=(pw, ph),
                 r_in=135.0,
                 r_out=215.0,
                 alpha_l=0.45,
                 alpha_ab=0.45,
-                falloff_sigma=max(75.0, float(sz) * 0.30),
+                falloff_sigma=max(75.0, float(min(pw, ph)) * 0.30),
             )
 
         mask_01 = np.asarray(keep_alpha, dtype=np.float32) / 255.0
@@ -381,6 +396,7 @@ class SDXLInfiniteZoom:
         seed: int = 42,
         bezel_hint: bool = False,
         pyramid_levels: int = 6,
+        target_size: Tuple[int, int] = (1024, 1024),
     ) -> Image.Image:
         """Backward-compatible 2-portal wrapper around `multi_portal_outpaint`."""
         return self.multi_portal_outpaint(
@@ -392,6 +408,7 @@ class SDXLInfiniteZoom:
             seed=seed,
             bezel_hint=bezel_hint,
             pyramid_levels=pyramid_levels,
+            target_size=target_size,
         )
 
     @torch.no_grad()
@@ -408,18 +425,19 @@ class SDXLInfiniteZoom:
         Harmonize IF+Swin2SR anagram views into the SDXL brushwork domain while preserving
         exact pixel-space equivariance via symmetric inverse fusion.
         """
-        mask_zero = Image.new("L", (1024, 1024), 255)
+        tw, th = views_1024[0].size
+        mask_zero = Image.new("L", (tw, th), 255)
         refined_tensors: list[torch.Tensor] = []
         for idx, (v_pil, p_txt) in enumerate(zip(views_1024, prompts)):
-            v_rgb = v_pil.convert("RGB").resize((1024, 1024), Image.Resampling.LANCZOS)
+            v_rgb = v_pil.convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
             gen = torch.Generator(device="cpu").manual_seed(int(seed) + idx * 13)
             out_pil = self.pipe(
                 prompt=p_txt,
                 negative_prompt=DEFAULT_NEGATIVE_PROMPT,
                 image=v_rgb,
                 mask_image=mask_zero,
-                height=1024,
-                width=1024,
+                height=th,
+                width=tw,
                 num_inference_steps=num_steps,
                 guidance_scale=5.5,
                 strength=float(strength),

@@ -624,16 +624,15 @@
   }
 
   /**
-   * Luminous colored-particle planet sculpture with hover-sweep 3D vortex morphing
-   * across multiple semantic DreamWarp worlds (B612 <-> Monument Valley / Star Well / Lantern Ship).
+   * High-density 22,500-particle WebGL2 luminous stardust planet sculpture with hover-sweep
+   * 3D vortex morphing across multiple semantic DreamWarp worlds (B612 <-> Monument Valley / Star Well / Ship).
    */
   function createMorphingParticlePlanet(opts) {
     const canvas = opts.canvas;
-    const ctx = canvas.getContext("2d");
     const states = opts.states || [];
-    const N = 3600;
+    const N = 42000;
     const MORPH_SEQ = [0, 1, 0, 2, 0, 3];
-    const SAMPLE_SZ = 160;
+    const SAMPLE_SZ = 280;
 
     let pal = getThemeCanvasPalette();
     function syncThemeColors() {
@@ -678,7 +677,7 @@
         for (let y = 0; y < SAMPLE_SZ; y++) {
           for (let x = 0; x < SAMPLE_SZ; x++) {
             const a = data[(y * SAMPLE_SZ + x) * 4 + 3];
-            if (a > 75) {
+            if (a > 65) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -701,10 +700,9 @@
           let nx, ny;
 
           if (isAlphaMask) {
-            if (a <= 75) continue;
+            if (a <= 65) continue;
             nx = (x - boxCx) / boxSpan;
             ny = (y - boxCy) / boxSpan;
-            // Boost vivid details (rose, golden scarf, glass rim) so colored stardust reads crisply
             const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
             if (maxC - minC > 24 || maxC > 180) {
               r = Math.min(255, Math.round(r * 1.1 + 10));
@@ -715,9 +713,9 @@
             nx = (x / SAMPLE_SZ) - 0.5;
             ny = (y / SAMPLE_SZ) - 0.5;
             const dist = Math.hypot(nx, ny);
-            if (dist > 0.45) continue;
-            if (dist > 0.38) {
-              const keepProb = 1 - (dist - 0.38) / 0.07;
+            if (dist > 0.455) continue;
+            if (dist > 0.39) {
+              const keepProb = 1 - (dist - 0.39) / 0.065;
               if (hash(x * 131 + y * 977 + stIdx * 37) > keepProb) continue;
             }
           }
@@ -733,40 +731,35 @@
 
       if (raw.length === 0) return null;
 
-      // For circle-masked scenes, add ~180 delicate orbiting ring stardust particles
-      const ringCount = isAlphaMask ? 0 : 180;
+      const ringCount = isAlphaMask ? 0 : 2200;
       const mainCount = N - ringCount;
       const out = [];
 
-      // Deterministic even subsampling / padding to exact count N
       for (let i = 0; i < mainCount; i++) {
         const srcIdx = Math.floor((i * raw.length) / mainCount) % raw.length;
         const p = raw[srcIdx];
-        const jx = (hash(i * 7 + stIdx * 13) - 0.5) * 0.005;
-        const jy = (hash(i * 11 + stIdx * 17) - 0.5) * 0.005;
+        const jx = (hash(i * 7 + stIdx * 13) - 0.5) * 0.0028;
+        const jy = (hash(i * 11 + stIdx * 17) - 0.5) * 0.0028;
         const px = p.x + jx;
         const py = p.y + jy;
-        const angle = Math.atan2(py, px);
-        const dist = Math.hypot(px, py);
         out.push({
           x: px,
           y: py,
-          r: p.r,
-          g: p.g,
-          b: p.b,
+          r: p.r / 255,
+          g: p.g / 255,
+          b: p.b / 255,
           lum: p.lum,
-          angle,
-          dist,
+          angle: Math.atan2(py, px),
+          dist: Math.hypot(px, py),
           hueBucket: rgbToHueBucket(p.r, p.g, p.b),
-          size: (0.95 + p.lum * 1.15 + hash(i * 19) * 0.55),
+          size: 0.92 + p.lum * 0.58 + hash(i * 19) * 0.32,
           seed: hash(i * 23 + 3),
-          glow: p.lum > 0.62 && (i % 7 === 0),
         });
       }
 
       for (let k = 0; k < ringCount; k++) {
-        const ang = (k / ringCount) * Math.PI * 2 + hash(k * 29) * 0.1;
-        const rad = 0.46 + hash(k * 31) * 0.04;
+        const ang = (k / ringCount) * Math.PI * 2 + hash(k * 29) * 0.08;
+        const rad = 0.455 + hash(k * 31) * 0.042;
         const rx = Math.cos(ang) * rad;
         const ry = Math.sin(ang) * rad * 0.42;
         const cosTilt = Math.cos(-0.26), sinTilt = Math.sin(-0.26);
@@ -776,24 +769,178 @@
         out.push({
           x: tx,
           y: ty,
-          r: Math.min(255, Math.round(sample.r * 0.6 + 100)),
-          g: Math.min(255, Math.round(sample.g * 0.6 + 92)),
-          b: Math.min(255, Math.round(sample.b * 0.6 + 75)),
+          r: Math.min(1, (sample.r * 0.6 + 100) / 255),
+          g: Math.min(1, (sample.g * 0.6 + 92) / 255),
+          b: Math.min(1, (sample.b * 0.6 + 75) / 255),
           lum: 0.78,
           angle: Math.atan2(ty, tx),
           dist: Math.hypot(tx, ty),
           hueBucket: 15,
-          size: 1.15 + hash(k * 43) * 0.75,
+          size: 0.85 + hash(k * 43) * 0.45,
           seed: hash(k * 47),
-          glow: k % 4 === 0,
         });
       }
 
-      // Sort by (hueBucket, angle) so matching colors travel in cohesive swirling ribbons
       out.sort((a, b) => (a.hueBucket - b.hueBucket) || (a.angle - b.angle));
-      return out;
+
+      const posArr = new Float32Array(N * 2);
+      const colArr = new Float32Array(N * 3);
+      const metaArr = new Float32Array(N * 4);
+      for (let i = 0; i < N; i++) {
+        const p = out[i];
+        posArr[i * 2] = p.x;
+        posArr[i * 2 + 1] = p.y;
+        colArr[i * 3] = p.r;
+        colArr[i * 3 + 1] = p.g;
+        colArr[i * 3 + 2] = p.b;
+        metaArr[i * 4] = p.size;
+        metaArr[i * 4 + 1] = p.seed;
+        metaArr[i * 4 + 2] = p.angle;
+        metaArr[i * 4 + 3] = p.dist;
+      }
+      return { out, posArr, colArr, metaArr };
     }
 
+    // Try WebGL2 gl.POINTS for 22,500 ultra-fine stardust particles at 60fps
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+    let glProg = null;
+    let glLocs = null;
+    const glBufs = new Array(states.length).fill(null);
+
+    if (gl) {
+      const vsSrc = `#version 300 es
+        precision highp float;
+        precision highp int;
+        in vec2 a_pos0;
+        in vec3 a_col0;
+        in vec4 a_meta0;
+        in vec2 a_pos1;
+        in vec3 a_col1;
+        in vec4 a_meta1;
+
+        uniform float u_time;
+        uniform float u_prog;
+        uniform float u_swirlDir;
+        uniform float u_tiltX;
+        uniform float u_tiltY;
+        uniform float u_bobY;
+        uniform float u_dpr;
+        uniform int u_isLight;
+
+        out vec3 v_col;
+        out float v_twinkle;
+
+        float easeInOutCubic(float x) {
+          float t = clamp(x, 0.0, 1.0);
+          return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) * 0.5;
+        }
+
+        void main() {
+          float prog = u_prog;
+          vec2 nxy;
+          float z = 0.0;
+          vec3 col;
+          float sz;
+          float seed = a_meta1.y;
+
+          if (prog >= 0.999) {
+            float breathe = 1.0 + 0.006 * sin(u_time * 1.8 + seed * 6.2831);
+            nxy = a_pos1 * breathe + vec2(cos(u_time * 1.3 + seed * 12.0), sin(u_time * 1.1 + seed * 9.0)) * 0.0014;
+            col = a_col1;
+            sz = a_meta1.x;
+          } else {
+            float stagger = (0.5 + 0.5 * sin(a_meta0.z * 2.0 + a_meta0.y * 6.2831)) * 0.22;
+            float u = easeInOutCubic((prog - stagger) / 0.78);
+            float arc = sin(u * 3.14159265);
+            vec2 lxy = mix(a_pos0, a_pos1, u);
+            float twist = arc * (1.85 + 1.3 * 0.5 * (a_meta0.w + a_meta1.w)) * u_swirlDir;
+            float ct = cos(twist);
+            float st = sin(twist);
+            float rBoost = 1.0 + arc * (0.28 + 0.22 * a_meta0.y);
+            nxy = vec2(lxy.x * ct - lxy.y * st, lxy.x * st + lxy.y * ct) * rBoost;
+            z = arc * (0.45 * sin(a_meta0.z + a_meta0.y * 6.2831));
+            col = mix(a_col0, a_col1, u);
+            sz = mix(a_meta0.x, a_meta1.x, u) * (1.0 + arc * 0.42);
+          }
+
+          float cTY = cos(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float sTY = sin(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float cTX = cos(u_tiltX);
+          float sTX = sin(u_tiltX);
+
+          float rx = nxy.x * cTY - z * sTY;
+          float rz = nxy.x * sTY + z * cTY;
+          float ry = nxy.y * cTX - rz * sTX;
+          float rz2 = nxy.y * sTX + rz * cTX;
+          float persp = 1.0 / max(0.55, 1.0 - rz2 * 0.34);
+
+          vec2 ndc = vec2(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY);
+          gl_Position = vec4(ndc, 0.0, 1.0);
+          float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 2.35 : 2.55);
+          gl_PointSize = clamp(basePt, 2.4, 5.0);
+
+          if (u_isLight == 1) {
+            float avg = (col.r + col.g + col.b) / 3.0;
+            v_col = clamp((avg + (col - avg) * 1.48) * 0.62, 0.05, 0.84);
+          } else {
+            v_col = clamp(col * 1.22, 0.0, 1.0);
+          }
+          v_twinkle = 0.78 + 0.22 * sin(u_time * (2.0 + seed * 2.5) + seed * 20.0);
+        }
+      `;
+      const fsSrc = `#version 300 es
+        precision highp float;
+        precision highp int;
+        in vec3 v_col;
+        in float v_twinkle;
+        uniform int u_isLight;
+        out vec4 outColor;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5)) * 2.0;
+          if (d > 1.0) discard;
+          float core = exp(-d * d * 7.5);
+          float halo = exp(-d * d * 2.4) * (u_isLight == 1 ? 0.38 : 0.56);
+          float alpha = clamp((core * 0.92 + halo) * v_twinkle, 0.0, 1.0);
+          vec3 rgb = u_isLight == 1 ? v_col : clamp(v_col * (1.0 + 0.28 * core), 0.0, 1.0);
+          outColor = vec4(rgb, alpha);
+        }
+      `;
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      try {
+        glProg = gl.createProgram();
+        gl.attachShader(glProg, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(glProg);
+        if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(glProg));
+        glLocs = {
+          pos0: gl.getAttribLocation(glProg, "a_pos0"),
+          col0: gl.getAttribLocation(glProg, "a_col0"),
+          meta0: gl.getAttribLocation(glProg, "a_meta0"),
+          pos1: gl.getAttribLocation(glProg, "a_pos1"),
+          col1: gl.getAttribLocation(glProg, "a_col1"),
+          meta1: gl.getAttribLocation(glProg, "a_meta1"),
+          time: gl.getUniformLocation(glProg, "u_time"),
+          prog: gl.getUniformLocation(glProg, "u_prog"),
+          swirlDir: gl.getUniformLocation(glProg, "u_swirlDir"),
+          tiltX: gl.getUniformLocation(glProg, "u_tiltX"),
+          tiltY: gl.getUniformLocation(glProg, "u_tiltY"),
+          bobY: gl.getUniformLocation(glProg, "u_bobY"),
+          dpr: gl.getUniformLocation(glProg, "u_dpr"),
+          isLight: gl.getUniformLocation(glProg, "u_isLight"),
+        };
+      } catch (e) {
+        console.warn("WebGL2 particle shader fallback:", e);
+        glProg = null;
+      }
+    }
+
+    const ctx2d = !glProg ? canvas.getContext("2d") : null;
     const stateClouds = new Array(states.length).fill(null);
     let seqPos = 0;
     const initState = Math.max(0, Math.min(states.length - 1, opts.initialStateIndex || 0));
@@ -824,9 +971,27 @@
       }
     }
 
+    function uploadCloudToGL(cloud, idx) {
+      if (!gl || !glProg || !cloud) return;
+      const makeVbo = (arr) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return b;
+      };
+      glBufs[idx] = {
+        pos: makeVbo(cloud.posArr),
+        col: makeVbo(cloud.colArr),
+        meta: makeVbo(cloud.metaArr),
+      };
+    }
+
     Promise.all(states.map((st, idx) => loadImage(st.img).then((im) => sampleStateParticles(im, st, idx))))
       .then((clouds) => {
-        clouds.forEach((c, i) => { stateClouds[i] = c; });
+        clouds.forEach((c, i) => {
+          stateClouds[i] = c;
+          uploadCloudToGL(c, i);
+        });
         notifyState(toIdx);
       });
 
@@ -885,6 +1050,12 @@
       };
     }
 
+    function bindVec(vbo, loc, size) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    }
+
     let t0 = 0;
     function draw(ts) {
       if (!t0) t0 = ts;
@@ -901,11 +1072,8 @@
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cssW, cssH);
 
-      const fromCloud = stateClouds[fromIdx];
-      const toCloud = stateClouds[toIdx] || fromCloud;
+      const toCloud = stateClouds[toIdx] || stateClouds[fromIdx];
       if (!toCloud) {
         requestAnimationFrame(draw);
         return;
@@ -923,105 +1091,46 @@
         }
       }
 
-      const cx = cssW * 0.5;
-      const cy = cssH * 0.5 + Math.sin(t * 1.15) * 6;
-      const scalePx = Math.min(cssW, cssH) * 0.94;
-      const cosTY = Math.cos(curTiltY + Math.sin(t * 0.55) * 0.04);
-      const sinTY = Math.sin(curTiltY + Math.sin(t * 0.55) * 0.04);
-      const cosTX = Math.cos(curTiltX);
-      const sinTX = Math.sin(curTiltX);
+      if (gl && glProg && glBufs[toIdx]) {
+        const b0 = glBufs[fromIdx] || glBufs[toIdx];
+        const b1 = glBufs[toIdx];
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-      const isLight = pal.isLight;
-      ctx.save();
-      ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
+        gl.useProgram(glProg);
+        bindVec(b0.pos, glLocs.pos0, 2);
+        bindVec(b0.col, glLocs.col0, 3);
+        bindVec(b0.meta, glLocs.meta0, 4);
+        bindVec(b1.pos, glLocs.pos1, 2);
+        bindVec(b1.col, glLocs.col1, 3);
+        bindVec(b1.meta, glLocs.meta1, 4);
 
-      const activeFrom = fromCloud || toCloud;
+        gl.uniform1f(glLocs.time, t);
+        gl.uniform1f(glLocs.prog, rawProg);
+        gl.uniform1f(glLocs.swirlDir, swirlDir);
+        gl.uniform1f(glLocs.tiltX, curTiltX);
+        gl.uniform1f(glLocs.tiltY, curTiltY + Math.sin(t * 0.55) * 0.04);
+        gl.uniform1f(glLocs.bobY, (Math.sin(t * 1.15) * 6) / Math.max(1, cssH));
+        gl.uniform1f(glLocs.dpr, dpr);
+        gl.uniform1i(glLocs.isLight, pal.isLight ? 1 : 0);
 
-      for (let i = 0; i < N; i++) {
-        const a = activeFrom[i];
-        const b = toCloud[i];
-
-        let nx, ny, z, r, g, bl, sz, streak = 0;
-        if (rawProg >= 0.999) {
-          const breathe = 1 + 0.008 * Math.sin(t * 1.8 + b.seed * 6.28);
-          nx = b.x * breathe + Math.cos(t * 1.3 + b.seed * 12) * 0.0022;
-          ny = b.y * breathe + Math.sin(t * 1.1 + b.seed * 9) * 0.0022;
-          z = 0;
-          r = b.r; g = b.g; bl = b.b;
-          sz = b.size;
-        } else {
-          const stagger = (0.5 + 0.5 * Math.sin(a.angle * 2 + a.seed * 6.28)) * 0.22;
-          const localU = Math.max(0, Math.min(1, (rawProg - stagger) / 0.78));
-          const u = easeInOutCubic(localU);
-          const arc = Math.sin(u * Math.PI);
-
-          const lx = a.x + (b.x - a.x) * u;
-          const ly = a.y + (b.y - a.y) * u;
-          const twist = arc * (1.85 + 1.3 * (a.dist + b.dist) * 0.5) * swirlDir;
-          const cosTw = Math.cos(twist), sinTw = Math.sin(twist);
-          const radialBoost = 1 + arc * (0.28 + 0.22 * a.seed);
-
-          nx = (lx * cosTw - ly * sinTw) * radialBoost;
-          ny = (lx * sinTw + ly * cosTw) * radialBoost;
-          z = arc * (0.45 * Math.sin(a.angle + a.seed * 6.28));
-
-          r = a.r + (b.r - a.r) * u;
-          g = a.g + (b.g - a.g) * u;
-          bl = a.b + (b.b - a.b) * u;
-          sz = (a.size + (b.size - a.size) * u) * (1 + arc * 0.45);
-          streak = arc;
-        }
-
-        // Gentle 3D cursor tilt projection
-        const rx = nx * cosTY - z * sinTY;
-        const rz = nx * sinTY + z * cosTY;
-        const ry = ny * cosTX - rz * sinTX;
-        const rz2 = ny * sinTX + rz * cosTX;
-        const persp = 1 / Math.max(0.55, 1 - rz2 * 0.34);
-
-        const px = cx + rx * scalePx * persp;
-        const py = cy + ry * scalePx * persp;
-        const finalR = sz * persp * (cssW / 520);
-
-        const twinkle = 0.78 + 0.22 * Math.sin(t * (2.0 + b.seed * 2.5) + b.seed * 20);
-        let rr, gg, bb;
-        if (isLight) {
-          const avg = (r + g + bl) / 3;
-          const sat = 1.38;
-          const lumScale = 0.62;
-          rr = Math.min(215, Math.max(12, Math.round((avg + (r - avg) * sat) * lumScale)));
-          gg = Math.min(215, Math.max(12, Math.round((avg + (g - avg) * sat) * lumScale)));
-          bb = Math.min(215, Math.max(12, Math.round((avg + (bl - avg) * sat) * lumScale)));
-        } else {
-          rr = Math.min(255, Math.max(0, Math.round(r)));
-          gg = Math.min(255, Math.max(0, Math.round(g)));
-          bb = Math.min(255, Math.max(0, Math.round(bl)));
-        }
-
-        if (b.glow && !isLight && streak < 0.05) {
-          ctx.fillStyle = `rgba(${rr},${gg},${bb},${(0.18 * twinkle).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(px, py, finalR * 3.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = `rgba(${rr},${gg},${bb},${((isLight ? 0.94 : 0.88) * twinkle).toFixed(2)})`;
-        const boxMul = isLight ? 1.55 : 1.35;
-        ctx.fillRect(px - finalR * 0.65, py - finalR * 0.65, finalR * boxMul, finalR * boxMul);
-
-        if (streak > 0.05) {
-          const sx = px - (ny * swirlDir) * streak * 10;
-          const sy = py + (nx * swirlDir) * streak * 10;
-          ctx.strokeStyle = `rgba(${rr},${gg},${bb},${(0.32 * streak).toFixed(2)})`;
-          ctx.lineWidth = Math.max(0.8, finalR * 0.8);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(sx, sy);
-          ctx.stroke();
+        gl.drawArrays(gl.POINTS, 0, N);
+      } else if (ctx2d) {
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx2d.clearRect(0, 0, cssW, cssH);
+        const cx = cssW * 0.5, cy = cssH * 0.5;
+        const scalePx = Math.min(cssW, cssH) * 0.94;
+        const arr = toCloud.out;
+        for (let i = 0; i < arr.length; i += 2) {
+          const p = arr[i];
+          ctx2d.fillStyle = `rgb(${Math.round(p.r * 255)},${Math.round(p.g * 255)},${Math.round(p.b * 255)})`;
+          ctx2d.fillRect(cx + p.x * scalePx, cy + p.y * scalePx, 1.4, 1.4);
         }
       }
 
-      ctx.restore();
       requestAnimationFrame(draw);
     }
 

@@ -18,11 +18,13 @@ from .if_anagrams import (
     HYBRID_VIEW_SIGMA_256,
     JIGSAW_PERM_4X4,
     JIGSAW_ROTS_4X4,
+    NON_SQUARE_SAFE_OPS,
     QUAD_PERM_2X2,
     QUAD_ROTS_2X2,
     apply_pixel_transform,
     encode_prompts_cpu,
     gaussian_lowpass,
+    resolve_aspect_dims,
     run_stage1_pixel_anagrams,
     run_stage2_multiview_sr,
     tensor_to_pil,
@@ -177,14 +179,20 @@ def _build_contact_sheet(
     font = ImageFont.load_default()
 
     for i, (st, img, sc) in enumerate(zip(stages, stage_imgs, stage_scores)):
+        tile_w = tile
+        tile_h = max(128, int(round(tile * (img.height / max(1, img.width)))))
+        if i == 0:
+            row_h = tile_h + 56
+            sheet = Image.new("RGB", (cols * tile_w, rows * row_h), (15, 23, 42))
+            draw = ImageDraw.Draw(sheet)
         r = i // cols
         c = i % cols
-        x0 = c * tile
+        x0 = c * tile_w
         y0 = r * row_h
         tr_lbl = f" --[{transitions[i]['type']}]->" if i < n - 1 else ""
         draw.text((x0 + 8, y0 + 8), f"S{i}: {st['label'][:22]}", fill=(56, 189, 248), font=font)
         draw.text((x0 + 8, y0 + 24), f"CLIP={sc:.1f}{tr_lbl}", fill=(226, 232, 240), font=font)
-        sheet.paste(img.resize((tile, tile), Image.Resampling.LANCZOS), (x0, y0 + 48))
+        sheet.paste(img.resize((tile_w, tile_h), Image.Resampling.LANCZOS), (x0, y0 + 48))
 
     sheet.save(out_path)
 
@@ -235,7 +243,11 @@ class DreamCompiler:
             prompts: List[str],
             tr_list: List[Dict[str, Any]],
             transforms: List[str],
+            s1_wh: Tuple[int, int] = (64, 64),
+            s2_wh: Tuple[int, int] = (256, 256),
+            out_wh: Tuple[int, int] = (1024, 1024),
         ) -> None:
+            is_non_square = out_wh[0] != out_wh[1]
             core_keys.append(core_key)
             core_targets[core_key] = {"tr_list": tr_list, "prompts": prompts, "transforms": transforms}
             all_if_prompts.extend(prompts)
@@ -250,6 +262,8 @@ class DreamCompiler:
                         "transforms": transforms,
                         "transform": transforms[1],
                         "seeds": list(if_seeds),
+                        "stage1_size": s1_wh,
+                        "stage2_size": s2_wh,
                     }
                 )
                 return
@@ -257,6 +271,9 @@ class DreamCompiler:
             tr_dict = tr_list[0]
             p0, p1 = prompts[0], prompts[1]
             op0 = tr_dict["type"]
+            if is_non_square and op0 not in NON_SQUARE_SAFE_OPS:
+                op0 = "rotate180"
+                tr_dict["type"] = "rotate180"
             lock_op = bool(tr_dict.get("lock_op", False))
             has_human = bool(HUMAN_SUBJECT_RE.search(p0) or HUMAN_SUBJECT_RE.search(p1))
             if lock_op or not enable_op_tournament:
@@ -285,6 +302,9 @@ class DreamCompiler:
                     pool = [op0, "rotate180", "transpose", "quad_swap", "roll_x_half"]
                     cand_ops = list(dict.fromkeys(pool))[:3]
 
+            if is_non_square:
+                cand_ops = [op for op in cand_ops if op in NON_SQUARE_SAFE_OPS] or ["rotate180"]
+
             for op_name in cand_ops:
                 if_tasks.append(
                     {
@@ -296,11 +316,17 @@ class DreamCompiler:
                         "transforms": ["identity", op_name],
                         "transform": op_name,
                         "seeds": list(if_seeds),
+                        "stage1_size": s1_wh,
+                        "stage2_size": s2_wh,
                     }
                 )
 
+        story_dims_map: Dict[str, Tuple[str, Tuple[int, int], Tuple[int, int], Tuple[int, int]]] = {}
         for sb in storyboards:
             sid = sb["id"]
+            ar = str(sb.get("aspect_ratio") or "1:1")
+            s1_wh, s2_wh, out_wh = resolve_aspect_dims(ar)
+            story_dims_map[sid] = (ar, s1_wh, s2_wh, out_wh)
             a_list = [i for i, tr in enumerate(sb["transitions"]) if tr["type"] in ANAGRAM_OPS]
             assert len(a_list) >= 1, f"Storyboard {sid} must contain at least one anagram transition"
             anagram_indices_map[sid] = a_list
@@ -325,6 +351,9 @@ class DreamCompiler:
                         [sb["stages"][a_idx]["prompt"], sb["stages"][a_idx + 1]["prompt"], sb["stages"][a_idx + 2]["prompt"]],
                         [sb["transitions"][a_idx], sb["transitions"][a_idx + 1]],
                         txs_k3,
+                        s1_wh=s1_wh,
+                        s2_wh=s2_wh,
+                        out_wh=out_wh,
                     )
                     pos += 2
                 else:
@@ -336,6 +365,9 @@ class DreamCompiler:
                         [sb["stages"][a_idx]["prompt"], sb["stages"][a_idx + 1]["prompt"]],
                         [sb["transitions"][a_idx]],
                         ["identity", sb["transitions"][a_idx]["type"]],
+                        s1_wh=s1_wh,
+                        s2_wh=s2_wh,
+                        out_wh=out_wh,
                     )
                     pos += 1
             anagram_groups_map[sid] = groups
@@ -353,6 +385,9 @@ class DreamCompiler:
                         [br["stages"][b_idx - 1]["prompt"], br["stages"][b_idx]["prompt"]],
                         [br["transitions"][b_idx]],
                         ["identity", br["transitions"][b_idx]["type"]],
+                        s1_wh=s1_wh,
+                        s2_wh=s2_wh,
+                        out_wh=out_wh,
                     )
 
         # Phase A: Batched DeepFloyd IF Stage I (64x64) + Tournament Selection + Stage II (256x256)
@@ -509,8 +544,10 @@ class DreamCompiler:
                 entry = best_if_by_task[ck]
                 if "hybrid" in entry["transforms"]:
                     continue
+                sid_ck = ck.split("__", 1)[0]
+                _, _, _, out_wh_ck = story_dims_map.get(sid_ck, ("1:1", (64, 64), (256, 256), (1024, 1024)))
                 base_views = entry.get("views_1024") or [
-                    v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in entry["item"]["view_pils"]
+                    v.resize(out_wh_ck, Image.Resampling.LANCZOS) for v in entry["item"]["view_pils"]
                 ]
                 old_m = entry["metrics"]
                 try:
@@ -581,6 +618,7 @@ class DreamCompiler:
 
         for sb in storyboards:
             sid = sb["id"]
+            ar_str, _, _, out_wh = story_dims_map.get(sid, ("1:1", (64, 64), (256, 256), (1024, 1024)))
             a_list = anagram_indices_map[sid]
             a_groups = anagram_groups_map[sid]
             n_stages = len(sb["stages"])
@@ -591,7 +629,7 @@ class DreamCompiler:
             for a_idx, k_views in a_groups:
                 best_if = best_if_by_task[f"{sid}__core_{a_idx}"]
                 views_1024 = best_if.get("views_1024") or [
-                    v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
+                    v.resize(out_wh, Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
                 ]
                 for v_i in range(k_views):
                     stage_imgs[a_idx + v_i] = views_1024[v_i]
@@ -615,7 +653,7 @@ class DreamCompiler:
                 for b_idx in branch_anagram_indices_map[sid].get(bid, []):
                     best_if = best_if_by_task[f"{sid}__branch_{bid}__core_{b_idx}"]
                     views_1024 = best_if.get("views_1024") or [
-                        v.resize((1024, 1024), Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
+                        v.resize(out_wh, Image.Resampling.LANCZOS) for v in best_if["item"]["view_pils"]
                     ]
                     b_imgs[b_idx - 1] = views_1024[0]
                     b_imgs[b_idx] = views_1024[1]
@@ -634,7 +672,7 @@ class DreamCompiler:
                 if is_standalone or (prev_is_tr and not next_is_in):
                     prompt = sb["stages"][k]["prompt"]
                     cand, sc = _render_sdxl_with_semantic_gate(
-                        lambda s, p=prompt: zoomer.generate_scene(prompt=p, seed=s),
+                        lambda s, p=prompt: zoomer.generate_scene(prompt=p, seed=s, target_size=out_wh),
                         prompt,
                         seed_salt=k * 41,
                         tag=f"{sid} stage_{k} (standalone)",
@@ -684,6 +722,7 @@ class DreamCompiler:
                                 portal_specs=ps,
                                 prompt=p,
                                 seed=s,
+                                target_size=out_wh,
                             ),
                             prompt,
                             seed_salt=f_st * 53,
@@ -716,6 +755,7 @@ class DreamCompiler:
                             left_center=(float(l_ctr[0]), float(l_ctr[1])),
                             right_center=(float(r_ctr[0]), float(r_ctr[1])),
                             seed=s,
+                            target_size=out_wh,
                         ),
                         prompt,
                         seed_salt=k * 29,
@@ -749,6 +789,7 @@ class DreamCompiler:
                                 desaturate_ambient=0.55 if ca else 0.0,
                                 scale=sv,
                                 center=cv,
+                                target_size=out_wh,
                             ),
                             prompt,
                             seed_salt=idx * 17,
@@ -778,6 +819,7 @@ class DreamCompiler:
                                 desaturate_ambient=0.55 if ca else 0.0,
                                 scale=sv,
                                 center=cv,
+                                target_size=out_wh,
                             ),
                             prompt,
                             seed_salt=(idx + 5) * 19,
@@ -1037,6 +1079,9 @@ class DreamCompiler:
                 "id": f"story_{sid}",
                 "title": sb["title"],
                 "story_input": sb["story_input"],
+                "aspect_ratio": ar_str,
+                "width": int(out_wh[0]),
+                "height": int(out_wh[1]),
                 "segments": segments,
             }
             if sb.get("theme"):

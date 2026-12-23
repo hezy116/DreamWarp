@@ -677,6 +677,13 @@ class StoryDirector:
             "core_modes": ["k2", "k3"],
             "scale_options": [2.0, 2.6, 2.8],
             "seed_options": [2, 4, 6],
+            "aspect_ratios": [
+                {"id": "1:1", "label": "1:1 正方画幅 (1024×1024)"},
+                {"id": "16:9", "label": "16:9 电影宽屏 (1280×768)"},
+                {"id": "4:3", "label": "4:3 古典画框 (1024×768)"},
+                {"id": "3:4", "label": "3:4 竖版海报 (768×1024)"},
+                {"id": "9:16", "label": "9:16 竖屏长卷 (768×1280)"},
+            ],
         }
 
     @staticmethod
@@ -837,6 +844,7 @@ class StoryDirector:
         skip_palette_anchor: Optional[bool] = None,
         story_bible_override: Optional[Dict[str, Any]] = None,
         return_trace: bool = False,
+        aspect_ratio: str = "1:1",
     ) -> Dict[str, Any]:
         """Choreograph an arbitrary user story into a validated storyboard via 2-pass LLM API."""
         text = (story_text or "").strip()
@@ -1003,6 +1011,12 @@ class StoryDirector:
                 parsed["style"] = style_preset if style_preset != "custom" else (custom_clean or "custom")
                 parsed["theme"] = preset["theme"]
                 parsed["skip_palette_anchor"] = resolved_skip_palette
+                parsed["aspect_ratio"] = aspect_ratio or "1:1"
+                if parsed["aspect_ratio"] != "1:1":
+                    from .if_anagrams import NON_SQUARE_SAFE_OPS
+                    for tr in parsed.get("transitions") or []:
+                        if tr.get("type") in ANAGRAM_OPS and tr.get("type") not in NON_SQUARE_SAFE_OPS:
+                            tr["type"] = "rotate180"
                 for tr in parsed.get("transitions") or []:
                     if tr.get("type") in ("zoom_in", "zoom_out") and "scale" not in tr:
                         tr["scale"] = resolved_scale

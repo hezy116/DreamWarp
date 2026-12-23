@@ -197,6 +197,7 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     skip_palette_anchor=skip_pal,
                     story_bible_override=body.get("story_bible_override") or None,
                     return_trace=True,
+                    aspect_ratio=body.get("aspect_ratio") or "1:1",
                 )
                 self._send_json(200, {"ok": True, **res})
             except Exception as exc:

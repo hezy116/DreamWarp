@@ -22,6 +22,31 @@ RING_R1: float = 0.27
 RING_R2: float = 0.46
 HYBRID_SIGMA_64: float = 2.0
 HYBRID_VIEW_SIGMA_256: float = 6.5
+
+ASPECT_PRESETS: Dict[str, Tuple[Tuple[int, int], Tuple[int, int], Tuple[int, int]]] = {
+    "1:1": ((64, 64), (256, 256), (1024, 1024)),
+    "16:9": ((80, 48), (320, 192), (1280, 768)),
+    "4:3": ((64, 48), (256, 192), (1024, 768)),
+    "3:4": ((48, 64), (192, 256), (768, 1024)),
+    "9:16": ((48, 80), (192, 320), (768, 1280)),
+}
+NON_SQUARE_SAFE_OPS = {
+    "rotate180",
+    "flip_v",
+    "luma_invert",
+    "color_invert",
+    "rgb_cycle",
+    "quad_swap",
+    "roll_x_half",
+    "hybrid",
+    "inner_circle",
+}
+
+
+def resolve_aspect_dims(aspect_ratio: str = "1:1") -> Tuple[Tuple[int, int], Tuple[int, int], Tuple[int, int]]:
+    """Return ((w1, h1), (w2, h2), (w3, h3)) for Stage I, Stage II, and SDXL 4x output."""
+    key = (aspect_ratio or "1:1").strip()
+    return ASPECT_PRESETS.get(key, ASPECT_PRESETS["1:1"])
 DEFAULT_NEGATIVE_PROMPT: str = (
     "cropped head, headless, severed limbs, disembodied torso, missing arms, deformed hands, "
     "extra limbs, distorted creepy face, uncanny valley, mutilated anatomy, cut off body at border"
@@ -343,12 +368,14 @@ def run_stage1_pixel_anagrams(
         is_hybrid: bool,
         num_views: int,
         w_view: float,
+        stage1_wh: Tuple[int, int],
     ) -> torch.Tensor:
+        w1, h1 = stage1_wh
         b_sz = len(chunk_seeds)
         scheduler.set_timesteps(num_steps, device=dev)
         gens = [torch.Generator(device=dev).manual_seed(int(sd)) for sd in chunk_seeds]
         x_t = torch.cat(
-            [torch.randn((1, 3, 64, 64), generator=g, device=dev, dtype=torch.float16) for g in gens],
+            [torch.randn((1, 3, h1, w1), generator=g, device=dev, dtype=torch.float16) for g in gens],
             dim=0,
         )
 
@@ -377,7 +404,7 @@ def run_stage1_pixel_anagrams(
                     deltas = _balance_guidance_deltas(deltas)
                 eps_high = eps_u + cfg_t * deltas[0]
                 eps_low = eps_u + cfg_t * deltas[1]
-                sigma = HYBRID_SIGMA_64 * (x_t.shape[-1] / 64.0)
+                sigma = HYBRID_SIGMA_64 * (min(x_t.shape[-2], x_t.shape[-1]) / 64.0)
                 eps_sum = gaussian_lowpass(eps_low, sigma) + (eps_high - gaussian_lowpass(eps_high, sigma))
                 var_sum = 0.5 * (var_c0 + var_c1)
             else:
@@ -416,13 +443,15 @@ def run_stage1_pixel_anagrams(
         embs = [prompt_embeds[p].to(dev) for p in task["prompts"]]
         w_view = 1.0 / num_views
         seeds = list(task["seeds"])
+        s1_wh = tuple(task.get("stage1_size", (64, 64)))
+        s2_wh = tuple(task.get("stage2_size", (s1_wh[0] * 4, s1_wh[1] * 4)))
 
         cur_bs = bs_limit
         s_idx = 0
         while s_idx < len(seeds):
             chunk_seeds = seeds[s_idx : s_idx + cur_bs]
             try:
-                x_chunk = _run_chunk(chunk_seeds, txs, embs, is_hybrid, num_views, w_view)
+                x_chunk = _run_chunk(chunk_seeds, txs, embs, is_hybrid, num_views, w_view, (int(s1_wh[0]), int(s1_wh[1])))
             except torch.cuda.OutOfMemoryError:
                 torch.cuda.empty_cache()
                 if cur_bs > 1:
@@ -445,11 +474,13 @@ def run_stage1_pixel_anagrams(
                         "transform": t_names[1],
                         "angle": txs[1][2],
                         "seed": int(seed),
+                        "stage1_size": (int(s1_wh[0]), int(s1_wh[1])),
+                        "stage2_size": (int(s2_wh[0]), int(s2_wh[1])),
                         "img_64": x_chunk[b_idx : b_idx + 1].clamp(-1.0, 1.0).cpu(),
                     }
                 )
                 print(
-                    f"[IF-I] Generated 64x64 candidate ({num_views} views, B={len(chunk_seeds)}): {task['name']} seed={seed}",
+                    f"[IF-I] Generated {s1_wh[0]}x{s1_wh[1]} candidate ({num_views} views, B={len(chunk_seeds)}): {task['name']} seed={seed}",
                     flush=True,
                 )
             s_idx += len(chunk_seeds)
@@ -507,13 +538,15 @@ def run_stage2_multiview_sr(
 
         gen = torch.Generator(device=dev).manual_seed(int(item["seed"]) + 1000)
         img_64 = item["img_64"].to(dev)
-        upscaled = F.interpolate(img_64.float(), size=(256, 256), mode="bilinear", align_corners=False).to(torch.float16)
+        w2, h2 = item.get("stage2_size", (256, 256))
+        w2, h2 = int(w2), int(h2)
+        upscaled = F.interpolate(img_64.float(), size=(h2, w2), mode="bilinear", align_corners=False).to(torch.float16)
 
         noise_cond = torch.randn(upscaled.shape, generator=gen, device=dev, dtype=torch.float16)
         noisy_up = img_noising_scheduler.add_noise(upscaled, noise_cond, noise_lvl_t)
 
         scheduler.set_timesteps(num_steps, device=dev)
-        x_t = torch.randn((1, 3, 256, 256), generator=gen, device=dev, dtype=torch.float16)
+        x_t = torch.randn((1, 3, h2, w2), generator=gen, device=dev, dtype=torch.float16)
 
         if is_hybrid:
             emb_in = torch.cat([uncond_emb, embs[0], embs[1]], dim=0)
@@ -537,7 +570,7 @@ def run_stage2_multiview_sr(
                     deltas = _balance_guidance_deltas(deltas)
                 eps_high = eps_u + guidance_scale * deltas[0]
                 eps_low = eps_u + guidance_scale * deltas[1]
-                sigma = HYBRID_SIGMA_64 * (x_t.shape[-1] / 64.0)
+                sigma = HYBRID_SIGMA_64 * (min(x_t.shape[-2], x_t.shape[-1]) / 64.0)
                 eps_sum = gaussian_lowpass(eps_low, sigma) + (eps_high - gaussian_lowpass(eps_high, sigma))
                 var_sum = 0.5 * (var_c0 + var_c1)
             else:
@@ -583,7 +616,7 @@ def run_stage2_multiview_sr(
         out_entry["canonical_pil"] = view_pils[0]
         out_entry["view1_pil"] = view_pils[1]
         enriched.append(out_entry)
-        print(f"[IF-II] Upscaled 256x256 candidate ({num_views} views): {item['task_name']} seed={item['seed']}", flush=True)
+        print(f"[IF-II] Upscaled {w2}x{h2} candidate ({num_views} views): {item['task_name']} seed={item['seed']}", flush=True)
 
     del unet, scheduler, img_noising_scheduler, uncond_emb
     torch.cuda.empty_cache()

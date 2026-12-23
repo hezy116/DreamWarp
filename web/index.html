@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v26" />
+  <link rel="stylesheet" href="style.css?v=v28" />
 </head>
-<body>
+<body data-theme="obsidian-louvre">
+  <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
+  <canvas id="playerFirefliesFg" class="player-fireflies-fg" aria-hidden="true"></canvas>
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
@@ -20,7 +22,7 @@
       </label>
 
       <div class="top-controls">
-        <a class="btn secondary" href="cinema_gallery.html" title="返回电影感艺术画廊主页">🏛 画廊主页</a>
+        <a id="galleryHomeLink" class="btn secondary" href="cinema_gallery.html" title="返回电影感艺术画廊主页">🏛 画廊主页</a>
         <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
         <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
@@ -29,6 +31,19 @@
 
       <div class="gallery-popover hidden" id="galleryPopover">
         <div class="popover-title">展厅画质与机关设置</div>
+        <label class="control-group popover-row">
+          <span>视觉基调</span>
+          <select id="playerThemeSelect" title="与画廊主页同步的 8 套视觉基调">
+            <option value="obsidian-louvre">01 暗夜卢浮宫</option>
+            <option value="ivory-atelier">02 素白画册</option>
+            <option value="song-scroll">03 东方宣纸</option>
+            <option value="pastel-pavilion">04 粉彩幻境</option>
+            <option value="velvet-cinema">05 丝绒影院</option>
+            <option value="celestial-atlas">06 午夜星象</option>
+            <option value="moma-whitecube">07 现代白盒</option>
+            <option value="emerald-salon">08 祖母绿沙龙</option>
+          </select>
+        </label>
         <label class="control-group popover-row">
           <span>视图模式</span>
           <select id="viewModeSelect">
@@ -147,6 +162,13 @@
               <option value="4">筛选种子: 4 种子</option>
               <option value="2">筛选种子: 2 种子快速</option>
             </select>
+            <select id="aspectRatioSelect" title="生成画面画幅比例与分辨率">
+              <option value="1:1">画幅: 1:1 正方 (1024×1024)</option>
+              <option value="16:9">画幅: 16:9 电影宽屏 (1280×768)</option>
+              <option value="4:3">画幅: 4:3 古典画框 (1024×768)</option>
+              <option value="3:4">画幅: 3:4 竖版海报 (768×1024)</option>
+              <option value="9:16">画幅: 9:16 竖屏长卷 (768×1280)</option>
+            </select>
             <label class="dir-chk-inline" title="勾选后保留各幕独立昼夜色温（例如白昼↔午夜），不强制拉齐全局色调">
               <input id="skipPaletteChk" type="checkbox" checked />
               <span>保留分幕独立昼夜色温</span>
@@ -172,13 +194,61 @@
     </section>
 
     <main class="stage-area">
-      <div class="canvas-grid" id="canvasGrid">
-        <div class="viewport-card">
-          <canvas id="glCanvas" width="1024" height="1024"></canvas>
-          <div class="xray-panel hidden" id="xrayPanel"></div>
-          <div class="top-hud-pill hidden" id="topHudPill">Segment 1 / 1</div>
+      <div class="theater-layout">
+        <div class="canvas-grid" id="canvasGrid">
+          <div class="viewport-card">
+            <canvas id="glCanvas" width="1024" height="1024"></canvas>
+            <div class="xray-panel hidden" id="xrayPanel"></div>
+            <div class="dag-overlay hidden" id="dagOverlay"></div>
+            <canvas id="mechCanvas" class="mech-canvas hidden" width="1024" height="1024"></canvas>
+            <canvas id="interactCanvas" class="interact-canvas hidden" width="1024" height="1024"></canvas>
+            <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
+              <svg viewBox="0 0 128 128" width="112" height="112">
+                <circle cx="64" cy="64" r="54" fill="rgba(15,23,42,0.42)" stroke="rgba(253,230,138,0.68)" stroke-width="2" stroke-dasharray="6 4" />
+                <circle cx="64" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
+                <line x1="64" y1="16" x2="64" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <line x1="16" y1="64" x2="112" y2="64" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <circle cx="64" cy="18" r="7.5" fill="#fde68a" stroke="rgba(15,23,42,0.85)" stroke-width="2" />
+                <circle cx="110" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
+                <circle cx="64" cy="110" r="5" fill="rgba(255,255,255,0.9)" />
+                <circle cx="18" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
+                <circle cx="64" cy="64" r="10" fill="rgba(253,230,138,0.25)" stroke="#fde68a" stroke-width="1.8" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="viewport-card reference-card hidden" id="referenceCard">
+            <img id="refImg" alt="Reference View" />
+            <div class="hud-overlay">
+              <div class="hud-pill">原图 / 目标参考</div>
+              <div class="hud-title" id="refTitle">Reference</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="story-chronicle" id="storyChronicle" aria-label="故事发展滚动栏目">
+          <div class="chronicle-header">
+            <div class="top-hud-pill" id="topHudPill">Segment 1 / 1</div>
+            <span class="aspect-badge" id="aspectBadge">1:1 · 1024×1024</span>
+          </div>
+
           <div class="interact-cue hidden" id="interactCue"></div>
           <div class="clue-tray hidden" id="clueTray"></div>
+
+          <div class="cinema-bar" id="cinemaBar">
+            <div class="cinema-beat" id="cinemaBeat"></div>
+            <div class="cinema-text gradient-flow" id="cinemaText">Loading...</div>
+            <div class="cinema-beats-dots hidden" id="cinemaBeatsDots"></div>
+            <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
+          </div>
+
+          <div class="hud-overlay hidden" id="hudOverlay">
+            <div class="hud-pill" id="segmentBadge">Segment 1 / 1</div>
+            <div class="hud-title" id="stageTitle">Loading...</div>
+            <div class="hud-subtitle" id="storySubtitle"></div>
+            <div class="hud-prompts" id="stagePrompts"></div>
+          </div>
+
           <div class="flashback-card hidden" id="flashbackCard">
             <img id="flashbackImg" alt="Memory Callback" />
             <div class="flashback-body">
@@ -186,43 +256,10 @@
               <div class="flashback-quote" id="flashbackQuote"></div>
             </div>
           </div>
-          <div class="hud-overlay hidden" id="hudOverlay">
-            <div class="hud-pill" id="segmentBadge">Segment 1 / 1</div>
-            <div class="hud-title" id="stageTitle">Loading...</div>
-            <div class="hud-subtitle" id="storySubtitle"></div>
-            <div class="hud-prompts" id="stagePrompts"></div>
-          </div>
-          <div class="cinema-bar" id="cinemaBar">
-            <div class="cinema-beat" id="cinemaBeat"></div>
-            <div class="cinema-text" id="cinemaText">Loading...</div>
-            <div class="cinema-beats-dots hidden" id="cinemaBeatsDots"></div>
-            <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
-          </div>
-          <div class="dag-overlay hidden" id="dagOverlay"></div>
-          <canvas id="mechCanvas" class="mech-canvas hidden" width="1024" height="1024"></canvas>
-          <canvas id="interactCanvas" class="interact-canvas hidden" width="1024" height="1024"></canvas>
-          <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
-            <svg viewBox="0 0 128 128" width="112" height="112">
-              <circle cx="64" cy="64" r="54" fill="rgba(15,23,42,0.42)" stroke="rgba(253,230,138,0.68)" stroke-width="2" stroke-dasharray="6 4" />
-              <circle cx="64" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
-              <line x1="64" y1="16" x2="64" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
-              <line x1="16" y1="64" x2="112" y2="64" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
-              <circle cx="64" cy="18" r="7.5" fill="#fde68a" stroke="rgba(15,23,42,0.85)" stroke-width="2" />
-              <circle cx="110" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
-              <circle cx="64" cy="110" r="5" fill="rgba(255,255,255,0.9)" />
-              <circle cx="18" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
-              <circle cx="64" cy="64" r="10" fill="rgba(253,230,138,0.25)" stroke="#fde68a" stroke-width="1.8" />
-            </svg>
-          </div>
-        </div>
 
-        <div class="viewport-card reference-card hidden" id="referenceCard">
-          <img id="refImg" alt="Reference View" />
-          <div class="hud-overlay">
-            <div class="hud-pill">原图 / 目标参考</div>
-            <div class="hud-title" id="refTitle">Reference</div>
-          </div>
-        </div>
+          <div class="chronicle-section-title">故事发展心流 · 场景时间轴</div>
+          <div class="chronicle-scroll" id="storyChronicleList"></div>
+        </aside>
       </div>
     </main>
 
@@ -248,14 +285,15 @@
     <div class="story-map-modal hidden" id="storyMapModal"></div>
   </div>
 
-  <script src="shader.js?v=v27"></script>
-  <script src="particles.js?v=v27"></script>
-  <script src="transitions.js?v=v27"></script>
-  <script src="mechanisms.js?v=v27"></script>
-  <script src="monument.js?v=v27"></script>
-  <script src="freeform.js?v=v27"></script>
-  <script src="storymap.js?v=v27"></script>
-  <script src="director_studio.js?v=v27"></script>
-  <script src="app.js?v=v27"></script>
+  <script src="cinema_reel.js?v=v34"></script>
+  <script src="shader.js?v=v28"></script>
+  <script src="particles.js?v=v28"></script>
+  <script src="transitions.js?v=v28"></script>
+  <script src="mechanisms.js?v=v28"></script>
+  <script src="monument.js?v=v28"></script>
+  <script src="freeform.js?v=v28"></script>
+  <script src="storymap.js?v=v28"></script>
+  <script src="director_studio.js?v=v28"></script>
+  <script src="app.js?v=v28"></script>
 </body>
 </html>

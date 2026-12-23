@@ -164,7 +164,7 @@ def localized_boundary_lab_match(
     outer_pil: Image.Image,
     inner_patch: Image.Image,
     center_xy: Tuple[float, float] = (0.5, 0.5),
-    patch_size: int = 512,
+    patch_size: int | Tuple[int, int] = 512,
     r_in: float = 145.0,
     r_out: float = 220.0,
     alpha_l: float = 0.55,
@@ -181,25 +181,30 @@ def localized_boundary_lab_match(
         return outer_pil.convert("RGB")
     out_rgb = outer_pil.convert("RGB")
     oh, ow = out_rgb.height, out_rgb.width
-    ps = max(64, int(patch_size))
-    in_resized = inner_patch.convert("RGB").resize((ps, ps), Image.Resampling.LANCZOS)
+    if isinstance(patch_size, (tuple, list)):
+        pw, ph = max(64, int(patch_size[0])), max(64, int(patch_size[1]))
+    else:
+        pw = ph = max(64, int(patch_size))
+    in_resized = inner_patch.convert("RGB").resize((pw, ph), Image.Resampling.LANCZOS)
 
     out_lab = rgb_to_lab(np.asarray(out_rgb, dtype=np.uint8))
     in_lab = rgb_to_lab(np.asarray(in_resized, dtype=np.uint8))
 
-    scale_p = ps / 512.0
-    r_in_grid = _radial_dist(ps, ps)
-    ann_in = (r_in_grid >= r_in * scale_p) & (r_in_grid <= r_out * scale_p)
+    sx = pw / 512.0
+    sy = ph / 512.0
+    yy_p, xx_p = np.mgrid[0:ph, 0:pw].astype(np.float32)
+    r_in_grid = np.sqrt(((xx_p - (pw - 1) * 0.5) / sx) ** 2 + ((yy_p - (ph - 1) * 0.5) / sy) ** 2)
+    ann_in = (r_in_grid >= r_in) & (r_in_grid <= r_out)
     if not np.any(ann_in):
-        ann_in = r_in_grid >= (ps * 0.25)
+        ann_in = r_in_grid >= 128.0
 
     cx = float(center_xy[0]) * (ow - 1)
     cy = float(center_xy[1]) * (oh - 1)
     yy, xx = np.mgrid[0:oh, 0:ow].astype(np.float32)
-    r_out_grid = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    r_out_grid = np.sqrt(((xx - cx) / sx) ** 2 + ((yy - cy) / sy) ** 2)
 
-    r_seam_lo = max(16.0, float(r_in) * scale_p)
-    r_seam_hi = max(r_seam_lo + 24.0, float(r_out) * scale_p + 48.0 * (oh / 1024.0))
+    r_seam_lo = max(16.0, float(r_in))
+    r_seam_hi = max(r_seam_lo + 24.0, float(r_out) + 48.0)
     ann_out = (r_out_grid >= r_seam_lo) & (r_out_grid <= r_seam_hi)
     if not np.any(ann_out):
         ann_out = r_out_grid <= r_seam_hi
@@ -214,7 +219,7 @@ def localized_boundary_lab_match(
     scale = np.clip(ref_sd / src_sd, 0.72, 1.40)
     matched = (out_lab - src_mu) * scale + ref_mu
 
-    r_excess = np.maximum(0.0, r_out_grid - r_seam_hi)
+    r_excess = np.maximum(0.0, r_out_grid - r_seam_hi) * min(sx, sy)
     sig = max(24.0, float(falloff_sigma))
     radial_w = np.exp(-0.5 * (r_excess / sig) ** 2)[..., None]
     w = np.array([a_l, a_ab, a_ab], dtype=np.float32) * radial_w

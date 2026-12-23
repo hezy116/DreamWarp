@@ -1,0 +1,166 @@
+{
+  "id": "shadow_bookstore_oil",
+  "title": "影之书店：剪下的告别",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "style": "oil_painting",
+  "causal_props": [
+    "a rusted pair of scissors",
+    "a coverless thin booklet with faded blue ink",
+    "a flickering kerosene lamp"
+  ],
+  "design_notes": [
+    "7-stage structure: zoom_in -> rotate180 -> dual_portal_out -> dual_portal_in -> luma_invert -> zoom_out, with 2 cores.",
+    "Core 1 (rotate180) uses disjoint subjects: View 0 = rusted scissors cutting a glowing memory thread; View 1 = coverless booklet with blue ink, inverted.",
+    "Core 2 (luma_invert) uses disjoint subjects: View 0 = flickering kerosene lamp on counter; View 1 = warm glowing booklet in hand, inverted luminance.",
+    "All core stages avoid human figures to prevent anatomy issues; human action confined to SDXL stages (S0, bridges, S6).",
+    "Palette physics: rotate180 preserves RGB histogram, so Core 1 views share unified amber/blue palette; luma_invert flips bright/dark while preserving hue."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜窄巷，远人推门而入",
+      "narrative_role": "setup_action",
+      "action_beat": "远人推开旧书店的门，雨声与灯光交织。",
+      "narration_beats": [
+        "雨夜，我推开那扇吱呀作响的门。",
+        "地图上找不到的窄巷尽头，竟藏着一家旧书店。"
+      ],
+      "prompt": "an oil painting of a solitary traveler in a dark raincoat carrying a worn satchel, pushing open the door of a narrow old bookstore at the end of a rainy alley, warm amber lamplight spilling out, cool blue rain, chiaroscuro, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S1",
+      "subtitle": "剪刀剪下记忆，书页翻转缝合",
+      "narrative_role": "core_trigger",
+      "action_beat": "生锈剪刀剪断发光的记忆线，书页倒转缝合。",
+      "narration_beats": [
+        "老人递来生锈的剪刀：“剪下你最想忘的事。”",
+        "我剪下站台告别的那一幕，书页合上，灯光轻晃。"
+      ],
+      "prompt": "an oil painting of a rusted pair of scissors cutting a glowing thread of memory, warm amber light, cool blue shadows, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S2",
+      "subtitle": "无封皮薄册，蓝墨倒映童年",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "记忆被缝入无封皮薄册，蓝墨水迹倒转浮现。",
+      "narration_beats": [
+        "薄册子里，褪色的蓝墨水记满丢失的玩具。",
+        "剪下的告别，被缝进书页，倒转成故事。"
+      ],
+      "prompt": "an oil painting of a coverless thin booklet with faded blue ink, pages inverted and glowing softly, warm amber light, cool blue shadows, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双门之间，记忆与灯影流转",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双门开启，左侧剪刀与右侧煤油灯形成因果桥梁。",
+      "narration_beats": [
+        "门后，剪刀的寒光与煤油灯的暖光交织。",
+        "一段记忆被剪下，另一段温暖正被点亮。"
+      ],
+      "prompt": "an oil painting of twin glass arches bridging two views: on the left, a rusted pair of scissors cutting a glowing memory thread; on the right, a flickering kerosene lamp on a wooden counter, warm amber light, cool blue rain outside, chiaroscuro, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S4",
+      "subtitle": "煤油灯晃，影子由轻转沉",
+      "narrative_role": "core_trigger",
+      "action_beat": "煤油灯晃动，影子亮度反转，负担化为释放。",
+      "narration_beats": [
+        "柜台上的煤油灯轻轻晃了晃。",
+        "脚下的影子短了一截，怀里的书却温热起来。"
+      ],
+      "prompt": "an oil painting of a flickering kerosene lamp on a wooden counter, warm amber glow, cool blue shadows, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S5",
+      "subtitle": "书页温热，告别化为暖光",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "书页亮度反转，告别记忆化为温暖光芒。",
+      "narration_beats": [
+        "书页合上，蓝墨水迹化作暖光。",
+        "那段没说完的再见，被灯保管着。"
+      ],
+      "prompt": "an oil painting of a warm glowing coverless booklet with faded blue ink, pages radiating soft amber light, dark background, textured brushwork, classical storybook atmosphere"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨停影短，灯在巷深守候",
+      "narrative_role": "resolution_action",
+      "action_beat": "远人走出书店，影子短了一截，巷深处灯光依旧。",
+      "narration_beats": [
+        "走出店门，雨停了，影子短了一截。",
+        "从此每座陌生城市，巷子深处总有一盏灯，替我保管那段再见。"
+      ],
+      "prompt": "an oil painting of a solitary traveler in a dark raincoat carrying a worn satchel and a warm glowing booklet, stepping out of the old bookstore into a rain-washed alley, his shadow noticeably shorter, a flickering kerosene lamp glowing in the deep alley behind him, warm amber light, cool blue night, chiaroscuro, textured brushwork, classical storybook atmosphere"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A solitary traveler in a dark raincoat, carrying a worn satchel, with a signature shadow that shifts in length and weight.",
+    "visual_bible": "Luminous oil painting style with rich chiaroscuro, warm amber lamplight against cool blue rain, textured brushwork, and classical storybook atmosphere.",
+    "emotional_arc": {
+      "act1_setup": "A lonely traveler discovers a mysterious bookshop where memories are traded as shadows.",
+      "act2_conflict": "He must cut away a painful memory of farewell to pay for a book of lost childhood toys.",
+      "act3_resolution": "He leaves with a lighter shadow and a warm book, finding solace in the shop's enduring light."
+    },
+    "causal_props": [
+      "a rusted pair of scissors",
+      "a coverless thin booklet with faded blue ink",
+      "a flickering kerosene lamp"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The scissors cut the memory, flipping the scene upside down as it is sewn into the book, symbolizing the inversion of pain into cherished story."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "The shadow's lightness inverts to darkness as the memory is transferred, reflecting the shift from burden to release and the book's warming glow."
+      }
+    ]
+  },
+  "visual_bible": "Luminous oil painting style with rich chiaroscuro, warm amber lamplight against cool blue rain, textured brushwork, and classical storybook atmosphere.",
+  "theme": "default",
+  "skip_palette_anchor": false
+}

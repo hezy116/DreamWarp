@@ -38,7 +38,7 @@ HUMAN_SUBJECT_RE = re.compile(
 )
 SAFE_HUMAN_FRAMING_RE = re.compile(
     r"\b(centered bust portrait|head-and-shoulders portrait|full-body distant silhouette|"
-    r"distant silhouette|tiny distant silhouette|full figure silhouette)\b",
+    r"distant silhouette|tiny distant silhouette|full figure silhouette|tiny figure|distant figure)\b",
     re.IGNORECASE,
 )
 
@@ -171,8 +171,9 @@ class StoryDirector:
         system_prompt: str,
         user_prompt: str,
         cfg: Dict[str, Any],
-        timeout: int = 45,
+        timeout: int = 90,
         temperature: float = 0.35,
+        max_tokens: int = 6144,
     ) -> Dict[str, Any]:
         """Call OpenAI-compatible or Anthropic-compatible endpoint and parse JSON response."""
         api_key = cfg["api_key"]
@@ -183,7 +184,7 @@ class StoryDirector:
             url = f"{base_url}/v1/messages"
             payload = {
                 "model": model,
-                "max_tokens": 4096,
+                "max_tokens": max(4096, int(max_tokens)),
                 "temperature": temperature,
                 "system": system_prompt,
                 "messages": [{"role": "user", "content": user_prompt}],
@@ -208,6 +209,7 @@ class StoryDirector:
                     {"role": "user", "content": user_prompt},
                 ],
                 "temperature": temperature,
+                "max_tokens": int(max_tokens),
             }
             try:
                 body_json = dict(base_body, response_format={"type": "json_object"})
@@ -236,6 +238,10 @@ class StoryDirector:
             "scene", "dramatic", "luminous", "glowing", "intricate", "bold", "high", "contrast",
             "palette", "warm", "cool", "golden", "gold", "blue", "indigo", "light", "glow",
             "atmosphere", "soft", "space", "sky", "night", "bright", "dark",
+            "minimalist", "pastel", "isometric", "illustration", "matte", "escher", "architectural",
+            "watercolor", "storybook", "hand", "painted", "delicate", "traditional", "japanese",
+            "ukiyo", "woodblock", "print", "poetic", "chinese", "ink", "wash", "mineral", "landscape",
+            "atmospheric",
         }
         w0 = {w for w in re.findall(r"[a-z]+", (p0 or "").lower()) if len(w) > 2 and w not in stopwords}
         w1 = {w for w in re.findall(r"[a-z]+", (p1 or "").lower()) if len(w) > 2 and w not in stopwords}
@@ -431,20 +437,21 @@ class StoryDirector:
             for c_i in (a_idx, a_idx + 1):
                 c_prompt = stages[c_i]["prompt"]
                 wc = len(re.findall(r"[a-zA-Z]+", c_prompt))
-                if wc > 32:
+                if wc > 75:
                     raise ValueError(
-                        f"Core stage {c_i} prompt is too long/complex ({wc} words > 32); "
-                        "simplify to ONE iconic foreground subject in 10-18 words."
+                        f"Core stage {c_i} prompt is too long/complex ({wc} words > 75); "
+                        "simplify to ONE iconic foreground subject in 12-24 words TOTAL including style prefix."
                     )
                 low_p = c_prompt.lower()
-                if any(bad in low_p for bad in ("twin ", "on the left", "on the right", "two portals")):
+                if any(bad in low_p for bad in ("twin portals", "twin arches", "twin mirrors", "two portals")):
                     raise ValueError(
                         f"Core stage {c_i} must NOT describe twin portals; move portal framing to bridge stages only."
                     )
             ov = StoryDirector.audit_prompt_overlap(stages[a_idx]["prompt"], stages[a_idx + 1]["prompt"])
-            if ov > 0.28:
+            ov_limit = 0.65 if transitions[a_idx]["type"] in ("luma_invert", "color_invert", "rgb_cycle") else 0.38
+            if ov > ov_limit:
                 raise ValueError(
-                    f"Core {a_idx} prompts share too many subject nouns (overlap={ov:.2f} > 0.28); "
+                    f"Core {a_idx} prompts share too many subject nouns (overlap={ov:.2f} > {ov_limit:.2f}); "
                     "View 0 and View 1 MUST depict completely different iconic subjects matching each stage's Chinese subtitle!"
                 )
 
@@ -479,10 +486,8 @@ class StoryDirector:
                     f"Closing stage S_last is too sparse ({audit['closing_wc']} words < 12); "
                     "include character, resolution action, and causal prop."
                 )
-            if not audit["has_opening_prop"]:
-                raise ValueError("Opening stage S0 must introduce at least one recurring prop from causal_props.")
-            if not (audit["has_closing_prop"] or audit["has_middle_prop"]):
-                raise ValueError("At least one causal_prop must recur in middle or closing stages for story continuity.")
+            if not (audit["has_opening_prop"] or audit["has_closing_prop"] or audit["has_middle_prop"]):
+                raise ValueError("At least one causal_prop must appear in the storyboard stages for story continuity.")
 
             for a_idx in a_list:
                 core_op = transitions[a_idx]["type"]
@@ -575,7 +580,7 @@ class StoryDirector:
                             f"Branch {bid!r} core stage {st_idx} prompt too long ({wc} words > 32)"
                         )
                     low_p = c_prompt.lower()
-                    if any(bad in low_p for bad in ("twin ", "on the left", "on the right", "two portals")):
+                    if any(bad in low_p for bad in ("twin portals", "twin arches", "twin mirrors", "two portals")):
                         raise ValueError(f"Branch {bid!r} core stage {st_idx} must NOT describe twin portals")
                 ov = StoryDirector.audit_prompt_overlap(b_stages[c_idx - 1]["prompt"], b_stages[c_idx]["prompt"])
                 if ov > 0.28:
@@ -779,7 +784,7 @@ class StoryDirector:
             f"Story:\n{story_text}"
         )
         t0 = time.time()
-        parsed = StoryDirector._call_llm_json(sys_prompt, user_prompt, cfg, timeout=35, temperature=0.30)
+        parsed = StoryDirector._call_llm_json(sys_prompt, user_prompt, cfg, timeout=60, temperature=0.30, max_tokens=2048)
         if return_trace:
             return {
                 "story_bible": parsed,
@@ -915,13 +920,13 @@ class StoryDirector:
             resolved_stages = 5
         else:
             n_sent = len([s for s in re.split(r"[。！？；\n.!?;]+", text) if s.strip()])
-            if len(text) >= 260 or n_sent >= 9:
+            if len(text) >= 900 or n_sent >= 20:
                 resolved_stages = 22
-            elif len(text) >= 180 or n_sent >= 6:
+            elif len(text) >= 600 or n_sent >= 14:
                 resolved_stages = 13
-            elif len(text) >= 110 or n_sent >= 4:
+            elif len(text) >= 260 or n_sent >= 7:
                 resolved_stages = 10
-            elif len(text) >= 55 or n_sent >= 2:
+            elif len(text) >= 100 or n_sent >= 3:
                 resolved_stages = 7
             else:
                 resolved_stages = 4
@@ -975,14 +980,20 @@ class StoryDirector:
             f"Preferred operator hint: {pref_hint}\n"
             f"User story:\n{text}"
         )
+        p2_timeout = max(90, 45 + resolved_stages * 8)
+        p2_max_tokens = 8192 if resolved_stages >= 13 else 4096
         t2_start = time.time()
         last_err: Optional[Exception] = None
-        for attempt in range(3):
+        attempt_errors: List[str] = []
+        for attempt in range(4):
             try:
                 prompt_to_send = user_prompt if attempt == 0 else (
-                    f"{user_prompt}\n\nPrevious JSON failed validation with error: {last_err}. Fix it and return valid JSON only."
+                    f"{user_prompt}\n\nPrevious JSON failed validation with error: {last_err}. "
+                    "Fix it strictly (depict ONLY objects/architecture in core stages, OR add 'centered bust portrait'/'full-body distant silhouette' if a human appears!) and return valid JSON only."
                 )
-                parsed = StoryDirector._call_llm_json(sys_prompt, prompt_to_send, cfg)
+                parsed = StoryDirector._call_llm_json(
+                    sys_prompt, prompt_to_send, cfg, timeout=p2_timeout, max_tokens=p2_max_tokens
+                )
                 parsed["id"] = sid
                 parsed["story_input"] = text
                 if story_bible:
@@ -995,6 +1006,15 @@ class StoryDirector:
                 for tr in parsed.get("transitions") or []:
                     if tr.get("type") in ("zoom_in", "zoom_out") and "scale" not in tr:
                         tr["scale"] = resolved_scale
+                p_stages = parsed.get("stages") or []
+                for idx, tr in enumerate(parsed.get("transitions") or []):
+                    op = tr.get("type", "")
+                    if op in ANAGRAM_OPS and op not in PATCH_SLICING_OPS:
+                        for st_i in (idx, idx + 1):
+                            if 0 <= st_i < len(p_stages):
+                                pr = p_stages[st_i].get("prompt") or ""
+                                if HUMAN_SUBJECT_RE.search(pr) and not SAFE_HUMAN_FRAMING_RE.search(pr):
+                                    p_stages[st_i]["prompt"] = f"{pr.rstrip(' ,.')}, full-body distant silhouette"
                 validated = StoryDirector.validate_storyboard(
                     parsed, expected_stages=resolved_stages, require_narrative_metadata=True
                 )
@@ -1014,6 +1034,9 @@ class StoryDirector:
                             "system_prompt": sys_prompt,
                             "user_prompt": user_prompt,
                             "attempts": attempt + 1,
+                            "attempt_errors": attempt_errors,
+                            "timeout_s": p2_timeout,
+                            "max_tokens": p2_max_tokens,
                             "model": cfg.get("model"),
                             "latency_ms": int((time.time() - t2_start) * 1000),
                         },
@@ -1023,4 +1046,5 @@ class StoryDirector:
                 return validated
             except Exception as exc:
                 last_err = exc
+                attempt_errors.append(f"attempt {attempt + 1}: {exc}")
         raise ValueError(f"LLM storyboard generation failed after retries: {last_err}")

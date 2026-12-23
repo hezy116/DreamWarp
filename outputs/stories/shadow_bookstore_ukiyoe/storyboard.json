@@ -1,0 +1,166 @@
+{
+  "id": "shadow_bookstore_ukiyoe",
+  "title": "影之书店：剪下一段再见",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "style": "ukiyo_e_woodblock",
+  "causal_props": [
+    "rusted scissors",
+    "coverless book with faded blue ink",
+    "kerosene lantern"
+  ],
+  "design_notes": [
+    "7-stage structure: zoom_in -> rotate180 (Core 1) -> dual_portal_out -> dual_portal_in -> luma_invert (Core 2) -> zoom_out.",
+    "Core 1 (rotate180) contrasts a train station platform silhouette (View 0) with a coverless book and rusted scissors (View 1), both in unified Prussian blue/ochre/vermilion palette.",
+    "Core 2 (luma_invert) contrasts a kerosene lantern (View 0) with a warm book and short shadow (View 1), preserving hue while flipping luminance.",
+    "Dual-portal bridge stages depict twin swirling portals or open book pages bridging the two core views.",
+    "All core stages avoid human figures except full-body distant silhouette in Core 1 View 0, per anatomy safety rule."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜窄巷，推开旧书店的门",
+      "narrative_role": "setup_action",
+      "action_beat": "主人公在雨夜窄巷尽头推开旧书店的门，手持生锈剪刀与无封皮旧书，发现木牌上的奇异交易。",
+      "narration_beats": [
+        "雨夜，地图上找不到的窄巷尽头，我推开了那扇门。",
+        "木牌上写着：凡购书者，需押下一段遗忘的影子。"
+      ],
+      "prompt": "A solitary urban wanderer in a dark raincoat pushes open the door of a mysterious old bookstore at the end of a narrow rainy alley, holding rusted scissors and a coverless book with faded blue ink, ukiyo-e woodblock print, crisp sumi ink outlines, flat mineral pigments of Prussian blue, vermilion, and ochre, bold silhouettes, layered clouds, lantern-lit night scene."
+    },
+    {
+      "label": "S1",
+      "subtitle": "站台告别，剪下最痛的一幕",
+      "narrative_role": "core_trigger",
+      "action_beat": "主人公用生锈剪刀剪下火车站台告别的一幕，场景旋转180度，象征对过去的视角颠倒。",
+      "narration_beats": [
+        "我剪下了站在火车站台告别的那一幕。",
+        "剪刀落下，记忆翻转，过去从此颠倒。"
+      ],
+      "prompt": "A ukiyo-e woodblock print of a full-body distant silhouette standing on a train station platform at night, bold graphic silhouette, flat mineral pigments of Prussian blue, vermilion, and ochre, layered clouds, crisp sumi ink outlines."
+    },
+    {
+      "label": "S2",
+      "subtitle": "书页合上，剪刀与旧册相触",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "剪下的记忆被缝入无封皮旧书，书页合上，生锈剪刀与褪色蓝墨水书页相触，视角完成翻转。",
+      "narration_beats": [
+        "书页合上的瞬间，剪刀与旧册相触。",
+        "那段再见，被缝进了褪色的蓝墨水里。"
+      ],
+      "prompt": "A ukiyo-e woodblock print of a coverless book with faded blue ink and rusted scissors resting on a wooden counter, bold centered composition, flat mineral pigments of Prussian blue, vermilion, and ochre, crisp sumi ink outlines, layered clouds."
+    },
+    {
+      "label": "S3",
+      "subtitle": "双生门洞，记忆与灯火之间",
+      "narrative_role": "causal_bridge",
+      "action_beat": "旧书店内浮现双生漩涡门洞，左接站台记忆，右接煤油灯柜台，主人公在门前犹豫。",
+      "narration_beats": [
+        "门洞分开，一边是站台，一边是灯火。",
+        "我站在中间，不知该把记忆交给哪一边。"
+      ],
+      "prompt": "A ukiyo-e woodblock print of twin swirling portals inside a dim bookstore, left portal showing a train station platform silhouette, right portal showing a kerosene lantern on a counter, a wanderer in dark raincoat hesitating between them, flat mineral pigments of Prussian blue, vermilion, and ochre, crisp sumi ink outlines, layered clouds."
+    },
+    {
+      "label": "S4",
+      "subtitle": "煤油灯晃，记忆由痛转暖",
+      "narrative_role": "core_trigger",
+      "action_beat": "柜台上的煤油灯轻轻晃动，亮度反转，记忆从痛苦回忆变为温暖珍藏。",
+      "narration_beats": [
+        "煤油灯轻轻晃了晃，光暗颠倒。",
+        "痛的那段记忆，忽然变得温热。"
+      ],
+      "prompt": "A ukiyo-e woodblock print of a kerosene lantern glowing on a wooden counter, bold centered subject, flat mineral pigments of Prussian blue, vermilion, and ochre, crisp sumi ink outlines, layered clouds, dramatic night scene."
+    },
+    {
+      "label": "S5",
+      "subtitle": "旧册温热，影子短了一截",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "书页合上后，旧册变得温热，脚下的影子短了一截，老人满意地点头。",
+      "narration_beats": [
+        "旧册变得温热，脚下的影子短了一截。",
+        "老人点头，把书推回我怀里。"
+      ],
+      "prompt": "A ukiyo-e woodblock print of a warm coverless book with faded blue ink held in hands, a short shadow cast on the floor, bold centered composition, flat mineral pigments of Prussian blue, vermilion, and ochre, crisp sumi ink outlines, layered clouds, full-body distant silhouette"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨停出巷，灯仍替我保管再见",
+      "narrative_role": "resolution_action",
+      "action_beat": "主人公走出书店，雨已停，影子短了一截，怀里旧册温热，巷子深处仍有一盏灯替他保管未说完的再见。",
+      "narration_beats": [
+        "走出店门，雨停了，影子短了一截。",
+        "巷子深处，还有一盏灯替我保管那段再见。"
+      ],
+      "prompt": "A solitary urban wanderer in a dark raincoat walks out of the old bookstore into a rain-washed narrow alley, holding a warm coverless book with faded blue ink, his shadow shortened on the wet ground, a kerosene lantern glowing deep in the alley, ukiyo-e woodblock print, crisp sumi ink outlines, flat mineral pigments of Prussian blue, vermilion, and ochre, bold silhouettes, layered clouds, lantern-lit night scene."
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A solitary urban wanderer in a dark raincoat, carrying a rusted pair of scissors and a warm, coverless book.",
+    "visual_bible": "Ukiyo-e woodblock style with crisp sumi ink outlines, flat mineral pigments of Prussian blue, vermilion, and ochre, bold silhouettes, layered clouds, and dramatic lantern-lit night scenes.",
+    "emotional_arc": {
+      "act1_setup": "A lonely traveler discovers a mysterious bookshop on a rainy night, intrigued by the shopkeeper's unusual price: a forgotten shadow.",
+      "act2_conflict": "He must cut away his most painful memory—a farewell at a train station—using rusted scissors, struggling with the sacrifice.",
+      "act3_resolution": "The memory is sealed in the book; his shadow shortens, but the book warms, and he finds solace in knowing a lantern keeps his unspoken goodbye."
+    },
+    "causal_props": [
+      "rusted scissors",
+      "coverless book with faded blue ink",
+      "kerosene lantern"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The protagonist cuts out the train station farewell memory; the scene rotates 180 degrees, symbolizing the inversion of his perspective on the past."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "As the memory is sewn into the book, the lantern flickers and the image's luminance inverts, representing the shift from painful recollection to warm, cherished memory."
+      }
+    ]
+  },
+  "visual_bible": "Ukiyo-e woodblock style with crisp sumi ink outlines, flat mineral pigments of Prussian blue, vermilion, and ochre, bold silhouettes, layered clouds, and dramatic lantern-lit night scenes.",
+  "theme": "default",
+  "skip_palette_anchor": true
+}

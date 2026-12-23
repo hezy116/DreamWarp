@@ -1,0 +1,166 @@
+{
+  "id": "shadow_bookstore_watercolor",
+  "title": "影之书店：剪下的告别",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "style": "watercolor_storybook",
+  "causal_props": [
+    "rusty scissors",
+    "faded blue-ink notebook",
+    "kerosene lamp"
+  ],
+  "design_notes": [
+    "7-stage structure: zoom_in -> CORE_1 (rotate180) -> dual_portal_out -> dual_portal_in -> CORE_2 (luma_invert) -> zoom_out.",
+    "Core 1 uses rotate180 to flip the farewell perspective; View 0 shows a train platform, View 1 shows a sewing machine, disjoint subjects.",
+    "Core 2 uses luma_invert to transform shadow into warmth; View 0 shows a dark shadow silhouette, View 1 shows a glowing book, disjoint subjects.",
+    "Dual portal bridges connect the two cores with twin arches, maintaining narrative continuity.",
+    "All prompts are in English; subtitles and narration beats are in Chinese."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜窄巷，推开旧书店的门",
+      "narrative_role": "setup_action",
+      "action_beat": "远人推门而入，带着褪色的蓝墨水笔记本和生锈剪刀。",
+      "narration_beats": [
+        "雨夜，我推开那扇吱呀作响的门。",
+        "店里只有一盏煤油灯，和一位戴老花镜的老人。"
+      ],
+      "prompt": "a luminous hand-painted watercolor storybook illustration of a solitary traveler in a worn trench coat pushing open the door of a mysterious old bookshop in a narrow rainy alley at night, holding a faded blue-ink notebook and rusty scissors, warm amber lamplight spilling out, cool rainy blues outside, delicate ink linework, whimsical fairytale atmosphere"
+    },
+    {
+      "label": "S1",
+      "subtitle": "书页中的童年玩具，与老人的条件",
+      "narrative_role": "core_trigger",
+      "action_beat": "老人指向远人脚下，递过生锈剪刀，要求剪下最想忘掉的事。",
+      "narration_beats": [
+        "你今天的影子太轻了，换不走这么沉的故事。",
+        "除非你把最想忘掉的一件事剪下来，缝进书页里。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of an old train station platform at dusk, a lone suitcase and a pocket watch on a wooden bench, soft amber light, muted blue shadows, centered composition, no human figures, full-body distant silhouette"
+    },
+    {
+      "label": "S2",
+      "subtitle": "剪下站台告别的一幕",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "剪刀剪下记忆，书页合上，煤油灯晃动。",
+      "narration_beats": [
+        "我剪下了站在站台告别的那一幕。",
+        "书页合上，煤油灯轻轻晃了晃。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of a vintage sewing machine with a needle piercing a glowing thread, surrounded by floating paper scraps, warm amber light, muted blue shadows, centered composition, no human figures, full-body distant silhouette"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双生门扉：记忆与影子的交界",
+      "narrative_role": "causal_bridge",
+      "action_beat": "远人穿过双生门扉，从剪下的记忆走向影子的转化。",
+      "narration_beats": [
+        "门后是另一段记忆的入口。",
+        "影子与书页，在此交汇。"
+      ],
+      "prompt": "a luminous hand-painted watercolor storybook illustration of a traveler in a worn trench coat standing between two swirling twin portals, one showing a train platform at dusk, the other showing a glowing book, holding a rusty scissors and a faded blue-ink notebook, warm amber and cool blue light, delicate ink linework, whimsical fairytale composition"
+    },
+    {
+      "label": "S4",
+      "subtitle": "影子变轻，书页变暖",
+      "narrative_role": "core_trigger",
+      "action_beat": "影子从脚下剥离，转化为书页的温暖光芒。",
+      "narration_beats": [
+        "脚下的影子短了一截。",
+        "怀里的旧册子却变得温热。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of a dark shadow silhouette cast on a wooden floor, with a faint glowing outline, cool blue tones, centered composition, no human figures, full-body distant silhouette"
+    },
+    {
+      "label": "S5",
+      "subtitle": "煤油灯下的温暖书页",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "影子转化为书页的暖光，老人满意地点头。",
+      "narration_beats": [
+        "煤油灯晃了晃，老人满意地点头。",
+        "书页里缝进了那段没说完的再见。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of a glowing open book with warm amber light radiating from its pages, resting on a wooden counter beside a kerosene lamp, soft blue shadows, centered composition, no human figures, full-body distant silhouette"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨停巷深，灯仍亮着",
+      "narrative_role": "resolution_action",
+      "action_beat": "远人走出店门，雨已停，影子短了，书却温热。",
+      "narration_beats": [
+        "走出店门，雨已经停了。",
+        "巷子深处，总有一盏灯替我保管着那段再见。"
+      ],
+      "prompt": "a luminous hand-painted watercolor storybook illustration of a solitary traveler in a worn trench coat stepping out of the old bookshop into a narrow alley after rain, holding a faded blue-ink notebook close to the chest, a shorter shadow at their feet, a warm kerosene lamp glowing in the shop window behind, delicate ink linework, whimsical fairytale atmosphere"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A solitary traveler in a worn trench coat, carrying a faded blue-ink notebook and a pair of rusty scissors.",
+    "visual_bible": "Soft translucent watercolor washes with delicate ink linework, warm amber lamplight against cool rainy blues, whimsical storybook composition with gentle vignettes.",
+    "emotional_arc": {
+      "act1_setup": "A lonely wanderer discovers a mysterious bookshop that trades in forgotten shadows, feeling drawn to its promise of release.",
+      "act2_conflict": "The shopkeeper demands a heavier shadow—a painful memory—forcing the protagonist to confront and cut away a cherished farewell.",
+      "act3_resolution": "The sacrifice lightens the protagonist's shadow but warms the book, leaving a lingering sense of guarded memory and quiet hope."
+    },
+    "causal_props": [
+      "rusty scissors",
+      "faded blue-ink notebook",
+      "kerosene lamp"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The act of cutting the memory flips the protagonist's perspective, turning the farewell upside down and allowing it to be sewn into the book."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "The shadow's lightness inverts into the book's warmth, transforming forgotten darkness into a glowing keepsake."
+      }
+    ]
+  },
+  "visual_bible": "Soft translucent watercolor washes with delicate ink linework, warm amber lamplight against cool rainy blues, whimsical storybook composition with gentle vignettes.",
+  "theme": "default",
+  "skip_palette_anchor": false
+}

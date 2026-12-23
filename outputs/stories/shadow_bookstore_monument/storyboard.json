@@ -1,0 +1,166 @@
+{
+  "id": "shadow_bookstore_monument",
+  "title": "影书店的告别",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "style": "monument_valley",
+  "causal_props": [
+    "rusted scissors",
+    "coverless book with faded blue ink",
+    "kerosene lantern"
+  ],
+  "design_notes": [
+    "7 stages with 2 cores: transitions = [zoom_in, rotate180, dual_portal_out, dual_portal_in, luma_invert, zoom_out]",
+    "Core 1 (rotate180) rotates the farewell memory perspective; Core 2 (luma_invert) inverts shadow lightness into book warmth",
+    "All core stage prompts kept 12-24 words total including style prefix",
+    "Outer stages use SDXL 1024p with tiny distant figures and causal props; core stages use DeepFloyd IF 64x64 with single iconic subject",
+    "Palette physics: rotate180 preserves RGB histogram (unified palette); luma_invert flips bright/dark while preserving hue"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜窄巷，远人推门",
+      "narrative_role": "setup_action",
+      "action_beat": "远人在雨夜窄巷尽头推开旧书店的门，手中提着煤油灯。",
+      "narration_beats": [
+        "雨下了一整夜，地图上找不到这条巷子。",
+        "巷子尽头，有一扇门透出暖光。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a solitary traveler in a rain-darkened trench coat pushing open a hidden bookshop door at the end of a narrow alley, holding a kerosene lantern, midnight deep-indigo rain, ivory and coral-red architecture, tiny distant figure, soft lantern light"
+    },
+    {
+      "label": "S1",
+      "subtitle": "无封皮册子与褪色蓝墨",
+      "narrative_role": "core_trigger",
+      "action_beat": "远人抽出无封皮册子，蓝墨水记录童年丢失的玩具。",
+      "narration_beats": [
+        "我随手抽出一本没有封皮的薄册子。",
+        "褪色的蓝墨水，写满了我童年丢失的玩具。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a coverless book with faded blue ink open on a wooden counter, single centered subject, ivory and lavender palette, soft lantern glow"
+    },
+    {
+      "label": "S2",
+      "subtitle": "书页旋转，告别场景倒转",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "书页旋转180度，火车站台告别场景倒转成保存的标本。",
+      "narration_beats": [
+        "书页忽然翻转，站台上的告别倒了过来。",
+        "那一刻，离别变成了可以保存的标本。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a train station platform farewell scene rotated upside down, single centered subject, ivory and coral-red palette, soft lantern light"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双镜门：剪刀与书页之间",
+      "narrative_role": "causal_bridge",
+      "action_beat": "老人递出生锈剪刀，远人面对双镜门，准备剪下告别记忆。",
+      "narration_beats": [
+        "老人递给我一把生锈的小剪刀。",
+        "“把你最想忘掉的那件事，剪下来缝进书页里。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin glass arches bridging two views: on the left, a rusted pair of scissors resting on a wooden counter; on the right, a coverless book with faded blue ink glowing warmly, tiny distant traveler in trench coat holding a kerosene lantern, ivory and turquoise architecture, soft directional light"
+    },
+    {
+      "label": "S4",
+      "subtitle": "剪下站台告别，缝入书页",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "剪刀剪下站台告别一幕，书页合上，煤油灯晃动。",
+      "narration_beats": [
+        "我剪下了站在火车站台告别的那一幕。",
+        "书页合上的瞬间，煤油灯轻轻晃了晃。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a rusted pair of scissors cutting a glowing train platform farewell scene, single centered subject, ivory and coral-red palette, soft lantern light"
+    },
+    {
+      "label": "S5",
+      "subtitle": "影子变短，书页温热",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "影子亮度反转，书页由冷变暖，遗忘的痛苦化为微光。",
+      "narration_beats": [
+        "脚下的影子短了一截。",
+        "怀里的旧册子，却变得温热起来。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a shortened shadow beside a warmly glowing coverless book, single centered subject, midnight deep-indigo and sunlit gold palette, soft lantern light"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨停出门，巷深灯存",
+      "narrative_role": "resolution_action",
+      "action_beat": "远人走出书店，雨停，影子短了，书温热，巷深处灯仍亮。",
+      "narration_beats": [
+        "走出店门时，雨已经停了。",
+        "巷子深处，还有一盏灯替我保管着那段没说完的再见。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a solitary traveler in a rain-darkened trench coat stepping out of the bookshop into a cleared night alley, holding a warm coverless book and a kerosene lantern, shortened shadow at feet, tiny distant figure, ivory and lavender architecture, soft lantern light"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A solitary traveler in a rain-darkened trench coat, carrying a rusted pair of scissors and a warm, coverless book.",
+    "visual_bible": "Clean matte pastel isometric architectural illustration with ivory, coral-red, lavender, turquoise, sunlit gold, and midnight deep-indigo; Escher-like impossible staircases and geometric arches; tiny distant figures; soft directional light from a single lantern.",
+    "emotional_arc": {
+      "act1_setup": "A lonely wanderer discovers a hidden bookshop where memories are traded as shadows.",
+      "act2_conflict": "The shopkeeper demands a heavier sacrifice: the traveler must cut away a cherished but painful farewell.",
+      "act3_resolution": "The sacrifice is made; the shadow shortens but the book warms, and the memory finds a new keeper."
+    },
+    "causal_props": [
+      "rusted scissors",
+      "coverless book with faded blue ink",
+      "kerosene lantern"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The act of cutting the farewell scene rotates the memory's perspective, turning loss into a preserved artifact."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "The shadow's lightness inverts into the book's warmth, showing that forgotten pain becomes a source of quiet light."
+      }
+    ]
+  },
+  "visual_bible": "Clean matte pastel isometric architectural illustration with ivory, coral-red, lavender, turquoise, sunlit gold, and midnight deep-indigo; Escher-like impossible staircases and geometric arches; tiny distant figures; soft directional light from a single lantern.",
+  "theme": "monument",
+  "skip_palette_anchor": true
+}

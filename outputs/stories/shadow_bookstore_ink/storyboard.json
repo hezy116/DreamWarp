@@ -1,0 +1,166 @@
+{
+  "id": "shadow_bookstore_ink",
+  "title": "影书斋·墨痕",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "style": "ink_wash_scroll",
+  "causal_props": [
+    "A rusty pair of scissors",
+    "A thin, coverless book with faded blue ink",
+    "A flickering kerosene lamp"
+  ],
+  "design_notes": [
+    "7 stages with 2 cores: transitions = zoom_in, rotate180, dual_portal_out, dual_portal_in, luma_invert, zoom_out.",
+    "Core 1 (rotate180) flips the train station farewell upside down, letting the traveler see the past from a new angle.",
+    "Core 2 (luma_invert) inverts the shadow's lightness: the book becomes warm and heavy with memory, while the shadow becomes lighter.",
+    "S0 and S6 are SDXL 1024p action stages with protagonist and causal props; core stages are DeepFloyd IF 64x64 constrained with disjoint iconic subjects.",
+    "Dual portal bridge S3 uses twin swirling portals to connect the flipped station scene to the book-sewing scene."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨夜窄巷，推门入店",
+      "narrative_role": "setup_action",
+      "action_beat": "远人推开旧书店的门，雨声与灯光迎面而来。",
+      "narration_beats": [
+        "雨夜，我推开一扇地图上不存在的门。",
+        "旧书店里，煤油灯晃着，像在等一个影子。"
+      ],
+      "prompt": "a solitary traveler in a dark raincoat pushes open the door of a narrow old bookstore at the end of a rainy alley, carrying a worn satchel, a flickering kerosene lamp glowing inside, Chinese ink wash scroll style, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue accents, subtle vermilion seal"
+    },
+    {
+      "label": "S1",
+      "subtitle": "站台告别，倒悬记忆",
+      "narrative_role": "core_trigger",
+      "action_beat": "剪下记忆的瞬间，站台告别被倒置，视角翻转。",
+      "narration_beats": [
+        "剪刀落下，站台的告别被翻了个面。",
+        "倒过来的记忆里，我看见了没说出口的再见。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a lone train platform with a single lantern, upside-down perspective, misty rice-paper negative space, malachite green and azurite blue, subtle vermilion seal"
+    },
+    {
+      "label": "S2",
+      "subtitle": "倒影成书，墨痕初现",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "倒置的站台化为书页上的蓝墨痕迹，记忆被压进纸中。",
+      "narration_beats": [
+        "站台倒影沉入纸页，蓝墨慢慢晕开。",
+        "那段告别，被压成了一行褪色的字。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of an open coverless book with faded blue ink marks, a rusty pair of scissors resting on the page, misty rice-paper negative space, malachite green and azurite blue, subtle vermilion seal"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双门之间，记忆流转",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双生漩涡门连接倒置站台与书页，记忆从一端流向另一端。",
+      "narration_beats": [
+        "两扇门之间，站台的倒影流向书页。",
+        "老人说，影子太轻，换不走这么沉的故事。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of twin swirling portals, one showing an upside-down train platform and the other an open coverless book with faded blue ink, a flickering kerosene lamp between them, misty rice-paper negative space, malachite green and azurite blue, subtle vermilion seal"
+    },
+    {
+      "label": "S4",
+      "subtitle": "灯下缝书，墨迹渐暖",
+      "narrative_role": "core_trigger",
+      "action_beat": "煤油灯下，老人将剪下的记忆缝进书页，书页开始发暖。",
+      "narration_beats": [
+        "灯下，老人把那段记忆缝进书页。",
+        "书页合上时，煤油灯轻轻晃了晃。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a flickering kerosene lamp on a wooden counter, a thin coverless book with faded blue ink beside it, a rusty pair of scissors, misty rice-paper negative space, malachite green and azurite blue, subtle vermilion seal"
+    },
+    {
+      "label": "S5",
+      "subtitle": "影短书温，轻重互换",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "影子变短变轻，书册变暖变沉，情感重量完成转移。",
+      "narration_beats": [
+        "影子短了一截，书却暖了起来。",
+        "原来重量，从脚下换到了怀里。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a short dark shadow on wet stone pavement, a warm glowing coverless book floating above it, misty rice-paper negative space, malachite green and azurite blue, subtle vermilion seal"
+    },
+    {
+      "label": "S6",
+      "subtitle": "雨停出巷，灯守余温",
+      "narrative_role": "resolution_action",
+      "action_beat": "远人走出书店，雨已停，影子短了，怀里旧册温热，巷深处灯火仍守。",
+      "narration_beats": [
+        "走出店门，雨停了，影子短了一截。",
+        "巷子深处，那盏灯还替我守着没说完了的再见。"
+      ],
+      "prompt": "a solitary traveler in a dark raincoat steps out of the old bookstore into a rain-washed alley, holding a warm coverless book, his shadow shortened on the wet stones, a flickering kerosene lamp glowing in the deep alley behind him, Chinese ink wash scroll style, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue accents, subtle vermilion seal"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A solitary traveler in a dark raincoat, carrying a worn satchel, with a faint, wind-blown shadow.",
+    "visual_bible": "Chinese ink wash scroll style with flowing sumi brushwork, misty rice-paper negative space, malachite green, azurite blue, and subtle vermilion seal accents; soft, diffused lantern light.",
+    "emotional_arc": {
+      "act1_setup": "A lonely wanderer discovers a mysterious bookshop on a rainy night, intrigued by the owner's unusual price: a forgotten shadow.",
+      "act2_conflict": "He is asked to cut away his most painful memory—a farewell at a train station—using rusty scissors, hesitating before the act.",
+      "act3_resolution": "After the memory is sewn into the book, his shadow shortens, but the book warms, and he leaves with a sense of quiet resolution, feeling the shop's lantern still guards his unspoken goodbye."
+    },
+    "causal_props": [
+      "A rusty pair of scissors",
+      "A thin, coverless book with faded blue ink",
+      "A flickering kerosene lamp"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The act of cutting the memory flips the protagonist's perspective, turning the past farewell upside down and allowing him to see it from a new angle."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "As the memory is sewn into the book, the shadow's lightness inverts: the book becomes warm and heavy with the memory, while the shadow becomes lighter, symbolizing the transfer of emotional weight."
+      }
+    ]
+  },
+  "visual_bible": "Chinese ink wash scroll style with flowing sumi brushwork, misty rice-paper negative space, malachite green, azurite blue, and subtle vermilion seal accents; soft, diffused lantern light.",
+  "theme": "default",
+  "skip_palette_anchor": false
+}

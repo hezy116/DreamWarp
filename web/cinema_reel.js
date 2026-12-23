@@ -442,11 +442,27 @@
     };
   }
 
+  const THEME_CANVAS_PALETTES = {
+    "obsidian-louvre": { isLight: false, starCols: ["#f8f5ec", "#f4dfb4", "#d9b578"], starAlpha: 0.84, starScale: 1.45, ffA: "#fde68a", ffAGlow: "rgba(253,224,130,0.28)", ffB: "#a7f3d0", ffBGlow: "rgba(110,231,183,0.24)" },
+    "velvet-cinema":   { isLight: false, starCols: ["#fff2e6", "#f7d9a8", "#e5988b"], starAlpha: 0.85, starScale: 1.45, ffA: "#fcd34d", ffAGlow: "rgba(252,211,77,0.28)", ffB: "#fda4af", ffBGlow: "rgba(253,164,175,0.25)" },
+    "celestial-atlas": { isLight: false, starCols: ["#eef6ff", "#9ed8ff", "#f3d796"], starAlpha: 0.88, starScale: 1.45, ffA: "#7dd3fc", ffAGlow: "rgba(125,211,252,0.30)", ffB: "#fde68a", ffBGlow: "rgba(253,230,138,0.26)" },
+    "pastel-pavilion": { isLight: false, starCols: ["#fff7f2", "#f8c3b4", "#98dfd6"], starAlpha: 0.84, starScale: 1.45, ffA: "#fbcfe8", ffAGlow: "rgba(251,207,232,0.28)", ffB: "#99f6e4", ffBGlow: "rgba(153,246,228,0.26)" },
+    "emerald-salon":   { isLight: false, starCols: ["#effaf4", "#8ff0c8", "#e7cf8e"], starAlpha: 0.85, starScale: 1.45, ffA: "#6ee7b7", ffAGlow: "rgba(110,231,183,0.28)", ffB: "#fde68a", ffBGlow: "rgba(253,230,138,0.25)" },
+    "ivory-atelier":   { isLight: true,  starCols: ["#4a3520", "#9a5b25", "#b87333"], starAlpha: 0.74, starScale: 1.75, ffA: "#c26d1f", ffAGlow: "rgba(194,109,31,0.34)", ffB: "#1d7a6e", ffBGlow: "rgba(29,122,110,0.30)" },
+    "song-scroll":     { isLight: true,  starCols: ["#1f2924", "#a63426", "#1f5c4e"], starAlpha: 0.74, starScale: 1.75, ffA: "#b83b2a", ffAGlow: "rgba(184,59,42,0.32)", ffB: "#1e6f5c", ffBGlow: "rgba(30,111,92,0.30)" },
+    "moma-whitecube":  { isLight: true,  starCols: ["#18181b", "#4338ca", "#be185d"], starAlpha: 0.70, starScale: 1.75, ffA: "#4f46e5", ffAGlow: "rgba(79,70,229,0.32)", ffB: "#db2777", ffBGlow: "rgba(219,39,119,0.28)" },
+  };
+
+  function getThemeCanvasPalette() {
+    const th = document.body.getAttribute("data-theme") || "obsidian-louvre";
+    return THEME_CANVAS_PALETTES[th] || THEME_CANVAS_PALETTES["obsidian-louvre"];
+  }
+
   /**
-   * Minimalist 2,400+ ultra-fine pinpoint starfield (bgCanvas) +
+   * Minimalist 2,500 ultra-fine pinpoint starfield slowly orbiting the planet center (bgCanvas) +
    * 48 flowing luminous dream fireflies with bokeh glow & trails (fgCanvas).
    */
-  function createDreamSkyAndFireflies(bgCanvas, fgCanvas) {
+  function createDreamSkyAndFireflies(bgCanvas, fgCanvas, getOrbitCenterFn) {
     const bgCtx = bgCanvas.getContext("2d");
     const fgCtx = fgCanvas.getContext("2d");
     let W = 0;
@@ -455,16 +471,10 @@
     let my = 0.5;
     let curMx = 0.5;
     let curMy = 0.5;
-    let accent = "#d9b578";
-    let accent2 = "#f4dfb4";
-    let isLight = false;
+    let pal = getThemeCanvasPalette();
 
     function syncThemeColors() {
-      const cs = getComputedStyle(document.body);
-      accent = (cs.getPropertyValue("--accent") || "#d9b578").trim();
-      accent2 = (cs.getPropertyValue("--accent-2") || "#f4dfb4").trim();
-      const th = document.body.getAttribute("data-theme") || "";
-      isLight = th === "ivory-atelier" || th === "song-scroll" || th === "moma-whitecube";
+      pal = getThemeCanvasPalette();
     }
 
     function resize() {
@@ -487,27 +497,26 @@
     resize();
     syncThemeColors();
 
-    // 2,400+ ultra-fine pinpoint stars (diagonal Milky Way band + uniform deep sky)
     function hash(n) {
       const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
       return x - Math.floor(x);
     }
 
-    const stars = Array.from({ length: 2400 }, (_, i) => {
-      const inBand = i < 1100;
-      let x = hash(i * 3 + 1);
-      let y;
-      if (inBand) {
-        const bandCenter = 0.78 - x * 0.58;
-        const offset = (hash(i * 3 + 2) + hash(i * 3 + 3) - 1.0) * 0.24;
-        y = Math.max(0.01, Math.min(0.99, bandCenter + offset));
-      } else {
-        y = hash(i * 3 + 2);
-      }
+    // 2,500 ultra-fine pinpoint stars in polar coordinates orbiting the planet center
+    const stars = Array.from({ length: 2500 }, (_, i) => {
+      const isInnerSwirl = i < 1450;
       const depth = 0.15 + hash(i * 5 + 4) * 0.85;
+      const distNorm = isInnerSwirl
+        ? 0.11 + Math.pow(hash(i * 3 + 1), 0.82) * 0.84
+        : 0.18 + Math.pow(hash(i * 3 + 1), 0.72) * 1.27;
+      const omega = isInnerSwirl
+        ? -(0.014 + 0.038 * (1 - distNorm))
+        : -(0.008 + 0.014 * depth);
       return {
-        x,
-        y,
+        distNorm,
+        angle0: hash(i * 3 + 2) * Math.PI * 2,
+        omega,
+        ellipY: isInnerSwirl ? 0.93 : 0.96,
         depth,
         r: 0.35 + hash(i * 7 + 5) * 0.82,
         phase: hash(i * 11 + 6) * Math.PI * 2,
@@ -536,19 +545,27 @@
       curMx += (mx - curMx) * 0.06;
       curMy += (my - curMy) * 0.06;
 
-      // --- 1. Background Ultra-Fine Starfield ---
+      const ocRaw = typeof getOrbitCenterFn === "function" ? getOrbitCenterFn() : null;
+      const oc = ocRaw && Number.isFinite(ocRaw.x) && Number.isFinite(ocRaw.y)
+        ? ocRaw
+        : { x: W * 0.72, y: H * 0.50 };
+      const maxDim = Math.max(W, H);
+
+      // --- 1. Background Ultra-Fine Orbiting Starfield ---
       bgCtx.clearRect(0, 0, W, H);
-      stars.forEach((s) => {
-        const px = ((s.x + (curMx - 0.5) * -0.035 * s.depth + 1) % 1) * W;
-        const py = ((s.y + (curMy - 0.5) * -0.025 * s.depth + 1) % 1) * H;
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const ang = s.angle0 + t * s.omega;
+        const rad = s.distNorm * maxDim;
+        const px = oc.x + Math.cos(ang) * rad + (curMx - 0.5) * -26 * s.depth;
+        const py = oc.y + Math.sin(ang) * rad * s.ellipY + (curMy - 0.5) * -20 * s.depth;
+        if (px < -4 || px > W + 4 || py < -4 || py > H + 4) continue;
         const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
-        const baseA = isLight ? 0.34 : 0.78;
-        bgCtx.globalAlpha = baseA * tw * (0.4 + 0.6 * s.depth);
-        if (s.tint === 1) bgCtx.fillStyle = accent2;
-        else if (s.tint === 2) bgCtx.fillStyle = accent;
-        else bgCtx.fillStyle = isLight ? "#3a3128" : "#f8f5ec";
-        bgCtx.fillRect(px, py, s.r * 1.4, s.r * 1.4);
-      });
+        bgCtx.globalAlpha = pal.starAlpha * tw * (0.42 + 0.58 * s.depth);
+        bgCtx.fillStyle = pal.starCols[s.tint];
+        const sz = s.r * pal.starScale;
+        bgCtx.fillRect(px, py, sz, sz);
+      }
       bgCtx.globalAlpha = 1;
 
       // --- 2. Foreground Flowing Luminous Fireflies ---
@@ -559,7 +576,6 @@
         let px = rawX * W;
         let py = ((rawY + 1) % 1) * H;
 
-        // Gentle cursor swirl interaction
         const dx = px - curMx * W;
         const dy = py - curMy * H;
         const d = Math.hypot(dx, dy);
@@ -576,25 +592,23 @@
         if (f.trail.length > 7) f.trail.pop();
 
         const pulse = 0.45 + 0.55 * Math.sin(t * 2.2 + f.phase);
-        const coreCol = f.mint ? "#a7f3d0" : "#fde68a";
-        const glowCol = f.mint ? "rgba(110, 231, 183, 0.24)" : "rgba(253, 224, 130, 0.28)";
+        const coreCol = f.mint ? pal.ffB : pal.ffA;
+        const glowCol = f.mint ? pal.ffBGlow : pal.ffAGlow;
 
-        // Delicate fading trail
         for (let k = f.trail.length - 1; k >= 1; k--) {
           const tp = f.trail[k];
-          fgCtx.globalAlpha = (1 - k / f.trail.length) * 0.34 * pulse;
+          fgCtx.globalAlpha = (1 - k / f.trail.length) * (pal.isLight ? 0.42 : 0.34) * pulse;
           fgCtx.fillStyle = coreCol;
           fgCtx.beginPath();
           fgCtx.arc(tp.x, tp.y, f.r * (1 - k * 0.11), 0, Math.PI * 2);
           fgCtx.fill();
         }
 
-        // Soft radial bokeh halo
         const grad = fgCtx.createRadialGradient(px, py, 0, px, py, f.r * 5.2);
         grad.addColorStop(0, coreCol);
-        grad.addColorStop(0.28, glowCol);
+        grad.addColorStop(0.30, glowCol);
         grad.addColorStop(1, "transparent");
-        fgCtx.globalAlpha = (isLight ? 0.55 : 0.92) * pulse;
+        fgCtx.globalAlpha = (pal.isLight ? 0.82 : 0.92) * pulse;
         fgCtx.fillStyle = grad;
         fgCtx.beginPath();
         fgCtx.arc(px, py, f.r * 5.2, 0, Math.PI * 2);
@@ -609,9 +623,421 @@
     return { syncThemeColors };
   }
 
+  /**
+   * Luminous colored-particle planet sculpture with hover-sweep 3D vortex morphing
+   * across multiple semantic DreamWarp worlds (B612 <-> Monument Valley / Star Well / Lantern Ship).
+   */
+  function createMorphingParticlePlanet(opts) {
+    const canvas = opts.canvas;
+    const ctx = canvas.getContext("2d");
+    const states = opts.states || [];
+    const N = 3600;
+    const MORPH_SEQ = [0, 1, 0, 2, 0, 3];
+    const SAMPLE_SZ = 160;
+
+    let pal = getThemeCanvasPalette();
+    function syncThemeColors() {
+      pal = getThemeCanvasPalette();
+    }
+    syncThemeColors();
+
+    function hash(n) {
+      const x = Math.sin(n * 91.3458 + 147.921) * 47453.5453;
+      return x - Math.floor(x);
+    }
+
+    function rgbToHueBucket(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn);
+      const d = mx - mn;
+      const l = (mx + mn) * 0.5;
+      if (d < 0.08) return 12 + Math.min(3, Math.floor(l * 4));
+      let h = 0;
+      if (mx === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+      else if (mx === gn) h = ((bn - rn) / d + 2) / 6;
+      else h = ((rn - gn) / d + 4) / 6;
+      return Math.min(11, Math.floor(h * 12));
+    }
+
+    const _sampleCanvas = document.createElement("canvas");
+    _sampleCanvas.width = SAMPLE_SZ;
+    _sampleCanvas.height = SAMPLE_SZ;
+    const _sampleCtx = _sampleCanvas.getContext("2d", { willReadFrequently: true });
+
+    function sampleStateParticles(img, stCfg, stIdx) {
+      if (!img) return null;
+      _sampleCtx.clearRect(0, 0, SAMPLE_SZ, SAMPLE_SZ);
+      _sampleCtx.drawImage(img, 0, 0, SAMPLE_SZ, SAMPLE_SZ);
+      const data = _sampleCtx.getImageData(0, 0, SAMPLE_SZ, SAMPLE_SZ).data;
+
+      const raw = [];
+      const isAlphaMask = stCfg.mask === "alpha";
+      let minX = SAMPLE_SZ, maxX = 0, minY = SAMPLE_SZ, maxY = 0;
+
+      if (isAlphaMask) {
+        for (let y = 0; y < SAMPLE_SZ; y++) {
+          for (let x = 0; x < SAMPLE_SZ; x++) {
+            const a = data[(y * SAMPLE_SZ + x) * 4 + 3];
+            if (a > 75) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+      }
+      const boxCx = isAlphaMask && maxX > minX ? (minX + maxX) * 0.5 : SAMPLE_SZ * 0.5;
+      const boxCy = isAlphaMask && maxY > minY ? (minY + maxY) * 0.5 : SAMPLE_SZ * 0.5;
+      const boxSpan = isAlphaMask && maxX > minX
+        ? Math.max(maxX - minX, maxY - minY, 32)
+        : SAMPLE_SZ;
+
+      for (let y = 0; y < SAMPLE_SZ; y++) {
+        for (let x = 0; x < SAMPLE_SZ; x++) {
+          const idx = (y * SAMPLE_SZ + x) * 4;
+          let r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          const a = data[idx + 3];
+          let nx, ny;
+
+          if (isAlphaMask) {
+            if (a <= 75) continue;
+            nx = (x - boxCx) / boxSpan;
+            ny = (y - boxCy) / boxSpan;
+            // Boost vivid details (rose, golden scarf, glass rim) so colored stardust reads crisply
+            const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+            if (maxC - minC > 24 || maxC > 180) {
+              r = Math.min(255, Math.round(r * 1.1 + 10));
+              g = Math.min(255, Math.round(g * 1.08 + 8));
+              b = Math.min(255, Math.round(b * 1.08 + 8));
+            }
+          } else {
+            nx = (x / SAMPLE_SZ) - 0.5;
+            ny = (y / SAMPLE_SZ) - 0.5;
+            const dist = Math.hypot(nx, ny);
+            if (dist > 0.45) continue;
+            if (dist > 0.38) {
+              const keepProb = 1 - (dist - 0.38) / 0.07;
+              if (hash(x * 131 + y * 977 + stIdx * 37) > keepProb) continue;
+            }
+          }
+
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          raw.push({
+            x: nx * (stCfg.scale || 0.9),
+            y: ny * (stCfg.scale || 0.9),
+            r, g, b, lum,
+          });
+        }
+      }
+
+      if (raw.length === 0) return null;
+
+      // For circle-masked scenes, add ~180 delicate orbiting ring stardust particles
+      const ringCount = isAlphaMask ? 0 : 180;
+      const mainCount = N - ringCount;
+      const out = [];
+
+      // Deterministic even subsampling / padding to exact count N
+      for (let i = 0; i < mainCount; i++) {
+        const srcIdx = Math.floor((i * raw.length) / mainCount) % raw.length;
+        const p = raw[srcIdx];
+        const jx = (hash(i * 7 + stIdx * 13) - 0.5) * 0.005;
+        const jy = (hash(i * 11 + stIdx * 17) - 0.5) * 0.005;
+        const px = p.x + jx;
+        const py = p.y + jy;
+        const angle = Math.atan2(py, px);
+        const dist = Math.hypot(px, py);
+        out.push({
+          x: px,
+          y: py,
+          r: p.r,
+          g: p.g,
+          b: p.b,
+          lum: p.lum,
+          angle,
+          dist,
+          hueBucket: rgbToHueBucket(p.r, p.g, p.b),
+          size: (0.95 + p.lum * 1.15 + hash(i * 19) * 0.55),
+          seed: hash(i * 23 + 3),
+          glow: p.lum > 0.62 && (i % 7 === 0),
+        });
+      }
+
+      for (let k = 0; k < ringCount; k++) {
+        const ang = (k / ringCount) * Math.PI * 2 + hash(k * 29) * 0.1;
+        const rad = 0.46 + hash(k * 31) * 0.04;
+        const rx = Math.cos(ang) * rad;
+        const ry = Math.sin(ang) * rad * 0.42;
+        const cosTilt = Math.cos(-0.26), sinTilt = Math.sin(-0.26);
+        const tx = rx * cosTilt - ry * sinTilt;
+        const ty = rx * sinTilt + ry * cosTilt;
+        const sample = raw[Math.floor(hash(k * 41) * raw.length)];
+        out.push({
+          x: tx,
+          y: ty,
+          r: Math.min(255, Math.round(sample.r * 0.6 + 100)),
+          g: Math.min(255, Math.round(sample.g * 0.6 + 92)),
+          b: Math.min(255, Math.round(sample.b * 0.6 + 75)),
+          lum: 0.78,
+          angle: Math.atan2(ty, tx),
+          dist: Math.hypot(tx, ty),
+          hueBucket: 15,
+          size: 1.15 + hash(k * 43) * 0.75,
+          seed: hash(k * 47),
+          glow: k % 4 === 0,
+        });
+      }
+
+      // Sort by (hueBucket, angle) so matching colors travel in cohesive swirling ribbons
+      out.sort((a, b) => (a.hueBucket - b.hueBucket) || (a.angle - b.angle));
+      return out;
+    }
+
+    const stateClouds = new Array(states.length).fill(null);
+    let seqPos = 0;
+    const initState = Math.max(0, Math.min(states.length - 1, opts.initialStateIndex || 0));
+    if (initState > 0) {
+      const found = MORPH_SEQ.indexOf(initState);
+      if (found >= 0) seqPos = found;
+    }
+
+    const freezeMorphAlpha = typeof opts.freezeMorphAlpha === "number" && !Number.isNaN(opts.freezeMorphAlpha)
+      ? Math.max(0.02, Math.min(0.98, opts.freezeMorphAlpha))
+      : null;
+
+    let fromIdx = freezeMorphAlpha !== null ? 0 : initState;
+    let toIdx = initState;
+    let morphStartMs = 0;
+    let isMorphing = false;
+    let swirlDir = 1;
+    let lastTriggerMs = 0;
+    let insideOrb = false;
+    let hoverTiltX = 0;
+    let hoverTiltY = 0;
+    let curTiltX = 0;
+    let curTiltY = 0;
+
+    function notifyState(idx) {
+      if (typeof opts.onStateChange === "function" && states[idx]) {
+        opts.onStateChange(states[idx], idx);
+      }
+    }
+
+    Promise.all(states.map((st, idx) => loadImage(st.img).then((im) => sampleStateParticles(im, st, idx))))
+      .then((clouds) => {
+        clouds.forEach((c, i) => { stateClouds[i] = c; });
+        notifyState(toIdx);
+      });
+
+    function morphNext() {
+      const now = performance.now();
+      if (isMorphing) return;
+      if (now - lastTriggerMs < 1800) return;
+      const nextSeqPos = (seqPos + 1) % MORPH_SEQ.length;
+      const nextIdx = MORPH_SEQ[nextSeqPos];
+      if (!stateClouds[nextIdx] || !stateClouds[toIdx]) return;
+
+      lastTriggerMs = now;
+      seqPos = nextSeqPos;
+      fromIdx = toIdx;
+      toIdx = nextIdx;
+      swirlDir *= -1;
+      morphStartMs = now;
+      isMorphing = true;
+      notifyState(toIdx);
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const rad = Math.min(rect.width, rect.height);
+      hoverTiltY = Math.max(-0.5, Math.min(0.5, dx / Math.max(1, rect.width))) * 0.32;
+      hoverTiltX = Math.max(-0.5, Math.min(0.5, dy / Math.max(1, rect.height))) * -0.26;
+
+      const dist = Math.hypot(dx, dy);
+      const nowInside = dist < rad * 0.44;
+      if (nowInside && !insideOrb) {
+        morphNext();
+      }
+      insideOrb = nowInside;
+    }, { passive: true });
+
+    canvas.addEventListener("mouseleave", () => {
+      insideOrb = false;
+      hoverTiltX = 0;
+      hoverTiltY = 0;
+    }, { passive: true });
+
+    canvas.addEventListener("click", () => {
+      lastTriggerMs = 0;
+      morphNext();
+    });
+
+    function getCenterInViewport() {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width * 0.5,
+        y: rect.top + rect.height * 0.5,
+      };
+    }
+
+    let t0 = 0;
+    function draw(ts) {
+      if (!t0) t0 = ts;
+      const t = (ts - t0) / 1000;
+      curTiltX += (hoverTiltX - curTiltX) * 0.08;
+      curTiltY += (hoverTiltY - curTiltY) * 0.08;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = canvas.clientWidth || 520;
+      const cssH = canvas.clientHeight || 520;
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const fromCloud = stateClouds[fromIdx];
+      const toCloud = stateClouds[toIdx] || fromCloud;
+      if (!toCloud) {
+        requestAnimationFrame(draw);
+        return;
+      }
+
+      let rawProg = 1;
+      if (freezeMorphAlpha !== null) {
+        rawProg = freezeMorphAlpha;
+      } else if (isMorphing) {
+        rawProg = (ts - morphStartMs) / 1650;
+        if (rawProg >= 1) {
+          rawProg = 1;
+          isMorphing = false;
+          fromIdx = toIdx;
+        }
+      }
+
+      const cx = cssW * 0.5;
+      const cy = cssH * 0.5 + Math.sin(t * 1.15) * 6;
+      const scalePx = Math.min(cssW, cssH) * 0.94;
+      const cosTY = Math.cos(curTiltY + Math.sin(t * 0.55) * 0.04);
+      const sinTY = Math.sin(curTiltY + Math.sin(t * 0.55) * 0.04);
+      const cosTX = Math.cos(curTiltX);
+      const sinTX = Math.sin(curTiltX);
+
+      const isLight = pal.isLight;
+      ctx.save();
+      ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
+
+      const activeFrom = fromCloud || toCloud;
+
+      for (let i = 0; i < N; i++) {
+        const a = activeFrom[i];
+        const b = toCloud[i];
+
+        let nx, ny, z, r, g, bl, sz, streak = 0;
+        if (rawProg >= 0.999) {
+          const breathe = 1 + 0.008 * Math.sin(t * 1.8 + b.seed * 6.28);
+          nx = b.x * breathe + Math.cos(t * 1.3 + b.seed * 12) * 0.0022;
+          ny = b.y * breathe + Math.sin(t * 1.1 + b.seed * 9) * 0.0022;
+          z = 0;
+          r = b.r; g = b.g; bl = b.b;
+          sz = b.size;
+        } else {
+          const stagger = (0.5 + 0.5 * Math.sin(a.angle * 2 + a.seed * 6.28)) * 0.22;
+          const localU = Math.max(0, Math.min(1, (rawProg - stagger) / 0.78));
+          const u = easeInOutCubic(localU);
+          const arc = Math.sin(u * Math.PI);
+
+          const lx = a.x + (b.x - a.x) * u;
+          const ly = a.y + (b.y - a.y) * u;
+          const twist = arc * (1.85 + 1.3 * (a.dist + b.dist) * 0.5) * swirlDir;
+          const cosTw = Math.cos(twist), sinTw = Math.sin(twist);
+          const radialBoost = 1 + arc * (0.28 + 0.22 * a.seed);
+
+          nx = (lx * cosTw - ly * sinTw) * radialBoost;
+          ny = (lx * sinTw + ly * cosTw) * radialBoost;
+          z = arc * (0.45 * Math.sin(a.angle + a.seed * 6.28));
+
+          r = a.r + (b.r - a.r) * u;
+          g = a.g + (b.g - a.g) * u;
+          bl = a.b + (b.b - a.b) * u;
+          sz = (a.size + (b.size - a.size) * u) * (1 + arc * 0.45);
+          streak = arc;
+        }
+
+        // Gentle 3D cursor tilt projection
+        const rx = nx * cosTY - z * sinTY;
+        const rz = nx * sinTY + z * cosTY;
+        const ry = ny * cosTX - rz * sinTX;
+        const rz2 = ny * sinTX + rz * cosTX;
+        const persp = 1 / Math.max(0.55, 1 - rz2 * 0.34);
+
+        const px = cx + rx * scalePx * persp;
+        const py = cy + ry * scalePx * persp;
+        const finalR = sz * persp * (cssW / 520);
+
+        const twinkle = 0.78 + 0.22 * Math.sin(t * (2.0 + b.seed * 2.5) + b.seed * 20);
+        let rr, gg, bb;
+        if (isLight) {
+          const avg = (r + g + bl) / 3;
+          const sat = 1.38;
+          const lumScale = 0.62;
+          rr = Math.min(215, Math.max(12, Math.round((avg + (r - avg) * sat) * lumScale)));
+          gg = Math.min(215, Math.max(12, Math.round((avg + (g - avg) * sat) * lumScale)));
+          bb = Math.min(215, Math.max(12, Math.round((avg + (bl - avg) * sat) * lumScale)));
+        } else {
+          rr = Math.min(255, Math.max(0, Math.round(r)));
+          gg = Math.min(255, Math.max(0, Math.round(g)));
+          bb = Math.min(255, Math.max(0, Math.round(bl)));
+        }
+
+        if (b.glow && !isLight && streak < 0.05) {
+          ctx.fillStyle = `rgba(${rr},${gg},${bb},${(0.18 * twinkle).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, finalR * 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = `rgba(${rr},${gg},${bb},${((isLight ? 0.94 : 0.88) * twinkle).toFixed(2)})`;
+        const boxMul = isLight ? 1.55 : 1.35;
+        ctx.fillRect(px - finalR * 0.65, py - finalR * 0.65, finalR * boxMul, finalR * boxMul);
+
+        if (streak > 0.05) {
+          const sx = px - (ny * swirlDir) * streak * 10;
+          const sy = py + (nx * swirlDir) * streak * 10;
+          ctx.strokeStyle = `rgba(${rr},${gg},${bb},${(0.32 * streak).toFixed(2)})`;
+          ctx.lineWidth = Math.max(0.8, finalR * 0.8);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+
+    return {
+      morphNext,
+      syncThemeColors,
+      getCenterInViewport,
+    };
+  }
+
   window.DreamCinemaReel = {
     createReelController,
     createOperatorPlayground,
     createDreamSkyAndFireflies,
+    createMorphingParticlePlanet,
   };
 })();

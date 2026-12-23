@@ -186,6 +186,9 @@
   const cinemaHint = document.getElementById("cinemaHint");
   const dagOverlay = document.getElementById("dagOverlay");
   const directorBtn = document.getElementById("directorBtn");
+  const gallerySettingsBtn = document.getElementById("gallerySettingsBtn");
+  const galleryPopover = document.getElementById("galleryPopover");
+  const canvasGrid = document.getElementById("canvasGrid");
   const directorDrawer = document.getElementById("directorDrawer");
   const apiServerHint = document.getElementById("apiServerHint");
   const apiProviderSelect = document.getElementById("apiProviderSelect");
@@ -1905,11 +1908,27 @@
     render();
   });
 
+  if (gallerySettingsBtn && galleryPopover) {
+    gallerySettingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      galleryPopover.classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!galleryPopover.classList.contains("hidden") && !galleryPopover.contains(e.target) && e.target !== gallerySettingsBtn) {
+        galleryPopover.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") galleryPopover.classList.add("hidden");
+    });
+  }
+
   viewModeSelect.addEventListener("change", () => {
     const mode = viewModeSelect.value;
     compareOpen = mode === "compare";
     depthPreviewEnabled = mode === "depth";
     xrayEnabled = mode === "xray";
+    if (canvasGrid) canvasGrid.classList.toggle("compare-mode", compareOpen);
     referenceCard.classList.toggle("hidden", !compareOpen);
     xrayPanel.classList.toggle("hidden", !xrayEnabled);
     render();

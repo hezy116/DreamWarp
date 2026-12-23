@@ -4,25 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v25" />
+  <link rel="stylesheet" href="style.css?v=v26" />
 </head>
 <body>
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-badge">CS172</span>
-        <div>
-          <h1>幻梦空间 <span class="brand-en">DreamWarp</span></h1>
-          <p class="subtitle">7-Operator Optical &amp; Spatial Grammar · Story Director · 60fps WebGL2</p>
-        </div>
+        <span class="brand-badge">DW</span>
+        <h1>幻梦空间 <span class="brand-en">DREAMWARP</span></h1>
       </div>
 
+      <label class="exhibition-select-wrap">
+        <span class="exhibition-lbl">展品</span>
+        <select id="presetSelect"></select>
+      </label>
+
       <div class="top-controls">
-        <label class="control-group">
-          <span>梦境作品</span>
-          <select id="presetSelect"></select>
-        </label>
-        <label class="control-group">
+        <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
+        <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
+        <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
+        <button id="gallerySettingsBtn" class="btn secondary" title="展开视图模式、实验滤镜、音效、魔镜与 2.5D 视差设置">⚙ 展厅设置</button>
+      </div>
+
+      <div class="gallery-popover hidden" id="galleryPopover">
+        <div class="popover-title">展厅画质与机关设置</div>
+        <label class="control-group popover-row">
           <span>视图模式</span>
           <select id="viewModeSelect">
             <option value="normal">沉浸视图</option>
@@ -31,7 +37,7 @@
             <option value="xray">🔬 X-Ray 透视</option>
           </select>
         </label>
-        <label class="control-group">
+        <label class="control-group popover-row">
           <span>实验滤镜</span>
           <select id="transitionOverrideSelect" title="默认播放纯净连续镜头；仅在需要调试实验性转场滤镜时切换">
             <option value="auto">原片连续镜头 (推荐)</option>
@@ -47,14 +53,13 @@
             <option value="depth_dissolve">深度星尘消散 (Depth Dust)</option>
           </select>
         </label>
-        <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
-        <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
-        <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
-        <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
-        <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
-        <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷机关彩蛋：画面内可拖拽的几何转盘与八音盒音效">🏛 机关彩蛋: 关</button>
-        <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差与动态光照">2.5D 视差: 开</button>
-        <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
+        <div class="popover-toggles">
+          <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
+          <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
+          <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
+          <button id="monumentBtn" class="btn secondary" title="开启纪念碑谷机关彩蛋：画面内可拖拽的几何转盘与八音盒音效">🏛 机关彩蛋: 关</button>
+          <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差与动态光照">2.5D 视差: 开</button>
+        </div>
       </div>
     </header>
 
@@ -168,7 +173,7 @@
     <main class="stage-area">
       <div class="canvas-grid" id="canvasGrid">
         <div class="viewport-card">
-          <canvas id="glCanvas" width="768" height="768"></canvas>
+          <canvas id="glCanvas" width="1024" height="1024"></canvas>
           <div class="xray-panel hidden" id="xrayPanel"></div>
           <div class="top-hud-pill hidden" id="topHudPill">Segment 1 / 1</div>
           <div class="interact-cue hidden" id="interactCue"></div>
@@ -193,8 +198,8 @@
             <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
           </div>
           <div class="dag-overlay hidden" id="dagOverlay"></div>
-          <canvas id="mechCanvas" class="mech-canvas hidden" width="768" height="768"></canvas>
-          <canvas id="interactCanvas" class="interact-canvas hidden" width="768" height="768"></canvas>
+          <canvas id="mechCanvas" class="mech-canvas hidden" width="1024" height="1024"></canvas>
+          <canvas id="interactCanvas" class="interact-canvas hidden" width="1024" height="1024"></canvas>
           <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
             <svg viewBox="0 0 128 128" width="112" height="112">
               <circle cx="64" cy="64" r="54" fill="rgba(15,23,42,0.42)" stroke="rgba(253,230,138,0.68)" stroke-width="2" stroke-dasharray="6 4" />
@@ -242,14 +247,14 @@
     <div class="story-map-modal hidden" id="storyMapModal"></div>
   </div>
 
-  <script src="shader.js?v=v25"></script>
-  <script src="particles.js?v=v25"></script>
-  <script src="transitions.js?v=v25"></script>
-  <script src="mechanisms.js?v=v25"></script>
-  <script src="monument.js?v=v25"></script>
-  <script src="freeform.js?v=v25"></script>
-  <script src="storymap.js?v=v25"></script>
-  <script src="director_studio.js?v=v25"></script>
-  <script src="app.js?v=v25"></script>
+  <script src="shader.js?v=v26"></script>
+  <script src="particles.js?v=v26"></script>
+  <script src="transitions.js?v=v26"></script>
+  <script src="mechanisms.js?v=v26"></script>
+  <script src="monument.js?v=v26"></script>
+  <script src="freeform.js?v=v26"></script>
+  <script src="storymap.js?v=v26"></script>
+  <script src="director_studio.js?v=v26"></script>
+  <script src="app.js?v=v26"></script>
 </body>
 </html>

@@ -1,0 +1,118 @@
+{
+  "id": "lp56_p3_earth_desert_roses",
+  "title": "小王子漫游记 · 撒哈拉、千朵玫瑰与麦田",
+  "core_seeds": {
+    "1": 303,
+    "4": 202,
+    "7": 101
+  },
+  "core_parity_mae": {
+    "1": 0.0342,
+    "4": 0.428,
+    "7": 0.0519
+  },
+  "stage_scores": [
+    30.9,
+    24.21,
+    30.46,
+    31.18,
+    22.12,
+    21.2,
+    26.59,
+    26.55,
+    30.88,
+    29.76
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.3,
+      "neg": 3.97,
+      "anchor_gap": 1.33,
+      "anatomy_gap": 9.71,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.206
+    },
+    {
+      "pos": 4.32,
+      "neg": 6.04,
+      "anchor_gap": -1.72,
+      "anatomy_gap": 7.95,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0073,
+      "penalty": 3.862
+    },
+    {
+      "pos": 5.95,
+      "neg": 7.06,
+      "anchor_gap": -1.12,
+      "anatomy_gap": 10.06,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0073,
+      "penalty": 3.141
+    },
+    {
+      "pos": 9.91,
+      "neg": 8.22,
+      "anchor_gap": 1.69,
+      "anatomy_gap": 10.3,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0045,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.06,
+      "neg": 9.51,
+      "anchor_gap": 1.55,
+      "anatomy_gap": 4.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.013,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.38,
+      "neg": 11.35,
+      "anchor_gap": -0.98,
+      "anatomy_gap": 2.86,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0118,
+      "penalty": 2.972
+    },
+    {
+      "pos": 8.69,
+      "neg": 7.11,
+      "anchor_gap": 1.58,
+      "anatomy_gap": 12.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0015,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.12,
+      "neg": 6.92,
+      "anchor_gap": 3.2,
+      "anatomy_gap": 7.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 6.99,
+      "neg": 5.11,
+      "anchor_gap": 1.88,
+      "anatomy_gap": 10.35,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 4.83,
+      "neg": 1.98,
+      "anchor_gap": 2.84,
+      "anatomy_gap": 13.44,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    }
+  ]
+}

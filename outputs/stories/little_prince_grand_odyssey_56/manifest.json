@@ -1,0 +1,1681 @@
+{
+  "id": "story_little_prince_grand_odyssey_56",
+  "title": "小王子 · 十二星域与五重归途",
+  "story_input": "跨越十三座星域、56 幕连续变换与六重命运归途的小王子史诗漫游。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "theme": "monument",
+  "interaction_mode": "freeform",
+  "segments": [
+    {
+      "title": "1. S0 · B612 火山台阶的告别 → S1 · 玻璃罩里的珊瑚红玫瑰 (zoom_in)",
+      "subtitle": "水晶玻璃罩下，唯一的红玫瑰正散发柔和暖光",
+      "prompt_from": "S0 · B612 火山台阶的告别",
+      "prompt_to": "S1 · 玻璃罩里的珊瑚红玫瑰",
+      "action_beat": "玫瑰低语",
+      "narration_beats": [
+        "花瓣在玻璃罩中轻轻舒展，等待他归来。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_0.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 玻璃罩里的珊瑚红玫瑰 → S2 · 乘风振翅的白色纸鹤群 (rotate180)",
+      "subtitle": "世界倒转，玫瑰化作飞越淡紫星云的白色纸鹤群",
+      "prompt_from": "S1 · 玻璃罩里的珊瑚红玫瑰",
+      "prompt_to": "S2 · 乘风振翅的白色纸鹤群",
+      "action_beat": "乘风远行",
+      "narration_beats": [
+        "白色纸鹤展开翅膀，托起小王子飞向第一颗小行星。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_grand_odyssey_56/p1_stage_1.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p1_stage_2.png",
+      "confusion_matrix": [
+        [
+          25.77,
+          16.73
+        ],
+        [
+          16.19,
+          20.81
+        ]
+      ],
+      "concealment": 0.8834,
+      "margin": 4.62,
+      "realism_penalty": 15.539,
+      "max_neon_ratio": 0.2788,
+      "min_anchor_gap": -6.34,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 乘风振翅的白色纸鹤群 → S3 · 星门桥：从候鸟星云到国王王座 (dual_portal_out)",
+      "subtitle": "双拱门左接候鸟云海，右通紫红绒袍国王的赤金小行星",
+      "prompt_from": "S2 · 乘风振翅的白色纸鹤群",
+      "prompt_to": "S3 · 星门桥：从候鸟星云到国王王座",
+      "action_beat": "星域 II · 造访 B325 国王星",
+      "narration_beats": [
+        "远处传来威严却孤单的叹息：“臣民啊，靠近些。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_2.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：从候鸟星云到国王王座 → S4 · 孤单国王的紫红王座 (dual_portal_in)",
+      "subtitle": "整颗小行星都被厚重华丽的紫红王袍与赤金王冠占满",
+      "prompt_from": "S3 · 星门桥：从候鸟星云到国王王座",
+      "prompt_to": "S4 · 孤单国王的紫红王座",
+      "action_beat": "权力的空座",
+      "narration_beats": [
+        "“我命令太阳在傍晚才落下。”国王一本正经地说道。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_4.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 孤单国王的紫红王座 → S5 · 旋转日落星盘仪 (quad_swap)",
+      "subtitle": "四块星盘滑移咬合，王座化作记录黄昏与黎明的金色星象仪",
+      "prompt_from": "S4 · 孤单国王的紫红王座",
+      "prompt_to": "S5 · 旋转日落星盘仪",
+      "action_beat": "日落命令",
+      "narration_beats": [
+        "星盘缓缓转动，原来真正的王权只属于懂得等待日落的人。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/little_prince_grand_odyssey_56/p1_stage_4.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p1_stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          28.88,
+          15.99
+        ],
+        [
+          22.81,
+          23.55
+        ]
+      ],
+      "concealment": 0.8392,
+      "margin": 0.74,
+      "realism_penalty": 10.179,
+      "max_neon_ratio": 0.1001,
+      "min_anchor_gap": -6.05,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 旋转日落星盘仪 → S6 · 星门桥：辞别国王赴虚荣剧场 (dual_portal_out)",
+      "subtitle": "双窗框左别国王日落星盘，右现高礼帽矗立的银白剧场",
+      "prompt_from": "S5 · 旋转日落星盘仪",
+      "prompt_to": "S6 · 星门桥：辞别国王赴虚荣剧场",
+      "action_beat": "星域 III · 造访 B326 虚荣者星",
+      "narration_beats": [
+        "“大人们真是奇怪。”小王子带着金色围巾飞向下一颗小星。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_5.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：辞别国王赴虚荣剧场 → S7 · 礼帽剧场的掌声高台 (dual_portal_in)",
+      "subtitle": "银白剧场中央立着一顶随时准备致敬的华丽高礼帽",
+      "prompt_from": "S6 · 星门桥：辞别国王赴虚荣剧场",
+      "prompt_to": "S7 · 礼帽剧场的掌声高台",
+      "action_beat": "独角戏舞台",
+      "narration_beats": [
+        "“崇拜我吧！”虚荣者只要听见掌声就立刻摘帽致意。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_7.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 礼帽剧场的掌声高台 → S8 · 镜湖倒影的空荡彩带剧场 (flip_v)",
+      "subtitle": "上下翻折，喧嚣舞台映出冷清寂静的彩带倒影长廊",
+      "prompt_from": "S7 · 礼帽剧场的掌声高台",
+      "prompt_to": "S8 · 镜湖倒影的空荡彩带剧场",
+      "action_beat": "掌声散尽",
+      "narration_beats": [
+        "当掌声停下，水面只剩下独自回响的风声。"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p1_stage_7.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8.png",
+      "confusion_matrix": [
+        [
+          23.62,
+          22.78
+        ],
+        [
+          19.71,
+          25.82
+        ]
+      ],
+      "concealment": 0.7434,
+      "margin": 0.84,
+      "realism_penalty": 13.589,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -9.82,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_7_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 镜湖倒影的空荡彩带剧场 → S9 · 星桥回望近星群岛 (zoom_out)",
+      "subtitle": "小王子站在银白星桥上，手扶玻璃玫瑰信物望向远方更幽深的星海",
+      "prompt_from": "S8 · 镜湖倒影的空荡彩带剧场",
+      "prompt_to": "S9 · 星桥回望近星群岛",
+      "action_beat": "离开近星群岛",
+      "narration_beats": [
+        "前方还有四颗奇特的小行星，在夜色里闪着微光。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p1_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8_depth.png"
+    },
+    {
+      "title": "1. S0 · 极速旋转的掌灯人小星 → S1 · 白昼微光中的铜街灯柱 (zoom_in)",
+      "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+      "prompt_from": "S0 · 极速旋转的掌灯人小星",
+      "prompt_to": "S1 · 白昼微光中的铜街灯柱",
+      "action_beat": "日落瞬间",
+      "narration_beats": [
+        "“这是我唯一觉得不荒唐的大人，因为他关心的是灯火本身。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_0.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 白昼微光中的铜街灯柱 → S2 · 午夜星海万灯齐明 (luma_invert)",
+      "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+      "prompt_from": "S1 · 白昼微光中的铜街灯柱",
+      "prompt_to": "S2 · 午夜星海万灯齐明",
+      "action_beat": "守灯人结局分支点",
+      "narration_beats": [
+        "整片银河化作无数盏彼此呼应的暖金星灯。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p2_stage_1.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p2_stage_2.png",
+      "confusion_matrix": [
+        [
+          24.26,
+          24.09
+        ],
+        [
+          20.7,
+          26.46
+        ]
+      ],
+      "concealment": 0.7101,
+      "margin": 0.17,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.38,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 午夜星海万灯齐明 → S3 · 星门桥：携星灯赴商人金库 (dual_portal_out)",
+      "subtitle": "双门左出万灯夜台，右入堆满铜算盘与星辰账本的石室",
+      "prompt_from": "S2 · 午夜星海万灯齐明",
+      "prompt_to": "S3 · 星门桥：携星灯赴商人金库",
+      "action_beat": "星域 V · B328 商人星",
+      "narration_beats": [
+        "下一颗行星上，有人正忙着把天上的星星写进账本。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_2.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：携星灯赴商人金库 → S4 · 算盘与锁住星光的金库抽屉 (dual_portal_in)",
+      "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
+      "prompt_from": "S3 · 星门桥：携星灯赴商人金库",
+      "prompt_to": "S4 · 算盘与锁住星光的金库抽屉",
+      "action_beat": "拥有星星的人",
+      "narration_beats": [
+        "“五亿颗星星写进纸条锁进抽屉，它们就归我了。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_4.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 算盘与锁住星光的金库抽屉 → S5 · 倒转破笼而出的发光玻璃星笼 (rotate180)",
+      "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
+      "prompt_from": "S4 · 算盘与锁住星光的金库抽屉",
+      "prompt_to": "S5 · 倒转破笼而出的发光玻璃星笼",
+      "action_beat": "星光不可私有",
+      "narration_beats": [
+        "“我的花每天都需要我浇水，可你对星星却毫无用处。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_grand_odyssey_56/p2_stage_4.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p2_stage_5.png",
+      "confusion_matrix": [
+        [
+          23.66,
+          19.84
+        ],
+        [
+          24.05,
+          27.55
+        ]
+      ],
+      "concealment": 0.7352,
+      "margin": 3.5,
+      "realism_penalty": 16.826,
+      "max_neon_ratio": 0.3221,
+      "min_anchor_gap": -6.41,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 倒转破笼而出的发光玻璃星笼 → S6 · 星门桥：穿过雾霭酒瓶庭院 (dual_portal_out)",
+      "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
+      "prompt_from": "S5 · 倒转破笼而出的发光玻璃星笼",
+      "prompt_to": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+      "action_beat": "星域 VI · B327 酒鬼星",
+      "narration_beats": [
+        "沉默的酒鬼低着头，试图忘记自己的羞愧。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_5.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：穿过雾霭酒瓶庭院 → S7 · 琥珀空瓶环绕的孤寂石阶 (dual_portal_in)",
+      "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
+      "prompt_from": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+      "prompt_to": "S7 · 琥珀空瓶环绕的孤寂石阶",
+      "action_beat": "无言的循环",
+      "narration_beats": [
+        "空瓶里盛满往事的回声，却映不出半点星光。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_7.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 琥珀空瓶环绕的孤寂石阶 → S8 · 雨夜清澈镜水中的蓝月石阶 (luma_invert)",
+      "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
+      "prompt_from": "S7 · 琥珀空瓶环绕的孤寂石阶",
+      "prompt_to": "S8 · 雨夜清澈镜水中的蓝月石阶",
+      "action_beat": "走出迷雾",
+      "narration_beats": [
+        "夜雨落下，把沉重的心事冲刷成澄澈的蓝。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p2_stage_7.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p2_stage_8.png",
+      "confusion_matrix": [
+        [
+          26.87,
+          18.37
+        ],
+        [
+          24.59,
+          24.91
+        ]
+      ],
+      "concealment": 0.763,
+      "margin": 0.33,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0009,
+      "min_anchor_gap": 4.11,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_7_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 雨夜清澈镜水中的蓝月石阶 → S9 · 星门桥：推开地理学家的羊皮卷殿堂 (dual_portal_out)",
+      "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
+      "prompt_from": "S8 · 雨夜清澈镜水中的蓝月石阶",
+      "prompt_to": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+      "action_beat": "星域 VII · B330 地理学家星",
+      "narration_beats": [
+        "“什么是‘转瞬即逝’？”地理学家提醒他，花朵终会凋零。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_8.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 · 星门桥：推开地理学家的羊皮卷殿堂 → S10 · 羊皮星图与未曾踏足的典籍山 (dual_portal_in)",
+      "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
+      "prompt_from": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+      "prompt_to": "S10 · 羊皮星图与未曾踏足的典籍山",
+      "action_beat": "永恒与瞬逝",
+      "narration_beats": [
+        "“我推荐你去地球看看，那颗行星名声很响亮。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_10.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 · 羊皮星图与未曾踏足的典籍山 → S11 · 四块重组为蔚蓝旋转地球仪 (quad_swap)",
+      "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
+      "prompt_from": "S10 · 羊皮星图与未曾踏足的典籍山",
+      "prompt_to": "S11 · 四块重组为蔚蓝旋转地球仪",
+      "action_beat": "地球坐标显现",
+      "narration_beats": [
+        "海洋与大陆在眼前旋转，撒哈拉的金色沙海正等待他的降落。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/little_prince_grand_odyssey_56/p2_stage_10.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p2_stage_11.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          27.71,
+          22.91
+        ],
+        [
+          21.59,
+          23.02
+        ]
+      ],
+      "concealment": 0.7104,
+      "margin": 1.42,
+      "realism_penalty": 1.144,
+      "max_neon_ratio": 0.0219,
+      "min_anchor_gap": 0.55,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_10_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 · 四块重组为蔚蓝旋转地球仪 → S12 · 地球引力星门前的深思 (zoom_out)",
+      "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
+      "prompt_from": "S11 · 四块重组为蔚蓝旋转地球仪",
+      "prompt_to": "S12 · 地球引力星门前的深思",
+      "action_beat": "降临地球前夜",
+      "narration_beats": [
+        "“我的玫瑰是转瞬即逝的……”他纵身跃入地球的夜空。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p2_stage_12.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_11.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_12_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_11_depth.png"
+    },
+    {
+      "title": "1. S0 · 撒哈拉坠机沙海与飞行员 → S1 · 折断的琥珀木质螺旋桨 (zoom_in)",
+      "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
+      "prompt_from": "S0 · 撒哈拉坠机沙海与飞行员",
+      "prompt_to": "S1 · 折断的琥珀木质螺旋桨",
+      "action_beat": "等待修好翅膀",
+      "narration_beats": [
+        "水只够喝八天了，飞行员必须修好发动机。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_0.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 折断的琥珀木质螺旋桨 → S2 · 180°翻出木箱里熟睡的小绵羊 (rotate180)",
+      "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
+      "prompt_from": "S1 · 折断的琥珀木质螺旋桨",
+      "prompt_to": "S2 · 180°翻出木箱里熟睡的小绵羊",
+      "action_beat": "用心看见的小羊",
+      "narration_beats": [
+        "“正是我想要的那一只！你看，它睡着了。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_grand_odyssey_56/p3_stage_1.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p3_stage_2.png",
+      "confusion_matrix": [
+        [
+          24.21,
+          24.91
+        ],
+        [
+          18.72,
+          30.46
+        ]
+      ],
+      "concealment": 0.787,
+      "margin": -0.7,
+      "realism_penalty": 3.862,
+      "max_neon_ratio": 0.0073,
+      "min_anchor_gap": -1.72,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 180°翻出木箱里熟睡的小绵羊 → S3 · 地球三岔绿洲：玫瑰墙与麦田 (dual_portal_out)",
+      "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
+      "prompt_from": "S2 · 180°翻出木箱里熟睡的小绵羊",
+      "prompt_to": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+      "action_beat": "星域 IX · 五千朵玫瑰花园",
+      "narration_beats": [
+        "穿过沙漠石墙，眼前突然出现五千朵一模一样的红玫瑰……"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_2.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 地球三岔绿洲：玫瑰墙与麦田 → S4 · 阳光下盛开的五千朵红玫瑰 (dual_portal_in)",
+      "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
+      "prompt_from": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+      "prompt_to": "S4 · 阳光下盛开的五千朵红玫瑰",
+      "action_beat": "动摇与眼泪",
+      "narration_beats": [
+        "“我原以为我拥有世上独一无二的花，原来只是一朵寻常玫瑰。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_4.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 阳光下盛开的五千朵红玫瑰 → S5 · 午夜月光下唯一发光的孤傲玫瑰 (luma_invert)",
+      "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+      "prompt_from": "S4 · 阳光下盛开的五千朵红玫瑰",
+      "prompt_to": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+      "action_beat": "独一无二的真谛",
+      "narration_beats": [
+        "在心底发光的，永远只有你曾倾注时间的那一朵。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p3_stage_4.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p3_stage_5.png",
+      "confusion_matrix": [
+        [
+          22.12,
+          18.33
+        ],
+        [
+          19.48,
+          21.2
+        ]
+      ],
+      "concealment": 0.712,
+      "margin": 1.71,
+      "realism_penalty": 2.981,
+      "max_neon_ratio": 0.013,
+      "min_anchor_gap": -0.98,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜月光下唯一发光的孤傲玫瑰 → S6 · 玫瑰石墙通往金色麦田山坡 (dual_portal_out)",
+      "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+      "prompt_from": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+      "prompt_to": "S6 · 玫瑰石墙通往金色麦田山坡",
+      "action_beat": "星域 X · 金色麦田与赤狐",
+      "narration_beats": [
+        "苹果树与麦田之间，一只赤狐正在沙地边轻声呼唤。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_5.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 玫瑰石墙通往金色麦田山坡 → S7 · 阳光石台上的金色麦捆 (dual_portal_in)",
+      "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+      "prompt_from": "S6 · 玫瑰石墙通往金色麦田山坡",
+      "prompt_to": "S7 · 阳光石台上的金色麦捆",
+      "action_beat": "驯服之约",
+      "narration_beats": [
+        "“如果你驯服了我，我的生活就会充满阳光。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_7.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 阳光石台上的金色麦捆 → S8 · 暮色石阶上端坐的赤狐 (rotate180)",
+      "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+      "prompt_from": "S7 · 阳光石台上的金色麦捆",
+      "prompt_to": "S8 · 暮色石阶上端坐的赤狐",
+      "action_beat": "狐狸的秘密",
+      "narration_beats": [
+        "“只有用心才能看清。你为你玫瑰花费的时间，才使她如此重要。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_grand_odyssey_56/p3_stage_7.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8.png",
+      "confusion_matrix": [
+        [
+          26.55,
+          19.08
+        ],
+        [
+          19.33,
+          30.88
+        ]
+      ],
+      "concealment": 0.9503,
+      "margin": 7.48,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 1.88,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_7_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 暮色石阶上端坐的赤狐 → S9 · 麦浪夕阳下的约定与离别 (zoom_out)",
+      "subtitle": "小王子与赤狐并肩坐在麦浪山坡看夕阳，准备启程前往雪峰与星井",
+      "prompt_from": "S8 · 暮色石阶上端坐的赤狐",
+      "prompt_to": "S9 · 麦浪夕阳下的约定与离别",
+      "action_beat": "结局 II · 麦田夕阳（或携羁绊继续）",
+      "narration_beats": [
+        "“今后我每次看金色的麦浪，都会想起你的头发。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8_depth.png"
+    },
+    {
+      "title": "1. S0 · 雪峰回音谷的冰晶山道 → S1 · 四座雪峰冰晶尖塔 (zoom_in)",
+      "subtitle": "寒风中四座冷白与淡紫的雪峰并立，映着荒凉天际",
+      "prompt_from": "S0 · 雪峰回音谷的冰晶山道",
+      "prompt_to": "S1 · 四座雪峰冰晶尖塔",
+      "action_beat": "冰封回音",
+      "narration_beats": [
+        "“这颗行星好干燥，好尖锐，连树枝都不肯弯一弯。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_0.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 四座雪峰冰晶尖塔 → S2 · 四块合拢成午夜星辰快车 (quad_swap)",
+      "subtitle": "2×2 几何滑移，雪峰瞬间重组为划破夜空的发光快车与铁道信号灯",
+      "prompt_from": "S1 · 四座雪峰冰晶尖塔",
+      "prompt_to": "S2 · 四块合拢成午夜星辰快车",
+      "action_beat": "扳道工与快车结局分叉",
+      "narration_beats": [
+        "“他们去哪儿？”“追赶什么都没有的远方，只有孩子把鼻子贴在窗玻璃上。”"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/little_prince_grand_odyssey_56/p4_stage_1.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p4_stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          18.8,
+          21.26
+        ],
+        [
+          13.36,
+          25.07
+        ]
+      ],
+      "concealment": 0.7316,
+      "margin": -2.46,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.2518,
+      "min_anchor_gap": -11.66,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 四块合拢成午夜星辰快车 → S3 · 星门桥：从铁道信号灯赴沙漠古井 (dual_portal_out)",
+      "subtitle": "双框左别快车信号灯，右现撒哈拉深处静默等待的石灰岩古井",
+      "prompt_from": "S2 · 四块合拢成午夜星辰快车",
+      "prompt_to": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+      "action_beat": "星域 XII · 沙漠星环神井",
+      "narration_beats": [
+        "“沙漠之所以美丽，是因为它在某个角落藏着一口井。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_2.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：从铁道信号灯赴沙漠古井 → S4 · 烈日白昼的洁白石灰岩古井 (dual_portal_in)",
+      "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
+      "prompt_from": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+      "prompt_to": "S4 · 烈日白昼的洁白石灰岩古井",
+      "action_beat": "干渴尽头",
+      "narration_beats": [
+        "滑轮吱呀响起，像是沉睡许久的风铃被唤醒。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_4.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 烈日白昼的洁白石灰岩古井 → S5 · 午夜金色星环神井 (luma_invert)",
+      "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
+      "prompt_from": "S4 · 烈日白昼的洁白石灰岩古井",
+      "prompt_to": "S5 · 午夜金色星环神井",
+      "action_beat": "星光泉水",
+      "narration_beats": [
+        "“这口井的水不是普通的水，它诞生于星空下的长途跋涉。”"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p4_stage_4.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p4_stage_5.png",
+      "confusion_matrix": [
+        [
+          27.93,
+          21.22
+        ],
+        [
+          20.69,
+          27.26
+        ]
+      ],
+      "concealment": 0.9007,
+      "margin": 6.57,
+      "realism_penalty": 15.441,
+      "max_neon_ratio": 0.4933,
+      "min_anchor_gap": -1.37,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜金色星环神井 → S6 · 星井水桶与沙壁倒影长廊 (dual_portal_out)",
+      "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
+      "prompt_from": "S5 · 午夜金色星环神井",
+      "prompt_to": "S6 · 星井水桶与沙壁倒影长廊",
+      "action_beat": "周年之夜将至",
+      "narration_beats": [
+        "一年前小王子降落的那颗星，今晚正好悬在古井正上方。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_5.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星井水桶与沙壁倒影长廊 → S7 · 沙海石壁与静置铜桶 (dual_portal_in)",
+      "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
+      "prompt_from": "S6 · 星井水桶与沙壁倒影长廊",
+      "prompt_to": "S7 · 沙海石壁与静置铜桶",
+      "action_beat": "微光约定",
+      "narration_beats": [
+        "一条金色小蛇在沙壁下闪过微光，那是回到星星的阶梯。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_7.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 沙海石壁与静置铜桶 → S8 · 镜面翻转的星河归途阶梯 (flip_v)",
+      "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
+      "prompt_from": "S7 · 沙海石壁与静置铜桶",
+      "prompt_to": "S8 · 镜面翻转的星河归途阶梯",
+      "action_beat": "星辰归途开启",
+      "narration_beats": [
+        "“这具躯壳太沉重了，我没法带着它回到那么远的星球。”"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p4_stage_7.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8.png",
+      "confusion_matrix": [
+        [
+          20.37,
+          16.96
+        ],
+        [
+          18.76,
+          20.14
+        ]
+      ],
+      "concealment": 0.6859,
+      "margin": 1.38,
+      "realism_penalty": 4.744,
+      "max_neon_ratio": 0.0141,
+      "min_anchor_gap": -2.45,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_7_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 镜面翻转的星河归途阶梯 → S9 · 星空石墙上金色闪光的一瞬 (zoom_out)",
+      "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
+      "prompt_from": "S8 · 镜面翻转的星河归途阶梯",
+      "prompt_to": "S9 · 星空石墙上金色闪光的一瞬",
+      "action_beat": "五重命运分叉枢纽",
+      "narration_beats": [
+        "“今晚看天空吧！在五亿颗星星里，有一颗会替我微笑。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8_depth.png"
+    },
+    {
+      "title": "1. S0 · 重返寒霜笼罩的 B612 → S1 · 玻璃罩中垂首凋零的玫瑰 (zoom_in)",
+      "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+      "prompt_from": "S0 · 重返寒霜笼罩的 B612",
+      "prompt_to": "S1 · 玻璃罩中垂首凋零的玫瑰",
+      "action_beat": "枯萎的玫瑰",
+      "narration_beats": [
+        "“我曾经太年轻，还不懂得如何去爱她。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_0.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_1.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_0_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 玻璃罩中垂首凋零的玫瑰 → S2 · 180°化作破土新芽与金色花种 (rotate180)",
+      "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+      "prompt_from": "S1 · 玻璃罩中垂首凋零的玫瑰",
+      "prompt_to": "S2 · 180°化作破土新芽与金色花种",
+      "action_beat": "结局 IV · 枯萎与新生守望",
+      "narration_beats": [
+        "离别不是终结，新种的幼苗正继承着那份独一无二的温柔。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/little_prince_grand_odyssey_56/p5_stage_1.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p5_stage_2.png",
+      "confusion_matrix": [
+        [
+          28.18,
+          23.32
+        ],
+        [
+          20.59,
+          23.4
+        ]
+      ],
+      "concealment": 0.7465,
+      "margin": 2.81,
+      "realism_penalty": 3.15,
+      "max_neon_ratio": 0.0001,
+      "min_anchor_gap": -1.12,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_1_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 180°化作破土新芽与金色花种 → S3 · 晨曦门：如果始终用心守护呢？ (dual_portal_out)",
+      "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
+      "prompt_from": "S2 · 180°化作破土新芽与金色花种",
+      "prompt_to": "S3 · 晨曦门：如果始终用心守护呢？",
+      "action_beat": "星域 XIII-B · 盛放分线",
+      "narration_beats": [
+        "若把狐狸的秘密与星井之水一并带回，B612 会迎来怎样的清晨？"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_2.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 晨曦门：如果始终用心守护呢？ → S4 · 晨光玻璃罩里盛放的红玫瑰 (dual_portal_in)",
+      "subtitle": "浇下星井清泉，珊瑚红玫瑰在朝阳里骄傲而温柔地盛放",
+      "prompt_from": "S3 · 晨曦门：如果始终用心守护呢？",
+      "prompt_to": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+      "action_beat": "重逢与灌溉",
+      "narration_beats": [
+        "“我就知道你会回来的，我可不害怕小老虎。”玫瑰微笑着说。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_4.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 晨光玻璃罩里盛放的红玫瑰 → S5 · 午夜星辉中永不凋谢的玫瑰圣殿 (luma_invert)",
+      "subtitle": "明暗翻转，晨光花罩化作满天星河映照的永恒玫瑰圣殿",
+      "prompt_from": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+      "prompt_to": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+      "action_beat": "结局 V · 盛放永驻",
+      "narration_beats": [
+        "黑夜无法令她褪色，整颗 B612 都成为玫瑰的星光花园。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p5_stage_4.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p5_stage_5.png",
+      "confusion_matrix": [
+        [
+          23.79,
+          23.68
+        ],
+        [
+          23.66,
+          25.74
+        ]
+      ],
+      "concealment": 0.5879,
+      "margin": 0.11,
+      "realism_penalty": 15.234,
+      "max_neon_ratio": 0.1758,
+      "min_anchor_gap": -8.49,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_4_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜星辉中永不凋谢的玫瑰圣殿 → S6 · 星门桥：隔空相望的地球沙漠夜空 (dual_portal_out)",
+      "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
+      "prompt_from": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+      "prompt_to": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+      "action_beat": "星域 XIII-C · 隐藏真结局",
+      "narration_beats": [
+        "六年过去了，飞行员总在沙漠夜空下听见星星的笑声。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_5.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：隔空相望的地球沙漠夜空 → S7 · 撒哈拉星空下的小羊画箱 (dual_portal_in)",
+      "subtitle": "四方沙丘之间，带孔木箱安静守候在沙海中央",
+      "prompt_from": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+      "prompt_to": "S7 · 撒哈拉星空下的小羊画箱",
+      "action_beat": "小羊与嘴套的牵挂",
+      "narration_beats": [
+        "“小羊到底有没有吃掉那朵玫瑰呢？”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_7.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 撒哈拉星空下的小羊画箱 → S8 · 五亿颗会发笑的金色星铃银河 (quad_swap)",
+      "subtitle": "四块沙丘重组为悬满五亿只金色星铃的璀璨银河",
+      "prompt_from": "S7 · 撒哈拉星空下的小羊画箱",
+      "prompt_to": "S8 · 五亿颗会发笑的金色星铃银河",
+      "action_beat": "五亿铃铛回响",
+      "narration_beats": [
+        "每一颗星星都化作会轻轻发笑的金色铃铛！"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/little_prince_grand_odyssey_56/p5_stage_7.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p5_stage_8.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          25.9,
+          21.1
+        ],
+        [
+          21.28,
+          27.6
+        ]
+      ],
+      "concealment": 0.861,
+      "margin": 4.8,
+      "realism_penalty": 5.259,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -2.88,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_7_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 五亿颗会发笑的金色星铃银河 → S9 · 星铃桥：听见夜空的微笑 (dual_portal_out)",
+      "subtitle": "双拱门左连五亿金色星铃银河，右启晨光初醒的翡翠山谷",
+      "prompt_from": "S8 · 五亿颗会发笑的金色星铃银河",
+      "prompt_to": "S9 · 星铃桥：听见夜空的微笑",
+      "action_beat": "双星共鸣",
+      "narration_beats": [
+        "“因为宇宙里某处有一朵我们看不见的玫瑰，所以夜空才会如此美丽。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_8.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 · 星铃桥：听见夜空的微笑 → S10 · 星铃下的双星守望 (dual_portal_in)",
+      "subtitle": "夜空金铃随风轻响，温柔照亮沙海与遥远天际",
+      "prompt_from": "S9 · 星铃桥：听见夜空的微笑",
+      "prompt_to": "S10 · 星铃下的双星守望",
+      "action_beat": "星光色韵共鸣",
+      "narration_beats": [
+        "只要抬头仰望，夜空就会回答所有的思念。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_9.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_10.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_9_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 · 星铃下的双星守望 → S11 · 翡翠晨露中的星光花海 (rgb_cycle)",
+      "subtitle": "色调流转，靛蓝星铃化作翡翠清晨里漫山闪烁的星星花瓣",
+      "prompt_from": "S10 · 星铃下的双星守望",
+      "prompt_to": "S11 · 翡翠晨露中的星光花海",
+      "action_beat": "万物生机共鸣",
+      "narration_beats": [
+        "地球的晨露与 B612 的朝霞在同一刻彼此呼应。"
+      ],
+      "type": "warp",
+      "warp": "rgb_cycle",
+      "strength": 1.0,
+      "texture": "stories/little_prince_grand_odyssey_56/p5_stage_10.png",
+      "target_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11.png",
+      "confusion_matrix": [
+        [
+          25.84,
+          15.92
+        ],
+        [
+          14.96,
+          24.77
+        ]
+      ],
+      "concealment": 0.9631,
+      "margin": 9.81,
+      "realism_penalty": 13.612,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -9.84,
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_10_depth.png",
+      "target_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 · 翡翠晨露中的星光花海 → S12 · 双星重逢：宇宙最温柔的童话 (zoom_out)",
+      "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
+      "prompt_from": "S11 · 翡翠晨露中的星光花海",
+      "prompt_to": "S12 · 双星重逢：宇宙最温柔的童话",
+      "action_beat": "隐藏真结局 VI · 双星相望",
+      "narration_beats": [
+        "“如果你们经过非洲沙漠，请停留片刻——如果你们遇见一个金色头发的孩子，请务必写信告诉我，他回来了。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/p5_stage_12.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_12_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11_depth.png"
+    }
+  ],
+  "dag": {
+    "start": "n0",
+    "nodes": {
+      "n0": {
+        "segment": 0,
+        "title": "S1 · 玻璃罩里的珊瑚红玫瑰",
+        "subtitle": "水晶玻璃罩下，唯一的红玫瑰正散发柔和暖光",
+        "next": "n1"
+      },
+      "n1": {
+        "segment": 1,
+        "title": "S2 · 乘风振翅的白色纸鹤群",
+        "subtitle": "世界倒转，玫瑰化作飞越淡紫星云的白色纸鹤群",
+        "next": "n2"
+      },
+      "n2": {
+        "segment": 2,
+        "title": "S3 · 星门桥：从候鸟星云到国王王座",
+        "subtitle": "双拱门左接候鸟云海，右通紫红绒袍国王的赤金小行星",
+        "next": "n3"
+      },
+      "n3": {
+        "segment": 3,
+        "title": "S4 · 孤单国王的紫红王座",
+        "subtitle": "整颗小行星都被厚重华丽的紫红王袍与赤金王冠占满",
+        "next": "n4"
+      },
+      "n4": {
+        "segment": 4,
+        "title": "S5 · 旋转日落星盘仪",
+        "subtitle": "四块星盘滑移咬合，王座化作记录黄昏与黎明的金色星象仪",
+        "next": "n5"
+      },
+      "n5": {
+        "segment": 5,
+        "title": "S6 · 星门桥：辞别国王赴虚荣剧场",
+        "subtitle": "双窗框左别国王日落星盘，右现高礼帽矗立的银白剧场",
+        "next": "n6"
+      },
+      "n6": {
+        "segment": 6,
+        "title": "S7 · 礼帽剧场的掌声高台",
+        "subtitle": "银白剧场中央立着一顶随时准备致敬的华丽高礼帽",
+        "next": "n7"
+      },
+      "n7": {
+        "segment": 7,
+        "title": "S8 · 镜湖倒影的空荡彩带剧场",
+        "subtitle": "上下翻折，喧嚣舞台映出冷清寂静的彩带倒影长廊",
+        "next": "n8"
+      },
+      "n8": {
+        "segment": 8,
+        "title": "S9 · 星桥回望近星群岛",
+        "subtitle": "小王子站在银白星桥上，手扶玻璃玫瑰信物望向远方更幽深的星海",
+        "next": "n9"
+      },
+      "n9": {
+        "segment": 9,
+        "title": "S1 · 白昼微光中的铜街灯柱",
+        "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+        "next": "n10"
+      },
+      "n10": {
+        "segment": 10,
+        "title": "S2 · 午夜星海万灯齐明",
+        "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+        "next": "n11"
+      },
+      "n11": {
+        "segment": 11,
+        "title": "S3 · 星门桥：携星灯赴商人金库",
+        "subtitle": "双门左出万灯夜台，右入堆满铜算盘与星辰账本的石室",
+        "next": "n12",
+        "grants_clue": {
+          "id": "lamp_spark",
+          "label": "掌灯人的微光：忠于守护的灯火"
+        },
+        "prompt_title": "✨ 掌灯人的极速小行星 · 去留抉择",
+        "prompt_desc": "每天 1440 次日落的星球上，是否留下陪伴孤独的掌灯人，还是继续航向下一颗行星？",
+        "choices": [
+          {
+            "label": "留守灯塔 · 成为星海守灯人（结局 I）",
+            "next": "end_lamplighter"
+          },
+          {
+            "label": "携微光起航 · 造访商人、酒鬼与地理学家",
+            "next": "n12"
+          }
+        ]
+      },
+      "n12": {
+        "segment": 12,
+        "title": "S4 · 算盘与锁住星光的金库抽屉",
+        "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
+        "next": "n13"
+      },
+      "n13": {
+        "segment": 13,
+        "title": "S5 · 倒转破笼而出的发光玻璃星笼",
+        "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
+        "next": "n14"
+      },
+      "n14": {
+        "segment": 14,
+        "title": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+        "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
+        "next": "n15"
+      },
+      "n15": {
+        "segment": 15,
+        "title": "S7 · 琥珀空瓶环绕的孤寂石阶",
+        "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
+        "next": "n16"
+      },
+      "n16": {
+        "segment": 16,
+        "title": "S8 · 雨夜清澈镜水中的蓝月石阶",
+        "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
+        "next": "n17"
+      },
+      "n17": {
+        "segment": 17,
+        "title": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+        "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
+        "next": "n18"
+      },
+      "n18": {
+        "segment": 18,
+        "title": "S10 · 羊皮星图与未曾踏足的典籍山",
+        "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
+        "next": "n19"
+      },
+      "n19": {
+        "segment": 19,
+        "title": "S11 · 四块重组为蔚蓝旋转地球仪",
+        "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
+        "next": "n20"
+      },
+      "n20": {
+        "segment": 20,
+        "title": "S12 · 地球引力星门前的深思",
+        "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
+        "next": "n21"
+      },
+      "n21": {
+        "segment": 21,
+        "title": "S1 · 折断的琥珀木质螺旋桨",
+        "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
+        "next": "n22"
+      },
+      "n22": {
+        "segment": 22,
+        "title": "S2 · 180°翻出木箱里熟睡的小绵羊",
+        "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
+        "next": "n23"
+      },
+      "n23": {
+        "segment": 23,
+        "title": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+        "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
+        "next": "n24"
+      },
+      "n24": {
+        "segment": 24,
+        "title": "S4 · 阳光下盛开的五千朵红玫瑰",
+        "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
+        "next": "n25"
+      },
+      "n25": {
+        "segment": 25,
+        "title": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+        "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+        "next": "n26"
+      },
+      "n26": {
+        "segment": 26,
+        "title": "S6 · 玫瑰石墙通往金色麦田山坡",
+        "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+        "next": "n27"
+      },
+      "n27": {
+        "segment": 27,
+        "title": "S7 · 阳光石台上的金色麦捆",
+        "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+        "next": "n28"
+      },
+      "n28": {
+        "segment": 28,
+        "title": "S8 · 暮色石阶上端坐的赤狐",
+        "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+        "next": "n29"
+      },
+      "n29": {
+        "segment": 29,
+        "title": "S9 · 麦浪夕阳下的约定与离别",
+        "subtitle": "小王子与赤狐并肩坐在麦浪山坡看夕阳，准备启程前往雪峰与星井",
+        "next": "n30",
+        "grants_clue": {
+          "id": "fox_tame",
+          "label": "狐狸的秘密：用心才能看清"
+        },
+        "prompt_title": "🦊 金色麦浪 · 留在麦田还是继续远行？",
+        "prompt_desc": "你已驯服赤狐并懂得了玫瑰的唯一。要留在夕阳麦浪山坡，还是奔赴雪峰与沙漠古井？",
+        "choices": [
+          {
+            "label": "并肩麦田 · 守候金色麦浪的约定（结局 II）",
+            "next": "end_wheatfield"
+          },
+          {
+            "label": "携羁绊起航 · 攀登雪峰并寻找沙漠星井",
+            "next": "n30"
+          }
+        ]
+      },
+      "n30": {
+        "segment": 30,
+        "title": "S1 · 四座雪峰冰晶尖塔",
+        "subtitle": "寒风中四座冷白与淡紫的雪峰并立，映着荒凉天际",
+        "next": "n31"
+      },
+      "n31": {
+        "segment": 31,
+        "title": "S2 · 四块合拢成午夜星辰快车",
+        "subtitle": "2×2 几何滑移，雪峰瞬间重组为划破夜空的发光快车与铁道信号灯",
+        "next": "n32"
+      },
+      "n32": {
+        "segment": 32,
+        "title": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+        "subtitle": "双框左别快车信号灯，右现撒哈拉深处静默等待的石灰岩古井",
+        "next": "n33",
+        "prompt_title": "🚂 午夜星辰快车 · 登车远行还是下车寻井？",
+        "prompt_desc": "星辰快车呼啸而过，是否乘车追逐无尽地平线，还是随小王子深入撒哈拉寻找星井？",
+        "choices": [
+          {
+            "label": "登上快车 · 永不停歇的星际漫游（结局 III）",
+            "next": "end_train"
+          },
+          {
+            "label": "下车寻水 · 走入撒哈拉午夜星环神井",
+            "next": "n33"
+          }
+        ]
+      },
+      "n33": {
+        "segment": 33,
+        "title": "S4 · 烈日白昼的洁白石灰岩古井",
+        "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
+        "next": "n34"
+      },
+      "n34": {
+        "segment": 34,
+        "title": "S5 · 午夜金色星环神井",
+        "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
+        "next": "n35"
+      },
+      "n35": {
+        "segment": 35,
+        "title": "S6 · 星井水桶与沙壁倒影长廊",
+        "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
+        "next": "n36"
+      },
+      "n36": {
+        "segment": 36,
+        "title": "S7 · 沙海石壁与静置铜桶",
+        "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
+        "next": "n37"
+      },
+      "n37": {
+        "segment": 37,
+        "title": "S8 · 镜面翻转的星河归途阶梯",
+        "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
+        "next": "n38"
+      },
+      "n38": {
+        "segment": 38,
+        "title": "S9 · 星空石墙上金色闪光的一瞬",
+        "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
+        "next": "n39",
+        "prompt_title": "🌟 周年星门 · 决定 B612 与玫瑰的命运",
+        "prompt_desc": "跃入星梯重返 B612：玫瑰是否枯萎，取决于你是否集齐了「掌灯人微光」与「狐狸的秘密」！",
+        "choices": [
+          {
+            "label": "归途 I · 寒霜玫瑰与新生花种（结局 IV）",
+            "next": "n39"
+          },
+          {
+            "label": "归途 II · 星井润泽、永不枯萎的玫瑰（结局 V · 需「狐狸的秘密」）",
+            "next": "n42",
+            "requires_clue": "fox_tame",
+            "locked_hint": "需在地球麦田与赤狐订下「驯服之约」方可解锁"
+          },
+          {
+            "label": "归途 III · 五亿星铃与双星相望（隐藏结局 VI · 需「掌灯人微光」）",
+            "next": "n45",
+            "requires_clue": "lamp_spark",
+            "locked_hint": "需造访 B329 掌灯人获得「微光」方可解锁"
+          }
+        ]
+      },
+      "n39": {
+        "segment": 39,
+        "title": "S1 · 玻璃罩中垂首凋零的玫瑰",
+        "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+        "next": "n40"
+      },
+      "n40": {
+        "segment": 40,
+        "title": "S2 · 180°化作破土新芽与金色花种",
+        "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+        "next": "n41"
+      },
+      "n41": {
+        "segment": 41,
+        "title": "S3 · 晨曦门：如果始终用心守护呢？",
+        "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
+        "ending": true,
+        "ending_title": "结局 IV · 枯萎玫瑰与新生花种",
+        "ending_summary": "迟归令玫瑰化作星尘，但你在火山旁埋下新的花种，学会了真正的责任与守望。"
+      },
+      "n42": {
+        "segment": 42,
+        "title": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+        "subtitle": "浇下星井清泉，珊瑚红玫瑰在朝阳里骄傲而温柔地盛放",
+        "next": "n43"
+      },
+      "n43": {
+        "segment": 43,
+        "title": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+        "subtitle": "明暗翻转，晨光花罩化作满天星河映照的永恒玫瑰圣殿",
+        "next": "n44"
+      },
+      "n44": {
+        "segment": 44,
+        "title": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+        "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
+        "ending": true,
+        "ending_title": "结局 V · 永不枯萎的盛放玫瑰",
+        "ending_summary": "携狐狸的秘密与星井清泉归来，珊瑚红玫瑰在午夜星辉里永远盛放。"
+      },
+      "n45": {
+        "segment": 45,
+        "title": "S7 · 撒哈拉星空下的小羊画箱",
+        "subtitle": "四方沙丘之间，带孔木箱安静守候在沙海中央",
+        "next": "n46"
+      },
+      "n46": {
+        "segment": 46,
+        "title": "S8 · 五亿颗会发笑的金色星铃银河",
+        "subtitle": "四块沙丘重组为悬满五亿只金色星铃的璀璨银河",
+        "next": "n47"
+      },
+      "n47": {
+        "segment": 47,
+        "title": "S9 · 星铃桥：听见夜空的微笑",
+        "subtitle": "双拱门左连五亿金色星铃银河，右启晨光初醒的翡翠山谷",
+        "next": "n48"
+      },
+      "n48": {
+        "segment": 48,
+        "title": "S10 · 星铃下的双星守望",
+        "subtitle": "夜空金铃随风轻响，温柔照亮沙海与遥远天际",
+        "next": "n49"
+      },
+      "n49": {
+        "segment": 49,
+        "title": "S11 · 翡翠晨露中的星光花海",
+        "subtitle": "色调流转，靛蓝星铃化作翡翠清晨里漫山闪烁的星星花瓣",
+        "next": "n50"
+      },
+      "n50": {
+        "segment": 50,
+        "title": "S12 · 双星重逢：宇宙最温柔的童话",
+        "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
+        "ending": true,
+        "ending_title": "结局 VI · 五亿星铃与双星相望",
+        "ending_summary": "B612 的盛放玫瑰与地球沙漠的飞行员在五亿颗星铃的笑声里隔空重逢。"
+      },
+      "end_lamplighter": {
+        "segment": 11,
+        "title": "结局 I · 星海守灯人",
+        "subtitle": "你留在极速昼夜的 B329 星球点亮万千星灯，成为航船永远不灭的坐标。",
+        "ending": true,
+        "ending_title": "结局 I · 星海守灯人",
+        "ending_summary": "陪伴唯一不荒唐的大人，在每一分钟一次的日落里点亮温柔的星海。"
+      },
+      "end_wheatfield": {
+        "segment": 29,
+        "title": "结局 II · 金色麦浪的约定",
+        "subtitle": "小王子与赤狐在夕阳下的金色麦浪里定下约定：每次麦风吹起，都是想念的回声。",
+        "ending": true,
+        "ending_title": "结局 II · 金色麦浪的约定",
+        "ending_summary": "留在夕阳麦田，把驯服与被爱的秘密留给整片金黄大地。"
+      },
+      "end_train": {
+        "segment": 32,
+        "title": "结局 III · 星际快车漫游者",
+        "subtitle": "把鼻子贴在快车窗玻璃上，随星辰铁道驶向永不重复的银河远方。",
+        "ending": true,
+        "ending_title": "结局 III · 星际快车漫游者",
+        "ending_summary": "乘着午夜星辰快车穿越雪峰与星海，永远保持孩童般的好奇。"
+      }
+    }
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "id": "story_lp56_p2_asteroids_west",
+  "title": "小王子漫游记 · 远星四重奏",
+  "story_input": "小王子造访极速昼夜交替的掌灯人星球、数着星星的商人星球、沉默的酒鬼星球，最终在地理学家的指引下望向地球。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 · 极速旋转的掌灯人小星 → S1 · 白昼微光中的铜街灯柱 (zoom_in)",
+      "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+      "prompt_from": "S0 · 极速旋转的掌灯人小星",
+      "prompt_to": "S1 · 白昼微光中的铜街灯柱",
+      "action_beat": "日落瞬间",
+      "narration_beats": [
+        "“这是我唯一觉得不荒唐的大人，因为他关心的是灯火本身。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_0.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_1.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_0_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 白昼微光中的铜街灯柱 → S2 · 午夜星海万灯齐明 (luma_invert)",
+      "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+      "prompt_from": "S1 · 白昼微光中的铜街灯柱",
+      "prompt_to": "S2 · 午夜星海万灯齐明",
+      "action_beat": "守灯人结局分支点",
+      "narration_beats": [
+        "整片银河化作无数盏彼此呼应的暖金星灯。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/lp56_p2_asteroids_west/stage_1.png",
+      "target_texture": "stories/lp56_p2_asteroids_west/stage_2.png",
+      "confusion_matrix": [
+        [
+          24.26,
+          24.09
+        ],
+        [
+          20.7,
+          26.46
+        ]
+      ],
+      "concealment": 0.7101,
+      "margin": 0.17,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.38,
+      "depth_texture": "stories/lp56_p2_asteroids_west/stage_1_depth.png",
+      "target_depth_texture": "stories/lp56_p2_asteroids_west/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 午夜星海万灯齐明 → S3 · 星门桥：携星灯赴商人金库 (dual_portal_out)",
+      "subtitle": "双门左出万灯夜台，右入堆满铜算盘与星辰账本的石室",
+      "prompt_from": "S2 · 午夜星海万灯齐明",
+      "prompt_to": "S3 · 星门桥：携星灯赴商人金库",
+      "action_beat": "星域 V · B328 商人星",
+      "narration_beats": [
+        "下一颗行星上，有人正忙着把天上的星星写进账本。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_3.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_2.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：携星灯赴商人金库 → S4 · 算盘与锁住星光的金库抽屉 (dual_portal_in)",
+      "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
+      "prompt_from": "S3 · 星门桥：携星灯赴商人金库",
+      "prompt_to": "S4 · 算盘与锁住星光的金库抽屉",
+      "action_beat": "拥有星星的人",
+      "narration_beats": [
+        "“五亿颗星星写进纸条锁进抽屉，它们就归我了。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_3.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_4.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 算盘与锁住星光的金库抽屉 → S5 · 倒转破笼而出的发光玻璃星笼 (rotate180)",
+      "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
+      "prompt_from": "S4 · 算盘与锁住星光的金库抽屉",
+      "prompt_to": "S5 · 倒转破笼而出的发光玻璃星笼",
+      "action_beat": "星光不可私有",
+      "narration_beats": [
+        "“我的花每天都需要我浇水，可你对星星却毫无用处。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/lp56_p2_asteroids_west/stage_4.png",
+      "target_texture": "stories/lp56_p2_asteroids_west/stage_5.png",
+      "confusion_matrix": [
+        [
+          23.66,
+          19.84
+        ],
+        [
+          24.05,
+          27.55
+        ]
+      ],
+      "concealment": 0.7352,
+      "margin": 3.5,
+      "realism_penalty": 16.826,
+      "max_neon_ratio": 0.3221,
+      "min_anchor_gap": -6.41,
+      "depth_texture": "stories/lp56_p2_asteroids_west/stage_4_depth.png",
+      "target_depth_texture": "stories/lp56_p2_asteroids_west/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 倒转破笼而出的发光玻璃星笼 → S6 · 星门桥：穿过雾霭酒瓶庭院 (dual_portal_out)",
+      "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
+      "prompt_from": "S5 · 倒转破笼而出的发光玻璃星笼",
+      "prompt_to": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+      "action_beat": "星域 VI · B327 酒鬼星",
+      "narration_beats": [
+        "沉默的酒鬼低着头，试图忘记自己的羞愧。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_6.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_5.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：穿过雾霭酒瓶庭院 → S7 · 琥珀空瓶环绕的孤寂石阶 (dual_portal_in)",
+      "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
+      "prompt_from": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+      "prompt_to": "S7 · 琥珀空瓶环绕的孤寂石阶",
+      "action_beat": "无言的循环",
+      "narration_beats": [
+        "空瓶里盛满往事的回声，却映不出半点星光。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_6.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_7.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 琥珀空瓶环绕的孤寂石阶 → S8 · 雨夜清澈镜水中的蓝月石阶 (luma_invert)",
+      "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
+      "prompt_from": "S7 · 琥珀空瓶环绕的孤寂石阶",
+      "prompt_to": "S8 · 雨夜清澈镜水中的蓝月石阶",
+      "action_beat": "走出迷雾",
+      "narration_beats": [
+        "夜雨落下，把沉重的心事冲刷成澄澈的蓝。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/lp56_p2_asteroids_west/stage_7.png",
+      "target_texture": "stories/lp56_p2_asteroids_west/stage_8.png",
+      "confusion_matrix": [
+        [
+          26.87,
+          18.37
+        ],
+        [
+          24.59,
+          24.91
+        ]
+      ],
+      "concealment": 0.763,
+      "margin": 0.33,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0009,
+      "min_anchor_gap": 4.11,
+      "depth_texture": "stories/lp56_p2_asteroids_west/stage_7_depth.png",
+      "target_depth_texture": "stories/lp56_p2_asteroids_west/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 雨夜清澈镜水中的蓝月石阶 → S9 · 星门桥：推开地理学家的羊皮卷殿堂 (dual_portal_out)",
+      "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
+      "prompt_from": "S8 · 雨夜清澈镜水中的蓝月石阶",
+      "prompt_to": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+      "action_beat": "星域 VII · B330 地理学家星",
+      "narration_beats": [
+        "“什么是‘转瞬即逝’？”地理学家提醒他，花朵终会凋零。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_9.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_8.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 · 星门桥：推开地理学家的羊皮卷殿堂 → S10 · 羊皮星图与未曾踏足的典籍山 (dual_portal_in)",
+      "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
+      "prompt_from": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+      "prompt_to": "S10 · 羊皮星图与未曾踏足的典籍山",
+      "action_beat": "永恒与瞬逝",
+      "narration_beats": [
+        "“我推荐你去地球看看，那颗行星名声很响亮。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_9.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_10.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 · 羊皮星图与未曾踏足的典籍山 → S11 · 四块重组为蔚蓝旋转地球仪 (quad_swap)",
+      "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
+      "prompt_from": "S10 · 羊皮星图与未曾踏足的典籍山",
+      "prompt_to": "S11 · 四块重组为蔚蓝旋转地球仪",
+      "action_beat": "地球坐标显现",
+      "narration_beats": [
+        "海洋与大陆在眼前旋转，撒哈拉的金色沙海正等待他的降落。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/lp56_p2_asteroids_west/stage_10.png",
+      "target_texture": "stories/lp56_p2_asteroids_west/stage_11.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          27.71,
+          22.91
+        ],
+        [
+          21.59,
+          23.02
+        ]
+      ],
+      "concealment": 0.7104,
+      "margin": 1.42,
+      "realism_penalty": 1.144,
+      "max_neon_ratio": 0.0219,
+      "min_anchor_gap": 0.55,
+      "depth_texture": "stories/lp56_p2_asteroids_west/stage_10_depth.png",
+      "target_depth_texture": "stories/lp56_p2_asteroids_west/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 · 四块重组为蔚蓝旋转地球仪 → S12 · 地球引力星门前的深思 (zoom_out)",
+      "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
+      "prompt_from": "S11 · 四块重组为蔚蓝旋转地球仪",
+      "prompt_to": "S12 · 地球引力星门前的深思",
+      "action_beat": "降临地球前夜",
+      "narration_beats": [
+        "“我的玫瑰是转瞬即逝的……”他纵身跃入地球的夜空。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p2_asteroids_west/stage_12.png",
+      "inner_texture": "stories/lp56_p2_asteroids_west/stage_11.png",
+      "outer_depth_texture": "stories/lp56_p2_asteroids_west/stage_12_depth.png",
+      "inner_depth_texture": "stories/lp56_p2_asteroids_west/stage_11_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

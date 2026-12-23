@@ -817,55 +817,64 @@
           <span class="chapter-num">CHAPTER II · SPATIAL SCENE TREE</span>
           <h2>场景变换 × 多传送门剧情树</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">把麦田、古井与重返 B612 的三条支线入口画进同一张全景，实现零切屏一镜推拉进入任意结局。</p>
+          <p class="chapter-lead">跨越 13 大星域、56 幕连续变换与 6 重命运归途，点击树上任意星门即可一镜潜入对应支线与结局。</p>
           <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
         </div>
       </div>
 
       <div class="split-showcase">
         <div>
-          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子》一镜穿行三岔山谷</h3>
+          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子 · 十三星域与六重归途》</h3>
           <p class="gradient-flow" id="spatialPoem" style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.65;margin-bottom:10px;">
             “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
           </p>
           <p class="plain-note">
             <strong>无界延展：</strong>把小画放在更宽阔的新世界一角向外生长，只让边界轻轻融合色调，外面的新天地绝不会被中心画带偏色。<br />
-            <strong>一画藏三路：</strong>把麦田、古井、飞鹤三条支线入口直接画进同一张撒哈拉全景中，点击树上任意节点即可一镜钻入。
+            <strong>十三星域 × 六重结局：</strong>从 B612、六颗小行星、地球沙漠麦田到雪峰快车与重返故星，在星图上收集「掌灯人微光」与「狐狸的秘密」，解锁截然不同的玫瑰归宿。
           </p>
 
           <div class="tree-box">
-            <svg class="tree-svg" viewBox="0 0 520 210">
+            <svg class="tree-svg" viewBox="0 0 560 248" style="font-size:11.5px;">
               <g stroke="var(--frame-border)" stroke-width="2" fill="none">
-                <line x1="56" y1="105" x2="146" y2="105" />
-                <line x1="146" y1="105" x2="236" y2="105" />
-                <line x1="236" y1="105" x2="326" y2="105" />
-                <path d="M326 105 C368 105, 376 42, 424 42" stroke-dasharray="4 3" />
-                <path d="M326 105 C372 105, 378 105, 424 105" stroke-dasharray="4 3" />
-                <path d="M326 105 C368 105, 376 168, 424 168" stroke-dasharray="4 3" />
+                <line x1="46" y1="124" x2="146" y2="124" />
+                <line x1="146" y1="124" x2="246" y2="124" />
+                <line x1="246" y1="124" x2="346" y2="124" />
+                <!-- Branch 1: Lamplighter -->
+                <path d="M146 124 C172 124, 182 34, 220 34" stroke-dasharray="4 3" />
+                <!-- Branch 2: Wheatfield Fox -->
+                <path d="M246 124 C246 168, 246 184, 246 214" stroke-dasharray="4 3" />
+                <!-- Branches 3..6: Express Train + 3 B612 Return Destinies -->
+                <path d="M346 124 C382 124, 388 34, 424 34" stroke-dasharray="4 3" />
+                <path d="M346 124 C382 124, 388 94, 424 94" stroke-dasharray="4 3" />
+                <path d="M346 124 C382 124, 388 154, 424 154" stroke-dasharray="4 3" />
+                <path d="M346 124 C382 124, 388 214, 424 214" stroke-dasharray="4 3" />
               </g>
-              <g class="tree-node active" data-t="0"><circle cx="56" cy="105" r="14" /><text x="56" y="138" text-anchor="middle">S0 告别</text></g>
-              <g class="tree-node" data-t="1"><circle cx="146" cy="105" r="14" /><text x="146" y="138" text-anchor="middle">S1 红玫瑰</text></g>
-              <g class="tree-node" data-t="2"><circle cx="236" cy="105" r="14" /><text x="236" y="138" text-anchor="middle">S2 白纸鹤</text></g>
-              <g class="tree-node" data-t="3"><circle cx="326" cy="105" r="16" /><text x="326" y="138" text-anchor="middle">S3 三叉山谷</text></g>
-              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="42" r="12" /><text x="444" y="46">🌾 麦田赤狐</text></g></a>
-              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="105" r="12" /><text x="444" y="109">🌟 沙漠星井</text></g></a>
-              <a href="index.html?story=story_little_prince_v5_spatial_tree"><g class="tree-node branch"><circle cx="424" cy="168" r="12" /><text x="444" y="172">🕊 重返 B612</text></g></a>
+              <g class="tree-node active" data-t="0"><circle cx="46" cy="124" r="13" /><text x="46" y="153" text-anchor="middle">B612 启航</text></g>
+              <g class="tree-node" data-t="1"><circle cx="146" cy="124" r="13" /><text x="146" y="153" text-anchor="middle">六星漫游</text></g>
+              <g class="tree-node" data-t="2"><circle cx="246" cy="124" r="13" /><text x="246" y="153" text-anchor="middle">沙漠麦田</text></g>
+              <g class="tree-node" data-t="3"><circle cx="346" cy="124" r="14" /><text x="346" y="153" text-anchor="middle">雪峰星门</text></g>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="220" cy="34" r="10" /><text x="236" y="38">✨ 星海守灯人</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="246" cy="214" r="10" /><text x="262" y="218">🦊 金色麦浪之约</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="424" cy="34" r="10" /><text x="440" y="38">🚂 星际快车漫游</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="424" cy="94" r="10" /><text x="440" y="98">🥀 枯萎玫瑰与新生</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="424" cy="154" r="10" /><text x="440" y="158">🌹 永不枯萎的玫瑰</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch"><circle cx="424" cy="214" r="10" /><text x="440" y="218">🔔 五亿星铃双星</text></g></a>
             </svg>
           </div>
 
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <input id="spatialScrubber" type="range" min="0" max="3" step="0.01" value="0" style="width:170px;accent-color:var(--accent);" />
             <button class="btn-ghost" id="spatialPlayBtn">⏸ 暂停演绎</button>
-            <a class="btn-cta" href="index.html?story=story_little_prince_v5_spatial_tree">进入完整剧情树 →</a>
+            <a class="btn-cta" href="index.html?story=story_little_prince_grand_odyssey_56">进入 56 幕完整剧情树 →</a>
           </div>
         </div>
 
         <div class="stage-frame">
           <canvas id="spatialCanvas" width="768" height="768"></canvas>
           <div class="shaft-portals" id="spatialPortals">
-            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_v5_spatial_tree">🌾 钻入麦田与赤狐</a>
-            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_v5_spatial_tree">🌟 钻入沙漠星井</a>
-            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_v5_spatial_tree">🕊 重返 B612</a>
+            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌾 钻入麦田与赤狐</a>
+            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌟 钻入沙漠星井</a>
+            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
           </div>
         </div>
       </div>

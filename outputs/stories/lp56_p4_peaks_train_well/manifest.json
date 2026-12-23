@@ -1,0 +1,237 @@
+{
+  "id": "story_lp56_p4_peaks_train_well",
+  "title": "小王子漫游记 · 雪峰、快车与午夜星井",
+  "story_input": "小王子登上地球冰雪高峰听见寂寞回音，随后经过风驰电掣的星辰快车铁道，最终与飞行员一起在沙漠深处找到闪烁星光的古井。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 · 雪峰回音谷的冰晶山道 → S1 · 四座雪峰冰晶尖塔 (zoom_in)",
+      "subtitle": "寒风中四座冷白与淡紫的雪峰并立，映着荒凉天际",
+      "prompt_from": "S0 · 雪峰回音谷的冰晶山道",
+      "prompt_to": "S1 · 四座雪峰冰晶尖塔",
+      "action_beat": "冰封回音",
+      "narration_beats": [
+        "“这颗行星好干燥，好尖锐，连树枝都不肯弯一弯。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_0.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_1.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_0_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 四座雪峰冰晶尖塔 → S2 · 四块合拢成午夜星辰快车 (quad_swap)",
+      "subtitle": "2×2 几何滑移，雪峰瞬间重组为划破夜空的发光快车与铁道信号灯",
+      "prompt_from": "S1 · 四座雪峰冰晶尖塔",
+      "prompt_to": "S2 · 四块合拢成午夜星辰快车",
+      "action_beat": "扳道工与快车结局分叉",
+      "narration_beats": [
+        "“他们去哪儿？”“追赶什么都没有的远方，只有孩子把鼻子贴在窗玻璃上。”"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/lp56_p4_peaks_train_well/stage_1.png",
+      "target_texture": "stories/lp56_p4_peaks_train_well/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          18.8,
+          21.26
+        ],
+        [
+          13.36,
+          25.07
+        ]
+      ],
+      "concealment": 0.7316,
+      "margin": -2.46,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.2518,
+      "min_anchor_gap": -11.66,
+      "depth_texture": "stories/lp56_p4_peaks_train_well/stage_1_depth.png",
+      "target_depth_texture": "stories/lp56_p4_peaks_train_well/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 四块合拢成午夜星辰快车 → S3 · 星门桥：从铁道信号灯赴沙漠古井 (dual_portal_out)",
+      "subtitle": "双框左别快车信号灯，右现撒哈拉深处静默等待的石灰岩古井",
+      "prompt_from": "S2 · 四块合拢成午夜星辰快车",
+      "prompt_to": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+      "action_beat": "星域 XII · 沙漠星环神井",
+      "narration_beats": [
+        "“沙漠之所以美丽，是因为它在某个角落藏着一口井。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_3.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_2.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 星门桥：从铁道信号灯赴沙漠古井 → S4 · 烈日白昼的洁白石灰岩古井 (dual_portal_in)",
+      "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
+      "prompt_from": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+      "prompt_to": "S4 · 烈日白昼的洁白石灰岩古井",
+      "action_beat": "干渴尽头",
+      "narration_beats": [
+        "滑轮吱呀响起，像是沉睡许久的风铃被唤醒。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_3.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_4.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 烈日白昼的洁白石灰岩古井 → S5 · 午夜金色星环神井 (luma_invert)",
+      "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
+      "prompt_from": "S4 · 烈日白昼的洁白石灰岩古井",
+      "prompt_to": "S5 · 午夜金色星环神井",
+      "action_beat": "星光泉水",
+      "narration_beats": [
+        "“这口井的水不是普通的水，它诞生于星空下的长途跋涉。”"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/lp56_p4_peaks_train_well/stage_4.png",
+      "target_texture": "stories/lp56_p4_peaks_train_well/stage_5.png",
+      "confusion_matrix": [
+        [
+          27.93,
+          21.22
+        ],
+        [
+          20.69,
+          27.26
+        ]
+      ],
+      "concealment": 0.9007,
+      "margin": 6.57,
+      "realism_penalty": 15.441,
+      "max_neon_ratio": 0.4933,
+      "min_anchor_gap": -1.37,
+      "depth_texture": "stories/lp56_p4_peaks_train_well/stage_4_depth.png",
+      "target_depth_texture": "stories/lp56_p4_peaks_train_well/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜金色星环神井 → S6 · 星井水桶与沙壁倒影长廊 (dual_portal_out)",
+      "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
+      "prompt_from": "S5 · 午夜金色星环神井",
+      "prompt_to": "S6 · 星井水桶与沙壁倒影长廊",
+      "action_beat": "周年之夜将至",
+      "narration_beats": [
+        "一年前小王子降落的那颗星，今晚正好悬在古井正上方。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_6.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_5.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星井水桶与沙壁倒影长廊 → S7 · 沙海石壁与静置铜桶 (dual_portal_in)",
+      "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
+      "prompt_from": "S6 · 星井水桶与沙壁倒影长廊",
+      "prompt_to": "S7 · 沙海石壁与静置铜桶",
+      "action_beat": "微光约定",
+      "narration_beats": [
+        "一条金色小蛇在沙壁下闪过微光，那是回到星星的阶梯。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_6.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_7.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 沙海石壁与静置铜桶 → S8 · 镜面翻转的星河归途阶梯 (flip_v)",
+      "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
+      "prompt_from": "S7 · 沙海石壁与静置铜桶",
+      "prompt_to": "S8 · 镜面翻转的星河归途阶梯",
+      "action_beat": "星辰归途开启",
+      "narration_beats": [
+        "“这具躯壳太沉重了，我没法带着它回到那么远的星球。”"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/lp56_p4_peaks_train_well/stage_7.png",
+      "target_texture": "stories/lp56_p4_peaks_train_well/stage_8.png",
+      "confusion_matrix": [
+        [
+          20.37,
+          16.96
+        ],
+        [
+          18.76,
+          20.14
+        ]
+      ],
+      "concealment": 0.6859,
+      "margin": 1.38,
+      "realism_penalty": 4.744,
+      "max_neon_ratio": 0.0141,
+      "min_anchor_gap": -2.45,
+      "depth_texture": "stories/lp56_p4_peaks_train_well/stage_7_depth.png",
+      "target_depth_texture": "stories/lp56_p4_peaks_train_well/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 镜面翻转的星河归途阶梯 → S9 · 星空石墙上金色闪光的一瞬 (zoom_out)",
+      "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
+      "prompt_from": "S8 · 镜面翻转的星河归途阶梯",
+      "prompt_to": "S9 · 星空石墙上金色闪光的一瞬",
+      "action_beat": "五重命运分叉枢纽",
+      "narration_beats": [
+        "“今晚看天空吧！在五亿颗星星里，有一颗会替我微笑。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p4_peaks_train_well/stage_9.png",
+      "inner_texture": "stories/lp56_p4_peaks_train_well/stage_8.png",
+      "outer_depth_texture": "stories/lp56_p4_peaks_train_well/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p4_peaks_train_well/stage_8_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

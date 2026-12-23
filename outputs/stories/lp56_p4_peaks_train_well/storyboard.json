@@ -1,0 +1,179 @@
+{
+  "id": "lp56_p4_peaks_train_well",
+  "title": "小王子漫游记 · 雪峰、快车与午夜星井",
+  "story_input": "小王子登上地球冰雪高峰听见寂寞回音，随后经过风驰电掣的星辰快车铁道，最终与飞行员一起在沙漠深处找到闪烁星光的古井。",
+  "style": "minimalist pastel isometric Monument Valley storybook illustration, crisp matte Escher geometry, ivory, coral-pink, lavender, turquoise, sunlit gold and midnight indigo accents",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "causal_props": [
+    "golden pocket compass",
+    "limestone well bucket"
+  ],
+  "stages": [
+    {
+      "label": "S0 · 雪峰回音谷的冰晶山道",
+      "subtitle": "小王子手持金色罗盘登上高耸雪峰，山谷却只重复着他自己的回音",
+      "narrative_role": "setup_action",
+      "action_beat": "星域 XI · 雪峰与星辰快车",
+      "narration_beats": [
+        "“做我的朋友吧，我很孤单……”群山却只答：“很孤单……很孤单……”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf climbing snowy pastel mountain peaks holding a golden pocket compass beside a limestone well bucket"
+    },
+    {
+      "label": "S1 · 四座雪峰冰晶尖塔",
+      "subtitle": "寒风中四座冷白与淡紫的雪峰并立，映着荒凉天际",
+      "narrative_role": "core_trigger",
+      "action_beat": "冰封回音",
+      "narration_beats": [
+        "“这颗行星好干燥，好尖锐，连树枝都不肯弯一弯。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of four sharp snow-capped pastel mountain spires rising out of lavender mist"
+    },
+    {
+      "label": "S2 · 四块合拢成午夜星辰快车",
+      "subtitle": "2×2 几何滑移，雪峰瞬间重组为划破夜空的发光快车与铁道信号灯",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "扳道工与快车结局分叉",
+      "narration_beats": [
+        "“他们去哪儿？”“追赶什么都没有的远方，只有孩子把鼻子贴在窗玻璃上。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of a glowing turquoise and gold express train gliding along a starry midnight viaduct past signal lamps"
+    },
+    {
+      "label": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
+      "subtitle": "双框左别快车信号灯，右现撒哈拉深处静默等待的石灰岩古井",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 XII · 沙漠星环神井",
+      "narration_beats": [
+        "“沙漠之所以美丽，是因为它在某个角落藏着一口井。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin railway signal arches linking an express train viaduct on the left to a desert courtyard with a limestone well bucket and golden compass on the right"
+    },
+    {
+      "label": "S4 · 烈日白昼的洁白石灰岩古井",
+      "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
+      "narrative_role": "core_trigger",
+      "action_beat": "干渴尽头",
+      "narration_beats": [
+        "滑轮吱呀响起，像是沉睡许久的风铃被唤醒。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a white limestone desert well with wooden pulley and turquoise water under bright noon sun"
+    },
+    {
+      "label": "S5 · 午夜金色星环神井",
+      "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "星光泉水",
+      "narration_beats": [
+        "“这口井的水不是普通的水，它诞生于星空下的长途跋涉。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of a radiant golden-ringed well glowing beneath a deep midnight starry sky"
+    },
+    {
+      "label": "S6 · 星井水桶与沙壁倒影长廊",
+      "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
+      "narrative_role": "causal_bridge",
+      "action_beat": "周年之夜将至",
+      "narration_beats": [
+        "一年前小王子降落的那颗星，今晚正好悬在古井正上方。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin circular portals showing a golden-ringed well on the left and desert sandstone stairs with a limestone bucket and golden compass on the right"
+    },
+    {
+      "label": "S7 · 沙海石壁与静置铜桶",
+      "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
+      "narrative_role": "core_trigger",
+      "action_beat": "微光约定",
+      "narration_beats": [
+        "一条金色小蛇在沙壁下闪过微光，那是回到星星的阶梯。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of sunlit desert sandstone steps with a shining brass water bucket at the center"
+    },
+    {
+      "label": "S8 · 镜面翻转的星河归途阶梯",
+      "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "星辰归途开启",
+      "narration_beats": [
+        "“这具躯壳太沉重了，我没法带着它回到那么远的星球。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of an upside-down luminous celestial staircase ascending into deep indigo Milky Way clouds"
+    },
+    {
+      "label": "S9 · 星空石墙上金色闪光的一瞬",
+      "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
+      "narrative_role": "resolution_action",
+      "action_beat": "五重命运分叉枢纽",
+      "narration_beats": [
+        "“今晚看天空吧！在五亿颗星星里，有一颗会替我微笑。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf standing on a desert stone wall beside a golden pocket compass gazing up at a glowing Milky Way staircase"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core": 3,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

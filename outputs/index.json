@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_little_prince_grand_odyssey_56",
+      "label": "👑 小王子 · 十三星域与六重归途",
+      "manifest": "stories/little_prince_grand_odyssey_56/manifest.json"
+    },
+    {
       "id": "story_monument_cloud_archipelago_16x9",
       "label": "🏛 云海群岛 · 几何浮空塔",
       "manifest": "stories/monument_cloud_archipelago_16x9/manifest.json"

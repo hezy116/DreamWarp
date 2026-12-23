@@ -1,0 +1,150 @@
+{
+  "id": "lp56_p5_b612_returns",
+  "title": "小王子漫游记 · 终章：归途与玫瑰的双重命运",
+  "core_seeds": {
+    "1": 404,
+    "4": 404,
+    "7": 303,
+    "10": 101
+  },
+  "core_parity_mae": {
+    "1": 0.0314,
+    "4": 0.4512,
+    "7": 0.4799,
+    "10": 0.0798
+  },
+  "stage_scores": [
+    23.99,
+    28.18,
+    23.4,
+    25.21,
+    23.79,
+    25.74,
+    29.54,
+    25.9,
+    27.6,
+    31.79,
+    25.84,
+    24.77,
+    25.66
+  ],
+  "stage_realism": [
+    {
+      "pos": 4.59,
+      "neg": 5.69,
+      "anchor_gap": -1.1,
+      "anatomy_gap": 11.59,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 3.122
+    },
+    {
+      "pos": 9.23,
+      "neg": 10.36,
+      "anchor_gap": -1.13,
+      "anatomy_gap": 8.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 3.159
+    },
+    {
+      "pos": 9.17,
+      "neg": 8.47,
+      "anchor_gap": 0.7,
+      "anatomy_gap": 8.24,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 0.956
+    },
+    {
+      "pos": 7.69,
+      "neg": 10.43,
+      "anchor_gap": -2.74,
+      "anatomy_gap": 8.47,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0883,
+      "penalty": 5.882
+    },
+    {
+      "pos": 5.8,
+      "neg": 13.77,
+      "anchor_gap": -7.97,
+      "anatomy_gap": 5.86,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0777,
+      "penalty": 11.863
+    },
+    {
+      "pos": 5.31,
+      "neg": 13.81,
+      "anchor_gap": -8.5,
+      "anatomy_gap": 4.66,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1758,
+      "penalty": 15.238
+    },
+    {
+      "pos": 10.04,
+      "neg": 12.27,
+      "anchor_gap": -2.23,
+      "anatomy_gap": 8.73,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.1123,
+      "penalty": 5.945
+    },
+    {
+      "pos": 7.34,
+      "neg": 8.01,
+      "anchor_gap": -0.66,
+      "anatomy_gap": 9.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 2.597
+    },
+    {
+      "pos": 4.41,
+      "neg": 7.29,
+      "anchor_gap": -2.88,
+      "anatomy_gap": 8.88,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 5.25
+    },
+    {
+      "pos": 7.56,
+      "neg": 10.52,
+      "anchor_gap": -2.96,
+      "anatomy_gap": 12.75,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0017,
+      "penalty": 5.353
+    },
+    {
+      "pos": 4.51,
+      "neg": 8.98,
+      "anchor_gap": -4.47,
+      "anatomy_gap": 10.22,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 7.162
+    },
+    {
+      "pos": 5.03,
+      "neg": 14.88,
+      "anchor_gap": -9.84,
+      "anatomy_gap": 8.25,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 13.612
+    },
+    {
+      "pos": 7.69,
+      "neg": 9.47,
+      "anchor_gap": -1.78,
+      "anatomy_gap": 11.81,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0044,
+      "penalty": 3.938
+    }
+  ]
+}

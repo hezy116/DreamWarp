@@ -1,0 +1,309 @@
+{
+  "id": "story_lp56_p5_b612_returns",
+  "title": "小王子漫游记 · 终章：归途与玫瑰的双重命运",
+  "story_input": "重返 B612 后迎来两种截然不同的命运：若曾忘记给玻璃罩添火，玫瑰会凋零化为新生花种；若铭记狐狸的守护，玫瑰会在星夜永远盛放；而地球上的飞行员也听见了五亿颗星铃的笑声。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 · 重返寒霜笼罩的 B612 → S1 · 玻璃罩中垂首凋零的玫瑰 (zoom_in)",
+      "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+      "prompt_from": "S0 · 重返寒霜笼罩的 B612",
+      "prompt_to": "S1 · 玻璃罩中垂首凋零的玫瑰",
+      "action_beat": "枯萎的玫瑰",
+      "narration_beats": [
+        "“我曾经太年轻，还不懂得如何去爱她。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_0.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_1.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_0_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 玻璃罩中垂首凋零的玫瑰 → S2 · 180°化作破土新芽与金色花种 (rotate180)",
+      "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+      "prompt_from": "S1 · 玻璃罩中垂首凋零的玫瑰",
+      "prompt_to": "S2 · 180°化作破土新芽与金色花种",
+      "action_beat": "结局 IV · 枯萎与新生守望",
+      "narration_beats": [
+        "离别不是终结，新种的幼苗正继承着那份独一无二的温柔。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/lp56_p5_b612_returns/stage_1.png",
+      "target_texture": "stories/lp56_p5_b612_returns/stage_2.png",
+      "confusion_matrix": [
+        [
+          28.18,
+          23.32
+        ],
+        [
+          20.59,
+          23.4
+        ]
+      ],
+      "concealment": 0.7465,
+      "margin": 2.81,
+      "realism_penalty": 3.15,
+      "max_neon_ratio": 0.0001,
+      "min_anchor_gap": -1.12,
+      "depth_texture": "stories/lp56_p5_b612_returns/stage_1_depth.png",
+      "target_depth_texture": "stories/lp56_p5_b612_returns/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 180°化作破土新芽与金色花种 → S3 · 晨曦门：如果始终用心守护呢？ (dual_portal_out)",
+      "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
+      "prompt_from": "S2 · 180°化作破土新芽与金色花种",
+      "prompt_to": "S3 · 晨曦门：如果始终用心守护呢？",
+      "action_beat": "星域 XIII-B · 盛放分线",
+      "narration_beats": [
+        "若把狐狸的秘密与星井之水一并带回，B612 会迎来怎样的清晨？"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_3.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_2.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 晨曦门：如果始终用心守护呢？ → S4 · 晨光玻璃罩里盛放的红玫瑰 (dual_portal_in)",
+      "subtitle": "浇下星井清泉，珊瑚红玫瑰在朝阳里骄傲而温柔地盛放",
+      "prompt_from": "S3 · 晨曦门：如果始终用心守护呢？",
+      "prompt_to": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+      "action_beat": "重逢与灌溉",
+      "narration_beats": [
+        "“我就知道你会回来的，我可不害怕小老虎。”玫瑰微笑着说。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_3.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_4.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 晨光玻璃罩里盛放的红玫瑰 → S5 · 午夜星辉中永不凋谢的玫瑰圣殿 (luma_invert)",
+      "subtitle": "明暗翻转，晨光花罩化作满天星河映照的永恒玫瑰圣殿",
+      "prompt_from": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+      "prompt_to": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+      "action_beat": "结局 V · 盛放永驻",
+      "narration_beats": [
+        "黑夜无法令她褪色，整颗 B612 都成为玫瑰的星光花园。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/lp56_p5_b612_returns/stage_4.png",
+      "target_texture": "stories/lp56_p5_b612_returns/stage_5.png",
+      "confusion_matrix": [
+        [
+          23.79,
+          23.68
+        ],
+        [
+          23.66,
+          25.74
+        ]
+      ],
+      "concealment": 0.5879,
+      "margin": 0.11,
+      "realism_penalty": 15.234,
+      "max_neon_ratio": 0.1758,
+      "min_anchor_gap": -8.49,
+      "depth_texture": "stories/lp56_p5_b612_returns/stage_4_depth.png",
+      "target_depth_texture": "stories/lp56_p5_b612_returns/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜星辉中永不凋谢的玫瑰圣殿 → S6 · 星门桥：隔空相望的地球沙漠夜空 (dual_portal_out)",
+      "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
+      "prompt_from": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+      "prompt_to": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+      "action_beat": "星域 XIII-C · 隐藏真结局",
+      "narration_beats": [
+        "六年过去了，飞行员总在沙漠夜空下听见星星的笑声。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_6.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_5.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 星门桥：隔空相望的地球沙漠夜空 → S7 · 撒哈拉星空下的小羊画箱 (dual_portal_in)",
+      "subtitle": "四方沙丘之间，带孔木箱安静守候在沙海中央",
+      "prompt_from": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+      "prompt_to": "S7 · 撒哈拉星空下的小羊画箱",
+      "action_beat": "小羊与嘴套的牵挂",
+      "narration_beats": [
+        "“小羊到底有没有吃掉那朵玫瑰呢？”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_6.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_7.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 撒哈拉星空下的小羊画箱 → S8 · 五亿颗会发笑的金色星铃银河 (quad_swap)",
+      "subtitle": "四块沙丘重组为悬满五亿只金色星铃的璀璨银河",
+      "prompt_from": "S7 · 撒哈拉星空下的小羊画箱",
+      "prompt_to": "S8 · 五亿颗会发笑的金色星铃银河",
+      "action_beat": "五亿铃铛回响",
+      "narration_beats": [
+        "每一颗星星都化作会轻轻发笑的金色铃铛！"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/lp56_p5_b612_returns/stage_7.png",
+      "target_texture": "stories/lp56_p5_b612_returns/stage_8.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          25.9,
+          21.1
+        ],
+        [
+          21.28,
+          27.6
+        ]
+      ],
+      "concealment": 0.861,
+      "margin": 4.8,
+      "realism_penalty": 5.259,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -2.88,
+      "depth_texture": "stories/lp56_p5_b612_returns/stage_7_depth.png",
+      "target_depth_texture": "stories/lp56_p5_b612_returns/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 五亿颗会发笑的金色星铃银河 → S9 · 星铃桥：听见夜空的微笑 (dual_portal_out)",
+      "subtitle": "双拱门左连五亿金色星铃银河，右启晨光初醒的翡翠山谷",
+      "prompt_from": "S8 · 五亿颗会发笑的金色星铃银河",
+      "prompt_to": "S9 · 星铃桥：听见夜空的微笑",
+      "action_beat": "双星共鸣",
+      "narration_beats": [
+        "“因为宇宙里某处有一朵我们看不见的玫瑰，所以夜空才会如此美丽。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_9.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_8.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 · 星铃桥：听见夜空的微笑 → S10 · 星铃下的双星守望 (dual_portal_in)",
+      "subtitle": "夜空金铃随风轻响，温柔照亮沙海与遥远天际",
+      "prompt_from": "S9 · 星铃桥：听见夜空的微笑",
+      "prompt_to": "S10 · 星铃下的双星守望",
+      "action_beat": "星光色韵共鸣",
+      "narration_beats": [
+        "只要抬头仰望，夜空就会回答所有的思念。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_9.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_10.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 · 星铃下的双星守望 → S11 · 翡翠晨露中的星光花海 (rgb_cycle)",
+      "subtitle": "色调流转，靛蓝星铃化作翡翠清晨里漫山闪烁的星星花瓣",
+      "prompt_from": "S10 · 星铃下的双星守望",
+      "prompt_to": "S11 · 翡翠晨露中的星光花海",
+      "action_beat": "万物生机共鸣",
+      "narration_beats": [
+        "地球的晨露与 B612 的朝霞在同一刻彼此呼应。"
+      ],
+      "type": "warp",
+      "warp": "rgb_cycle",
+      "strength": 1.0,
+      "texture": "stories/lp56_p5_b612_returns/stage_10.png",
+      "target_texture": "stories/lp56_p5_b612_returns/stage_11.png",
+      "confusion_matrix": [
+        [
+          25.84,
+          15.92
+        ],
+        [
+          14.96,
+          24.77
+        ]
+      ],
+      "concealment": 0.9631,
+      "margin": 9.81,
+      "realism_penalty": 13.612,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": -9.84,
+      "depth_texture": "stories/lp56_p5_b612_returns/stage_10_depth.png",
+      "target_depth_texture": "stories/lp56_p5_b612_returns/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 · 翡翠晨露中的星光花海 → S12 · 双星重逢：宇宙最温柔的童话 (zoom_out)",
+      "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
+      "prompt_from": "S11 · 翡翠晨露中的星光花海",
+      "prompt_to": "S12 · 双星重逢：宇宙最温柔的童话",
+      "action_beat": "隐藏真结局 VI · 双星相望",
+      "narration_beats": [
+        "“如果你们经过非洲沙漠，请停留片刻——如果你们遇见一个金色头发的孩子，请务必写信告诉我，他回来了。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p5_b612_returns/stage_12.png",
+      "inner_texture": "stories/lp56_p5_b612_returns/stage_11.png",
+      "outer_depth_texture": "stories/lp56_p5_b612_returns/stage_12_depth.png",
+      "inner_depth_texture": "stories/lp56_p5_b612_returns/stage_11_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

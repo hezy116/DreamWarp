@@ -1,0 +1,227 @@
+{
+  "id": "story_lp56_p3_earth_desert_roses",
+  "title": "小王子漫游记 · 撒哈拉、千朵玫瑰与麦田",
+  "story_input": "小王子降落在撒哈拉沙漠遇见修飞机的飞行员，画下箱子里的小羊后走进五千朵玫瑰花园，又在金色麦田驯服了赤狐。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 · 撒哈拉坠机沙海与飞行员 → S1 · 折断的琥珀木质螺旋桨 (zoom_in)",
+      "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
+      "prompt_from": "S0 · 撒哈拉坠机沙海与飞行员",
+      "prompt_to": "S1 · 折断的琥珀木质螺旋桨",
+      "action_beat": "等待修好翅膀",
+      "narration_beats": [
+        "水只够喝八天了，飞行员必须修好发动机。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_0.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_1.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_0_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 · 折断的琥珀木质螺旋桨 → S2 · 180°翻出木箱里熟睡的小绵羊 (rotate180)",
+      "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
+      "prompt_from": "S1 · 折断的琥珀木质螺旋桨",
+      "prompt_to": "S2 · 180°翻出木箱里熟睡的小绵羊",
+      "action_beat": "用心看见的小羊",
+      "narration_beats": [
+        "“正是我想要的那一只！你看，它睡着了。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/lp56_p3_earth_desert_roses/stage_1.png",
+      "target_texture": "stories/lp56_p3_earth_desert_roses/stage_2.png",
+      "confusion_matrix": [
+        [
+          24.21,
+          24.91
+        ],
+        [
+          18.72,
+          30.46
+        ]
+      ],
+      "concealment": 0.787,
+      "margin": -0.7,
+      "realism_penalty": 3.862,
+      "max_neon_ratio": 0.0073,
+      "min_anchor_gap": -1.72,
+      "depth_texture": "stories/lp56_p3_earth_desert_roses/stage_1_depth.png",
+      "target_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 · 180°翻出木箱里熟睡的小绵羊 → S3 · 地球三岔绿洲：玫瑰墙与麦田 (dual_portal_out)",
+      "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
+      "prompt_from": "S2 · 180°翻出木箱里熟睡的小绵羊",
+      "prompt_to": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+      "action_beat": "星域 IX · 五千朵玫瑰花园",
+      "narration_beats": [
+        "穿过沙漠石墙，眼前突然出现五千朵一模一样的红玫瑰……"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_3.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_2.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 · 地球三岔绿洲：玫瑰墙与麦田 → S4 · 阳光下盛开的五千朵红玫瑰 (dual_portal_in)",
+      "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
+      "prompt_from": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+      "prompt_to": "S4 · 阳光下盛开的五千朵红玫瑰",
+      "action_beat": "动摇与眼泪",
+      "narration_beats": [
+        "“我原以为我拥有世上独一无二的花，原来只是一朵寻常玫瑰。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_3.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_4.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_3_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 · 阳光下盛开的五千朵红玫瑰 → S5 · 午夜月光下唯一发光的孤傲玫瑰 (luma_invert)",
+      "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+      "prompt_from": "S4 · 阳光下盛开的五千朵红玫瑰",
+      "prompt_to": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+      "action_beat": "独一无二的真谛",
+      "narration_beats": [
+        "在心底发光的，永远只有你曾倾注时间的那一朵。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/lp56_p3_earth_desert_roses/stage_4.png",
+      "target_texture": "stories/lp56_p3_earth_desert_roses/stage_5.png",
+      "confusion_matrix": [
+        [
+          22.12,
+          18.33
+        ],
+        [
+          19.48,
+          21.2
+        ]
+      ],
+      "concealment": 0.712,
+      "margin": 1.71,
+      "realism_penalty": 2.981,
+      "max_neon_ratio": 0.013,
+      "min_anchor_gap": -0.98,
+      "depth_texture": "stories/lp56_p3_earth_desert_roses/stage_4_depth.png",
+      "target_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 · 午夜月光下唯一发光的孤傲玫瑰 → S6 · 玫瑰石墙通往金色麦田山坡 (dual_portal_out)",
+      "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+      "prompt_from": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+      "prompt_to": "S6 · 玫瑰石墙通往金色麦田山坡",
+      "action_beat": "星域 X · 金色麦田与赤狐",
+      "narration_beats": [
+        "苹果树与麦田之间，一只赤狐正在沙地边轻声呼唤。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_6.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_5.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 · 玫瑰石墙通往金色麦田山坡 → S7 · 阳光石台上的金色麦捆 (dual_portal_in)",
+      "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+      "prompt_from": "S6 · 玫瑰石墙通往金色麦田山坡",
+      "prompt_to": "S7 · 阳光石台上的金色麦捆",
+      "action_beat": "驯服之约",
+      "narration_beats": [
+        "“如果你驯服了我，我的生活就会充满阳光。”"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_6.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_7.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_6_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 · 阳光石台上的金色麦捆 → S8 · 暮色石阶上端坐的赤狐 (rotate180)",
+      "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+      "prompt_from": "S7 · 阳光石台上的金色麦捆",
+      "prompt_to": "S8 · 暮色石阶上端坐的赤狐",
+      "action_beat": "狐狸的秘密",
+      "narration_beats": [
+        "“只有用心才能看清。你为你玫瑰花费的时间，才使她如此重要。”"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/lp56_p3_earth_desert_roses/stage_7.png",
+      "target_texture": "stories/lp56_p3_earth_desert_roses/stage_8.png",
+      "confusion_matrix": [
+        [
+          26.55,
+          19.08
+        ],
+        [
+          19.33,
+          30.88
+        ]
+      ],
+      "concealment": 0.9503,
+      "margin": 7.48,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 1.88,
+      "depth_texture": "stories/lp56_p3_earth_desert_roses/stage_7_depth.png",
+      "target_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 · 暮色石阶上端坐的赤狐 → S9 · 麦浪夕阳下的约定与离别 (zoom_out)",
+      "subtitle": "小王子与赤狐并肩坐在麦浪山坡看夕阳，准备启程前往雪峰与星井",
+      "prompt_from": "S8 · 暮色石阶上端坐的赤狐",
+      "prompt_to": "S9 · 麦浪夕阳下的约定与离别",
+      "action_beat": "结局 II · 麦田夕阳（或携羁绊继续）",
+      "narration_beats": [
+        "“今后我每次看金色的麦浪，都会想起你的头发。”"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/lp56_p3_earth_desert_roses/stage_9.png",
+      "inner_texture": "stories/lp56_p3_earth_desert_roses/stage_8.png",
+      "outer_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_9_depth.png",
+      "inner_depth_texture": "stories/lp56_p3_earth_desert_roses/stage_8_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

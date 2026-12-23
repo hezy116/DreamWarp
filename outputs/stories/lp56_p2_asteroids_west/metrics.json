@@ -1,0 +1,150 @@
+{
+  "id": "lp56_p2_asteroids_west",
+  "title": "小王子漫游记 · 远星四重奏",
+  "core_seeds": {
+    "1": 303,
+    "4": 101,
+    "7": 202,
+    "10": 303
+  },
+  "core_parity_mae": {
+    "1": 0.3757,
+    "4": 0.0911,
+    "7": 0.4041,
+    "10": 0.0379
+  },
+  "stage_scores": [
+    28.12,
+    24.26,
+    26.46,
+    25.71,
+    23.66,
+    27.55,
+    24.26,
+    26.87,
+    24.91,
+    26.82,
+    27.71,
+    23.02,
+    28.4
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.97,
+      "neg": 1.47,
+      "anchor_gap": 4.5,
+      "anatomy_gap": 9.42,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0016,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.17,
+      "neg": 5.8,
+      "anchor_gap": 4.38,
+      "anatomy_gap": 8.32,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.88,
+      "neg": 3.42,
+      "anchor_gap": 6.46,
+      "anatomy_gap": 7.14,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 4.21,
+      "neg": 6.77,
+      "anchor_gap": -2.55,
+      "anatomy_gap": 13.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0135,
+      "penalty": 4.866
+    },
+    {
+      "pos": 0.03,
+      "neg": 3.39,
+      "anchor_gap": -3.36,
+      "anatomy_gap": 10.75,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3221,
+      "penalty": 13.169
+    },
+    {
+      "pos": 0.75,
+      "neg": 7.16,
+      "anchor_gap": -6.41,
+      "anatomy_gap": 10.83,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.3221,
+      "penalty": 16.826
+    },
+    {
+      "pos": 7.31,
+      "neg": 8.14,
+      "anchor_gap": -0.83,
+      "anatomy_gap": 12.21,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.068,
+      "penalty": 3.018
+    },
+    {
+      "pos": 13.92,
+      "neg": 9.55,
+      "anchor_gap": 4.37,
+      "anatomy_gap": 5.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0006,
+      "penalty": 0.0
+    },
+    {
+      "pos": 12.71,
+      "neg": 8.59,
+      "anchor_gap": 4.12,
+      "anatomy_gap": 7.0,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0009,
+      "penalty": 0.0
+    },
+    {
+      "pos": 6.77,
+      "neg": 6.83,
+      "anchor_gap": -0.06,
+      "anatomy_gap": 13.91,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0019,
+      "penalty": 1.875
+    },
+    {
+      "pos": 4.71,
+      "neg": 4.05,
+      "anchor_gap": 0.66,
+      "anatomy_gap": 7.5,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0219,
+      "penalty": 1.003
+    },
+    {
+      "pos": 4.28,
+      "neg": 3.75,
+      "anchor_gap": 0.53,
+      "anatomy_gap": 6.35,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0219,
+      "penalty": 1.162
+    },
+    {
+      "pos": 6.67,
+      "neg": 8.12,
+      "anchor_gap": -1.45,
+      "anatomy_gap": 7.91,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0279,
+      "penalty": 3.544
+    }
+  ]
+}

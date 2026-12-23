@@ -1,0 +1,230 @@
+{
+  "id": "lp56_p2_asteroids_west",
+  "title": "小王子漫游记 · 远星四重奏",
+  "story_input": "小王子造访极速昼夜交替的掌灯人星球、数着星星的商人星球、沉默的酒鬼星球，最终在地理学家的指引下望向地球。",
+  "style": "minimalist pastel isometric Monument Valley storybook illustration, crisp matte Escher geometry, ivory, coral-pink, lavender, turquoise, sunlit gold and midnight indigo accents",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "causal_props": [
+    "brass streetlamp",
+    "parchment star atlas"
+  ],
+  "stages": [
+    {
+      "label": "S0 · 极速旋转的掌灯人小星",
+      "subtitle": "白昼与黑夜每分钟交替一次，掌灯人守着唯一一盏铜街灯",
+      "narrative_role": "setup_action",
+      "action_beat": "星域 IV · B329 掌灯人星",
+      "narration_beats": [
+        "“早安！晚安！”掌灯人刚点亮灯火，白昼又追了上来。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf beside a brass streetlamp and a parchment star atlas on a small sunlit ivory asteroid"
+    },
+    {
+      "label": "S1 · 白昼微光中的铜街灯柱",
+      "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+      "narrative_role": "core_trigger",
+      "action_beat": "日落瞬间",
+      "narration_beats": [
+        "“这是我唯一觉得不荒唐的大人，因为他关心的是灯火本身。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a solitary antique brass streetlamp standing on sunlit ivory stone steps"
+    },
+    {
+      "label": "S2 · 午夜星海万灯齐明",
+      "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "守灯人结局分支点",
+      "narration_beats": [
+        "整片银河化作无数盏彼此呼应的暖金星灯。"
+      ],
+      "prompt": "an isometric matte Escher illustration of glowing golden star lanterns illuminating a deep midnight indigo stone terrace"
+    },
+    {
+      "label": "S3 · 星门桥：携星灯赴商人金库",
+      "subtitle": "双门左出万灯夜台，右入堆满铜算盘与星辰账本的石室",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 V · B328 商人星",
+      "narration_beats": [
+        "下一颗行星上，有人正忙着把天上的星星写进账本。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin brass portals linking glowing midnight lanterns on the left to an ivory counting house with a brass streetlamp and parchment atlas on the right"
+    },
+    {
+      "label": "S4 · 算盘与锁住星光的金库抽屉",
+      "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
+      "narrative_role": "core_trigger",
+      "action_beat": "拥有星星的人",
+      "narration_beats": [
+        "“五亿颗星星写进纸条锁进抽屉，它们就归我了。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of stacked brass abacus frames and locked golden ledger drawers on an ivory pedestal"
+    },
+    {
+      "label": "S5 · 倒转破笼而出的发光玻璃星笼",
+      "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "星光不可私有",
+      "narration_beats": [
+        "“我的花每天都需要我浇水，可你对星星却毫无用处。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of an open crystalline birdcage releasing golden stars into a turquoise twilight sky"
+    },
+    {
+      "label": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+      "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 VI · B327 酒鬼星",
+      "narration_beats": [
+        "沉默的酒鬼低着头，试图忘记自己的羞愧。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin stone arches connecting a glowing star cage on the left to a misty courtyard with amber glass bottles and a parchment atlas on the right"
+    },
+    {
+      "label": "S7 · 琥珀空瓶环绕的孤寂石阶",
+      "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
+      "narrative_role": "core_trigger",
+      "action_beat": "无言的循环",
+      "narration_beats": [
+        "空瓶里盛满往事的回声，却映不出半点星光。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of amber glass bottles lined up along sunlit coral stone steps"
+    },
+    {
+      "label": "S8 · 雨夜清澈镜水中的蓝月石阶",
+      "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "走出迷雾",
+      "narration_beats": [
+        "夜雨落下，把沉重的心事冲刷成澄澈的蓝。"
+      ],
+      "prompt": "an isometric matte Escher illustration of rain-washed midnight blue stone stairs reflecting a bright silver crescent moon"
+    },
+    {
+      "label": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+      "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 VII · B330 地理学家星",
+      "narration_beats": [
+        "“什么是‘转瞬即逝’？”地理学家提醒他，花朵终会凋零。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin marble archways linking moonlit blue steps on the left to a grand scholar library with a parchment atlas and brass lamp on the right"
+    },
+    {
+      "label": "S10 · 羊皮星图与未曾踏足的典籍山",
+      "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
+      "narrative_role": "core_trigger",
+      "action_beat": "永恒与瞬逝",
+      "narration_beats": [
+        "“我推荐你去地球看看，那颗行星名声很响亮。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of four stacks of leather books and unrolled parchment star maps on an ivory oak library table"
+    },
+    {
+      "label": "S11 · 四块重组为蔚蓝旋转地球仪",
+      "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "地球坐标显现",
+      "narration_beats": [
+        "海洋与大陆在眼前旋转，撒哈拉的金色沙海正等待他的降落。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a luminous turquoise and ivory terrestrial globe suspended above golden celestial rings"
+    },
+    {
+      "label": "S12 · 地球引力星门前的深思",
+      "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
+      "narrative_role": "resolution_action",
+      "action_beat": "降临地球前夜",
+      "narration_beats": [
+        "“我的玫瑰是转瞬即逝的……”他纵身跃入地球的夜空。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf holding a brass streetlamp and parchment atlas standing before a glowing blue Earth portal"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 3,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

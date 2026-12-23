@@ -1,0 +1,230 @@
+{
+  "id": "lp56_p5_b612_returns",
+  "title": "小王子漫游记 · 终章：归途与玫瑰的双重命运",
+  "story_input": "重返 B612 后迎来两种截然不同的命运：若曾忘记给玻璃罩添火，玫瑰会凋零化为新生花种；若铭记狐狸的守护，玫瑰会在星夜永远盛放；而地球上的飞行员也听见了五亿颗星铃的笑声。",
+  "style": "minimalist pastel isometric Monument Valley storybook illustration, crisp matte Escher geometry, ivory, coral-pink, lavender, turquoise, sunlit gold and midnight indigo accents",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "causal_props": [
+    "glass rose dome",
+    "brass watering can"
+  ],
+  "stages": [
+    {
+      "label": "S0 · 重返寒霜笼罩的 B612",
+      "subtitle": "迟归的小王子踏上覆满淡紫夜霜的 B612，心急奔向玻璃罩",
+      "narrative_role": "setup_action",
+      "action_beat": "星域 XIII-A · 枯萎分线",
+      "narration_beats": [
+        "火山安静地熄了火，玻璃罩里一片寂静。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf walking across frost-tinted pastel B612 steps toward a dim glass rose dome beside a brass watering can"
+    },
+    {
+      "label": "S1 · 玻璃罩中垂首凋零的玫瑰",
+      "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+      "narrative_role": "core_trigger",
+      "action_beat": "枯萎的玫瑰",
+      "narration_beats": [
+        "“我曾经太年轻，还不懂得如何去爱她。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a wilted crimson rose shedding golden petals inside a misty glass dome on an ivory pedestal"
+    },
+    {
+      "label": "S2 · 180°化作破土新芽与金色花种",
+      "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "结局 IV · 枯萎与新生守望",
+      "narration_beats": [
+        "离别不是终结，新种的幼苗正继承着那份独一无二的温柔。"
+      ],
+      "prompt": "an isometric matte Escher illustration of tender emerald sprouts and glowing golden seeds rising from warm pastel asteroid soil"
+    },
+    {
+      "label": "S3 · 晨曦门：如果始终用心守护呢？",
+      "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 XIII-B · 盛放分线",
+      "narration_beats": [
+        "若把狐狸的秘密与星井之水一并带回，B612 会迎来怎样的清晨？"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin morning archways linking emerald rose sprouts on the left to a sunlit pastel rose terrace with a brass watering can on the right"
+    },
+    {
+      "label": "S4 · 晨光玻璃罩里盛放的红玫瑰",
+      "subtitle": "浇下星井清泉，珊瑚红玫瑰在朝阳里骄傲而温柔地盛放",
+      "narrative_role": "core_trigger",
+      "action_beat": "重逢与灌溉",
+      "narration_beats": [
+        "“我就知道你会回来的，我可不害怕小老虎。”玫瑰微笑着说。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a vibrant blooming coral-red rose inside a sunlit crystal glass dome"
+    },
+    {
+      "label": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
+      "subtitle": "明暗翻转，晨光花罩化作满天星河映照的永恒玫瑰圣殿",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "结局 V · 盛放永驻",
+      "narration_beats": [
+        "黑夜无法令她褪色，整颗 B612 都成为玫瑰的星光花园。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a radiant eternal coral-red rose glowing beneath a starry midnight indigo dome"
+    },
+    {
+      "label": "S6 · 星门桥：隔空相望的地球沙漠夜空",
+      "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 XIII-C · 隐藏真结局",
+      "narration_beats": [
+        "六年过去了，飞行员总在沙漠夜空下听见星星的笑声。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin starlight portals connecting a glowing midnight rose on the left to Sahara dunes with a brass watering can and wooden sheep box on the right"
+    },
+    {
+      "label": "S7 · 撒哈拉星空下的小羊画箱",
+      "subtitle": "四方沙丘之间，带孔木箱安静守候在沙海中央",
+      "narrative_role": "core_trigger",
+      "action_beat": "小羊与嘴套的牵挂",
+      "narration_beats": [
+        "“小羊到底有没有吃掉那朵玫瑰呢？”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a wooden sheep box resting under midnight Sahara stars surrounded by four quiet sand dunes"
+    },
+    {
+      "label": "S8 · 五亿颗会发笑的金色星铃银河",
+      "subtitle": "四块沙丘重组为悬满五亿只金色星铃的璀璨银河",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "五亿铃铛回响",
+      "narration_beats": [
+        "每一颗星星都化作会轻轻发笑的金色铃铛！"
+      ],
+      "prompt": "an isometric matte Escher illustration of five hundred million glowing golden star bells chiming across a swirling indigo Milky Way"
+    },
+    {
+      "label": "S9 · 星铃桥：听见夜空的微笑",
+      "subtitle": "双拱门左连五亿金色星铃银河，右启晨光初醒的翡翠山谷",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双星共鸣",
+      "narration_beats": [
+        "“因为宇宙里某处有一朵我们看不见的玫瑰，所以夜空才会如此美丽。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin starlight arches bridging chiming golden star bells on the left to emerald morning hills beside a glass rose dome on the right"
+    },
+    {
+      "label": "S10 · 星铃下的双星守望",
+      "subtitle": "夜空金铃随风轻响，温柔照亮沙海与遥远天际",
+      "narrative_role": "core_trigger",
+      "action_beat": "星光色韵共鸣",
+      "narration_beats": [
+        "只要抬头仰望，夜空就会回答所有的思念。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of golden starlight bells chiming over indigo dunes and coral horizon clouds"
+    },
+    {
+      "label": "S11 · 翡翠晨露中的星光花海",
+      "subtitle": "色调流转，靛蓝星铃化作翡翠清晨里漫山闪烁的星星花瓣",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "万物生机共鸣",
+      "narration_beats": [
+        "地球的晨露与 B612 的朝霞在同一刻彼此呼应。"
+      ],
+      "prompt": "an isometric matte Escher illustration of luminous emerald and turquoise morning starflowers blooming across soft mint hills"
+    },
+    {
+      "label": "S12 · 双星重逢：宇宙最温柔的童话",
+      "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
+      "narrative_role": "resolution_action",
+      "action_beat": "隐藏真结局 VI · 双星相望",
+      "narration_beats": [
+        "“如果你们经过非洲沙漠，请停留片刻——如果你们遇见一个金色头发的孩子，请务必写信告诉我，他回来了。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf beside a blooming glass rose dome and brass watering can on a floating asteroid waving across starry space toward desert dunes"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap",
+      "core": 3,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle",
+      "core": 4,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "lp56_p4_peaks_train_well",
+  "title": "小王子漫游记 · 雪峰、快车与午夜星井",
+  "core_seeds": {
+    "1": 303,
+    "4": 101,
+    "7": 101
+  },
+  "core_parity_mae": {
+    "1": 0.1107,
+    "4": 0.4524,
+    "7": 0.0598
+  },
+  "stage_scores": [
+    26.15,
+    18.8,
+    25.07,
+    27.79,
+    27.93,
+    27.26,
+    29.18,
+    20.37,
+    20.14,
+    28.35
+  ],
+  "stage_realism": [
+    {
+      "pos": 3.91,
+      "neg": 9.11,
+      "anchor_gap": -5.2,
+      "anatomy_gap": 10.98,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.009,
+      "penalty": 8.044
+    },
+    {
+      "pos": 2.81,
+      "neg": 14.48,
+      "anchor_gap": -11.67,
+      "anatomy_gap": 12.65,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2518,
+      "penalty": 18.0
+    },
+    {
+      "pos": 3.19,
+      "neg": 11.05,
+      "anchor_gap": -7.86,
+      "anatomy_gap": 14.28,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2518,
+      "penalty": 16.602
+    },
+    {
+      "pos": 4.87,
+      "neg": 9.55,
+      "anchor_gap": -4.69,
+      "anatomy_gap": 14.61,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2169,
+      "penalty": 11.819
+    },
+    {
+      "pos": 7.71,
+      "neg": 7.72,
+      "anchor_gap": -0.01,
+      "anatomy_gap": 10.06,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4933,
+      "penalty": 13.941
+    },
+    {
+      "pos": 6.12,
+      "neg": 7.48,
+      "anchor_gap": -1.37,
+      "anatomy_gap": 11.06,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.4886,
+      "penalty": 15.441
+    },
+    {
+      "pos": 6.89,
+      "neg": 6.63,
+      "anchor_gap": 0.26,
+      "anatomy_gap": 15.67,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0465,
+      "penalty": 1.491
+    },
+    {
+      "pos": 3.38,
+      "neg": 4.97,
+      "anchor_gap": -1.59,
+      "anatomy_gap": 5.24,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0141,
+      "penalty": 3.712
+    },
+    {
+      "pos": 2.67,
+      "neg": 5.14,
+      "anchor_gap": -2.47,
+      "anatomy_gap": 7.84,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0141,
+      "penalty": 4.763
+    },
+    {
+      "pos": 6.66,
+      "neg": 4.33,
+      "anchor_gap": 2.33,
+      "anatomy_gap": 10.85,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0017,
+      "penalty": 0.0
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "lp56_p3_earth_desert_roses",
+  "title": "小王子漫游记 · 撒哈拉、千朵玫瑰与麦田",
+  "story_input": "小王子降落在撒哈拉沙漠遇见修飞机的飞行员，画下箱子里的小羊后走进五千朵玫瑰花园，又在金色麦田驯服了赤狐。",
+  "style": "minimalist pastel isometric Monument Valley storybook illustration, crisp matte Escher geometry, ivory, coral-pink, lavender, turquoise, sunlit gold and midnight indigo accents",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "causal_props": [
+    "wooden sheep box",
+    "golden wheat sheaf"
+  ],
+  "stages": [
+    {
+      "label": "S0 · 撒哈拉坠机沙海与飞行员",
+      "subtitle": "广袤金色沙丘上停着折翼双翼飞机，小王子正请求画一只小绵羊",
+      "narrative_role": "setup_action",
+      "action_beat": "星域 VIII · 撒哈拉初遇",
+      "narration_beats": [
+        "“请给我画一只绵羊！”",
+        "飞行员画了一只带孔的木箱：“你要的绵羊就在里面。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny figure in a golden scarf beside a pastel biplane on sweeping Sahara sand dunes next to a wooden sheep box"
+    },
+    {
+      "label": "S1 · 折断的琥珀木质螺旋桨",
+      "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
+      "narrative_role": "core_trigger",
+      "action_beat": "等待修好翅膀",
+      "narration_beats": [
+        "水只够喝八天了，飞行员必须修好发动机。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a weathered amber biplane propeller resting on sunlit golden Sahara sand"
+    },
+    {
+      "label": "S2 · 180°翻出木箱里熟睡的小绵羊",
+      "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "用心看见的小羊",
+      "narration_beats": [
+        "“正是我想要的那一只！你看，它睡着了。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of a fluffy white sleeping lamb curled inside a pastel wooden box window under soft lavender clouds"
+    },
+    {
+      "label": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+      "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 IX · 五千朵玫瑰花园",
+      "narration_beats": [
+        "穿过沙漠石墙，眼前突然出现五千朵一模一样的红玫瑰……"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin desert arches linking a wooden sheep box on the left to a blooming garden of coral-red roses and a golden wheat sheaf on the right"
+    },
+    {
+      "label": "S4 · 阳光下盛开的五千朵红玫瑰",
+      "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
+      "narrative_role": "core_trigger",
+      "action_beat": "动摇与眼泪",
+      "narration_beats": [
+        "“我原以为我拥有世上独一无二的花，原来只是一朵寻常玫瑰。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of lush rows of coral-red roses blooming across sunlit pastel garden terraces"
+    },
+    {
+      "label": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+      "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "独一无二的真谛",
+      "narration_beats": [
+        "在心底发光的，永远只有你曾倾注时间的那一朵。"
+      ],
+      "prompt": "an isometric matte Escher illustration of one radiant glowing coral-red rose standing alone in a quiet midnight indigo moonlit courtyard"
+    },
+    {
+      "label": "S6 · 玫瑰石墙通往金色麦田山坡",
+      "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+      "narrative_role": "causal_bridge",
+      "action_beat": "星域 X · 金色麦田与赤狐",
+      "narration_beats": [
+        "苹果树与麦田之间，一只赤狐正在沙地边轻声呼唤。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of twin stone portals bridging a moonlit rose courtyard on the left to golden wheat terraces beside a wooden sheep box on the right"
+    },
+    {
+      "label": "S7 · 阳光石台上的金色麦捆",
+      "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+      "narrative_role": "core_trigger",
+      "action_beat": "驯服之约",
+      "narration_beats": [
+        "“如果你驯服了我，我的生活就会充满阳光。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a large tied sheaf of golden wheat stalks standing on a sunlit harvest pedestal"
+    },
+    {
+      "label": "S8 · 暮色石阶上端坐的赤狐",
+      "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "狐狸的秘密",
+      "narration_beats": [
+        "“只有用心才能看清。你为你玫瑰花费的时间，才使她如此重要。”"
+      ],
+      "prompt": "an isometric matte Escher illustration of a seated orange-copper fox with a white-tipped tail resting on lavender twilight stone steps"
+    },
+    {
+      "label": "S9 · 麦浪夕阳下的约定与离别",
+      "subtitle": "小王子与赤狐并肩坐在麦浪山坡看夕阳，准备启程前往雪峰与星井",
+      "narrative_role": "resolution_action",
+      "action_beat": "结局 II · 麦田夕阳（或携羁绊继续）",
+      "narration_beats": [
+        "“今后我每次看金色的麦浪，都会想起你的头发。”"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of rolling golden wheatfield hills at sunset with a tiny figure in a golden scarf sitting beside a fox holding a golden wheat sheaf"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 1,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "core": 2,
+      "lock_op": true
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core": 3,
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

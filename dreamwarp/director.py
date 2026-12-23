@@ -269,7 +269,7 @@ class StoryDirector:
                 if not isinstance(beats, list) or not beats or any(not isinstance(b, str) or not b.strip() for b in beats):
                     raise ValueError(f"Stage {i} narration_beats must be a non-empty list of non-empty strings")
 
-        valid_ops = ANAGRAM_OPS | SPATIAL_OPS
+        valid_ops = ANAGRAM_OPS | SPATIAL_OPS | {"transition"}
         a_list: List[int] = []
         for i, tr in enumerate(transitions):
             op = tr.get("type")
@@ -286,23 +286,55 @@ class StoryDirector:
             elif op == "dual_portal_in":
                 tr.setdefault("scale", 2.4)
                 tr.setdefault("center", [0.72, 0.5])
+            elif op == "transition":
+                tr.setdefault("transition_name", "ot_particles")
 
         if not a_list:
             raise ValueError("Storyboard must include at least one optical illusion (anagram) transition")
 
-        for idx in range(a_list[0]):
-            if transitions[idx]["type"] != "zoom_in":
-                raise ValueError(f"Pre-core transition {idx} must be zoom_in, got {transitions[idx]['type']}")
-        for idx in range(a_list[-1] + 1, len(transitions)):
-            if transitions[idx]["type"] != "zoom_out":
-                raise ValueError(f"Post-core transition {idx} must be zoom_out, got {transitions[idx]['type']}")
-        for c_i in range(len(a_list) - 1):
-            a1, a2 = a_list[c_i], a_list[c_i + 1]
-            if a2 != a1 + 3:
-                raise ValueError(f"Adjacent anagram cores at {a1} and {a2} must be separated by dual_portal_out+dual_portal_in")
-            t1, t2 = transitions[a1 + 1]["type"], transitions[a1 + 2]["type"]
-            if not (t1 == "dual_portal_out" and t2 == "dual_portal_in"):
-                raise ValueError(f"Bridge between core {a1} and {a2} must be dual_portal_out+dual_portal_in, got {t1}+{t2}")
+        if require_narrative_metadata:
+            for i in range(len(transitions) - 1):
+                if transitions[i]["type"] == "zoom_out" and transitions[i + 1]["type"] == "zoom_out":
+                    raise ValueError(
+                        f"Consecutive zoom_out transitions at {i}->{i+1} cause center-context hijacking; "
+                        "use generation='standalone' + type='transition' for cross-location jumps."
+                    )
+
+        n_trunk = len(stages)
+        resolved = [False] * n_trunk
+        for a_idx in a_list:
+            resolved[a_idx] = True
+            resolved[a_idx + 1] = True
+        for i, st in enumerate(stages):
+            if st.get("generation") == "standalone":
+                resolved[i] = True
+        for i, tr in enumerate(transitions):
+            if tr["type"] == "transition":
+                resolved[i + 1] = True
+
+        for i, tr in enumerate(transitions):
+            if tr["type"] == "dual_portal_out":
+                if i + 1 >= len(transitions) or transitions[i + 1]["type"] != "dual_portal_in":
+                    raise ValueError(f"dual_portal_out at {i} must be followed by dual_portal_in at {i + 1}")
+                if not (resolved[i] and resolved[i + 2]):
+                    raise ValueError(f"dual_portal bridge at {i} requires resolved left and right neighbors")
+                resolved[i + 1] = True
+
+        changed = True
+        while changed:
+            changed = False
+            for i in range(len(transitions) - 1, -1, -1):
+                if transitions[i]["type"] == "zoom_in" and resolved[i + 1] and not resolved[i]:
+                    resolved[i] = True
+                    changed = True
+            for i in range(len(transitions)):
+                if transitions[i]["type"] == "zoom_out" and resolved[i] and not resolved[i + 1]:
+                    resolved[i + 1] = True
+                    changed = True
+
+        for i, ok in enumerate(resolved):
+            if not ok:
+                raise ValueError(f"Stage {i} is unreachable from cores/standalone/spatial ops")
 
         for a_idx in a_list:
             for c_i in (a_idx, a_idx + 1):
@@ -465,12 +497,32 @@ class StoryDirector:
                         if err:
                             raise ValueError(f"Branch {bid!r} core stage {st_idx}: {err}")
 
-            # Verify every branch stage is reachable from trunk[fork_stage] + branch cores
+            # Verify every branch stage is reachable from trunk[fork_stage] + branch cores + standalone
             n_b = len(b_stages)
+            if require_narrative_metadata:
+                trunk_trans = sb.get("transitions") or []
+                if fork_stage > 0 and trunk_trans[fork_stage - 1]["type"] == "zoom_out" and b_trans[0]["type"] == "zoom_out":
+                    raise ValueError(
+                        f"Branch {bid!r} starts with zoom_out right after trunk zoom_out at fork_stage={fork_stage}; "
+                        "use generation='standalone' + type='transition' to prevent center-context hijacking."
+                    )
+                for k in range(n_b - 1):
+                    if b_trans[k]["type"] == "zoom_out" and b_trans[k + 1]["type"] == "zoom_out":
+                        raise ValueError(
+                            f"Branch {bid!r} has consecutive zoom_out transitions at {k}->{k+1}; "
+                            "use generation='standalone' + type='transition' instead."
+                        )
+
             resolved = [False] * n_b
             for c_idx in core_indices:
                 resolved[c_idx - 1] = True
                 resolved[c_idx] = True
+            for k, st in enumerate(b_stages):
+                if st.get("generation") == "standalone":
+                    resolved[k] = True
+            for k, tr in enumerate(b_trans):
+                if tr["type"] == "transition":
+                    resolved[k] = True
 
             # Validate dual_portal pairs inside branch
             for k, tr in enumerate(b_trans):
@@ -607,6 +659,10 @@ class StoryDirector:
             "  - inner_circle / concentric_rings: mechanical clocks, pocket watches, dials, spinning portals.\n"
             "  - hybrid: dense fine textures hiding a bold iconic silhouette when blurred/viewed from afar.\n"
             "Prompt & Narrative Layering Rules:\n"
+            "  - SEMANTIC-TO-OPERATOR ROUTING: (1) Focus each stage on 1-2 concrete visual entities (never cram 4-5 landmarks into one prompt); "
+            "(2) Use single zoom_in/zoom_out ONLY for same-location framing shifts (NEVER 2 consecutive zoom_outs); "
+            "(3) Use generation='standalone' + transition ('ot_particles', 'depth_peel', 'page_curl', 'ripple_dissolve') for cross-location jumps or returning to an opening landmark; "
+            "(4) For optical cores, pick two equally concrete, strong foreground silhouettes so neither view dominates.\n"
             "  - First plan `causal_props`: 1-3 recurring English physical props/motifs (e.g. [\"porcelain pillow\", \"millet pot\"]) that anchor story cause-and-effect from start to end.\n"
             "  - Every stage MUST include `narrative_role` in {setup_action, core_trigger, core_metamorphosis, causal_bridge, resolution_action}, optional `action_beat` (concise Chinese cause-effect note), and `narration_beats` (array of 2-3 short dramatic Chinese dialogue/monologue lines advancing the scene!).\n"
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"

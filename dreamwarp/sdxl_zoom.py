@@ -211,6 +211,32 @@ class SDXLInfiniteZoom:
         return laplacian_pyramid_blend(canvas, out, mask_01, levels=pyramid_levels)
 
     @torch.no_grad()
+    def generate_scene(
+        self,
+        prompt: str,
+        negative_prompt: str = DEFAULT_NEGATIVE_PROMPT,
+        num_steps: int = 35,
+        guidance_scale: float = 7.5,
+        seed: int = 42,
+    ) -> Image.Image:
+        """Generate an unconstrained 1024x1024 standalone scene with zero center-context hijacking."""
+        canvas = Image.new("RGB", (1024, 1024), (128, 128, 128))
+        mask = Image.new("L", (1024, 1024), 255)
+        gen = torch.Generator(device="cpu").manual_seed(int(seed))
+        return self.pipe(
+            prompt=prompt,
+            negative_prompt=negative_prompt,
+            image=canvas,
+            mask_image=mask,
+            height=1024,
+            width=1024,
+            num_inference_steps=num_steps,
+            guidance_scale=guidance_scale,
+            strength=1.0,
+            generator=gen,
+        ).images[0]
+
+    @torch.no_grad()
     def dual_portal_outpaint(
         self,
         left_pil: Image.Image,

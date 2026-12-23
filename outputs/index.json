@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_little_prince_semantic_tree",
+      "label": "🌹 小王子：玫瑰、麦田与星井 (v4.1 语义对齐树状重制·3结局)",
+      "manifest": "stories/little_prince_semantic_tree/manifest.json"
+    },
+    {
       "id": "story_little_prince_remake_tree",
       "label": "🦊 小王子：玫瑰、狐狸与星井的秘密 (v4.0 树状叙事重制·3结局)",
       "manifest": "stories/little_prince_remake_tree/manifest.json"

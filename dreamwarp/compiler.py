@@ -449,6 +449,40 @@ class DreamCompiler:
         zoomer = SDXLInfiniteZoom(model_dir=self.sdxl_dir)
         summaries: List[Dict[str, Any]] = []
 
+        def _render_sdxl_with_semantic_gate(
+            render_fn,
+            prompt: str,
+            seed_salt: int,
+            tag: str,
+            min_clip: float = 21.5,
+            max_retries: int = 2,
+        ) -> Tuple[Image.Image, float]:
+            best_cand, best_sc, best_adj = None, -1e9, -1e9
+            for s_offset, ls in enumerate(sdxl_seeds):
+                cand = render_fn(int(ls) + seed_salt + s_offset)
+                sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                real_pen = scorer.score_realism([cand])[0]["penalty"]
+                adj_sc = sem_sc - 0.8 * real_pen
+                if adj_sc > best_adj:
+                    best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
+            for r_idx in range(1, max_retries + 1):
+                if best_sc >= min_clip:
+                    break
+                retry_seed = int(sdxl_seeds[-1]) + seed_salt + 101 * r_idx
+                cand = render_fn(retry_seed)
+                sem_sc = scorer.score_pairs([cand], [prompt])[0]
+                real_pen = scorer.score_realism([cand])[0]["penalty"]
+                adj_sc = sem_sc - 0.8 * real_pen
+                print(
+                    f"[Compiler Semantic Retry] {tag} try={r_idx} seed={retry_seed} "
+                    f"CLIP={sem_sc:.2f} (prev_best={best_sc:.2f})",
+                    flush=True,
+                )
+                if adj_sc > best_adj:
+                    best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
+            assert best_cand is not None
+            return best_cand, best_sc
+
         for sb in storyboards:
             sid = sb["id"]
             a_list = anagram_indices_map[sid]
@@ -469,8 +503,29 @@ class DreamCompiler:
                 stage_scores[a_idx + 1] = round(best_if["scores"][1], 2)
                 core_seeds[a_idx] = best_if["item"]["seed"]
 
-            # 1. Resolve dual_portal stages connecting adjacent cores
+            # 1. Resolve standalone stages (and transition destinations not resolved by cores/zoom_in)
+            for k in range(n_stages):
+                if stage_imgs[k] is not None:
+                    continue
+                is_standalone = sb["stages"][k].get("generation") == "standalone"
+                prev_is_tr = k > 0 and sb["transitions"][k - 1]["type"] == "transition"
+                next_is_in = k < n_stages - 1 and sb["transitions"][k]["type"] == "zoom_in"
+                if is_standalone or (prev_is_tr and not next_is_in):
+                    prompt = sb["stages"][k]["prompt"]
+                    cand, sc = _render_sdxl_with_semantic_gate(
+                        lambda s, p=prompt: zoomer.generate_scene(prompt=p, seed=s),
+                        prompt,
+                        seed_salt=k * 41,
+                        tag=f"{sid} stage_{k} (standalone)",
+                    )
+                    stage_imgs[k] = cand
+                    stage_scores[k] = round(sc, 2)
+                    print(f"[Compiler SDXL Standalone] {sid} stage_{k} CLIP={sc:.2f}", flush=True)
+
+            # 2. Resolve dual_portal stages connecting adjacent resolved stages
             for k in range(1, n_stages - 1):
+                if stage_imgs[k] is not None:
+                    continue
                 t_prev = sb["transitions"][k - 1]
                 t_next = sb["transitions"][k]
                 if t_prev["type"] == "dual_portal_out" and t_next["type"] == "dual_portal_in":
@@ -481,107 +536,76 @@ class DreamCompiler:
                     sc_val = float(t_prev.get("scale", 2.4))
                     l_ctr = tuple(t_prev.get("center", [0.28, 0.5]))
                     r_ctr = tuple(t_next.get("center", [0.72, 0.5]))
-                    best_cand, best_sc = None, -1e9
-                    for s_offset, ls in enumerate(sdxl_seeds):
-                        cand = zoomer.dual_portal_outpaint(
-                            left_img,
-                            right_img,
-                            prompt=prompt,
+                    cand, best_sc = _render_sdxl_with_semantic_gate(
+                        lambda s, li=left_img, ri=right_img, p=prompt: zoomer.dual_portal_outpaint(
+                            li,
+                            ri,
+                            prompt=p,
                             scale=sc_val,
                             left_center=(float(l_ctr[0]), float(l_ctr[1])),
                             right_center=(float(r_ctr[0]), float(r_ctr[1])),
-                            seed=int(ls) + k * 29 + s_offset,
-                        )
-                        sc = scorer.score_pairs([cand], [prompt])[0]
-                        if sc > best_sc:
-                            best_sc = sc
-                            best_cand = cand
-                    assert best_cand is not None
-                    stage_imgs[k] = best_cand
+                            seed=s,
+                        ),
+                        prompt,
+                        seed_salt=k * 29,
+                        tag=f"{sid} stage_{k} (dual_portal)",
+                    )
+                    stage_imgs[k] = cand
                     stage_scores[k] = round(best_sc, 2)
                     print(f"[Compiler SDXL DualPortal] {sid} stage_{k} CLIP={best_sc:.2f}", flush=True)
 
-            # 2. Backward walk from first core -> 0
-            for idx in range(a_list[0] - 1, -1, -1):
-                if stage_imgs[idx] is not None:
-                    continue
-                tr = sb["transitions"][idx]
-                prompt = sb["stages"][idx]["prompt"]
-                ref_img = stage_imgs[idx + 1]
-                assert ref_img is not None
-                next_op = sb["transitions"][idx + 1]["type"] if idx + 1 < len(sb["transitions"]) else ""
-                is_color_adj = next_op in COLOR_ANAGRAM_OPS
-                best_cand, best_sc, best_adj = None, -1e9, -1e9
-                for s_offset, ls in enumerate(sdxl_seeds):
-                    seed_val = int(ls) + idx * 17 + s_offset
-                    if tr["type"] == "zoom_in":
-                        cand = zoomer.outpaint_layer(
-                            ref_img,
-                            prompt=prompt,
-                            seed=seed_val,
-                            color_match=enable_color_transfer,
-                            color_match_alpha_l=0.50 if is_color_adj else None,
-                            color_match_alpha_ab=0.12 if is_color_adj else None,
-                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+            # 3. Propagate backward zoom_in & forward zoom_out until all trunk stages are resolved
+            changed = True
+            while changed:
+                changed = False
+                for idx in range(n_stages - 2, -1, -1):
+                    if stage_imgs[idx] is None and stage_imgs[idx + 1] is not None and sb["transitions"][idx]["type"] == "zoom_in":
+                        prompt = sb["stages"][idx]["prompt"]
+                        ref_img = stage_imgs[idx + 1]
+                        next_op = sb["transitions"][idx + 1]["type"] if idx + 1 < len(sb["transitions"]) else ""
+                        is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                        cand, best_sc = _render_sdxl_with_semantic_gate(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                                r,
+                                prompt=p,
+                                seed=s,
+                                color_match=enable_color_transfer,
+                                color_match_alpha_l=0.50 if ca else None,
+                                color_match_alpha_ab=0.12 if ca else None,
+                                desaturate_ambient=0.55 if ca else 0.0,
+                            ),
+                            prompt,
+                            seed_salt=idx * 17,
+                            tag=f"{sid} stage_{idx} (zoom_in)",
                         )
-                    else:
-                        raise ValueError(f"Unsupported backward spatial op: {tr['type']}")
-                    sem_sc = scorer.score_pairs([cand], [prompt])[0]
-                    real_pen = scorer.score_realism([cand])[0]["penalty"]
-                    adj_sc = sem_sc - 0.8 * real_pen
-                    if adj_sc > best_adj:
-                        best_adj = adj_sc
-                        best_sc = sem_sc
-                        best_cand = cand
-                assert best_cand is not None
-                stage_imgs[idx] = best_cand
-                stage_scores[idx] = round(best_sc, 2)
-                print(
-                    f"[Compiler SDXL <-] {sid} stage_{idx} ({tr['type']}, color_decouple={is_color_adj}) "
-                    f"CLIP={best_sc:.2f} adj={best_adj:.2f}",
-                    flush=True,
-                )
-
-            # 3. Forward walk from last core + 1 -> N - 1
-            for idx in range(a_list[-1] + 1, n_stages - 1):
-                if stage_imgs[idx + 1] is not None:
-                    continue
-                tr = sb["transitions"][idx]
-                prompt = sb["stages"][idx + 1]["prompt"]
-                ref_img = stage_imgs[idx]
-                assert ref_img is not None
-                prev_op = sb["transitions"][idx - 1]["type"] if idx > 0 else ""
-                is_color_adj = prev_op in COLOR_ANAGRAM_OPS
-                best_cand, best_sc, best_adj = None, -1e9, -1e9
-                for s_offset, ls in enumerate(sdxl_seeds):
-                    seed_val = int(ls) + (idx + 5) * 19 + s_offset
-                    if tr["type"] == "zoom_out":
-                        cand = zoomer.outpaint_layer(
-                            ref_img,
-                            prompt=prompt,
-                            seed=seed_val,
-                            color_match=enable_color_transfer,
-                            color_match_alpha_l=0.50 if is_color_adj else None,
-                            color_match_alpha_ab=0.12 if is_color_adj else None,
-                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+                        stage_imgs[idx] = cand
+                        stage_scores[idx] = round(best_sc, 2)
+                        changed = True
+                        print(f"[Compiler SDXL <-] {sid} stage_{idx} (zoom_in) CLIP={best_sc:.2f}", flush=True)
+                for idx in range(n_stages - 1):
+                    if stage_imgs[idx + 1] is None and stage_imgs[idx] is not None and sb["transitions"][idx]["type"] == "zoom_out":
+                        prompt = sb["stages"][idx + 1]["prompt"]
+                        ref_img = stage_imgs[idx]
+                        prev_op = sb["transitions"][idx - 1]["type"] if idx > 0 else ""
+                        is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                        cand, best_sc = _render_sdxl_with_semantic_gate(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                                r,
+                                prompt=p,
+                                seed=s,
+                                color_match=enable_color_transfer,
+                                color_match_alpha_l=0.50 if ca else None,
+                                color_match_alpha_ab=0.12 if ca else None,
+                                desaturate_ambient=0.55 if ca else 0.0,
+                            ),
+                            prompt,
+                            seed_salt=(idx + 5) * 19,
+                            tag=f"{sid} stage_{idx + 1} (zoom_out)",
                         )
-                    else:
-                        raise ValueError(f"Unsupported forward spatial op: {tr['type']}")
-                    sem_sc = scorer.score_pairs([cand], [prompt])[0]
-                    real_pen = scorer.score_realism([cand])[0]["penalty"]
-                    adj_sc = sem_sc - 0.8 * real_pen
-                    if adj_sc > best_adj:
-                        best_adj = adj_sc
-                        best_sc = sem_sc
-                        best_cand = cand
-                assert best_cand is not None
-                stage_imgs[idx + 1] = best_cand
-                stage_scores[idx + 1] = round(best_sc, 2)
-                print(
-                    f"[Compiler SDXL ->] {sid} stage_{idx + 1} ({tr['type']}, color_decouple={is_color_adj}) "
-                    f"CLIP={best_sc:.2f} adj={best_adj:.2f}",
-                    flush=True,
-                )
+                        stage_imgs[idx + 1] = cand
+                        stage_scores[idx + 1] = round(best_sc, 2)
+                        changed = True
+                        print(f"[Compiler SDXL ->] {sid} stage_{idx + 1} (zoom_out) CLIP={best_sc:.2f}", flush=True)
 
             final_imgs = [img for img in stage_imgs if img is not None]
             assert len(final_imgs) == n_stages
@@ -591,13 +615,13 @@ class DreamCompiler:
                 trunk_core_stages = {idx for a_i in a_list for idx in (a_i, a_i + 1)}
                 anchor_img = final_imgs[0]
                 for k in range(1, n_stages):
-                    if k in trunk_core_stages:
+                    if k in trunk_core_stages or sb["stages"][k].get("skip_palette_anchor"):
                         continue
                     prev_is_col = sb["transitions"][k - 1]["type"] in COLOR_ANAGRAM_OPS
                     next_is_col = k < n_stages - 1 and sb["transitions"][k]["type"] in COLOR_ANAGRAM_OPS
                     if prev_is_col or next_is_col:
                         continue
-                    final_imgs[k] = soft_palette_anchor(final_imgs[k], anchor_img, alpha_l=0.14, alpha_ab=0.32)
+                    final_imgs[k] = soft_palette_anchor(final_imgs[k], anchor_img, alpha_l=0.08, alpha_ab=0.18)
 
             core_parity_mae: Dict[int, float] = {}
             for a_idx in a_list:
@@ -660,8 +684,29 @@ class DreamCompiler:
                     b_scores[b_idx - 1] = round(best_if["scores"][0], 2)
                     b_scores[b_idx] = round(best_if["scores"][1], 2)
 
+                # Standalone stages inside branch
+                for k in range(n_b):
+                    if b_imgs[k] is not None:
+                        continue
+                    is_standalone = b_stages[k].get("generation") == "standalone"
+                    is_tr_dst = b_trans[k]["type"] == "transition"
+                    next_is_in = k + 1 < n_b and b_trans[k + 1]["type"] == "zoom_in"
+                    if is_standalone or (is_tr_dst and not next_is_in):
+                        prompt = b_stages[k]["prompt"]
+                        cand, best_sc = _render_sdxl_with_semantic_gate(
+                            lambda s, p=prompt: zoomer.generate_scene(prompt=p, seed=s),
+                            prompt,
+                            seed_salt=(k + 7) * 43,
+                            tag=f"{sid}/{bid} stage_{k} (standalone)",
+                        )
+                        b_imgs[k] = cand
+                        b_scores[k] = round(best_sc, 2)
+                        print(f"[Compiler SDXL Standalone] {sid}/{bid} stage_{k} CLIP={best_sc:.2f}", flush=True)
+
                 # Dual-portal bridges inside branch
                 for k in range(n_b - 1):
+                    if b_imgs[k] is not None:
+                        continue
                     if b_trans[k]["type"] == "dual_portal_out" and b_trans[k + 1]["type"] == "dual_portal_in":
                         left_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
                         right_img = b_imgs[k + 1]
@@ -670,96 +715,91 @@ class DreamCompiler:
                         sc_val = float(b_trans[k].get("scale", 2.4))
                         l_ctr = tuple(b_trans[k].get("center", [0.28, 0.5]))
                         r_ctr = tuple(b_trans[k + 1].get("center", [0.72, 0.5]))
-                        best_cand, best_sc = None, -1e9
-                        for s_offset, ls in enumerate(sdxl_seeds):
-                            cand = zoomer.dual_portal_outpaint(
-                                left_img,
-                                right_img,
-                                prompt=prompt,
+                        cand, best_sc = _render_sdxl_with_semantic_gate(
+                            lambda s, li=left_img, ri=right_img, p=prompt: zoomer.dual_portal_outpaint(
+                                li,
+                                ri,
+                                prompt=p,
                                 scale=sc_val,
                                 left_center=(float(l_ctr[0]), float(l_ctr[1])),
                                 right_center=(float(r_ctr[0]), float(r_ctr[1])),
-                                seed=int(ls) + (k + 11) * 31 + s_offset,
-                            )
-                            sc = scorer.score_pairs([cand], [prompt])[0]
-                            if sc > best_sc:
-                                best_sc = sc
-                                best_cand = cand
-                        assert best_cand is not None
-                        b_imgs[k] = best_cand
+                                seed=s,
+                            ),
+                            prompt,
+                            seed_salt=(k + 11) * 31,
+                            tag=f"{sid}/{bid} stage_{k} (dual_portal)",
+                        )
+                        b_imgs[k] = cand
                         b_scores[k] = round(best_sc, 2)
 
-                # Backward zoom_in inside branch
-                for k in range(n_b - 1, 0, -1):
-                    if b_trans[k]["type"] == "zoom_in" and b_imgs[k] is not None and b_imgs[k - 1] is None:
-                        prompt = b_stages[k - 1]["prompt"]
-                        ref_img = b_imgs[k]
-                        assert ref_img is not None
-                        next_op = b_trans[k + 1]["type"] if k + 1 < n_b else ""
-                        is_color_adj = next_op in COLOR_ANAGRAM_OPS
-                        best_cand, best_sc, best_adj = None, -1e9, -1e9
-                        for s_offset, ls in enumerate(sdxl_seeds):
-                            cand = zoomer.outpaint_layer(
-                                ref_img,
-                                prompt=prompt,
-                                seed=int(ls) + (k + 23) * 17 + s_offset,
-                                color_match=enable_color_transfer,
-                                color_match_alpha_l=0.50 if is_color_adj else None,
-                                color_match_alpha_ab=0.12 if is_color_adj else None,
-                                desaturate_ambient=0.55 if is_color_adj else 0.0,
+                # Backward zoom_in & forward zoom_out inside branch
+                b_changed = True
+                while b_changed:
+                    b_changed = False
+                    for k in range(n_b - 1, 0, -1):
+                        if b_trans[k]["type"] == "zoom_in" and b_imgs[k] is not None and b_imgs[k - 1] is None:
+                            prompt = b_stages[k - 1]["prompt"]
+                            ref_img = b_imgs[k]
+                            next_op = b_trans[k + 1]["type"] if k + 1 < n_b else ""
+                            is_color_adj = next_op in COLOR_ANAGRAM_OPS
+                            cand, best_sc = _render_sdxl_with_semantic_gate(
+                                lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                                    r,
+                                    prompt=p,
+                                    seed=s,
+                                    color_match=enable_color_transfer,
+                                    color_match_alpha_l=0.50 if ca else None,
+                                    color_match_alpha_ab=0.12 if ca else None,
+                                    desaturate_ambient=0.55 if ca else 0.0,
+                                ),
+                                prompt,
+                                seed_salt=(k + 23) * 17,
+                                tag=f"{sid}/{bid} stage_{k - 1} (zoom_in)",
                             )
-                            sem_sc = scorer.score_pairs([cand], [prompt])[0]
-                            real_pen = scorer.score_realism([cand])[0]["penalty"]
-                            adj_sc = sem_sc - 0.8 * real_pen
-                            if adj_sc > best_adj:
-                                best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
-                        assert best_cand is not None
-                        b_imgs[k - 1] = best_cand
-                        b_scores[k - 1] = round(best_sc, 2)
-
-                # Forward zoom_out from trunk_ref_img or previous branch stage
-                for k in range(n_b):
-                    if b_imgs[k] is not None:
-                        continue
-                    if b_trans[k]["type"] != "zoom_out":
-                        raise ValueError(f"Branch {bid} stage {k} unresolved for op={b_trans[k]['type']}")
-                    ref_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
-                    assert ref_img is not None
-                    prompt = b_stages[k]["prompt"]
-                    prev_op = b_trans[k - 1]["type"] if k > 0 else ""
-                    is_color_adj = prev_op in COLOR_ANAGRAM_OPS
-                    best_cand, best_sc, best_adj = None, -1e9, -1e9
-                    for s_offset, ls in enumerate(sdxl_seeds):
-                        cand = zoomer.outpaint_layer(
-                            ref_img,
-                            prompt=prompt,
-                            seed=int(ls) + (k + 37) * 19 + s_offset,
-                            color_match=enable_color_transfer,
-                            color_match_alpha_l=0.50 if is_color_adj else None,
-                            color_match_alpha_ab=0.12 if is_color_adj else None,
-                            desaturate_ambient=0.55 if is_color_adj else 0.0,
+                            b_imgs[k - 1] = cand
+                            b_scores[k - 1] = round(best_sc, 2)
+                            b_changed = True
+                    for k in range(n_b):
+                        if b_imgs[k] is not None:
+                            continue
+                        if b_trans[k]["type"] != "zoom_out":
+                            continue
+                        ref_img = trunk_ref_img if k == 0 else b_imgs[k - 1]
+                        if ref_img is None:
+                            continue
+                        prompt = b_stages[k]["prompt"]
+                        prev_op = b_trans[k - 1]["type"] if k > 0 else ""
+                        is_color_adj = prev_op in COLOR_ANAGRAM_OPS
+                        cand, best_sc = _render_sdxl_with_semantic_gate(
+                            lambda s, r=ref_img, p=prompt, ca=is_color_adj: zoomer.outpaint_layer(
+                                r,
+                                prompt=p,
+                                seed=s,
+                                color_match=enable_color_transfer,
+                                color_match_alpha_l=0.50 if ca else None,
+                                color_match_alpha_ab=0.12 if ca else None,
+                                desaturate_ambient=0.55 if ca else 0.0,
+                            ),
+                            prompt,
+                            seed_salt=(k + 37) * 19,
+                            tag=f"{sid}/{bid} stage_{k} (zoom_out)",
                         )
-                        sem_sc = scorer.score_pairs([cand], [prompt])[0]
-                        real_pen = scorer.score_realism([cand])[0]["penalty"]
-                        adj_sc = sem_sc - 0.8 * real_pen
-                        if adj_sc > best_adj:
-                            best_adj, best_sc, best_cand = adj_sc, sem_sc, cand
-                    assert best_cand is not None
-                    b_imgs[k] = best_cand
-                    b_scores[k] = round(best_sc, 2)
+                        b_imgs[k] = cand
+                        b_scores[k] = round(best_sc, 2)
+                        b_changed = True
 
                 b_final = [img for img in b_imgs if img is not None]
-                assert len(b_final) == n_b
+                assert len(b_final) == n_b, f"Branch {bid} left unresolved stages"
                 if enable_color_transfer and not sb.get("skip_palette_anchor") and not br.get("skip_palette_anchor"):
                     b_core_stages = {idx for c_i in b_a_list for idx in (c_i - 1, c_i)}
                     for k in range(n_b):
-                        if k in b_core_stages:
+                        if k in b_core_stages or b_stages[k].get("skip_palette_anchor"):
                             continue
                         prev_col = b_trans[k]["type"] in COLOR_ANAGRAM_OPS
                         next_col = k + 1 < n_b and b_trans[k + 1]["type"] in COLOR_ANAGRAM_OPS
                         if prev_col or next_col:
                             continue
-                        b_final[k] = soft_palette_anchor(b_final[k], final_imgs[0], alpha_l=0.12, alpha_ab=0.28)
+                        b_final[k] = soft_palette_anchor(b_final[k], final_imgs[0], alpha_l=0.08, alpha_ab=0.18)
 
                 for b_idx in b_a_list:
                     op_used = b_trans[b_idx]["type"]

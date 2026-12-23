@@ -249,3 +249,15 @@ flowchart LR
     - **分支 B（`well`，`luma_invert`）**：白昼石井翻转午夜星井（`C=0.597, MAE=0.451/255`）；
     - **隐藏真结局 C（`true_return`，`quad_swap`）**：携带狐狸的秘密重返 B612 玫瑰身旁（`C=0.773`）。
   - 全片 16 张图像全部 `anatomy_penalty=0.0`，主干与全部 3 条分支核心零跳变校验通过。
+
+---
+
+## Slide 17 · 阶段十七（v4.1）：语义驱动场景路由与《小王子》字图对齐重制
+
+- **当时的问题**：`v4.0` 连续多次使用 `zoom_out`（`S2 纸鹤 → S3 沙丘 → S4 路口 → A1 麦田 / B1 石井`），导致 SDXL 被中心图死死劫持而画不出麦田、古井或结局玫瑰，CLIP 分最低跌至 `10.91`；同时单幕元素过载、核心 `A2/A3` 主次轮廓失衡引发负 Margin（`-4.78`）。
+- **核心改进**：
+  1. **独立场景生图 `generate_scene`（`dreamwarp/sdxl_zoom.py`）**：复用已加载的 `sdxl-inpaint` 管线传入全白掩膜与 `strength=1.0`，实现零额外模型下载的 1024p 独立场景生成，彻底打破跨地点转场的中心劫持。
+  2. **语义→算子硬路由与防连续 `zoom_out` 护栏（`dreamwarp/director.py`、`compiler.py`）**：同地推拉仅用单次 `zoom_in/zoom_out`（严禁连续两次 `zoom_out`）；跨地点/结局重逢改用 `standalone + transition`；新增 `_render_sdxl_with_semantic_gate`（`CLIP < 21.5` 自动追加种子重抽）。
+- **《小王子》v4.1 实测（`little_prince_semantic_tree`，Slurm `1162454`，01:22:44）**：
+  - `S3` 撒哈拉沙丘山脊 `CLIP=25.32`、`A1` 金色麦田山坡 `CLIP=23.68`、`B1` 沙漠石灰岩古井 `CLIP=21.62`、`C3` 重逢红玫瑰 `CLIP=25.52`；
+  - `fox` 核心（麦捆 ↔ 赤狐 `rotate180`）`C=0.886, Margin=+3.88`、`well` 核心 `C=0.841, Margin=+0.50`、`true_return` 核心 `C=0.885, Margin=+3.69`；全片 15 幕 `anatomy_penalty=0.0`。

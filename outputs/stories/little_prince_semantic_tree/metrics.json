@@ -1,0 +1,187 @@
+{
+  "id": "little_prince_semantic_tree",
+  "title": "小王子：玫瑰、麦田与星井 (v4.1 语义对齐重制)",
+  "core_seeds": {
+    "1": 202
+  },
+  "core_parity_mae": {
+    "1": 0.0051
+  },
+  "stage_scores": [
+    27.41,
+    26.66,
+    22.03,
+    25.32
+  ],
+  "stage_realism": [
+    {
+      "pos": 5.94,
+      "neg": 9.66,
+      "anchor_gap": -3.73,
+      "anatomy_gap": 3.75,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2366,
+      "penalty": 11.218
+    },
+    {
+      "pos": 5.65,
+      "neg": 9.9,
+      "anchor_gap": -4.25,
+      "anatomy_gap": 8.2,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 12.953
+    },
+    {
+      "pos": 6.32,
+      "neg": 11.37,
+      "anchor_gap": -5.05,
+      "anatomy_gap": 7.23,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2762,
+      "penalty": 13.909
+    },
+    {
+      "pos": 7.8,
+      "neg": 5.42,
+      "anchor_gap": 2.38,
+      "anatomy_gap": 5.63,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    }
+  ],
+  "branches": {
+    "fox": {
+      "fork_stage": 3,
+      "stage_scores": [
+        23.68,
+        24.59,
+        26.45,
+        27.46
+      ],
+      "stage_realism": [
+        {
+          "pos": 11.7,
+          "neg": 9.15,
+          "anchor_gap": 2.55,
+          "anatomy_gap": 7.47,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0169,
+          "penalty": 0.0
+        },
+        {
+          "pos": 8.15,
+          "neg": 8.75,
+          "anchor_gap": -0.6,
+          "anatomy_gap": 4.82,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 2.522
+        },
+        {
+          "pos": 3.91,
+          "neg": 4.88,
+          "anchor_gap": -0.97,
+          "anatomy_gap": 9.66,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 2.962
+        },
+        {
+          "pos": 4.91,
+          "neg": 4.08,
+          "anchor_gap": 0.84,
+          "anatomy_gap": 7.32,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 0.797
+        }
+      ]
+    },
+    "well": {
+      "fork_stage": 3,
+      "stage_scores": [
+        21.62,
+        21.23,
+        29.9,
+        27.71
+      ],
+      "stage_realism": [
+        {
+          "pos": 7.14,
+          "neg": 6.11,
+          "anchor_gap": 1.03,
+          "anatomy_gap": 11.02,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0015,
+          "penalty": 0.562
+        },
+        {
+          "pos": 10.29,
+          "neg": 8.95,
+          "anchor_gap": 1.34,
+          "anatomy_gap": 11.16,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.1286,
+          "penalty": 2.119
+        },
+        {
+          "pos": 9.77,
+          "neg": 11.34,
+          "anchor_gap": -1.58,
+          "anatomy_gap": 11.42,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.1239,
+          "penalty": 5.484
+        },
+        {
+          "pos": 3.78,
+          "neg": 9.45,
+          "anchor_gap": -5.66,
+          "anatomy_gap": 13.55,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.092,
+          "penalty": 9.492
+        }
+      ]
+    },
+    "true_return": {
+      "fork_stage": 3,
+      "stage_scores": [
+        23.35,
+        19.46,
+        25.52
+      ],
+      "stage_realism": [
+        {
+          "pos": 8.73,
+          "neg": 10.58,
+          "anchor_gap": -1.84,
+          "anatomy_gap": 12.49,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0026,
+          "penalty": 4.013
+        },
+        {
+          "pos": 5.66,
+          "neg": 10.72,
+          "anchor_gap": -5.06,
+          "anatomy_gap": 13.98,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0026,
+          "penalty": 7.875
+        },
+        {
+          "pos": 4.0,
+          "neg": 7.06,
+          "anchor_gap": -3.06,
+          "anatomy_gap": 9.19,
+          "anatomy_penalty": 0.0,
+          "neon_ratio": 0.0,
+          "penalty": 5.475
+        }
+      ]
+    }
+  }
+}

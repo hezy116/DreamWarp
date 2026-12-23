@@ -241,7 +241,33 @@ def verify_tree_storyboard_validation() -> None:
         raise AssertionError("Expected invalid fork_stage to raise ValueError")
     except ValueError:
         pass
-    print("[PASS] Tree storyboard & narration_beats schema validation verified")
+
+    # Standalone + transition in trunk + consecutive zoom_out guard
+    standalone_trunk = json.loads(json.dumps(mock_tree))
+    standalone_trunk["stages"].append(
+        {
+            "label": "S4",
+            "subtitle": "重返玫瑰",
+            "narrative_role": "resolution_action",
+            "generation": "standalone",
+            "prompt": "a tiny figure in a golden scarf holding a glowing glass rose dome on a starry pastel asteroid",
+        }
+    )
+    standalone_trunk["transitions"].append({"type": "transition", "transition_name": "ot_particles"})
+    StoryDirector.validate_storyboard(standalone_trunk, require_narrative_metadata=True)
+
+    consec_zoom = json.loads(json.dumps(mock_tree))
+    consec_zoom["branches"][0]["fork_stage"] = 3
+    consec_zoom["branches"][0]["transitions"] = [
+        {"type": "zoom_out", "scale": 2.0, "center": [0.5, 0.5]},
+        {"type": "zoom_out", "scale": 2.0, "center": [0.5, 0.5]},
+    ]
+    try:
+        StoryDirector.validate_storyboard(consec_zoom, require_narrative_metadata=True)
+        raise AssertionError("Expected consecutive zoom_out into branch to raise ValueError")
+    except ValueError:
+        pass
+    print("[PASS] Tree storyboard, standalone routing & consecutive zoom_out guard verified")
 
 
 if __name__ == "__main__":

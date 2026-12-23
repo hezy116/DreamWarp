@@ -1,0 +1,54 @@
+{
+  "id": "watercolor_floating_garden_16x9",
+  "title": "浮空向日葵水彩花房 (16:9 吉卜力水彩)",
+  "core_seeds": {
+    "1": 303
+  },
+  "core_parity_mae": {
+    "1": 0.447
+  },
+  "stage_scores": [
+    29.9,
+    29.23,
+    26.91,
+    23.35
+  ],
+  "stage_realism": [
+    {
+      "pos": 10.16,
+      "neg": -2.0,
+      "anchor_gap": 12.16,
+      "anatomy_gap": 17.56,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0063,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.38,
+      "neg": 4.77,
+      "anchor_gap": 5.61,
+      "anatomy_gap": 11.45,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0559,
+      "penalty": 0.0
+    },
+    {
+      "pos": 10.85,
+      "neg": 8.7,
+      "anchor_gap": 2.16,
+      "anatomy_gap": 9.21,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0515,
+      "penalty": 0.0
+    },
+    {
+      "pos": 8.12,
+      "neg": 2.48,
+      "anchor_gap": 5.64,
+      "anatomy_gap": 10.78,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0004,
+      "penalty": 0.0
+    }
+  ]
+}

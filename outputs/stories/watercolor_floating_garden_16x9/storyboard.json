@@ -1,0 +1,81 @@
+{
+  "id": "watercolor_floating_garden_16x9",
+  "title": "浮空向日葵水彩花房 (16:9 吉卜力水彩)",
+  "aspect_ratio": "16:9",
+  "style": "ghibli_watercolor",
+  "theme": "default",
+  "skip_palette_anchor": true,
+  "story_input": "盛夏午后，我推开悬崖木屋通往山谷的雕花铁门，远处云海里飘浮着一座向日葵玻璃花房。走近玻璃花房时，正午阳光突然被夏夜的银蓝星河翻转替代，白昼向日葵化作发光的仲夏夜萤火虫花海。穿过萤火虫花房后，镜头退远成整片被星河与漂浮岛屿环绕的午夜山谷。",
+  "causal_props": [
+    "sunflower glass conservatory",
+    "brass watering can"
+  ],
+  "stages": [
+    {
+      "label": "S0 云崖木屋推门",
+      "subtitle": "盛夏午后，推开悬崖木屋门扉，云海尽头浮现一座向日葵水彩玻璃花房",
+      "narrative_role": "setup_action",
+      "action_beat": "推开木门望见远方浮空玻璃花房",
+      "narration_beats": [
+        "山风掀起画纸，悬崖木屋的铁门缓缓敞开。",
+        "云海彼端，一座向日葵玻璃花房正沐浴在盛夏日光里。"
+      ],
+      "prompt": "a luminous Studio Ghibli hand-painted watercolor storybook widescreen illustration of a sunlit cliffside wooden cottage porch with an open wrought-iron gate, a brass watering can beside blooming daisies, looking across misty turquoise clouds toward a distant sunflower glass conservatory, delicate ink linework, translucent sunlit washes"
+    },
+    {
+      "label": "S1 白昼向日葵花房",
+      "subtitle": "步入玻璃花房，金色向日葵与透明水彩光斑在穹顶下舒展",
+      "narrative_role": "core_trigger",
+      "action_beat": "花房内正午阳光正炽",
+      "narration_beats": [
+        "玻璃穹顶折射出温暖的蜜金色光线。",
+        "每一片向日葵花瓣都像刚落笔的透明水彩。"
+      ],
+      "prompt": "a luminous Studio Ghibli watercolor illustration of golden sunflowers blooming inside an arched sunlit glass conservatory, soft honey sunlight, delicate ink outlines, crisp bright paper"
+    },
+    {
+      "label": "S2 仲夏夜萤火虫花湾",
+      "subtitle": "明暗一念翻转：炽烈白昼退去，花房竟化作流萤飞舞的仲夏星夜湖湾",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "正交亮度反相，白昼花房直接翻入仲夏流萤夜",
+      "narration_beats": [
+        "阳光与阴影在瞬间彼此交换位置。",
+        "花瓣变成幽蓝夜色里闪烁的翡翠流萤与星光湖湾。"
+      ],
+      "prompt": "a luminous Studio Ghibli watercolor illustration of glowing golden fireflies and luminous blue starflowers blooming inside a midnight indigo glass pavilion under deep starry sky, delicate ink lines"
+    },
+    {
+      "label": "S3 星河环抱的浮空山谷",
+      "subtitle": "退远俯瞰整片被星海环抱的仲夏山谷，铜壶安静留在花房石阶旁",
+      "narrative_role": "resolution_action",
+      "action_beat": "镜头拉远至星河与浮岛环绕的夜谷全景",
+      "narration_beats": [
+        "夜风拂过石阶旁的铜水壶，水面倒映着整片星河。",
+        "浮空花房与山谷一起沉入静谧的仲夏梦境。"
+      ],
+      "prompt": "a luminous Studio Ghibli hand-painted watercolor widescreen illustration of a sweeping midnight floating valley ringed by silver Milky Way stars, a glowing glass conservatory on a mossy cliff terrace with a tiny brass watering can on stone steps, serene moonlight reflections"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.55,
+        0.48
+      ]
+    },
+    {
+      "type": "luma_invert",
+      "lock_op": true
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

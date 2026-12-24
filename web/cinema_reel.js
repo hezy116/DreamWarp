@@ -105,24 +105,32 @@
   }
 
   function renderRotate180(ctx, W, H, srcImg, dstImg, rawA) {
-    const a = easeInOutCubic(rawA);
+    if (rawA <= 0.001 && srcImg) {
+      ctx.drawImage(srcImg, 0, 0, W, H);
+      return;
+    }
+    if (rawA >= 0.999 && dstImg) {
+      ctx.drawImage(dstImg, 0, 0, W, H);
+      return;
+    }
+    const a = easeInOutCubic(Math.max(0, Math.min(1, rawA)));
     const angle = a * Math.PI;
     ctx.save();
     ctx.fillStyle = "#08070a";
     ctx.fillRect(0, 0, W, H);
-    if (srcImg && a < 0.98) {
+    if (srcImg) {
       ctx.save();
       ctx.translate(W * 0.5, H * 0.5);
       ctx.rotate(angle);
-      ctx.globalAlpha = 1 - Math.pow(a, 1.5);
+      ctx.globalAlpha = 1.0;
       ctx.drawImage(srcImg, -W * 0.5, -H * 0.5, W, H);
       ctx.restore();
     }
-    if (dstImg && a > 0.02) {
+    if (dstImg && a > 0.01) {
       ctx.save();
       ctx.translate(W * 0.5, H * 0.5);
       ctx.rotate(angle - Math.PI);
-      ctx.globalAlpha = Math.pow(a, 0.85);
+      ctx.globalAlpha = a;
       ctx.drawImage(dstImg, -W * 0.5, -H * 0.5, W, H);
       ctx.restore();
     }

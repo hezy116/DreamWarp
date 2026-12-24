@@ -796,7 +796,7 @@
             <button class="op-tab active" data-key="luma">01 昼夜反相</button>
             <button class="op-tab" data-key="quad">02 空间重组</button>
             <button class="op-tab" data-key="rgb">03 光谱轮换</button>
-            <button class="op-tab" data-key="inner">04 内圆转盘</button>
+            <button class="op-tab" data-key="rot180">04 空间倒转</button>
           </div>
 
           <h3 id="opTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《小王子：白昼古井 ↔ 午夜星环神井》</h3>
@@ -812,7 +812,7 @@
             <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_v5_spatial_tree">进入放映厅体验 →</a>
           </div>
           <div class="op-footnote">
-            全引擎共内置 <strong>13 种精确可逆算子</strong> · 除上方 4 种主打互动外，还涵盖其余 <strong>9 种</strong>：180° 空间倒转、90° 旋转、对角镜像翻折、垂直水面翻折、横向卷轴循环、4×4 拼图、三层同心圆环、频域远近隐显、单图三视角复合算子。
+            全引擎共内置 <strong>13 种精确可逆算子</strong> · 除上方 4 种主打互动外，还涵盖其余 <strong>9 种</strong>：内圆齿轮转盘、90° 旋转、对角镜像翻折、垂直水面翻折、横向卷轴循环、4×4 拼图、三层同心圆环、频域远近隐显、单图三视角复合算子。
           </div>
         </div>
       </div>
@@ -1180,7 +1180,7 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v42"></script>
+  <script src="cinema_reel.js?v=v43"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
@@ -1310,15 +1310,15 @@
           plain: "<strong>设计巧思：</strong>在像素空间对 RGB 三原色通道做精确可逆轮换，让同一套几何花簇与星铃图案在梦幻靛紫与翡翠晨光之间无缝切换情绪与时间。",
           link: "index.html?story=story_little_prince_grand_odyssey_56",
         },
-        inner: {
-          mode: "inner_circle",
-          imgA: "../outputs/stories/mirror_clock_labyrinth/stage_1.png",
-          imgB: "../outputs/stories/mirror_clock_labyrinth/stage_2.png",
-          cue: "⚙ 左右划过画布，旋转内圆齿轮表盘唤醒午夜猫头鹰徽记",
-          title: "《镜钟迷宫：黄铜星象钟 ↔ 振翅午夜猫头鹰》",
-          poem: "“固定外圈木质表框，顺时针拧动中央蓝金表盘，黄铜星象钟竟化作弯月下振翅的午夜猫头鹰。”",
-          plain: "<strong>设计巧思：</strong>外圈固定不动、仅对中央内圆做 180° 精确旋转双射——单层圆盘干净利落，齿轮与罗马数字旋转半周后严丝合缝拼成猫头鹰双翼与眼眸。",
-          link: "index.html?story=story_mirror_clock_labyrinth",
+        rot180: {
+          mode: "rotate180",
+          imgA: "../outputs/stories/little_prince_grand_odyssey_56/p3_stage_7.png",
+          imgB: "../outputs/stories/little_prince_grand_odyssey_56/p3_stage_8.png",
+          cue: "🔄 左右划过画布，将金色麦捆 180° 倒转唤醒暮色赤狐",
+          title: "《小王子：金色麦捆 ↔ 暮色赤狐》",
+          poem: "“风吹过阳光石台上的金色麦捆，画面倒转半周，麦穗竟化作暮色石阶上翘耳端坐的赤狐。”",
+          plain: "<strong>设计巧思：</strong>利用像素级 180° 中心对称双射，让同一组金黄笔触在正向时是随风起伏的麦穗，倒转后则自然拼出狐狸的竖耳、眼神与蓬松尾尖，前后语义一眼可辨。",
+          link: "index.html?story=story_little_prince_grand_odyssey_56",
         },
       };
 

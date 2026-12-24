@@ -32,6 +32,7 @@ CURATED_STORY_IDS: List[str] = [
     "story_spirited_away_monument",
     "story_monument_sky_sanctuary",
     "story_mirror_clock_labyrinth",
+    "stage1_v3_village_oldman",
 ]
 
 TEXTURE_KEYS: Set[str] = {

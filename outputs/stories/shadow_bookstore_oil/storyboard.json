@@ -104,7 +104,7 @@
       ]
     },
     {
-      "type": "rotate180"
+      "type": "quad_swap"
     },
     {
       "type": "dual_portal_out",
@@ -123,7 +123,7 @@
       ]
     },
     {
-      "type": "luma_invert"
+      "type": "color_invert"
     },
     {
       "type": "zoom_out",

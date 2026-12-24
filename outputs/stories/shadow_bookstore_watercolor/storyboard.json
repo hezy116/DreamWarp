@@ -104,7 +104,7 @@
       ]
     },
     {
-      "type": "rotate180"
+      "type": "flip_v"
     },
     {
       "type": "dual_portal_out",

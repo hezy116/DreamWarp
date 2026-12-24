@@ -31,6 +31,7 @@ CURATED_STORY_IDS: List[str] = [
     "story_ink_scroll_nine_realms_22",
     "story_spirited_away_monument",
     "story_monument_sky_sanctuary",
+    "story_mirror_clock_labyrinth",
 ]
 
 TEXTURE_KEYS: Set[str] = {

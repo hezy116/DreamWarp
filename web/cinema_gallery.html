@@ -1013,9 +1013,9 @@
         </div>
         <div class="chapter-banner-copy">
           <span class="chapter-num">CHAPTER IV · CREATOR STUDIO & ARCHIVE</span>
-          <h2>造梦工坊 × 49 部典藏片库</h2>
+          <h2>造梦工坊 × <span id="catalogCountHeading">54</span> 部典藏片库</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">写下你的梦境剧本，由全透明 AI 导演编排镜头与算子，或漫游已入藏的 49 部交互电影。</p>
+          <p class="chapter-lead">写下你的梦境剧本，由全透明 AI 导演编排镜头与算子，或漫游已入藏的 <span id="catalogCountLead">54</span> 部交互电影。</p>
           <span class="illus-tag">插画风 B · 观星台与望远镜露台</span>
         </div>
       </div>
@@ -1034,11 +1034,11 @@
 
       <div style="margin-top:24px;margin-bottom:24px;">
         <div>
-          <span class="chapter-num">FULL ARCHIVE · 49 EXHIBITS</span>
+          <span class="chapter-num">FULL ARCHIVE · <span id="catalogCountBadge">54</span> EXHIBITS</span>
           <h2 style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:12px;">全部馆藏片库</h2>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;" id="catalogFilters">
-          <button class="act-pill active" data-filter="v5">精选 v5.0 / v5.1</button>
+          <button class="act-pill active" data-filter="v5">精选代表作</button>
           <button class="act-pill" data-filter="tree">多结局互动树</button>
           <button class="act-pill" data-filter="monument">纪念碑谷系列</button>
           <button class="act-pill" data-filter="all">全部典藏</button>
@@ -1329,6 +1329,11 @@
         .then((r) => r.json())
         .then((idx) => {
           allDemos = idx.demos || [];
+          const cnt = String(allDemos.length);
+          ["catalogCountHeading", "catalogCountLead", "catalogCountBadge"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = cnt;
+          });
           renderCatalog("v5");
         })
         .catch(() => {});

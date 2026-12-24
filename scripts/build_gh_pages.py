@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
+import stat
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
@@ -186,10 +188,37 @@ def _audit_site(out_dir: Path) -> None:
                 if not target.exists():
                     raise FileNotFoundError(f"Audit 404 in {fn}: {m}")
 
+    # 4. Complete Zero-404 check for every relative href/src/data-frames & story= ID in ALL staged HTML files
+    valid_ids = {d["id"] for d in demos}
+    html_files = [out_dir / "index.html", *sorted((out_dir / "web").glob("*.html")), *sorted((out_dir / "docs").glob("*.html"))]
+    for hp in html_files:
+        txt = hp.read_text(encoding="utf-8", errors="ignore")
+        urls = set(re.findall(r'(?:href|src)=["\']([^"\']+)["\']', txt))
+        for df in re.findall(r'data-frames=["\']([^"\']+)["\']', txt):
+            for item in df.split(","):
+                if item.strip():
+                    urls.add(item.strip())
+        for raw in urls:
+            if raw.startswith(("#", "http://", "https://", "mailto:", "javascript:", "data:")) or "${" in raw:
+                continue
+            clean = raw.split("?")[0].split("#")[0]
+            if clean:
+                target = (hp.parent / clean).resolve()
+                if not target.exists():
+                    raise FileNotFoundError(f"Audit 404 in {hp.relative_to(out_dir)}: {raw} -> {target}")
+            m = re.search(r"story=([a-zA-Z0-9_]+)", raw)
+            if m and m.group(1) not in valid_ids:
+                raise AssertionError(f"Audit unknown story ID in {hp.relative_to(out_dir)}: {m.group(1)}")
+
+
+def _on_rm_error(func, path, _exc_info) -> None:
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
 
 def build_site(out_dir: Path) -> None:
     if out_dir.exists():
-        shutil.rmtree(out_dir)
+        shutil.rmtree(out_dir, onerror=_on_rm_error)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     outputs_src = ROOT / "outputs"
@@ -206,6 +235,14 @@ def build_site(out_dir: Path) -> None:
         shutil.copy2(web_src / fn, web_dst / fn)
     if (web_src / "assets").exists():
         shutil.copytree(web_src / "assets", web_dst / "assets")
+
+    # Copy self-contained Architecture Guide HTML so "📖 阅读技术架构画册" works on GitHub Pages
+    guide_src = ROOT / "docs" / "DreamWarp_Architecture_Guide.html"
+    if not guide_src.exists():
+        raise FileNotFoundError(f"Missing Architecture Guide: {guide_src}")
+    docs_dst = out_dir / "docs"
+    docs_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(guide_src, docs_dst / "DreamWarp_Architecture_Guide.html")
 
     # Filter index.json and convert all curated story manifests + assets
     src_index = json.loads((outputs_src / "index.json").read_text(encoding="utf-8"))

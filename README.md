@@ -188,7 +188,7 @@ python scripts/text_to_dream.py "你的任意中文故事..." --op auto
 
 * **提交规范**：请从 `main` 拉取分支；提交前确保 `verify_phase2.py`、`verify_iter1_ops.py`、`verify_iter3.py` 与 `node --check web/app.js web/shader.js web/cinema_reel.js` 全部通过。切勿提交 `.env`、API Key、模型权重或大体积 PNG。
 * **深度文档索引**：
-  * **交互式架构与原理指南（新人首选）**：[docs/DreamWarp_Architecture_Guide.html](docs/DreamWarp_Architecture_Guide.html)
+  * **交互式架构与原理指南（新人首选）**：[在线网页版（GitHub Pages）](https://hezy116.github.io/DreamWarp/docs/DreamWarp_Architecture_Guide.html) · [本地离线版 `docs/DreamWarp_Architecture_Guide.html`](docs/DreamWarp_Architecture_Guide.html)
   * **完整演进史（v1 → v6.0 · 21 阶段）**：[docs/EVOLUTION.md](docs/EVOLUTION.md)
   * **正交亮度反相 `luma_invert` 专题报告**：[docs/color_invert_improvement_report.md](docs/color_invert_improvement_report.md)
   * **长故事审计与改进报告**：[docs/long_story_audit_and_improvements.md](docs/long_story_audit_and_improvements.md)

@@ -379,7 +379,10 @@ def build_html(imgs: Dict[str, str]) -> str:
   <aside class="sidebar">
     <div class="brand-row">
       <span class="brand-title">DreamWarp 指南</span>
-      <button class="theme-btn" id="themeBtn">🌙 夜间</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a class="theme-btn" href="../web/cinema_gallery.html" style="text-decoration:none;">← 画廊</a>
+        <button class="theme-btn" id="themeBtn">🌙 夜间</button>
+      </div>
     </div>
     <nav class="toc" id="toc">
       <a href="#ch1">1. 先看效果：项目在做什么</a>

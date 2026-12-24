@@ -18,6 +18,8 @@ IMAGE_SPECS = {
     "luma_cmp": "ablation_color_invert/comparison_grid.png",
     "white_snake": "stories/white_snake_west_lake/contact_sheet.png",
     "seasons_22": "stories/four_seasons_scroll_22/contact_sheet.png",
+    "watercolor_16x9": "stories/watercolor_floating_garden_16x9/contact_sheet.png",
+    "lp56_returns": "stories/lp56_p5_b612_returns/contact_sheet.png",
 }
 
 
@@ -393,25 +395,25 @@ def build_html(imgs: Dict[str, str]) -> str:
       <a href="#ch3-3" class="sub">3.3 质检裁判：Margin 与防荧光</a>
       <a href="#ch3-4" class="sub">3.4 对称超分与无边框外绘</a>
       <a href="#ch3-5" class="sub">3.5 浏览器 60fps 2.5D 影院</a>
-      <a href="#ch4">4. 长故事如何讲出因果（至 22 幕）</a>
-      <a href="#ch5">5. 踩坑与打磨：六阶段演进</a>
+      <a href="#ch4">4. 长故事与多结局空间树（至 56 幕）</a>
+      <a href="#ch5">5. 踩坑与打磨：九阶段完整演进</a>
       <a href="#ch6">6. 快速上手与文件速查</a>
     </nav>
   </aside>
 
   <main>
     <header class="hero">
-      <span class="hero-badge">CS172 · 循序渐进全解版 · 纯离线单文件</span>
+      <span class="hero-badge">CS172 · 循序渐进全解版 · v6.0 最新结构</span>
       <h1>DreamWarp（幻梦空间）：架构、原理与实现全解</h1>
       <p>
         这份指南不堆砌晦涩论文术语，而是用“生活类比 + 架构图 + 交互小实验 + 真实生成图”，
         带你从零理清：<strong>一段中文故事，是如何一步步变成可拖拽旋转、自带 2.5D 立体景深的视错觉互动电影的。</strong>
       </p>
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-num">12 + 1 种</div><div class="kpi-lbl">精确可逆魔术算子（含自研 luma_invert）</div></div>
-        <div class="kpi"><div class="kpi-num">4 ~ 22 幕</div><div class="kpi-lbl">支持最长 7 核心 21 次连续过渡长故事</div></div>
-        <div class="kpi"><div class="kpi-num">59.3% → 0.02%</div><div class="kpi-lbl">反相荧光伪影降幅（保留真实朱红色相）</div></div>
-        <div class="kpi"><div class="kpi-num">60 fps</div><div class="kpi-lbl">浏览器 WebGL2 实时渲染与单文件离线打包</div></div>
+        <div class="kpi"><div class="kpi-num">12 + 1 种</div><div class="kpi-lbl">精确可逆魔术算子（含自研 luma_invert 与 K=3）</div></div>
+        <div class="kpi"><div class="kpi-num">4 ~ 56 幕</div><div class="kpi-lbl">支持 13 星域 · 6 结局《小王子》史诗编年史</div></div>
+        <div class="kpi"><div class="kpi-num">4 种画幅</div><div class="kpi-lbl">1:1 / 16:9 / 4:3 / 3:4 多分辨率无边框外绘</div></div>
+        <div class="kpi"><div class="kpi-num">36,000 粒子</div><div class="kpi-lbl">60fps WebGL2 艺术画廊与 GitHub Pages 在线展厅</div></div>
       </div>
     </header>
 
@@ -422,7 +424,7 @@ def build_html(imgs: Dict[str, str]) -> str:
       </p>
       <div class="callout">
         <div class="callout-title">💡 一句话大白话</div>
-        你输入一个中文故事，系统先生成“会变魔术的核心画”（比如白衣女子对角翻折后直接变成湖面两朵白莲，不用切画面），再用空间外绘把画面四周无缝扩大，最后在浏览器里用 60fps 的 2.5D 景深动画把所有场景串成一条连续镜头。
+        你输入一个中文故事，系统先生成“会变魔术的核心画”（比如白衣女子对角翻折后直接变成湖面两朵白莲，不用切画面），再用多分辨率空间外绘把画面四周无缝扩大，最后在浏览器里用 60fps 的 2.5D 景深动画把所有场景串成一条带多分支结局的连续镜头。
       </div>
       <div class="fig-row">
         <figure>
@@ -432,6 +434,16 @@ def build_html(imgs: Dict[str, str]) -> str:
         <figure>
           <img src="{imgs['seasons_22']}" alt="山河四季长卷 22 幕" />
           <figcaption>图 1-2：《山河四季长卷》（22 幕 · 7 核心）—— 从春溪桃花一路连续变形穿过四季，最后在画案卷拢</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row" style="margin-top:14px;">
+        <figure>
+          <img src="{imgs['watercolor_16x9']}" alt="16:9 水彩浮空花房" />
+          <figcaption>图 1-3：《浮空花房 · 仲夏流萤夜》（16:9 · 1280×768）—— 吉卜力治愈水彩宽银幕正交亮度反相</figcaption>
+        </figure>
+        <figure>
+          <img src="{imgs['lp56_returns']}" alt="56 幕小王子终章分片" />
+          <figcaption>图 1-4：56 幕《小王子》终章（十三星域与六重归途）—— 携不同支线线索解锁枯萎/盛放/双星三重玫瑰宿命</figcaption>
         </figure>
       </div>
     </section>
@@ -450,8 +462,8 @@ def build_html(imgs: Dict[str, str]) -> str:
           </defs>
           <rect x="10" y="30" width="175" height="115" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
           <text x="97" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">① 编剧导演室</text>
-          <text x="97" y="80" text-anchor="middle" font-size="12" fill="#334155">拆幕 + 选魔术手法</text>
-          <text x="97" y="100" text-anchor="middle" font-size="12" fill="#334155">埋下因果信物</text>
+          <text x="97" y="80" text-anchor="middle" font-size="12" fill="#334155">拆幕 / 剧情树 / 信物</text>
+          <text x="97" y="100" text-anchor="middle" font-size="12" fill="#334155">选画风与多画幅比例</text>
           <text x="97" y="125" text-anchor="middle" font-size="11" fill="#0369a1">director.py</text>
 
           <line x1="185" y1="87" x2="218" y2="87" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr)"/>
@@ -474,17 +486,17 @@ def build_html(imgs: Dict[str, str]) -> str:
 
           <rect x="660" y="30" width="185" height="115" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
           <text x="752" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">④ 扩景与景深部</text>
-          <text x="752" y="80" text-anchor="middle" font-size="12" fill="#334155">SDXL 1024 无缝续画</text>
+          <text x="752" y="80" text-anchor="middle" font-size="12" fill="#334155">多分辨率外绘/多传送门</text>
           <text x="752" y="100" text-anchor="middle" font-size="12" fill="#334155">提取每幕 2.5D 深度图</text>
           <text x="752" y="125" text-anchor="middle" font-size="11" fill="#b45309">sdxl_zoom / color / depth</text>
 
           <line x1="845" y1="87" x2="878" y2="87" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr)"/>
 
           <rect x="880" y="30" width="150" height="115" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
-          <text x="955" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">⑤ 交互影院</text>
-          <text x="955" y="80" text-anchor="middle" font-size="12" fill="#334155">WebGL2 60fps 播</text>
-          <text x="955" y="100" text-anchor="middle" font-size="12" fill="#334155">单文件离线打包</text>
-          <text x="955" y="125" text-anchor="middle" font-size="11" fill="#0369a1">web/ + export_*.py</text>
+          <text x="955" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">⑤ 画廊与影院</text>
+          <text x="955" y="80" text-anchor="middle" font-size="12" fill="#334155">WebGL2 60fps 交互</text>
+          <text x="955" y="100" text-anchor="middle" font-size="12" fill="#334155">gh-pages 在线展厅</text>
+          <text x="955" y="125" text-anchor="middle" font-size="11" fill="#0369a1">web/ + build_gh_pages.py</text>
         </svg>
       </div>
 
@@ -492,8 +504,8 @@ def build_html(imgs: Dict[str, str]) -> str:
         <div class="dept-card">
           <span class="dept-tag">部门 1 · 编剧导演</span>
           <h4>StoryDirector</h4>
-          <p>把中文长故事拆成 4~22 幕“剧本 JSON”，定好哪里放大、哪里变魔术、哪个道具贯穿首尾。</p>
-          <div class="dept-file">dreamwarp/director.py</div>
+          <p>把中文长故事拆成 4~56 幕剧本与分支 DAG，支持网页端审阅改写，并定好因果信物与画幅比例。</p>
+          <div class="dept-file">dreamwarp/director.py · director_studio.js</div>
         </div>
         <div class="dept-card">
           <span class="dept-tag">部门 2 · 魔术画师</span>
@@ -509,15 +521,15 @@ def build_html(imgs: Dict[str, str]) -> str:
         </div>
         <div class="dept-card">
           <span class="dept-tag">部门 4 · 扩景与景深</span>
-          <h4>SDXL 外绘 + 色彩/深度</h4>
-          <p>给中心小画往外无缝扩出 1024p 大世界（不留框线），再给每幕配一张灰白景深图。</p>
+          <h4>多分辨率外绘 + 色彩/深度</h4>
+          <p>支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 无边框外绘与多传送门空间树，再为每幕配对齐的灰白景深图。</p>
           <div class="dept-file">sdxl_zoom.py · color_transfer.py · depth.py</div>
         </div>
         <div class="dept-card">
-          <span class="dept-tag">部门 5 · 互动影院</span>
-          <h4>WebGL2 播放器 &amp; 打包</h4>
-          <p>GPU 实时算形变和 2.5D 视差，支持拖拽拧动、X-Ray 透视和一键导出单文件 HTML。</p>
-          <div class="dept-file">web/{{shader,app}}.js · export_standalone_html.py</div>
+          <span class="dept-tag">部门 5 · 画廊与影院</span>
+          <h4>WebGL2 艺术画廊 &amp; 在线展厅</h4>
+          <p>36,000 星尘粒子画廊、60fps 2.5D 放映厅、波动魔镜，以及 19.3 MB WebP 在线展厅自动打包。</p>
+          <div class="dept-file">cinema_gallery.html · app.js · build_gh_pages.py</div>
         </div>
       </div>
     </section>
@@ -624,7 +636,7 @@ def build_html(imgs: Dict[str, str]) -> str:
     </section>
 
     <section class="card" id="ch4">
-      <h2>4. 长故事如何讲得有因果？（4 幕 → 22 幕叙事拓扑）</h2>
+      <h2>4. 长故事如何讲得有因果？（4 幕 → 22 幕 → 56 幕多结局空间树）</h2>
       <p>如果把 22 幕全挤在魔术核里，故事会变成一堆无意义的风景名词。我们采用<strong>“3K + 1 拓扑 + 叙事分层”</strong>让长故事既能变魔术、又有起承转合：</p>
       <div class="svg-wrap">
         <svg viewBox="0 0 980 125" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="font-family: sans-serif;">
@@ -657,10 +669,14 @@ def build_html(imgs: Dict[str, str]) -> str:
         </tbody>
       </table>
       <p><code>director.py</code> 还会强制检查 <code>causal_props</code>（比如青花瓷枕、黄粱陶锅、油纸伞）是否在开场、中段和结局反复出现，确保长故事有头有尾。</p>
+      <div class="callout ok">
+        <div class="callout-title">🌌 v5.0 → v6.0 空间树与超长分片组装：从线性 22 幕到 56 幕 13 星域 6 结局</div>
+        通过 <code>multi_portal_outpaint</code>，单张全景图可以在不同偏心坐标同时嵌入多个支线入口传送门（如《小王子》撒哈拉全景同时藏入麦田、古井与 B612 纸鹤），点击即可一镜 <code>zoom_in</code> 直钻对应支线；再配合分片编译与组装（<code>build_little_prince_odyssey56.py</code> + <code>assemble_little_prince_odyssey56.py</code>），实现跨越 13 座星域、56 幕连续变换、携带「掌灯人微光」与「狐狸的秘密」解锁 6 重命运结局的超长交互编年史。
+      </div>
     </section>
 
     <section class="card" id="ch5">
-      <h2>5. 踩坑与打磨：六个阶段的真实演进</h2>
+      <h2>5. 踩坑与打磨：九个阶段的完整演进</h2>
       <div class="timeline">
         <div class="tl-item"><strong>阶段 1（v1/v2 → v3）</strong>：放弃 SD 1.5 潜空间偏色糊画，改用 DeepFloyd IF 像素空间 + SDXL 外绘，T5-XXL 改 GPU 2 秒极速编码。</div>
         <div class="tl-item"><strong>阶段 2（Iter 1）</strong>：淘汰无力/崩坏的 <code>wave/vortex</code>，引入 <code>inner_circle / concentric_rings / hybrid</code> 与混淆矩阵 $C / \text{{Margin}}$ 度量。</div>

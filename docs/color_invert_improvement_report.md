@@ -1,5 +1,7 @@
 # DreamWarp `luma_invert` 正交亮度反相改进方案与经典故事 Prompt 报告
 
+> **历史专题档案**：记录 `luma_invert` 与负 Margin 护栏的设计推导与实测数据；最新全局架构请参见 [README.md](../README.md) 与 [EVOLUTION.md](EVOLUTION.md)。
+
 ## 一、问题定位：为什么 `color_invert` 有时自然，有时变成“荧光蓝鬼屋”？
 
 1. **RGB 直接反相（$x \mapsto 1 - x$）的色相畸变**

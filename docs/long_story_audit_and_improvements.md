@@ -1,5 +1,7 @@
 # DreamWarp 长故事（10–22 幕）生成审计与改进报告
 
+> **历史专题档案**：记录早期 10–22 幕长故事的定量审计与算子多样性正则设计；最新已扩展至 56 幕多结局空间树，详见 [README.md](../README.md) 与 [EVOLUTION.md](EVOLUTION.md)。
+
 ## 一、长故事定量审计发现的问题
 
 基于 [audit_summary.json](../outputs/audit_long22/audit_summary.json) 对两部 **22 幕（7 核心、21 次过渡）** 超长故事、1 部 **10 幕**网页端故事与 3 部 **7 幕**测试故事的实测审计：

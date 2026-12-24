@@ -1,6 +1,6 @@
 {
   "id": "story_little_prince_grand_odyssey_56",
-  "title": "小王子 · 十二星域与五重归途",
+  "title": "小王子 · 十三星域与六重归途",
   "story_input": "跨越十三座星域、56 幕连续变换与六重命运归途的小王子史诗漫游。",
   "aspect_ratio": "1:1",
   "width": 1024,
@@ -233,6 +233,46 @@
       "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8.png",
       "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_9_depth.png",
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_8_depth.png"
+    },
+    {
+      "title": "近星群岛 → 星门桥 · 驶向极速小行星 (dual_portal_out)",
+      "subtitle": "镜头自近星群岛缓缓拉远，星桥彼端浮现极速自转的掌灯人星球。",
+      "prompt_from": "近星群岛",
+      "prompt_to": "星门桥 · 驶向极速小行星",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "镜头自近星群岛缓缓拉远，星桥彼端浮现极速自转的掌灯人星球。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p1_p2.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p1_stage_9.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p1_p2_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p1_stage_9_depth.png"
+    },
+    {
+      "title": "星门桥 · 驶向极速小行星 → 掌灯人小星 (dual_portal_in)",
+      "subtitle": "穿越几何星桥，落入每分钟一次日落的 B329 星球。",
+      "prompt_from": "星门桥 · 驶向极速小行星",
+      "prompt_to": "掌灯人小星",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "穿越几何星桥，落入每分钟一次日落的 B329 星球。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p1_p2.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p1_p2_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_0_depth.png"
     },
     {
       "title": "1. S0 · 极速旋转的掌灯人小星 → S1 · 白昼微光中的铜街灯柱 (zoom_in)",
@@ -533,6 +573,46 @@
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_11_depth.png"
     },
     {
+      "title": "星盘典籍山 → 星门桥 · 降落地球撒哈拉 (dual_portal_out)",
+      "subtitle": "自地理学家的星盘高台拉远，远方沙丘上出现一架迫降的双翼机。",
+      "prompt_from": "星盘典籍山",
+      "prompt_to": "星门桥 · 降落地球撒哈拉",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "自地理学家的星盘高台拉远，远方沙丘上出现一架迫降的双翼机。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p2_p3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p2_stage_12.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p2_p3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_12_depth.png"
+    },
+    {
+      "title": "星门桥 · 降落地球撒哈拉 → 撒哈拉坠机沙海 (dual_portal_in)",
+      "subtitle": "循着金色沙丘推近，与沙漠里的飞行员初次相遇。",
+      "prompt_from": "星门桥 · 降落地球撒哈拉",
+      "prompt_to": "撒哈拉坠机沙海",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "循着金色沙丘推近，与沙漠里的飞行员初次相遇。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p2_p3.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p2_p3_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_0_depth.png"
+    },
+    {
       "title": "1. S0 · 撒哈拉坠机沙海与飞行员 → S1 · 折断的琥珀木质螺旋桨 (zoom_in)",
       "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
       "prompt_from": "S0 · 撒哈拉坠机沙海与飞行员",
@@ -747,6 +827,46 @@
       "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8.png",
       "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9_depth.png",
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_8_depth.png"
+    },
+    {
+      "title": "金色麦浪夕阳 → 星门桥 · 登临雪峰回音谷 (dual_portal_out)",
+      "subtitle": "告别夕阳麦浪山坡，山脊尽头升起一座冰晶雪峰。",
+      "prompt_from": "金色麦浪夕阳",
+      "prompt_to": "星门桥 · 登临雪峰回音谷",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "告别夕阳麦浪山坡，山脊尽头升起一座冰晶雪峰。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p3_p4.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p3_p4_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9_depth.png"
+    },
+    {
+      "title": "星门桥 · 登临雪峰回音谷 → 雪峰回音谷 (dual_portal_in)",
+      "subtitle": "推近冰晶山道，听见群峰之间空灵的回音。",
+      "prompt_from": "星门桥 · 登临雪峰回音谷",
+      "prompt_to": "雪峰回音谷",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "推近冰晶山道，听见群峰之间空灵的回音。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p3_p4.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p3_p4_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_0_depth.png"
     },
     {
       "title": "1. S0 · 雪峰回音谷的冰晶山道 → S1 · 四座雪峰冰晶尖塔 (zoom_in)",
@@ -973,6 +1093,46 @@
       "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8.png",
       "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9_depth.png",
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_8_depth.png"
+    },
+    {
+      "title": "星空石墙 → 星门桥 · 寒霜归途 (dual_portal_out)",
+      "subtitle": "星光石墙缓缓裂开一道门廊，遥望远方覆着薄霜的 B612。",
+      "prompt_from": "星空石墙",
+      "prompt_to": "星门桥 · 寒霜归途",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "星光石墙缓缓裂开一道门廊，遥望远方覆着薄霜的 B612。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end4.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end4_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9_depth.png"
+    },
+    {
+      "title": "星门桥 · 寒霜归途 → 寒霜笼罩的 B612 (dual_portal_in)",
+      "subtitle": "沿着星阶推近，回到阔别已久的微小星球。",
+      "prompt_from": "星门桥 · 寒霜归途",
+      "prompt_to": "寒霜笼罩的 B612",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "沿着星阶推近，回到阔别已久的微小星球。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end4.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_0.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end4_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_0_depth.png"
     },
     {
       "title": "1. S0 · 重返寒霜笼罩的 B612 → S1 · 玻璃罩中垂首凋零的玫瑰 (zoom_in)",
@@ -1271,6 +1431,86 @@
       "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11.png",
       "outer_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_12_depth.png",
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_11_depth.png"
+    },
+    {
+      "title": "星空石墙 → 晨曦桥 · 携带狐狸之约归来 (dual_portal_out)",
+      "subtitle": "带着「狐狸的秘密」拉远视野，晨曦拱门彼端暖意涌动。",
+      "prompt_from": "星空石墙",
+      "prompt_to": "晨曦桥 · 携带狐狸之约归来",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "带着「狐狸的秘密」拉远视野，晨曦拱门彼端暖意涌动。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end5.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end5_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9_depth.png"
+    },
+    {
+      "title": "晨曦桥 · 携带狐狸之约归来 → 晨光玫瑰花房 (dual_portal_in)",
+      "subtitle": "推近晨光玻璃罩，珊瑚红玫瑰依旧含露等待。",
+      "prompt_from": "晨曦桥 · 携带狐狸之约归来",
+      "prompt_to": "晨光玫瑰花房",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "推近晨光玻璃罩，珊瑚红玫瑰依旧含露等待。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end5.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end5_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_3_depth.png"
+    },
+    {
+      "title": "星空石墙 → 双星桥 · 五亿星铃的回响 (dual_portal_out)",
+      "subtitle": "掌灯人的微光点亮星梯，夜空尽头同时映出地球与 B612。",
+      "prompt_from": "星空石墙",
+      "prompt_to": "双星桥 · 五亿星铃的回响",
+      "action_beat": "星桥拉远展开跨星域双传送门",
+      "narration_beats": [
+        "掌灯人的微光点亮星梯，夜空尽头同时映出地球与 B612。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_9_depth.png"
+    },
+    {
+      "title": "双星桥 · 五亿星铃的回响 → 沙漠夜空与玫瑰圣殿 (dual_portal_in)",
+      "subtitle": "推近星铃庭院，听见五亿颗星星一起发笑的声音。",
+      "prompt_from": "双星桥 · 五亿星铃的回响",
+      "prompt_to": "沙漠夜空与玫瑰圣殿",
+      "action_beat": "星桥推近潜入下一星域",
+      "narration_beats": [
+        "推近星铃庭院，听见五亿颗星星一起发笑的声音。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end6.png",
+      "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6.png",
+      "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end6_depth.png",
+      "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6_depth.png"
     }
   ],
   "dag": {
@@ -1332,21 +1572,33 @@
       },
       "n9": {
         "segment": 9,
-        "title": "S1 · 白昼微光中的铜街灯柱",
-        "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+        "title": "星门桥 · 驶向极速小行星",
+        "subtitle": "镜头自近星群岛缓缓拉远，星桥彼端浮现极速自转的掌灯人星球。",
         "next": "n10"
       },
       "n10": {
         "segment": 10,
-        "title": "S2 · 午夜星海万灯齐明",
-        "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+        "title": "掌灯人小星",
+        "subtitle": "穿越几何星桥，落入每分钟一次日落的 B329 星球。",
         "next": "n11"
       },
       "n11": {
         "segment": 11,
+        "title": "S1 · 白昼微光中的铜街灯柱",
+        "subtitle": "正午日光下，铜街灯安静立在浅白石阶中央",
+        "next": "n12"
+      },
+      "n12": {
+        "segment": 12,
+        "title": "S2 · 午夜星海万灯齐明",
+        "subtitle": "明暗一念翻转，孤灯竟化作深蓝夜空下万千星灯照亮的码头",
+        "next": "n13"
+      },
+      "n13": {
+        "segment": 13,
         "title": "S3 · 星门桥：携星灯赴商人金库",
         "subtitle": "双门左出万灯夜台，右入堆满铜算盘与星辰账本的石室",
-        "next": "n12",
+        "next": "n14",
         "grants_clue": {
           "id": "lamp_spark",
           "label": "掌灯人的微光：忠于守护的灯火"
@@ -1360,117 +1612,129 @@
           },
           {
             "label": "携微光起航 · 造访商人、酒鬼与地理学家",
-            "next": "n12"
+            "next": "n14"
           }
         ]
       },
-      "n12": {
-        "segment": 12,
-        "title": "S4 · 算盘与锁住星光的金库抽屉",
-        "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
-        "next": "n13"
-      },
-      "n13": {
-        "segment": 13,
-        "title": "S5 · 倒转破笼而出的发光玻璃星笼",
-        "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
-        "next": "n14"
-      },
       "n14": {
         "segment": 14,
-        "title": "S6 · 星门桥：穿过雾霭酒瓶庭院",
-        "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
+        "title": "S4 · 算盘与锁住星光的金库抽屉",
+        "subtitle": "沉重金库抽屉与黄铜算盘堆成高塔，锁住冰冷数字",
         "next": "n15"
       },
       "n15": {
         "segment": 15,
-        "title": "S7 · 琥珀空瓶环绕的孤寂石阶",
-        "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
+        "title": "S5 · 倒转破笼而出的发光玻璃星笼",
+        "subtitle": "180 度翻转，沉重账本化作飞散金色星辉的透明星笼",
         "next": "n16"
       },
       "n16": {
         "segment": 16,
-        "title": "S8 · 雨夜清澈镜水中的蓝月石阶",
-        "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
+        "title": "S6 · 星门桥：穿过雾霭酒瓶庭院",
+        "subtitle": "双门左别星笼，右见被琥珀空瓶与沉默围困的 B327 星",
         "next": "n17"
       },
       "n17": {
         "segment": 17,
-        "title": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
-        "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
+        "title": "S7 · 琥珀空瓶环绕的孤寂石阶",
+        "subtitle": "昼光下，琥珀玻璃瓶静静列在沉寂石阶之间",
         "next": "n18"
       },
       "n18": {
         "segment": 18,
-        "title": "S10 · 羊皮星图与未曾踏足的典籍山",
-        "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
+        "title": "S8 · 雨夜清澈镜水中的蓝月石阶",
+        "subtitle": "明暗翻转，沉闷空瓶化作午夜蓝雨洗净后的清澈月光阶梯",
         "next": "n19"
       },
       "n19": {
         "segment": 19,
-        "title": "S11 · 四块重组为蔚蓝旋转地球仪",
-        "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
+        "title": "S9 · 星门桥：推开地理学家的羊皮卷殿堂",
+        "subtitle": "双框左离月夜石阶，右展铺满羊皮海图与铜灯的 B330 高塔",
         "next": "n20"
       },
       "n20": {
         "segment": 20,
-        "title": "S12 · 地球引力星门前的深思",
-        "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
+        "title": "S10 · 羊皮星图与未曾踏足的典籍山",
+        "subtitle": "四方典籍与羊皮地图静卧在地理学家的石桌四隅",
         "next": "n21"
       },
       "n21": {
         "segment": 21,
-        "title": "S1 · 折断的琥珀木质螺旋桨",
-        "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
+        "title": "S11 · 四块重组为蔚蓝旋转地球仪",
+        "subtitle": "2×2 滑块严丝合缝合拢，地图拼出悬浮于星海中的蔚蓝地球",
         "next": "n22"
       },
       "n22": {
         "segment": 22,
-        "title": "S2 · 180°翻出木箱里熟睡的小绵羊",
-        "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
+        "title": "S12 · 地球引力星门前的深思",
+        "subtitle": "小王子握紧铜灯与星图望向蔚蓝地球，心里却挂念着独自留守的玫瑰",
         "next": "n23"
       },
       "n23": {
         "segment": 23,
-        "title": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
-        "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
+        "title": "星门桥 · 降落地球撒哈拉",
+        "subtitle": "自地理学家的星盘高台拉远，远方沙丘上出现一架迫降的双翼机。",
         "next": "n24"
       },
       "n24": {
         "segment": 24,
-        "title": "S4 · 阳光下盛开的五千朵红玫瑰",
-        "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
+        "title": "撒哈拉坠机沙海",
+        "subtitle": "循着金色沙丘推近，与沙漠里的飞行员初次相遇。",
         "next": "n25"
       },
       "n25": {
         "segment": 25,
-        "title": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
-        "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+        "title": "S1 · 折断的琥珀木质螺旋桨",
+        "subtitle": "烈日下，坏掉的飞机螺旋桨斜插在温暖沙丘中",
         "next": "n26"
       },
       "n26": {
         "segment": 26,
-        "title": "S6 · 玫瑰石墙通往金色麦田山坡",
-        "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+        "title": "S2 · 180°翻出木箱里熟睡的小绵羊",
+        "subtitle": "世界倒转，螺旋桨竟化作木箱窗口里安睡的卷毛小绵羊",
         "next": "n27"
       },
       "n27": {
         "segment": 27,
-        "title": "S7 · 阳光石台上的金色麦捆",
-        "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+        "title": "S3 · 地球三岔绿洲：玫瑰墙与麦田",
+        "subtitle": "双拱门左离小羊木箱，右启漫山红玫瑰与远方金色麦田的岔路",
         "next": "n28"
       },
       "n28": {
         "segment": 28,
-        "title": "S8 · 暮色石阶上端坐的赤狐",
-        "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+        "title": "S4 · 阳光下盛开的五千朵红玫瑰",
+        "subtitle": "满山玫瑰整齐盛放，令小王子一度伤心地以为自己并不富有",
         "next": "n29"
       },
       "n29": {
         "segment": 29,
+        "title": "S5 · 午夜月光下唯一发光的孤傲玫瑰",
+        "subtitle": "明暗翻转，喧嚣花海化作深蓝月夜里唯一亮着暖光的专属玫瑰",
+        "next": "n30"
+      },
+      "n30": {
+        "segment": 30,
+        "title": "S6 · 玫瑰石墙通往金色麦田山坡",
+        "subtitle": "双门左别月夜玫瑰，右见麦穗摇曳的秋日麦田与木箱",
+        "next": "n31"
+      },
+      "n31": {
+        "segment": 31,
+        "title": "S7 · 阳光石台上的金色麦捆",
+        "subtitle": "束起的金色麦穗闪耀着小王子金发般的色泽",
+        "next": "n32"
+      },
+      "n32": {
+        "segment": 32,
+        "title": "S8 · 暮色石阶上端坐的赤狐",
+        "subtitle": "180 度倒转，金色麦捆化作尾巴雪白的橙红赤狐",
+        "next": "n33"
+      },
+      "n33": {
+        "segment": 33,
         "title": "S9 · 麦浪夕阳下的约定与离别",
         "subtitle": "小王子与赤狐并肩坐在麦浪山坡看夕阳，准备启程前往雪峰与星井",
-        "next": "n30",
+        "next": "n34",
         "grants_clue": {
           "id": "fox_tame",
           "label": "狐狸的秘密：用心才能看清"
@@ -1484,27 +1748,39 @@
           },
           {
             "label": "携羁绊起航 · 攀登雪峰并寻找沙漠星井",
-            "next": "n30"
+            "next": "n34"
           }
         ]
       },
-      "n30": {
-        "segment": 30,
+      "n34": {
+        "segment": 34,
+        "title": "星门桥 · 登临雪峰回音谷",
+        "subtitle": "告别夕阳麦浪山坡，山脊尽头升起一座冰晶雪峰。",
+        "next": "n35"
+      },
+      "n35": {
+        "segment": 35,
+        "title": "雪峰回音谷",
+        "subtitle": "推近冰晶山道，听见群峰之间空灵的回音。",
+        "next": "n36"
+      },
+      "n36": {
+        "segment": 36,
         "title": "S1 · 四座雪峰冰晶尖塔",
         "subtitle": "寒风中四座冷白与淡紫的雪峰并立，映着荒凉天际",
-        "next": "n31"
+        "next": "n37"
       },
-      "n31": {
-        "segment": 31,
+      "n37": {
+        "segment": 37,
         "title": "S2 · 四块合拢成午夜星辰快车",
         "subtitle": "2×2 几何滑移，雪峰瞬间重组为划破夜空的发光快车与铁道信号灯",
-        "next": "n32"
+        "next": "n38"
       },
-      "n32": {
-        "segment": 32,
+      "n38": {
+        "segment": 38,
         "title": "S3 · 星门桥：从铁道信号灯赴沙漠古井",
         "subtitle": "双框左别快车信号灯，右现撒哈拉深处静默等待的石灰岩古井",
-        "next": "n33",
+        "next": "n39",
         "prompt_title": "🚂 午夜星辰快车 · 登车远行还是下车寻井？",
         "prompt_desc": "星辰快车呼啸而过，是否乘车追逐无尽地平线，还是随小王子深入撒哈拉寻找星井？",
         "choices": [
@@ -1514,146 +1790,182 @@
           },
           {
             "label": "下车寻水 · 走入撒哈拉午夜星环神井",
-            "next": "n33"
-          }
-        ]
-      },
-      "n33": {
-        "segment": 33,
-        "title": "S4 · 烈日白昼的洁白石灰岩古井",
-        "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
-        "next": "n34"
-      },
-      "n34": {
-        "segment": 34,
-        "title": "S5 · 午夜金色星环神井",
-        "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
-        "next": "n35"
-      },
-      "n35": {
-        "segment": 35,
-        "title": "S6 · 星井水桶与沙壁倒影长廊",
-        "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
-        "next": "n36"
-      },
-      "n36": {
-        "segment": 36,
-        "title": "S7 · 沙海石壁与静置铜桶",
-        "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
-        "next": "n37"
-      },
-      "n37": {
-        "segment": 37,
-        "title": "S8 · 镜面翻转的星河归途阶梯",
-        "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
-        "next": "n38"
-      },
-      "n38": {
-        "segment": 38,
-        "title": "S9 · 星空石墙上金色闪光的一瞬",
-        "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
-        "next": "n39",
-        "prompt_title": "🌟 周年星门 · 决定 B612 与玫瑰的命运",
-        "prompt_desc": "跃入星梯重返 B612：玫瑰是否枯萎，取决于你是否集齐了「掌灯人微光」与「狐狸的秘密」！",
-        "choices": [
-          {
-            "label": "归途 I · 寒霜玫瑰与新生花种（结局 IV）",
             "next": "n39"
-          },
-          {
-            "label": "归途 II · 星井润泽、永不枯萎的玫瑰（结局 V · 需「狐狸的秘密」）",
-            "next": "n42",
-            "requires_clue": "fox_tame",
-            "locked_hint": "需在地球麦田与赤狐订下「驯服之约」方可解锁"
-          },
-          {
-            "label": "归途 III · 五亿星铃与双星相望（隐藏结局 VI · 需「掌灯人微光」）",
-            "next": "n45",
-            "requires_clue": "lamp_spark",
-            "locked_hint": "需造访 B329 掌灯人获得「微光」方可解锁"
           }
         ]
       },
       "n39": {
         "segment": 39,
-        "title": "S1 · 玻璃罩中垂首凋零的玫瑰",
-        "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+        "title": "S4 · 烈日白昼的洁白石灰岩古井",
+        "subtitle": "正午沙海之中，洁白古井架着木滑轮，井水映出碧蓝晴空",
         "next": "n40"
       },
       "n40": {
         "segment": 40,
-        "title": "S2 · 180°化作破土新芽与金色花种",
-        "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+        "title": "S5 · 午夜金色星环神井",
+        "subtitle": "明暗翻转，白昼古井化作深蓝夜空下流转金色行星光环的神井",
         "next": "n41"
       },
       "n41": {
         "segment": 41,
+        "title": "S6 · 星井水桶与沙壁倒影长廊",
+        "subtitle": "双圆镜左映神井清泉，右照通往天际的沙岩倒影阶梯",
+        "next": "n42"
+      },
+      "n42": {
+        "segment": 42,
+        "title": "S7 · 沙海石壁与静置铜桶",
+        "subtitle": "金色沙岩台地上，盛满星水的铜桶映出整片银河",
+        "next": "n43"
+      },
+      "n43": {
+        "segment": 43,
+        "title": "S8 · 镜面翻转的星河归途阶梯",
+        "subtitle": "上下镜像翻折，石阶在水光中延展成直通 B612 的银河天梯",
+        "next": "n44"
+      },
+      "n44": {
+        "segment": 44,
+        "title": "S9 · 星空石墙上金色闪光的一瞬",
+        "subtitle": "小王子站在石墙边缘回望飞行员与罗盘，准备跃入三条不同命运的 B612 归途",
+        "next": "n45",
+        "prompt_title": "🌟 周年星门 · 决定 B612 与玫瑰的命运",
+        "prompt_desc": "跃入星梯重返 B612：玫瑰是否枯萎，取决于你是否集齐了「掌灯人微光」与「狐狸的秘密」！",
+        "choices": [
+          {
+            "label": "归途 I · 寒霜玫瑰与新生花种（结局 IV）",
+            "next": "n45"
+          },
+          {
+            "label": "归途 II · 星井润泽、永不枯萎的玫瑰（结局 V · 需「狐狸的秘密」）",
+            "next": "n59",
+            "requires_clue": "fox_tame",
+            "locked_hint": "需在地球麦田与赤狐订下「驯服之约」方可解锁"
+          },
+          {
+            "label": "归途 III · 五亿星铃与双星相望（隐藏结局 VI · 需「掌灯人微光」）",
+            "next": "n61",
+            "requires_clue": "lamp_spark",
+            "locked_hint": "需造访 B329 掌灯人获得「微光」方可解锁"
+          }
+        ]
+      },
+      "n45": {
+        "segment": 45,
+        "title": "星门桥 · 寒霜归途",
+        "subtitle": "星光石墙缓缓裂开一道门廊，遥望远方覆着薄霜的 B612。",
+        "next": "n46"
+      },
+      "n46": {
+        "segment": 46,
+        "title": "寒霜笼罩的 B612",
+        "subtitle": "沿着星阶推近，回到阔别已久的微小星球。",
+        "next": "n47"
+      },
+      "n47": {
+        "segment": 47,
+        "title": "S1 · 玻璃罩中垂首凋零的玫瑰",
+        "subtitle": "最后一片珊瑚红花瓣轻落在象牙石台上，化作金色星尘",
+        "next": "n48"
+      },
+      "n48": {
+        "segment": 48,
+        "title": "S2 · 180°化作破土新芽与金色花种",
+        "subtitle": "世界倒转，凋零花瓣化作火山沃土里苏醒的翡翠新芽",
+        "next": "n49"
+      },
+      "n49": {
+        "segment": 49,
         "title": "S3 · 晨曦门：如果始终用心守护呢？",
         "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
         "ending": true,
         "ending_title": "结局 IV · 枯萎玫瑰与新生花种",
         "ending_summary": "迟归令玫瑰化作星尘，但你在火山旁埋下新的花种，学会了真正的责任与守望。"
       },
-      "n42": {
-        "segment": 42,
+      "n50": {
+        "segment": 50,
         "title": "S4 · 晨光玻璃罩里盛放的红玫瑰",
         "subtitle": "浇下星井清泉，珊瑚红玫瑰在朝阳里骄傲而温柔地盛放",
-        "next": "n43"
+        "next": "n51"
       },
-      "n43": {
-        "segment": 43,
+      "n51": {
+        "segment": 51,
         "title": "S5 · 午夜星辉中永不凋谢的玫瑰圣殿",
         "subtitle": "明暗翻转，晨光花罩化作满天星河映照的永恒玫瑰圣殿",
-        "next": "n44"
+        "next": "n52"
       },
-      "n44": {
-        "segment": 44,
+      "n52": {
+        "segment": 52,
         "title": "S6 · 星门桥：隔空相望的地球沙漠夜空",
         "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
         "ending": true,
         "ending_title": "结局 V · 永不枯萎的盛放玫瑰",
         "ending_summary": "携狐狸的秘密与星井清泉归来，珊瑚红玫瑰在午夜星辉里永远盛放。"
       },
-      "n45": {
-        "segment": 45,
+      "n53": {
+        "segment": 53,
         "title": "S7 · 撒哈拉星空下的小羊画箱",
         "subtitle": "四方沙丘之间，带孔木箱安静守候在沙海中央",
-        "next": "n46"
+        "next": "n54"
       },
-      "n46": {
-        "segment": 46,
+      "n54": {
+        "segment": 54,
         "title": "S8 · 五亿颗会发笑的金色星铃银河",
         "subtitle": "四块沙丘重组为悬满五亿只金色星铃的璀璨银河",
-        "next": "n47"
+        "next": "n55"
       },
-      "n47": {
-        "segment": 47,
+      "n55": {
+        "segment": 55,
         "title": "S9 · 星铃桥：听见夜空的微笑",
         "subtitle": "双拱门左连五亿金色星铃银河，右启晨光初醒的翡翠山谷",
-        "next": "n48"
+        "next": "n56"
       },
-      "n48": {
-        "segment": 48,
+      "n56": {
+        "segment": 56,
         "title": "S10 · 星铃下的双星守望",
         "subtitle": "夜空金铃随风轻响，温柔照亮沙海与遥远天际",
-        "next": "n49"
+        "next": "n57"
       },
-      "n49": {
-        "segment": 49,
+      "n57": {
+        "segment": 57,
         "title": "S11 · 翡翠晨露中的星光花海",
         "subtitle": "色调流转，靛蓝星铃化作翡翠清晨里漫山闪烁的星星花瓣",
-        "next": "n50"
+        "next": "n58"
       },
-      "n50": {
-        "segment": 50,
+      "n58": {
+        "segment": 58,
         "title": "S12 · 双星重逢：宇宙最温柔的童话",
         "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
         "ending": true,
         "ending_title": "结局 VI · 五亿星铃与双星相望",
         "ending_summary": "B612 的盛放玫瑰与地球沙漠的飞行员在五亿颗星铃的笑声里隔空重逢。"
       },
+      "n59": {
+        "segment": 59,
+        "title": "晨曦桥 · 携带狐狸之约归来",
+        "subtitle": "带着「狐狸的秘密」拉远视野，晨曦拱门彼端暖意涌动。",
+        "next": "n60"
+      },
+      "n60": {
+        "segment": 60,
+        "title": "晨光玫瑰花房",
+        "subtitle": "推近晨光玻璃罩，珊瑚红玫瑰依旧含露等待。",
+        "next": "n50"
+      },
+      "n61": {
+        "segment": 61,
+        "title": "双星桥 · 五亿星铃的回响",
+        "subtitle": "掌灯人的微光点亮星梯，夜空尽头同时映出地球与 B612。",
+        "next": "n62"
+      },
+      "n62": {
+        "segment": 62,
+        "title": "沙漠夜空与玫瑰圣殿",
+        "subtitle": "推近星铃庭院，听见五亿颗星星一起发笑的声音。",
+        "next": "n53"
+      },
       "end_lamplighter": {
-        "segment": 11,
+        "segment": 13,
         "title": "结局 I · 星海守灯人",
         "subtitle": "你留在极速昼夜的 B329 星球点亮万千星灯，成为航船永远不灭的坐标。",
         "ending": true,
@@ -1661,7 +1973,7 @@
         "ending_summary": "陪伴唯一不荒唐的大人，在每一分钟一次的日落里点亮温柔的星海。"
       },
       "end_wheatfield": {
-        "segment": 29,
+        "segment": 33,
         "title": "结局 II · 金色麦浪的约定",
         "subtitle": "小王子与赤狐在夕阳下的金色麦浪里定下约定：每次麦风吹起，都是想念的回声。",
         "ending": true,
@@ -1669,7 +1981,7 @@
         "ending_summary": "留在夕阳麦田，把驯服与被爱的秘密留给整片金黄大地。"
       },
       "end_train": {
-        "segment": 32,
+        "segment": 38,
         "title": "结局 III · 星际快车漫游者",
         "subtitle": "把鼻子贴在快车窗玻璃上，随星辰铁道驶向永不重复的银河远方。",
         "ending": true,

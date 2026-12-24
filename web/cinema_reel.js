@@ -130,7 +130,10 @@
   }
 
   function renderQuadSwap(ctx, W, H, srcImg, dstImg, rawA) {
-    const a = easeInOutCubic(rawA);
+    const moveProg = Math.max(0, Math.min(1, rawA / 0.88));
+    const a = easeInOutCubic(moveProg);
+    const lockAlpha = rawA > 0.88 ? Math.min(1, (rawA - 0.88) / 0.12) : 0;
+
     ctx.save();
     ctx.fillStyle = "#08070a";
     ctx.fillRect(0, 0, W, H);
@@ -142,12 +145,36 @@
       [0, 1, 1, 0],
       [1, 1, 0, 0],
     ];
-    if (srcImg && a < 0.95) {
+
+    // Subtle golden guide tracks connecting swap corners
+    if (a > 0.01 && lockAlpha < 0.99) {
       ctx.save();
-      ctx.globalAlpha = 1 - Math.pow(a, 1.8);
+      ctx.strokeStyle = `rgba(244, 223, 180, ${(0.24 * (1 - lockAlpha)).toFixed(2)})`;
+      ctx.setLineDash([7, 6]);
+      ctx.lineWidth = 1.6;
       pairs.forEach(([sx, sy, tx, ty]) => {
-        const dx = (sx + (tx - sx) * a) * hw;
-        const dy = (sy + (ty - sy) * a) * hh;
+        ctx.beginPath();
+        ctx.moveTo((sx + 0.5) * hw, (sy + 0.5) * hh);
+        ctx.lineTo((tx + 0.5) * hw, (ty + 0.5) * hh);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    if (srcImg && lockAlpha < 0.99) {
+      const lift = Math.sin(a * Math.PI);
+      const tileScale = 1 - 0.045 * lift;
+      const tw = hw * tileScale;
+      const th = hh * tileScale;
+      pairs.forEach(([sx, sy, tx, ty]) => {
+        const cx = (sx + (tx - sx) * a + 0.5) * hw;
+        const cy = (sy + (ty - sy) * a + 0.5) * hh;
+        const dx = cx - tw * 0.5;
+        const dy = cy - th * 0.5;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 14 * lift;
         ctx.drawImage(
           srcImg,
           sx * srcImg.width * 0.5,
@@ -156,18 +183,85 @@
           srcImg.height * 0.5,
           dx,
           dy,
-          hw,
-          hh
+          tw,
+          th
         );
+        ctx.strokeStyle = `rgba(244, 223, 180, ${(0.55 * Math.max(0.25, lift)).toFixed(2)})`;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(dx + 0.5, dy + 0.5, tw - 1, th - 1);
+        ctx.restore();
       });
-      ctx.restore();
     }
-    if (dstImg && a > 0.18) {
+
+    if (dstImg && lockAlpha > 0.01) {
       ctx.save();
-      ctx.globalAlpha = Math.min(1, (a - 0.18) / 0.65);
+      ctx.globalAlpha = easeInOutCubic(lockAlpha);
       ctx.drawImage(dstImg, 0, 0, W, H);
       ctx.restore();
     }
+    ctx.restore();
+  }
+
+  function renderRgbCycle(ctx, W, H, srcImg, dstImg, rawA) {
+    const a = easeInOutCubic(Math.max(0, Math.min(1, rawA)));
+    ctx.save();
+    ctx.fillStyle = "#08070a";
+    ctx.fillRect(0, 0, W, H);
+    if (srcImg) {
+      ctx.globalAlpha = 1.0;
+      ctx.filter = `hue-rotate(${(a * 120).toFixed(1)}deg) saturate(${(1 + 0.12 * Math.sin(a * Math.PI)).toFixed(2)})`;
+      ctx.drawImage(srcImg, 0, 0, W, H);
+      ctx.filter = "none";
+    }
+    if (dstImg && a > 0.04) {
+      ctx.globalAlpha = Math.pow(a, 0.9);
+      ctx.drawImage(dstImg, 0, 0, W, H);
+    }
+    if (a > 0.04 && a < 0.96) {
+      const sheenX = a * W;
+      const g = ctx.createLinearGradient(sheenX - 70, 0, sheenX + 70, 0);
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.5, `rgba(244,223,180,${(0.22 * Math.sin(a * Math.PI)).toFixed(2)})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  function renderInnerCircle(ctx, W, H, img, rawA) {
+    if (!img) return;
+    const a = easeInOutCubic(Math.max(0, Math.min(1, rawA)));
+    const cx = W * 0.5;
+    const cy = H * 0.5;
+    const R = W * 0.42;
+
+    ctx.save();
+    ctx.drawImage(img, 0, 0, W, H);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.translate(cx, cy);
+    ctx.rotate(a * Math.PI);
+    ctx.drawImage(img, -cx, -cy, W, H);
+    ctx.restore();
+
+    const seamAlpha = 0.28 + 0.56 * Math.sin(a * Math.PI);
+    ctx.strokeStyle = `rgba(244, 223, 180, ${seamAlpha.toFixed(2)})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const theta = a * Math.PI;
+    const hx = cx + Math.cos(theta) * R;
+    const hy = cy + Math.sin(theta) * R;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffe082";
+    ctx.fill();
     ctx.restore();
   }
 
@@ -238,6 +332,10 @@
       renderRotate180(ctx, W, H, srcImg, dstImg, alpha);
     } else if (t === "quad_swap") {
       renderQuadSwap(ctx, W, H, srcImg, dstImg, alpha);
+    } else if (t === "rgb_cycle") {
+      renderRgbCycle(ctx, W, H, srcImg, dstImg, alpha);
+    } else if (t === "inner_circle") {
+      renderInnerCircle(ctx, W, H, srcImg, alpha);
     } else if (t === "hybrid") {
       renderHybridDefocus(ctx, W, H, srcImg, alpha);
     } else if (t === "concentric_rings") {
@@ -261,12 +359,18 @@
     const maxT = Math.max(1, transitions.length);
     const images = new Array(stages.length).fill(null);
 
+    const pausePoints = Array.isArray(opts.pausePoints) ? opts.pausePoints : [];
+    const loopFadeSec = typeof opts.loopFadeSec === "number" ? opts.loopFadeSec : 0.65;
     let curT = 0;
     let targetT = 0;
     let autoPlay = Boolean(opts.autoPlay);
     let rafId = null;
     let lastTs = 0;
     let lastReportedT = -1;
+    let activePause = null; // { t, remaining, total, isEnd }
+    let triggeredPauses = new Set();
+    let loopFadeAlpha = 0;
+    let fadeDir = 0; // 1 fading out, -1 fading in
 
     Promise.all(stages.map((s) => loadImage(s.img))).then((loaded) => {
       loaded.forEach((im, i) => { images[i] = im; });
@@ -282,6 +386,13 @@
       const tr = transitions[idx] || { type: "rotate180" };
       renderTransition(ctx, W, H, tr, images[idx], images[idx + 1], alpha);
 
+      if (loopFadeAlpha > 0.005) {
+        ctx.save();
+        ctx.fillStyle = `rgba(8, 7, 10, ${Math.min(0.95, loopFadeAlpha).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
       if (typeof opts.onUpdate === "function" && Math.abs(clamped - lastReportedT) > 0.002) {
         lastReportedT = clamped;
         const activeStageIdx = Math.min(stages.length - 1, Math.round(clamped));
@@ -295,15 +406,64 @@
       lastTs = ts;
 
       if (autoPlay) {
-        targetT += dt * (opts.autoSpeed || 0.34);
-        if (targetT > maxT + 0.35) targetT = 0;
+        if (fadeDir === 1) {
+          loopFadeAlpha += dt / Math.max(0.2, loopFadeSec);
+          if (loopFadeAlpha >= 1.0) {
+            loopFadeAlpha = 1.0;
+            curT = 0;
+            targetT = 0;
+            triggeredPauses.clear();
+            activePause = null;
+            fadeDir = -1;
+          }
+        } else if (fadeDir === -1) {
+          loopFadeAlpha -= dt / Math.max(0.2, loopFadeSec);
+          if (loopFadeAlpha <= 0) {
+            loopFadeAlpha = 0;
+            fadeDir = 0;
+          }
+        } else if (activePause) {
+          activePause.remaining -= dt;
+          if (typeof opts.onPauseState === "function") {
+            opts.onPauseState({ ...activePause });
+          }
+          if (activePause.remaining <= 0) {
+            const wasEnd = activePause.isEnd;
+            activePause = null;
+            if (typeof opts.onPauseState === "function") opts.onPauseState(null);
+            if (wasEnd) fadeDir = 1;
+          }
+        } else {
+          const prevT = targetT;
+          targetT += dt * (opts.autoSpeed || 0.34);
+          for (const pt of pausePoints) {
+            if (!triggeredPauses.has(pt.t) && prevT < pt.t && targetT >= pt.t) {
+              targetT = pt.t;
+              curT = pt.t;
+              triggeredPauses.add(pt.t);
+              activePause = { t: pt.t, remaining: pt.hold, total: pt.hold, isEnd: pt.t >= maxT - 0.01 };
+              if (typeof opts.onPauseState === "function") {
+                opts.onPauseState({ ...activePause });
+              }
+              break;
+            }
+          }
+          if (!activePause && targetT >= maxT) {
+            targetT = maxT;
+            curT = maxT;
+            activePause = { t: maxT, remaining: 3.5, total: 3.5, isEnd: true };
+            if (typeof opts.onPauseState === "function") {
+              opts.onPauseState({ ...activePause });
+            }
+          }
+        }
       }
 
       const diff = targetT - curT;
       if (Math.abs(diff) > 0.0008) {
         curT += diff * 0.14;
         draw();
-      } else if (autoPlay) {
+      } else if (autoPlay || loopFadeAlpha > 0.005) {
         draw();
       }
       rafId = requestAnimationFrame(tick);
@@ -312,8 +472,21 @@
     rafId = requestAnimationFrame(tick);
 
     return {
-      setTargetT(t) { targetT = Math.max(0, Math.min(maxT, t)); },
-      setAutoPlay(v) { autoPlay = Boolean(v); },
+      setTargetT(t) {
+        activePause = null;
+        fadeDir = 0;
+        loopFadeAlpha = 0;
+        triggeredPauses.clear();
+        if (typeof opts.onPauseState === "function") opts.onPauseState(null);
+        targetT = Math.max(0, Math.min(maxT, t));
+      },
+      setAutoPlay(v) {
+        autoPlay = Boolean(v);
+        if (!autoPlay) {
+          activePause = null;
+          if (typeof opts.onPauseState === "function") opts.onPauseState(null);
+        }
+      },
       isAutoPlay() { return autoPlay; },
       destroy() { if (rafId) cancelAnimationFrame(rafId); },
     };
@@ -425,6 +598,10 @@
         renderHybridDefocus(ctx, W, H, imgA, prog);
       } else if (mode === "concentric_rings") {
         renderConcentricRings(ctx, W, H, imgA, prog);
+      } else if (mode === "inner_circle") {
+        renderInnerCircle(ctx, W, H, imgA, prog);
+      } else if (mode === "rgb_cycle") {
+        renderRgbCycle(ctx, W, H, imgA, imgB, prog);
       } else if (mode === "quad_swap") {
         renderQuadSwap(ctx, W, H, imgA, imgB, prog);
       } else {
@@ -1291,7 +1468,7 @@
     let targetCamX = 0, targetCamY = 0;
     let camX = 0, camY = 0;
     let hovering = false;
-    let strength = typeof opts.strength === "number" ? opts.strength : 0.048;
+    let strength = typeof opts.strength === "number" ? opts.strength : 0.022;
     let relief = typeof opts.relief === "number" ? opts.relief : 0.28;
     let split = typeof opts.split === "number" ? opts.split : 0.0;
     let colorImg = null, depthImg = null;
@@ -1353,7 +1530,9 @@
       }
 
       void main() {
-        vec2 shift = uCam * uStrength;
+        float edgeDamp = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x)
+                       * smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
+        vec2 shift = uCam * uStrength * mix(0.35, 1.0, edgeDamp);
         vec2 uv = pomUv(vUv, shift);
         vec3 col = texture(uColorTex, uv).rgb;
         float eps = 0.006;
@@ -1494,7 +1673,7 @@
 
     return {
       setScene,
-      setStrength(v) { strength = Math.max(0.0, Math.min(0.12, Number(v) || 0.048)); },
+      setStrength(v) { strength = Math.max(0.004, Math.min(0.036, Number(v) || 0.022)); },
       setRelief(v) { relief = Math.max(0.0, Math.min(1.0, Number(v) || 0.28)); },
       setSplit(v) { split = Math.max(0.0, Math.min(1.0, Number(v) || 0.0)); },
       getSplit() { return split; },

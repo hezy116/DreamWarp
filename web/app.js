@@ -286,28 +286,41 @@
     return null;
   }
 
+  function triggerTextReveal(el) {
+    if (!el) return;
+    el.classList.remove("dream-text-reveal");
+    void el.offsetWidth;
+    el.classList.add("dream-text-reveal");
+  }
+
   function setCueText(text, isBeat = false, withAutoBtn = false, segIdx = -1) {
     if (!interactCue) return;
+    const prevKey = interactCue.dataset.cueKey || "";
+    const nextKey = `${isBeat ? "1" : "0"}:${text}`;
     interactCue.classList.remove("hidden", "active-beat", "subtle");
     interactCue.classList.add(isBeat ? "active-beat" : "subtle");
-    interactCue.textContent = "";
-    const span = document.createElement("span");
-    span.textContent = text;
-    interactCue.appendChild(span);
-    if (withAutoBtn) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cue-btn";
-      btn.textContent = "⚡ 自动演示";
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        if (segIdx >= 0) completedInteractSegs.add(segIdx);
-        waitingForInteract = null;
-        playing = true;
-        playBtn.textContent = "⏸ 暂停";
-        render();
-      };
-      interactCue.appendChild(btn);
+    if (prevKey !== nextKey) {
+      interactCue.dataset.cueKey = nextKey;
+      interactCue.textContent = "";
+      const span = document.createElement("span");
+      span.textContent = text;
+      interactCue.appendChild(span);
+      if (withAutoBtn) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cue-btn";
+        btn.textContent = "⚡ 自动演示";
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (segIdx >= 0) completedInteractSegs.add(segIdx);
+          waitingForInteract = null;
+          playing = true;
+          playBtn.textContent = "⏸ 暂停";
+          render();
+        };
+        interactCue.appendChild(btn);
+      }
+      if (isBeat) triggerTextReveal(interactCue);
     }
   }
   let springSnapTarget = null;
@@ -427,12 +440,26 @@
     const trLabel = (seg.type === "transition" ? (seg.transition || "ripple_dissolve") : seg.type).toUpperCase();
     const badgeStr = `Stage ${idx + 1}/${total + 1} · Seg ${idx + 1}/${total} · ${trLabel} · α=${localU.toFixed(2)}`;
     segmentBadge.textContent = badgeStr;
-    topHudPill.textContent = badgeStr;
+    topHudPill.textContent = `第 ${idx + 1} 幕 · 共 ${total} 幕`;
     stageTitle.textContent = seg.title || currentManifest.title;
     storySubtitle.textContent = seg.subtitle || "";
     stagePrompts.textContent = `${seg.prompt_from || ""}  →  ${seg.prompt_to || ""}`;
     tValue.textContent = timelineT.toFixed(2);
     timelineSlider.value = String(timelineT);
+
+    // Sync active scene backdrop image for adaptive high-contrast interactive overlays
+    const bgTexKey = seg.type === "zoom_out"
+      ? (seg.inner_texture || seg.outer_texture || seg.texture)
+      : (seg.outer_texture || seg.texture || seg.inner_texture);
+    const bgEntry = bgTexKey ? textureCache.get(bgTexKey) : null;
+    if (bgEntry && bgEntry.img) {
+      if (onCanvasMech && typeof onCanvasMech.setBackdropImage === "function") {
+        onCanvasMech.setBackdropImage(bgEntry.img);
+      }
+      if (freeformInteract && typeof freeformInteract.setBackdropImage === "function") {
+        freeformInteract.setBackdropImage(bgEntry.img);
+      }
+    }
 
     const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
     const isDagOpen = !dagOverlay.classList.contains("hidden") || (interactCanvas && !interactCanvas.classList.contains("hidden"));
@@ -496,21 +523,28 @@
         beats && activeBeatIdx === beats.length - 1 && waitingForInteract && waitingForInteract.segIdx === idx
       );
       cinemaBar.classList.toggle("climactic", isClimactic);
-      cinemaBeat.textContent = seg.action_beat || seg.title || `第 ${idx + 1} 幕`;
-      cinemaText.textContent = subText;
+      const cleanBeatTitle = (seg.action_beat || poeticSegTitle(seg.title, idx) || `第 ${idx + 1} 幕`)
+        .replace(/\s*\([^)]*\)\s*/g, "")
+        .trim();
+      cinemaBeat.textContent = cleanBeatTitle;
+      if (cinemaText.dataset.lastText !== subText) {
+        cinemaText.dataset.lastText = subText;
+        cinemaText.textContent = subText;
+        triggerTextReveal(cinemaText);
+      }
       const isMidMorph = localU > 0.18 && localU < 0.82;
       cinemaBar.classList.toggle("cinema-mid", isMidMorph);
       const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
       if (activeTr === "mosaic_flip") {
-        cinemaHint.textContent = "🪟 点击画面任意位置作为敲碎中心 · 按住右键可唤出波动魔镜";
+        cinemaHint.textContent = "🪟 点击画面任意处敲碎琉璃彩砖";
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
-        cinemaHint.textContent = "✨ 移动/按住左键吸聚色块粒子 · 按住右键唤出波动魔镜";
+        cinemaHint.textContent = "✨ 移动或按住左键吸聚星尘粒子";
       } else if (currentManifest.dag) {
         cinemaHint.textContent = beats
-          ? "💬 点击字幕栏切换台词节拍 · 按住右键用波动魔镜探查 · 分叉口可圈画传送门"
-          : "🌿 按住右键用波动魔镜探查 · 到达分叉幕可圈画传送门";
+          ? "💬 点击字幕切换节拍 · 右键唤出魔镜 · 分叉口圈画传送门"
+          : "🌿 右键唤出魔镜 · 分叉口圈画传送门";
       } else {
-        cinemaHint.textContent = "🖱️ 拖拽拧动画面 · 按住右键唤出波动魔镜 · 鼠标晃动体验 2.5D 光影视差";
+        cinemaHint.textContent = "🖱️ 拖拽画面互动 · 右键随时唤出波动魔镜";
       }
     }
 
@@ -930,8 +964,8 @@
     if (interactCanvas) { interactCanvas.width = natW; interactCanvas.height = natH; }
     document.documentElement.style.setProperty("--stage-aspect", String(natW / Math.max(1, natH)));
     if (aspectBadge) {
-      const arTxt = manifest.aspect_ratio || (natW === natH ? "1:1" : `${natW}:${natH}`);
-      aspectBadge.textContent = `${arTxt} · ${natW}×${natH}`;
+      const ar = natW / Math.max(1, natH);
+      aspectBadge.textContent = ar > 1.45 ? "宽银幕画卷" : (ar > 1.12 ? "经典横幅" : (ar < 0.88 ? "竖屏画卷" : "方框画卷"));
     }
 
     currentManifest = manifest;
@@ -991,12 +1025,12 @@
       if (storyChronicleList) {
         const card = document.createElement("button");
         card.className = "chronicle-item";
-        const beatText = seg.action_beat || seg.subtitle || `${seg.prompt_from || ""} → ${seg.prompt_to || ""}`;
+        const shortScene = cleanTitle.replace(/^S\d+\s*[·.]\s*/, "").trim();
         card.innerHTML = `
           <div class="chronicle-item-head">
-            <span>${cleanTitle}</span>
+            <span class="chronicle-item-title">${shortScene}</span>
+            <span class="chronicle-item-idx">第 ${i + 1} 幕</span>
           </div>
-          <div class="chronicle-item-sub">${beatText}</div>
         `;
         card.onclick = () => {
           playing = false;

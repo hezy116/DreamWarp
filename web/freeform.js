@@ -16,7 +16,47 @@
       this.drawing = false;
       this.strokePts = [];
       this.flashEffect = null; // { x, y, r, age }
+      this.backdropImg = null;
+      this._sampleCanvas = document.createElement("canvas");
+      this._sampleCanvas.width = 32;
+      this._sampleCanvas.height = 32;
+      this._sampleCtx = this._sampleCanvas.getContext("2d", { willReadFrequently: true });
+      this._sampleData = null;
       this._bindEvents();
+    }
+
+    setBackdropImage(img) {
+      if (!img || this.backdropImg === img) return;
+      this.backdropImg = img;
+      try {
+        this._sampleCtx.clearRect(0, 0, 32, 32);
+        this._sampleCtx.drawImage(img, 0, 0, 32, 32);
+        this._sampleData = this._sampleCtx.getImageData(0, 0, 32, 32).data;
+      } catch (_) {
+        this._sampleData = null;
+      }
+    }
+
+    _sampleLocalContrast(u, v) {
+      let luma = 0.25;
+      if (this._sampleData) {
+        const cx = Math.max(0, Math.min(31, Math.round(u * 31)));
+        const cy = Math.max(0, Math.min(31, Math.round(v * 31)));
+        let sum = 0, cnt = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const x = Math.max(0, Math.min(31, cx + dx));
+            const y = Math.max(0, Math.min(31, cy + dy));
+            const i = (y * 32 + x) * 4;
+            sum += (0.299 * this._sampleData[i] + 0.587 * this._sampleData[i + 1] + 0.114 * this._sampleData[i + 2]) / 255;
+            cnt++;
+          }
+        }
+        luma = sum / Math.max(1, cnt);
+      }
+      return luma > 0.54
+        ? { ring: "#0b132b", halo: "rgba(255, 250, 238, 0.92)", dot: "#0b132b", pillBg: "rgba(11, 19, 43, 0.88)", pillFg: "#fff9eb" }
+        : { ring: "#ffe082", halo: "rgba(9, 11, 18, 0.85)", dot: "#ffe082", pillBg: "rgba(9, 11, 18, 0.88)", pillFg: "#ffe082" };
     }
 
     _toUV(clientX, clientY) {
@@ -148,27 +188,44 @@
         }
         const x = rx * W;
         const y = ry * H;
-        const pulse = 1.0 + 0.14 * Math.sin(nowSec * 3.2 + idx * 1.7);
-        const nearBoost = dPtr < 0.28 ? 1.0 : 0.45;
+        const pal = this._sampleLocalContrast(rx, ry);
+        const pulse = 1.0 + 0.16 * Math.sin(nowSec * 3.4 + idx * 1.7);
+        const nearBoost = dPtr < 0.28 ? 1.0 : 0.72;
         ctx.save();
+        ctx.globalAlpha = nearBoost;
         ctx.beginPath();
-        ctx.arc(x, y, 24 * pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(125, 211, 252, ${0.42 * nearBoost})`;
-        ctx.lineWidth = 2.0;
+        ctx.arc(x, y, 25 * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.halo;
+        ctx.lineWidth = 5.5;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(253, 230, 138, ${0.75 * nearBoost})`;
+        ctx.arc(x, y, 25 * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.ring;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.dot;
         ctx.fill();
 
-        if (dPtr < 0.30 && ch.label) {
+        if (ch.label && (dPtr < 0.34 || this.choices.length <= 3)) {
           ctx.font = "600 13px sans-serif";
+          const tw = ctx.measureText(ch.label).width;
+          const pw = tw + 18, ph = 24;
+          const py = y - 42;
+          ctx.fillStyle = pal.pillBg;
+          ctx.strokeStyle = pal.ring;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x - pw * 0.5, py - ph * 0.5, pw, ph, 12);
+          ctx.fill();
+          ctx.stroke();
           ctx.textAlign = "center";
-          ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
-          ctx.shadowColor = "rgba(2, 6, 23, 0.95)";
-          ctx.shadowBlur = 6;
-          ctx.fillText(ch.label, x, y - 34);
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = pal.pillFg;
+          ctx.fillText(ch.label, x, py + 0.5);
         }
         ctx.restore();
       });

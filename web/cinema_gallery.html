@@ -638,6 +638,7 @@
       <a href="#act-opening">B612 星河</a>
       <a href="#chapter-operators">魔术算子</a>
       <a href="#chapter-spatial">空间剧情树</a>
+      <a href="#chapter-25d">2.5D 景深</a>
       <a href="#chapter-aesthetics">五重画风</a>
       <a href="#chapter-catalog">典藏片库</a>
       <a class="btn-ghost" href="index.html?open=director">🎬 造梦工坊</a>
@@ -649,8 +650,9 @@
     <a class="ruler-dot active" href="#act-opening">00 星河</a>
     <a class="ruler-dot" href="#chapter-operators">01 算子</a>
     <a class="ruler-dot" href="#chapter-spatial">02 剧情树</a>
-    <a class="ruler-dot" href="#chapter-aesthetics">03 美学</a>
-    <a class="ruler-dot" href="#chapter-catalog">04 片库</a>
+    <a class="ruler-dot" href="#chapter-25d">03 2.5D</a>
+    <a class="ruler-dot" href="#chapter-aesthetics">04 美学</a>
+    <a class="ruler-dot" href="#chapter-catalog">05 片库</a>
   </aside>
 
   <!-- ACT 0: Storybook B612 Planet + Dense Starfield & Flowing Fireflies -->
@@ -880,11 +882,78 @@
       </div>
     </section>
 
-    <!-- CHAPTER III: Rich Style A Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
+    <!-- CHAPTER III: 2.5D Depth Parallax & Relief Lighting Showcase -->
+    <section class="chapter-sec" id="chapter-25d">
+      <div class="chapter-banner">
+        <div class="chapter-banner-copy">
+          <span class="chapter-num">CHAPTER III · 2.5D DEPTH &amp; RELIEF</span>
+          <h2>2.5D 立体景深 × 多画幅光影视差</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">Depth Anything V2 为每一幕雕刻连续景深，WebGL2 八步视差遮挡与浮雕光影让平面的插画真正立起来。</p>
+          <span class="illus-tag">插画风 A · 2.5D 多层景深雕版</span>
+        </div>
+        <div class="chapter-art" aria-hidden="true">
+          <svg viewBox="0 0 440 320" fill="none">
+            <!-- Layered isometric depth planes -->
+            <rect x="64" y="64" width="196" height="148" rx="14" stroke="var(--illus-stroke)" stroke-width="1.2" opacity="0.45" />
+            <rect x="108" y="92" width="196" height="148" rx="14" stroke="var(--illus-stroke-2)" stroke-width="1.4" fill="var(--illus-stroke)" fill-opacity="0.06" />
+            <rect x="152" y="120" width="196" height="148" rx="14" stroke="var(--illus-stroke-2)" stroke-width="1.7" fill="var(--illus-stroke)" fill-opacity="0.1" />
+            <!-- Parallax mountain & tower silhouette across depth planes -->
+            <path d="M174 238 L214 172 L248 214 L286 154 L328 238 Z" stroke="var(--illus-stroke-2)" stroke-width="1.3" fill="var(--illus-stroke)" fill-opacity="0.14" />
+            <path d="M236 184 V142 L252 132 L268 142 V184" stroke="var(--illus-stroke)" stroke-width="1.3" />
+            <circle cx="298" cy="148" r="14" stroke="var(--illus-stroke-2)" stroke-width="1.3" />
+            <!-- Parallax ray lines -->
+            <path d="M64 64 L152 120 M260 64 L348 120 M64 212 L152 268" stroke="var(--illus-stroke)" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.7" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-showcase">
+        <div class="stage-frame">
+          <canvas id="depth25dCanvas" width="768" height="461"></canvas>
+          <div class="stage-cue" id="depth25dCue">✨ 晃动鼠标，体验真实 2.5D 立体视差与浮雕光影</div>
+        </div>
+
+        <div>
+          <div class="op-tabs" id="depth25dTabs">
+            <button class="op-tab active" data-key="archipelago">01 云海群岛 16:9</button>
+            <button class="op-tab" data-key="kyoto">02 雨夜京都 4:3</button>
+            <button class="op-tab" data-key="tower">03 鎏金星盘 3:4</button>
+            <button class="op-tab" data-key="inkscroll">04 山海长卷 1:1</button>
+          </div>
+
+          <h3 id="depth25dTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《云海群岛 · 几何浮空塔》（16:9 宽银幕）</h3>
+          <p id="depth25dPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;margin-bottom:14px;">
+            “粉色石阶与孤岛灯塔随视角左右缓缓错位，宛如置身可触摸的立体微缩世界。”
+          </p>
+          <p class="plain-note" id="depth25dPlain">
+            <strong>2.5D 立体原理：</strong>先由 Depth Anything V2 估算整幅画的近白远黑景深图，再在 WebGL2 片元着色器中做 <strong>8 步视差遮挡（POM）</strong> 与法线浮雕打光——近处建筑位移大、远处云海位移小，无需 3D 建模即可 60fps 立体漫游。
+          </p>
+
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:0.84rem;color:var(--muted);">
+            <label style="display:inline-flex;align-items:center;gap:8px;">
+              立体深度
+              <input id="depth25dStrength" type="range" min="0.015" max="0.085" step="0.002" value="0.048" style="width:120px;accent-color:var(--accent);" />
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:8px;">
+              景深透视
+              <input id="depth25dSplit" type="range" min="0" max="1" step="0.01" value="0" style="width:120px;accent-color:var(--accent);" />
+            </label>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-cta" id="depth25dCompareBtn">👁 切换景深图对比</button>
+            <a class="btn-ghost" id="depth25dLink" href="index.html?story=story_monument_cloud_archipelago_16x9">进入 2.5D 放映厅体验 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER IV: Rich Style A Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
     <section class="chapter-sec" id="chapter-aesthetics">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER III · STORYTELLING AESTHETICS</span>
+          <span class="chapter-num">CHAPTER IV · FIVE AESTHETIC CURTAINS</span>
           <h2>叙事美学 × 五重梦境帷幕</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">五种截然不同的绘画语言与光影质感，从纪念碑谷几何、厚涂油画、16:9 治愈水彩到浮世绘与东方水墨长卷。</p>
@@ -954,28 +1023,28 @@
             <a class="btn-cta" href="index.html?story=story_watercolor_floating_garden_16x9">观映此画风 →</a>
           </div>
         </div>
-        <div class="curtain" data-frames="../outputs/stories/shadow_bookstore_ukiyoe/stage_0.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_1.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_3.png,../outputs/stories/shadow_bookstore_ukiyoe/stage_6.png">
-          <img src="../outputs/stories/shadow_bookstore_ukiyoe/stage_0.png" alt="Ukiyo-e" />
+        <div class="curtain" data-frames="../outputs/stories/cyber_kyoto_rain_4x3/stage_0.png,../outputs/stories/cyber_kyoto_rain_4x3/stage_1.png,../outputs/stories/cyber_kyoto_rain_4x3/stage_2.png,../outputs/stories/cyber_kyoto_rain_4x3/stage_3.png">
+          <img src="../outputs/stories/cyber_kyoto_rain_4x3/stage_0.png" alt="Ukiyo-e" />
           <div class="curtain-overlay">
             <div class="curtain-num">CURTAIN IV · UKIYO-E</div>
             <div class="curtain-name">浮世绘木刻版画</div>
-            <div class="curtain-poem gradient-flow">普鲁士蓝雨丝与朱砂木牌交错，木版刻下站台告别的一瞬。</div>
-            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_ukiyoe">观映此画风 →</a>
+            <div class="curtain-poem gradient-flow">雨夜京都灯笼石阶，朱红木桥 180° 倒转成驶向金云夕阳的空中电车。</div>
+            <a class="btn-cta" href="index.html?story=story_cyber_kyoto_rain_4x3">观映此画风 →</a>
           </div>
         </div>
-        <div class="curtain" data-frames="../outputs/stories/shadow_bookstore_ink/stage_0.png,../outputs/stories/shadow_bookstore_ink/stage_1.png,../outputs/stories/shadow_bookstore_ink/stage_3.png,../outputs/stories/shadow_bookstore_ink/stage_6.png">
-          <img src="../outputs/stories/shadow_bookstore_ink/stage_0.png" alt="Ink" />
+        <div class="curtain" data-frames="../outputs/stories/ink_scroll_nine_realms_22/stage_0.png,../outputs/stories/ink_scroll_nine_realms_22/stage_3.png,../outputs/stories/ink_scroll_nine_realms_22/stage_7.png,../outputs/stories/ink_scroll_nine_realms_22/stage_9.png">
+          <img src="../outputs/stories/ink_scroll_nine_realms_22/stage_0.png" alt="Ink" />
           <div class="curtain-overlay">
             <div class="curtain-num">CURTAIN V · INK SCROLL</div>
             <div class="curtain-name">东方水墨青绿长卷</div>
-            <div class="curtain-poem gradient-flow">青绿重彩与墨韵留白之间，巷尾一盏微灯替我保管没说完的再见。</div>
-            <a class="btn-cta" href="index.html?story=story_shadow_bookstore_ink">观映此画风 →</a>
+            <div class="curtain-poem gradient-flow">青绿重彩与云海留白之间，红亭孤松、雪岭金龙与明月高塔徐徐展开。</div>
+            <a class="btn-cta" href="index.html?story=story_ink_scroll_nine_realms_22">观映此画风 →</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER IV: Rich Style B Observatory & Telescope + Creator Studio & Catalog -->
+    <!-- CHAPTER V: Rich Style B Observatory & Telescope + Creator Studio & Catalog -->
     <section class="chapter-sec" id="chapter-catalog">
       <div class="chapter-banner alt">
         <div class="chapter-art" aria-hidden="true">
@@ -1012,7 +1081,7 @@
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER IV · CREATOR STUDIO & ARCHIVE</span>
+          <span class="chapter-num">CHAPTER V · CREATOR STUDIO & ARCHIVE</span>
           <h2>造梦工坊 × <span id="catalogCountHeading">54</span> 部典藏片库</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">写下你的梦境剧本，由全透明 AI 导演编排镜头与算子，或漫游已入藏的 <span id="catalogCountLead">54</span> 部交互电影。</p>
@@ -1060,7 +1129,7 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v37"></script>
+  <script src="cinema_reel.js?v=v38"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
@@ -1271,7 +1340,73 @@
         spatialPlayBtn.textContent = next ? "⏸ 暂停演绎" : "▶ 自动演绎";
       });
 
-      // 4. CHAPTER III: 5-Style Accordion Curtains
+      // 4. CHAPTER III: 2.5D Depth & Relief Showcase
+      const DEPTH25D_DATA = {
+        archipelago: {
+          img: "../outputs/stories/monument_cloud_archipelago_16x9/stage_3.png",
+          depthImg: "../outputs/stories/monument_cloud_archipelago_16x9/stage_3_depth.png",
+          title: "《云海群岛 · 几何浮空塔》（16:9 宽银幕）",
+          poem: "“粉色石阶与孤岛灯塔随视角左右缓缓错位，宛如置身可触摸的立体微缩世界。”",
+          plain: "<strong>2.5D 立体原理：</strong>先由 Depth Anything V2 估算整幅画的近白远黑景深图，再在 WebGL2 片元着色器中做 <strong>8 步视差遮挡（POM）</strong> 与法线浮雕打光——近处建筑位移大、远处云海位移小，无需 3D 建模即可 60fps 立体漫游。",
+          link: "index.html?story=story_monument_cloud_archipelago_16x9",
+        },
+        kyoto: {
+          img: "../outputs/stories/cyber_kyoto_rain_4x3/stage_0.png",
+          depthImg: "../outputs/stories/cyber_kyoto_rain_4x3/stage_0_depth.png",
+          title: "《雨夜京都 · 云端赤桥电车》（4:3 浮世绘）",
+          poem: "“朱红木桥、近景檐下红灯笼与撑伞身影形成鲜明的近中远三层空间纵深。”",
+          plain: "<strong>近中远层次：</strong>红灯笼与木廊作为前景率先随视角滑动，中景朱红木桥与水面倒影稳稳承托，远景云山层层退后，拖动「景深透视」滑块可直接对比原画与深度图。",
+          link: "index.html?story=story_cyber_kyoto_rain_4x3",
+        },
+        tower: {
+          img: "../outputs/stories/artnouveau_celestial_tower_3x4/stage_3.png",
+          depthImg: "../outputs/stories/artnouveau_celestial_tower_3x4/stage_3_depth.png",
+          title: "《鎏金星盘 · 镜湖琉璃塔》（3:4 穆夏竖幅）",
+          poem: "“前景苍松剪影与中景彩绘拱窗拉开深邃景深，仿佛推窗望见夕阳群峰。”",
+          plain: "<strong>竖幅构图视差：</strong>前景松树与观星塔拱窗贴近镜头、远山层峦退居深处，法线浮雕光影会让鎏金花窗的边缘随指针掠过微微闪耀。",
+          link: "index.html?story=story_artnouveau_celestial_tower_3x4",
+        },
+        inkscroll: {
+          img: "../outputs/stories/ink_scroll_nine_realms_22/stage_0.png",
+          depthImg: "../outputs/stories/ink_scroll_nine_realms_22/stage_0_depth.png",
+          title: "《山海长卷 · 九重梦境》（1:1 青绿山水）",
+          poem: "“散点透视的青绿峰峦化作前后错落的立体屏障，红亭松柏跃然纸上。”",
+          plain: "<strong>散点透视立体化：</strong>传统青绿山水原本缺乏严格单点透视，结合 Depth Anything V2 后每座山峦都被赋予连续前后距离，移动鼠标即可看到层峦叠嶂的错落感。",
+          link: "index.html?story=story_ink_scroll_nine_realms_22",
+        },
+      };
+
+      const depth25dCtrl = Reel.createDepth25DShowcase({
+        canvas: document.getElementById("depth25dCanvas"),
+        ...DEPTH25D_DATA.archipelago,
+      });
+      const depth25dTitle = document.getElementById("depth25dTitle");
+      const depth25dPoem = document.getElementById("depth25dPoem");
+      const depth25dPlain = document.getElementById("depth25dPlain");
+      const depth25dLink = document.getElementById("depth25dLink");
+      const depth25dStrength = document.getElementById("depth25dStrength");
+      const depth25dSplit = document.getElementById("depth25dSplit");
+      const depth25dCompareBtn = document.getElementById("depth25dCompareBtn");
+      const depth25dTabs = Array.from(document.querySelectorAll("#depth25dTabs .op-tab"));
+
+      depth25dTabs.forEach((tab) => tab.addEventListener("click", () => {
+        depth25dTabs.forEach((t) => t.classList.toggle("active", t === tab));
+        const d = DEPTH25D_DATA[tab.dataset.key];
+        depth25dCtrl.setScene(d);
+        depth25dTitle.textContent = d.title;
+        depth25dPoem.textContent = d.poem;
+        depth25dPlain.innerHTML = d.plain;
+        depth25dLink.href = d.link;
+      }));
+      depth25dStrength.addEventListener("input", () => depth25dCtrl.setStrength(parseFloat(depth25dStrength.value)));
+      depth25dSplit.addEventListener("input", () => depth25dCtrl.setSplit(parseFloat(depth25dSplit.value)));
+      depth25dCompareBtn.addEventListener("click", () => {
+        const next = depth25dCtrl.getSplit() > 0.25 ? 0 : 0.5;
+        depth25dSplit.value = String(next);
+        depth25dCtrl.setSplit(next);
+      });
+
+      // 5. CHAPTER IV: 5-Style Accordion Curtains
       const curtains = Array.from(document.querySelectorAll("#curtainsRow .curtain"));
       let curtainTimer = null;
       function activateCurtain(c) {
@@ -1293,7 +1428,7 @@
 
       // 5. Right-Edge Depth Ruler Scroll Sync
       const rulerDots = Array.from(document.querySelectorAll(".ruler-dot"));
-      const sections = ["#act-opening", "#chapter-operators", "#chapter-spatial", "#chapter-aesthetics", "#chapter-catalog"].map((s) => document.querySelector(s));
+      const sections = ["#act-opening", "#chapter-operators", "#chapter-spatial", "#chapter-25d", "#chapter-aesthetics", "#chapter-catalog"].map((s) => document.querySelector(s));
       window.addEventListener("scroll", () => {
         const mid = window.scrollY + window.innerHeight * 0.42;
         let idx = 0;

@@ -1283,10 +1283,229 @@
     };
   }
 
+  function createDepth25DShowcase(opts) {
+    const canvas = opts.canvas;
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, premultipliedAlpha: false });
+    const ctx2d = gl ? null : canvas.getContext("2d");
+
+    let targetCamX = 0, targetCamY = 0;
+    let camX = 0, camY = 0;
+    let hovering = false;
+    let strength = typeof opts.strength === "number" ? opts.strength : 0.048;
+    let relief = typeof opts.relief === "number" ? opts.relief : 0.28;
+    let split = typeof opts.split === "number" ? opts.split : 0.0;
+    let colorImg = null, depthImg = null;
+    let imgAspect = 4 / 3;
+    let texColor = null, texDepth = null;
+    let readyColor = false, readyDepth = false;
+
+    function updateAspectBox(w, h) {
+      if (!w || !h) return;
+      imgAspect = w / h;
+      const baseW = 768;
+      const targetH = Math.max(380, Math.min(768, Math.round(baseW / imgAspect)));
+      if (canvas.width !== baseW || canvas.height !== targetH) {
+        canvas.width = baseW;
+        canvas.height = targetH;
+      }
+      canvas.style.aspectRatio = `${w} / ${h}`;
+    }
+
+    let prog = null, quadVbo = null, locs = {};
+    if (gl) {
+      const vs = `#version 300 es
+      in vec2 aPos;
+      out vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        vUv.y = 1.0 - vUv.y;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }`;
+      const fs = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform sampler2D uColorTex;
+      uniform sampler2D uDepthTex;
+      uniform vec2 uCam;
+      uniform float uStrength;
+      uniform float uRelief;
+      uniform float uSplit;
+      out vec4 fragColor;
+
+      vec2 pomUv(vec2 uv, vec2 shift) {
+        vec2 zoomed = (uv - 0.5) * 0.94 + 0.5;
+        vec2 cur = zoomed;
+        float layerDepth = 1.0 / 8.0;
+        float curLayer = 0.0;
+        vec2 delta = shift / 8.0;
+        float dVal = 1.0 - texture(uDepthTex, clamp(cur, 0.002, 0.998)).r;
+        for (int i = 0; i < 8; i++) {
+          if (curLayer >= dVal) break;
+          cur -= delta;
+          dVal = 1.0 - texture(uDepthTex, clamp(cur, 0.002, 0.998)).r;
+          curLayer += layerDepth;
+        }
+        vec2 prev = cur + delta;
+        float afterD = dVal - curLayer;
+        float beforeD = (1.0 - texture(uDepthTex, clamp(prev, 0.002, 0.998)).r) - (curLayer - layerDepth);
+        float w = afterD / max(0.0001, afterD - beforeD);
+        return clamp(mix(cur, prev, clamp(w, 0.0, 1.0)), 0.002, 0.998);
+      }
+
+      void main() {
+        vec2 shift = uCam * uStrength;
+        vec2 uv = pomUv(vUv, shift);
+        vec3 col = texture(uColorTex, uv).rgb;
+        float eps = 0.006;
+        float dL = texture(uDepthTex, clamp(uv - vec2(eps, 0.0), 0.002, 0.998)).r;
+        float dR = texture(uDepthTex, clamp(uv + vec2(eps, 0.0), 0.002, 0.998)).r;
+        float dU = texture(uDepthTex, clamp(uv - vec2(0.0, eps), 0.002, 0.998)).r;
+        float dD = texture(uDepthTex, clamp(uv + vec2(0.0, eps), 0.002, 0.998)).r;
+        vec3 nrm = normalize(vec3((dL - dR) * 2.2, (dU - dD) * 2.2, 0.14));
+        vec3 lightDir = normalize(vec3(-uCam.x * 0.9 + 0.25, -uCam.y * 0.9 - 0.35, 0.85));
+        float ndl = clamp(dot(nrm, lightDir), 0.0, 1.0);
+        float dCenter = texture(uDepthTex, uv).r;
+        col *= mix(1.0, 0.84 + 0.30 * ndl + 0.08 * dCenter, uRelief);
+
+        if (uSplit > 0.01 && vUv.x > 1.0 - uSplit) {
+          vec3 depthVis = mix(vec3(0.07, 0.09, 0.16), vec3(0.95, 0.82, 0.56), pow(dCenter, 0.92));
+          col = depthVis;
+        }
+        if (uSplit > 0.01 && uSplit < 0.99) {
+          float edge = abs(vUv.x - (1.0 - uSplit));
+          if (edge < 0.004) col = mix(col, vec3(0.96, 0.85, 0.58), 1.0 - edge / 0.004);
+        }
+        fragColor = vec4(col, 1.0);
+      }`;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      }
+      prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(prog);
+
+      quadVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+      texColor = gl.createTexture();
+      texDepth = gl.createTexture();
+      [texColor, texDepth].forEach((t) => {
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      });
+      locs = {
+        aPos: gl.getAttribLocation(prog, "aPos"),
+        uColorTex: gl.getUniformLocation(prog, "uColorTex"),
+        uDepthTex: gl.getUniformLocation(prog, "uDepthTex"),
+        uCam: gl.getUniformLocation(prog, "uCam"),
+        uStrength: gl.getUniformLocation(prog, "uStrength"),
+        uRelief: gl.getUniformLocation(prog, "uRelief"),
+        uSplit: gl.getUniformLocation(prog, "uSplit"),
+      };
+    }
+
+    function setScene(scene) {
+      readyColor = false;
+      readyDepth = false;
+      const imC = new Image();
+      imC.onload = () => {
+        colorImg = imC;
+        updateAspectBox(imC.naturalWidth, imC.naturalHeight);
+        if (gl) {
+          gl.bindTexture(gl.TEXTURE_2D, texColor);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imC);
+        }
+        readyColor = true;
+      };
+      imC.src = scene.img;
+
+      const imD = new Image();
+      imD.onload = () => {
+        depthImg = imD;
+        if (gl) {
+          gl.bindTexture(gl.TEXTURE_2D, texDepth);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imD);
+        }
+        readyDepth = true;
+      };
+      imD.src = scene.depthImg;
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      hovering = true;
+      targetCamX = ((e.clientX - r.left) / r.width - 0.5) * 2.0;
+      targetCamY = ((e.clientY - r.top) / r.height - 0.5) * 2.0;
+    }, { passive: true });
+    canvas.addEventListener("pointerleave", () => {
+      hovering = false;
+    }, { passive: true });
+
+    if (opts.img && opts.depthImg) {
+      setScene({ img: opts.img, depthImg: opts.depthImg });
+    }
+
+    function draw(nowMs) {
+      const t = nowMs * 0.001;
+      if (!hovering) {
+        targetCamX = Math.sin(t * 0.85) * 0.65;
+        targetCamY = Math.sin(t * 1.35) * 0.42;
+      }
+      camX += (targetCamX - camX) * 0.11;
+      camY += (targetCamY - camY) * 0.11;
+
+      if (gl && readyColor && readyDepth) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+        gl.enableVertexAttribArray(locs.aPos);
+        gl.vertexAttribPointer(locs.aPos, 2, gl.FLOAT, false, 0, 0);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texColor);
+        gl.uniform1i(locs.uColorTex, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, texDepth);
+        gl.uniform1i(locs.uDepthTex, 1);
+
+        gl.uniform2f(locs.uCam, camX, camY);
+        gl.uniform1f(locs.uStrength, strength);
+        gl.uniform1f(locs.uRelief, relief);
+        gl.uniform1f(locs.uSplit, split);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      } else if (ctx2d && readyColor) {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        ctx2d.drawImage(colorImg, 0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+
+    return {
+      setScene,
+      setStrength(v) { strength = Math.max(0.0, Math.min(0.12, Number(v) || 0.048)); },
+      setRelief(v) { relief = Math.max(0.0, Math.min(1.0, Number(v) || 0.28)); },
+      setSplit(v) { split = Math.max(0.0, Math.min(1.0, Number(v) || 0.0)); },
+      getSplit() { return split; },
+    };
+  }
+
   window.DreamCinemaReel = {
     createReelController,
     createOperatorPlayground,
     createDreamSkyAndFireflies,
     createMorphingParticlePlanet,
+    createDepth25DShowcase,
   };
 })();

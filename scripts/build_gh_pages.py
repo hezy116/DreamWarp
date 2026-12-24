@@ -280,7 +280,8 @@ def build_site(out_dir: Path) -> None:
             if not src.exists():
                 raise FileNotFoundError(f"Missing gallery asset referenced in {html_name}: {src}")
             new_rel = str(Path(rel).with_suffix(".webp")).replace("\\", "/")
-            _convert_to_webp(src, outputs_dst / new_rel, is_depth=False, cache=cache)
+            is_depth = "_depth" in src.stem.lower()
+            _convert_to_webp(src, outputs_dst / new_rel, is_depth=is_depth, cache=cache)
             return f"../outputs/{new_rel}"
 
         new_txt = re.sub(r"\.\./outputs/([a-zA-Z0-9_./-]+\.(?:png|jpg|jpeg))", _repl, txt)

@@ -614,9 +614,9 @@ def build_html(imgs: Dict[str, str]) -> str:
 
       <h3 id="ch3-5">3.5 浏览器里的 60fps 2.5D 交互影院（<code>web/</code>）</h3>
       <ul>
-        <li><strong>2.5D POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图（近处白、远处黑）。鼠标晃动时，WebGL2 片元着色器做 8 步射线步进，让近景物体移动快、远景移动慢，不裂边、稳跑 60fps。</li>
-        <li><strong><code>target_texture</code> 终态零跳变融合</strong>：为消除 <code>hybrid</code>（浏览器实时 7×7 近似模糊 vs Python 精确大核模糊）在段末切入下一幕时的微小跳变，核心段在 $\alpha \in [0.88, 1.0]$ 会平滑锁定融合到精确的 <code>stage_{{i+1}}.png</code>。</li>
-        <li><strong>长故事显存保护</strong>：缓存上限设为 96 张纹理，切换 20 组作品时通过 <code>gl.deleteTexture</code> 自动释放旧显存；分幕胶囊支持单行平滑滚动居中。</li>
+        <li><strong>2.5D POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图，WebGL2 片元着色器做 8 步射线步进稳跑 60fps；<code>align_zoom_depth_maps</code> 保证缩放边界深度连续不裂边。</li>
+        <li><strong><code>target_texture</code> 终态零跳变融合</strong>：核心段在 $\alpha \in [0.88, 1.0]$ 平滑锁定融合到精确的 <code>stage_{{i+1}}.png</code>，消除实时近似算子切换时的微小跳变。</li>
+        <li><strong>艺术画廊与多画幅放映厅</strong>：<code>cinema_gallery.html</code> 以 <strong>36,000 颗星尘粒子</strong>呈现 B612 星球与 8 重梦境变形；放映厅支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 自适应画幅、星空萤火虫背景、右侧「故事发展心流」时间轴与 LRU 96 纹理显存回收。</li>
       </ul>
     </section>
 
@@ -664,35 +664,45 @@ def build_html(imgs: Dict[str, str]) -> str:
         <div class="tl-item"><strong>阶段 3（Iter 2 &amp; 3）</strong>：接入网页端自定义 LLM 导演、<code>Depth Anything V2</code> + 纯片元 8 步 POM 视差、X-Ray 透视和直接拧动交互。</div>
         <div class="tl-item"><strong>阶段 4（v4）</strong>：部署 Swin2SR 4× 对称超分 + M2 拉普拉斯金字塔无边框外绘 + WebGL2 缩放闪帧修复（跳变 MAE <code>20.65 → 0.22</code>）。</div>
         <div class="tl-item"><strong>阶段 5（v5）</strong>：裁判升级 SigLIP-Base-384，新增 4 大高稳双射算子 + Stage I 赛马；启用 SDPA 真 Batch 并行（提速 <strong>2.19×</strong> 零画质损失）。</div>
-        <div class="tl-item"><strong>阶段 6（v6 终版）</strong>：自研 <code>luma_invert</code> + 真实感/负 Margin 强惩罚消灭荧光鬼屋；<code>target_texture</code> 消除跨幕跳变；跑通 22 幕长故事、Git 四版留档与单文件离线打包。</div>
+        <div class="tl-item"><strong>阶段 6（v6 / v3.x）</strong>：自研 <code>luma_invert</code> + 负 Margin 强惩罚消灭荧光鬼屋；<code>target_texture</code> 消除跨幕跳变；防残缺人体四层护栏与交互式剧情星图手账上线。</div>
+        <div class="tl-item"><strong>阶段 7（v5.0）</strong>：回归纯净光学核心，推出 <code>2.6×–2.8×</code> 偏心多传送门空间树、<code>K=3</code> 三视角核心与零退化 SDXL 域对齐，实现主流程零 PPT 切屏。</div>
+        <div class="tl-item"><strong>阶段 8（v5.2）</strong>：升级电影艺术画廊主页（36,000 粒子 B612 星球、8 基调、4 算子原生展台、5 重画风帷幕）并重构放映厅「故事发展心流」侧栏。</div>
+        <div class="tl-item"><strong>阶段 9（v6.0 现行版）</strong>：全链路支持 <code>16:9 / 4:3 / 3:4</code> 多分辨率、合成 56 幕 13 星域 6 结局《小王子》史诗编年史，并发布 17.70 MB <code>gh-pages</code> 在线展厅。</div>
       </div>
     </section>
 
     <section class="card" id="ch6">
       <h2>6. 快速上手与核心文件速查</h2>
       <details open>
-        <summary>📌 常用启动与打包命令（点击展开/收起）</summary>
-        <pre># 1. 直接双击打开离线单文件体验全部 20 组作品（无需启动后端）
-DreamWarp/outputs/DreamWarp_Standalone_Demo.html
+        <summary>📌 常用启动、验收与打包命令（点击展开/收起）</summary>
+        <pre># 1. 在线免安装体验（GitHub Pages 精选展厅）
+https://hezy116.github.io/DreamWarp/
 
-# 2. 启动带 AI 故事导演与集群提交能力的本地控制台
+# 2. 启动带 AI 故事导演与全部 54 部展品的本地服务
 python DreamWarp/scripts/serve_web.py
+# 然后访问 http://localhost:8000/web/cinema_gallery.html
 
-# 3. 更新故事后重新打包离线单文件
-python DreamWarp/scripts/export_standalone_html.py</pre>
+# 3. 运行全量展品、DAG 可达性与 DOM 契约验收
+python DreamWarp/scripts/verify_phase2.py
+
+# 4. 重新构建方案 A 在线展厅 WebP 静态包
+python DreamWarp/scripts/build_gh_pages.py --out dist_gh_pages</pre>
       </details>
       <details>
         <summary>📂 核心源码模块速查表</summary>
         <table>
           <thead><tr><th>文件路径</th><th>职责简述</th></tr></thead>
           <tbody>
-            <tr><td><code>dreamwarp/director.py</code></td><td>LLM 分镜编排、4~22 幕拓扑、叙事分层与因果信物审计</td></tr>
-            <tr><td><code>dreamwarp/if_anagrams.py</code></td><td>12+1 视错觉算子（含 <code>luma_invert</code>）、SDPA 真 Batch 像素扩散</td></tr>
+            <tr><td><code>dreamwarp/director.py</code></td><td>双阶段故事架构师、4–56 幕拓扑、语义路由与因果信物审计</td></tr>
+            <tr><td><code>dreamwarp/if_anagrams.py</code></td><td>12+1 视错觉算子（含 <code>luma_invert</code>、<code>K=3</code>）、SDPA 真 Batch 像素扩散</td></tr>
             <tr><td><code>dreamwarp/scorer.py</code></td><td>SigLIP-Base-384 打分、负 Margin 强惩罚（3.5×）、HSV 防荧光惩罚</td></tr>
-            <tr><td><code>dreamwarp/pixel_sr.py</code></td><td>Swin2SR 4× 对称融合超分与交集立方体投影</td></tr>
-            <tr><td><code>dreamwarp/sdxl_zoom.py</code> · <code>color_transfer.py</code></td><td>M2 无边框外绘、双传送门、6 层金字塔融合与亮度/色度解耦</td></tr>
-            <tr><td><code>dreamwarp/compiler.py</code> · <code>depth.py</code></td><td>总流水线调度、算子防重复、编译期 parity 校验与 2.5D 深度生成</td></tr>
-            <tr><td><code>web/shader.js</code> · <code>app.js</code></td><td>WebGL2 60fps 渲染、8 步 POM、<code>target_texture</code> 锁定与 LRU 显存回收</td></tr>
+            <tr><td><code>dreamwarp/pixel_sr.py</code></td><td>Swin2SR 4× 对称融合超分与 K 向交集投影</td></tr>
+            <tr><td><code>dreamwarp/sdxl_zoom.py</code> · <code>color_transfer.py</code></td><td>偏心无边框外绘、多传送门空间树、6 层金字塔融合与局部 Lab 对齐</td></tr>
+            <tr><td><code>dreamwarp/compiler.py</code> · <code>depth.py</code></td><td>多核/分叉流水线、SDXL 零退化精修、2.5D 深度生成与缩放对齐</td></tr>
+            <tr><td><code>web/cinema_gallery.html</code> · <code>cinema_reel.js</code></td><td>艺术画廊主页、36k 星尘星球变形、8 基调与原生算子展台</td></tr>
+            <tr><td><code>web/index.html</code> · <code>app.js</code> · <code>shader.js</code></td><td>60fps WebGL2 放映厅、多画幅自适应、8 步 POM 与故事心流侧栏</td></tr>
+            <tr><td><code>web/storymap.js</code> · <code>mechanisms.js</code> · <code>freeform.js</code></td><td>交互式剧情星图手账、通用画布物理机关、右键波动魔镜与拟音</td></tr>
+            <tr><td><code>scripts/build_gh_pages.py</code> · <code>verify_phase2.py</code></td><td>WebP 轻量静态展厅打包器与全链路验收脚本</td></tr>
           </tbody>
         </table>
       </details>

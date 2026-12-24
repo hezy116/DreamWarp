@@ -1,40 +1,51 @@
 # 幻梦空间 DreamWarp — 故事驱动的交互式多视角视错觉与 2.5D 景深渲染系统
 
-> **CS172 Computer Vision I Final Project**  
-> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，构建了一套集**像素空间多视角扩散生成**、**SigLIP-384 多算子赛马与负 Margin 筛选**、**Swin2SR 4× 对称超分**、**SDXL M2 无边框外绘**、**Depth Anything V2 2.5D POM 景深**与 **60fps WebGL2 交互播放器**于一体的完整计算机视觉系统。
+> **CS172 Computer Vision I Final Project** · **在线展厅（GitHub Pages）：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)**  
+> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，将**像素空间多视角扩散**、**SigLIP-384 多算子赛马**、**Swin2SR 对称超分**、**SDXL 多分辨率无边框外绘与多传送门空间树**、**Depth Anything V2 2.5D POM 景深**与 **WebGL2 电影艺术画廊 / 交互放映厅**融为一体。
 
 ---
 
-## 一、项目简介与核心架构
+## 一、一分钟看懂 DreamWarp
 
-DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法连续叙事”的局限，将**数学双射视错觉（Visual Anagrams）**、**频域感知分解（Hybrid Frequency）**、**无边框多尺度空间穿越（Zoom / Dual Portal）**与 **2.5D 视差遮挡网格（POM）**统一到同一条数据驱动管线中：
+DreamWarp 让传统“只能静态看”的视错觉图像变成**连续可交互的故事电影**。整个项目由四大板块构成：
+
+1. **沉浸式电影艺术画廊（`web/cinema_gallery.html` + `cinema_reel.js`）**：
+   - 开屏即见 **36,000 颗星尘粒子**聚成的 3D B612 星球，鼠标掠过可平滑飞散重组为 **8 重代表性梦境场景**；
+   - 提供 **8 套一键切换画廊视觉基调**、手绘童话感按钮、4 大魔术算子原生互动展台、5 重画风帷幕，以及 **13 星域 · 56 幕 · 6 重结局《小王子》SVG 剧情星图**。
+2. **60fps WebGL2 2.5D 交互放映厅（`web/index.html` + `app.js` + `shader.js` 等）**：
+   - 自适应 `1:1`、`16:9`、`4:3`、`3:4` 多种画幅，搭配星空萤火虫背景与右侧「故事发展心流」侧栏（字幕与时间轴零遮挡画面）；
+   - 支持 **互动 / 自动**双模式、右键 **动态水波魔镜透视**、**2.5D POM 景深视差**、**剧情星图手账**、通用画布物理机关与 Web Audio 程序化拟音。
+3. **纯净光学视错觉与多分辨率管线（`dreamwarp/`）**：
+   - 在 `DeepFloyd IF` 像素空间同步施加 12+1 种双射算子（含自研 Householder 正交亮度反相 `luma_invert` 与 `K=3` 三视角 `rot180_luma`）→ `SigLIP-384` 多算子赛马 + 负 Margin / 防荧光 / 防残缺人体护栏 → `Swin2SR 4×` 对称超分与零退化 SDXL 精修 → `2.6×–2.8×` 偏心无边框外绘与多传送门空间树 → `Depth Anything V2` 2.5D 深度图对齐。
+4. **可视化故事导演工坊（`director.py` + `director_studio.js` + `serve_web.py`）**：
+   - 输入任意中文/英文故事，选择画风与分辨率，通过 LLM 自动编排分镜并支持在网页端全程审阅、修改后提交集群生成。
 
 ```text
-  中文 / 英文故事文本
+  中文 / 英文故事文本 + 画风 / 分辨率选项
          │
          ▼
-  [StoryDirector]  (dreamwarp/director.py)
-  ├─ 支持 LLM_API_KEY (OpenAI 兼容接口) 或零 API 双语词库自动分镜
-  ├─ 4 / 7 / 10 / 13 / 16 / 22 幕动态编排 + 叙事因果信物约束 + Prompt 互斥审计
-         │  输出标准化 storyboard.json
+  [StoryDirector]  (dreamwarp/director.py, web/director_studio.js)
+  ├─ 双阶段故事圣经 + 动态长篇分镜（支持 4–22 幕及分片组装 56 幕 DAG）
+  ├─ 叙事因果信物约束 + 语义路由 + Prompt 互斥审计
+         │  输出 storyboard.json
          ▼
-  [DeepFloyd IF Stage I (64×64) + Stage II (256×256)]  (dreamwarp/if_anagrams.py)
-  ├─ 纯像素空间同步施加 12 种双射算子 / 自研正交 luma_invert / 频域 hybrid
-  ├─ 原生 SDPA + 显存自适应真·Batch 并行（Stage I 提速 2.19×，零画质损失）
+  [DeepFloyd IF Stage I (64p) + Stage II (256p)]  (dreamwarp/if_anagrams.py)
+  ├─ 纯像素空间同步施加 12 双射算子 / 正交 luma_invert / 频域 hybrid / K=3 rot180_luma
+  ├─ 原生 SDPA + 自适应 Batch 并行（Stage I 提速 2.19×）
          │
          ▼
-  [SigLIP-Base-384 赛马筛选 & 护栏]  (dreamwarp/scorer.py)
-  ├─ K×K 混淆矩阵、对称 Concealment Score (C)、负 Margin 强惩罚
-  ├─ 真实感正负锚点 + HSV 荧光惩罚 + 同故事算子多样性正则
+  [SigLIP-Base-384 赛马筛选 & 四层护栏]  (dreamwarp/scorer.py)
+  ├─ K×K 混淆矩阵 · 隐藏度 C · 负 Margin 强惩罚（3.5×）· HSV 防荧光惩罚
+  ├─ 四层防残缺人体护栏 + 同故事算子防重复正则
          │
          ▼
-  [Swin2SR 4× 对称像素超分 & SDXL M2 无边框外绘]  (pixel_sr.py, sdxl_zoom.py, color_transfer.py)
-  ├─ 双向对称超分融合：0.5 * (SR(I) + T⁻¹(SR(T(I))))（误差 < 1e-6）
-  ├─ 9 通道 SDXL Inpaint + CIE Lab 亮度/色度解耦对齐 + 6 层拉普拉斯金字塔 M2 融合
+  [Swin2SR 4× 对称超分 & 多分辨率无边框外绘]  (pixel_sr.py, sdxl_zoom.py, color_transfer.py)
+  ├─ 双向/K向对称超分 + 零退化 SDXL 域对齐（strength=0.16）
+  ├─ 2.6×–2.8× 偏心外绘 · 多传送门空间树 · 6 层拉普拉斯金字塔 + 局部 CIE Lab 对齐
          │
          ▼
-  [Depth Anything V2 & 60fps WebGL2 2.5D 播放器]  (dreamwarp/depth.py, web/)
-  └─ 8 步 POM 视差遮挡 · target_texture 终态零跳变融合 · LRU 纹理显存管理 · X-Ray 透视
+  [Depth Anything V2 & WebGL2 双端交付]  (dreamwarp/depth.py, web/, scripts/build_gh_pages.py)
+  └─ 8 步 POM 景深视差 · target_texture 终态零跳变 · gh-pages 精选 WebP 在线展厅
 ```
 
 ---
@@ -43,116 +54,141 @@ DreamWarp 旨在突破传统扩散模型生成图“只能静态观赏、无法�
 
 1. **像素空间多视角扩散与自研正交 `luma_invert`（`dreamwarp/if_anagrams.py`）**
    - 直接在 `DeepFloyd IF` 像素空间对 $K \ge 2$ 视图同步去噪，避免潜空间 VAE 非等变导致的副视角模糊。
-   - 涵盖 `rotate180`、`rotate90`、`flip_v`、`quad_swap`、`roll_x_half`、`rgb_cycle`、`transpose`、`jigsaw`、`inner_circle`、`concentric_rings`、`hybrid`（频域高低通分解）以及自研 **Householder 正交亮度反相算子 `luma_invert`**（$\|H^T H - I\|_\infty < 10^{-7}$），只翻转昼夜明暗而保留物体色相，彻底根治传统 `1-x` 反相带来的荧光青伪影。
-2. **SigLIP-Base-384 多算子赛马、负 Margin 强惩罚与四层防残缺人体护栏（`dreamwarp/scorer.py`、`director.py`、`compiler.py`）**
-   - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**，并对双语义黏连（负 Margin）、过度荧光（HSV 惩罚）与残缺人体/畸形解剖（`ANATOMY_POS/NEG_PROMPT`）施加强惩罚；分镜与编译器联动禁止切块/转盘算子切割人体。
-3. **Swin2SR 对称超分与 M2 无边框外绘（`dreamwarp/pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
-   - 对 256p 核心图做严格保持像素等变性的 `Swin2SR 4×` 对称超分至 1024p；外绘阶段结合宽径向羽化掩膜、边界环 CIE Lab 解耦色彩对齐与 6 层拉普拉斯金字塔融合，消除方框接缝与跨模型色调跳变。
-4. **WebGL2 2.5D POM 交互播放器、电影化字幕与 Story DAG（`web/shader.js`、`app.js`）**
-   - 基于 `Depth Anything V2` 深度图实现纯片元 **8 步视差遮挡（POM）**、鼠标按住直接拧动转盘/拖拽进度、`target_texture` 终态零跳变融合、X-Ray 混淆矩阵透视叠层与 **LRU 96 纹理显存回收**；
-   - 新增 **电影宽银幕字幕与节奏停顿**、**画面特征互动转场**（`ot_particles` 64 桶分色 Move/Replicate/Vanish 真微粒重组 / `mosaic_flip` 点击敲碎琉璃彩砖 / `depth_peel` 2.5D 景深层剥离 + `ripple_dissolve` / `page_curl` / `light_sweep` / `depth_dissolve`）、**通用画布物理机关**（[mechanisms.js](web/mechanisms.js)：5 类算子自动推导旋转/翻折/滑块/脉冲/传送门机关 + `🎮 互动模式` / `🎬 自动影院` 严格分离）、**右键波动魔镜透视与画笔圈门**（[freeform.js](web/freeform.js)）、**跨支线线索解锁与剧情星图**（[storymap.js](web/storymap.js) SVG 分支星座图 + 线索手账快速回溯）与 **Web Audio 程序化拟音音效**（[monument.js](web/monument.js)）。
-5. **AI 故事导演、同源树状分叉编译与单文件离线打包（`dreamwarp/director.py`、`compiler.py`、`scripts/export_standalone_html.py`）**
-   - **双阶段故事架构师（`v4.0`）**：`choreograph_story_bible` 先生成主角设定、`visual_bible`、三幕弧线与视错觉隐喻链，再拆解带 `narration_beats` 多节拍台词的分镜剧本；
-   - **同源树状分叉编译 & 全局色温锚定（`v4.0`）**：支持从同一张核心分叉图（`stage_fork.png`）向多条视觉分支（`branches`）平行外绘并自动导出 `dag`，非核心镜头通过 `soft_palette_anchor` 保持全局色调连贯；前端新增多节拍台词切换与 `#flashbackCard` 伏笔回响浮窗。
-   - **语义驱动场景路由 & 独立场景生图（`v4.1`）**：`sdxl_zoom.py` 新增 `generate_scene`（全白掩膜 `strength=1.0` 无中心劫持生图），`director.py` / `compiler.py` 禁止连续两次 `zoom_out` 并启用 `CLIP < 21.5` 语义门控重抽，确保跨地点跳转与结局重逢 100% 字图对应。
-   - **回归纯净光学核心与多传送门连续空间树（`v5.0`）**：将外绘升级为 `2.6×–2.8×` 偏心扩展、中性外环底布 + 窄缝光晕与局部径向 CIE Lab 边界对齐（`localized_boundary_lab_match`），根治中心劫持与色温漂移；新增 `multi_portal_outpaint` 在同一全景图内嵌入 2–3 个非对称坐标传送门实现零切屏空间分叉；引入 6 种子正 Margin 优先赛马、单图三视角 `K=3` 核心（`rot180_luma` + `fuse_symmetric_sr_k`）与零退化 SDXL 等变域对齐（`refine_anagram_views_symmetric`）；前端实现深度边界连续对齐（`align_zoom_depth_maps`）并将 PPT 式切换退居可选「实验滤镜」。
-   - 支持 OpenAI/DeepSeek 兼容接口或零 API 双语解析器，覆盖 **4–22 幕**自动编排与 Prompt 互斥审计；可将精选故事与 WebGL2 播放器打包为单文件离线 HTML。
+   - 自研 **Householder 正交亮度反相算子 `luma_invert`**（$\|H^T H - I\|_\infty < 10^{-7}$），只翻转昼夜明暗而保留物体色相，彻底根治传统 `1-x` 反相带来的荧光青伪影。
+2. **SigLIP-Base-384 赛马、负 Margin 强惩罚与四层防残缺人体护栏（`scorer.py`、`director.py`、`compiler.py`）**
+   - 计算 $K \times K$ 交叉相似度矩阵、对称 **Concealment Score ($C$)** 与 **Cross-Margin ($\Delta$)**；对单边未变身（负 Margin）、荧光伪影及残缺人体施加强惩罚，且含人物核心自动禁用切块类算子。
+3. **Swin2SR 对称超分与多分辨率无边框外绘（`pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
+   - 支持 **`1:1`（1024×1024）、`16:9`（1280×768）、`4:3`（1024×768）、`3:4`（768×1024）** 多种画幅；
+   - `2.6×–2.8×` 偏心外绘释放约 85% 外围画布，结合局部径向 CIE Lab 对齐与 6 层拉普拉斯金字塔融合消除方框接缝；`multi_portal_outpaint` 在同一全景图内嵌入多个分支传送门，实现零切屏空间分叉。
+4. **电影艺术画廊、60fps WebGL2 放映厅与剧情星图（`web/`）**
+   - 画廊主视觉由 36,000 颗粒子 + 同步 3D 半透明底图驱动，8 套基调全局自适应配色；
+   - 放映厅具备 8 步 POM 视差遮挡、`target_texture` 终态零跳变融合、LRU 96 纹理显存回收、右键动态水波魔镜、通用画布物理机关与线索解锁剧情星图。
+5. **可控故事导演与零门槛在线部署（`director.py`、`scripts/build_gh_pages.py`）**
+   - 网页端「故事导演」支持提示词/画风/分辨率透明查看与手动编辑；
+   - `build_gh_pages.py` 一键将精选展品转为 WebP 并生成纯静态站点（17.70 MB），通过 `gh-pages` 分支直接面向任何人开放浏览。
 
 ---
 
-## 三、代表性量化成果
+## 三、代表性作品与实测指标
 
 | 作品 / 实验 | 算子与技术要点 | 核心实测指标 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `hybrid_waterfall_skull` | `hybrid` + 1024p 精修 | `C = 0.967`, `Margin = +10.97` | 近看瀑布森林，退远/虚焦浮现发光骷髅 |
-| M2 无边框外绘与缩放修复 | 6 层拉普拉斯 + `coreMask` | 初始帧跳变 MAE **`20.65 → 0.22`** | 消除缩放方框边界与跨幕色温跳变 |
-| Stage I 推理并行加速 | 原生 SDPA + 自适应 Batch | Stage I 提速 **`2.19×`** | `103.98s → 47.44s`，零画质损失 |
+| `little_prince_grand_odyssey_56` | 5 分片组装 + 13 星域树 | **51 段连续变换 · 54 节点 · 6 结局** | 跨越 B612、六行星、地球麦田雪峰与三重玫瑰归宿 |
+| 多分辨率四重奏（`16:9` / `4:3` / `3:4`） | 多画幅外绘 + 垂直/180°/四象限 | 最高 **`CLIP = 32.2`**（京都电车） | 涵盖吉卜力水彩、赛博浮世绘、穆夏鎏金与纪念碑谷 |
+| 《影之书店》五重画风平行演绎 | `quad_swap` / `luma_invert` 等 | 5 种风格同剧本对照 | 几何、油画、水彩、浮世绘、水墨平行对照 |
+| `little_prince_v5_spatial_tree` | `v5.0` 纯净三传送门空间树 | **`C = 0.901, Δ = +4.95`**, 3-Portal `CLIP = 23.71` | 13 幕全 `anatomy_penalty = 0.0`；零 PPT 切屏 |
+| `tri_view_chronos_observatory_v5` | `v5.0` 单图三视角 `K=3` | **`[19.64, 22.15, 21.52]`**, `MAE = 0.1467 / 0.4106` | `rotate180 + luma_invert` 单图三变 |
+| `hybrid_waterfall_skull` | `hybrid` + 1024p 精修 | **`C = 0.967, Margin = +10.97`** | 近看瀑布森林，退远/虚焦浮现发光骷髅 |
 | 《枕中记》终版（Plan B） | `luma_invert` + 护栏 | 荧光占比 **`59.32% → 0.02%`** | 保留朱红与暖木色调，CLIP `23.15 → 28.49` |
-| 《白蛇传》 | `transpose` + `luma_invert` | `transpose C = 0.936`, `luma C = 0.806` | 白衣女子 ↔ 西湖白莲；断桥昼夜无荧光转换 |
-| 22 幕超长故事 | `four_seasons_scroll_22` 等 | 22 幕 / 7 核心 / 算子多样性正则 | 端到端自动编排与 WebGL2 LRU 流畅播放 |
-| 四层防残缺人体护栏 | `lighthouse_keeper_v8` | 7 幕 **`anatomy_penalty = 0.0`** | 含人物核心自动限制为安全整图算子，零肢体截断 |
-| 交互分支与新转场 | `lighthouse_branching_dag` | 9 节点 / **3 结局** / 4 种新转场 | 支持双门热区抉择与电影宽银幕字幕 |
-| 65k 发光灰尘粒子转场 | `starlight_hourglass` / `ember_phoenix_lantern` | **`65,536` 粒子** / 3 种 3D 轨迹 | 深度引导剥离 + 鼠标实时引力漩涡拨动 |
-| 纪念碑谷主题套件 | `monument_impossible_spire` / `monument_pastel_citadel` | **`C = 0.830 / 0.964`** | 等轴测无恐怖谷几何建筑 + 2.5D 法线阳光 + 八音盒磁吸 |
-| `v5.0` 纯净连续空间树 | `little_prince_v5_spatial_tree` | **`C = 0.901, Δ = +4.95`**, 3-Portal `CLIP = 23.71` | 13 幕全 `anatomy_penalty = 0.0`；`MAE = 0.0042/255`；零 PPT 切屏 |
-| `v5.0` 单图三视角 `K=3` | `tri_view_chronos_observatory_v5` | **`[19.64, 22.15, 21.52]`**, `MAE = 0.1467 / 0.4106` | `rotate180 + luma_invert` 单图三变；`S0=22.35, S4=23.79`；全 `0.0` 惩罚 |
+| M2 无边框外绘 & Stage I 加速 | 6 层拉普拉斯 + SDPA 真 Batch | 跳变 MAE **`20.65 → 0.22`** / **提速 2.19×** | 消除方框边界跳变与推理瓶颈 |
 
 ---
 
-## 四、目录结构
+## 四、最新项目目录结构
 
 ```text
 DreamWarp/
-├── dreamwarp/
-│   ├── if_anagrams.py      # DeepFloyd IF 像素扩散、12 双射算子、luma_invert 与 hybrid
-│   ├── scorer.py           # SigLIP-384 / CLIP K×K 混淆矩阵、负 Margin 与 HSV 护栏
-│   ├── pixel_sr.py         # Swin2SR 4× 对称像素超分融合
-│   ├── sdxl_zoom.py        # 9 通道 SDXL 1.0 Inpaint 与 M2 无边框外绘
-│   ├── color_transfer.py   # 纯 NumPy CIE Lab 解耦色彩对齐
-│   ├── depth.py            # Depth Anything V2 离线深度估计与 Manifest 注入
-│   ├── director.py         # 故事导演 (4–22 幕分镜、因果约束与 Prompt 互斥校验)
-│   └── compiler.py         # 多核故事批量编译器与算子多样性正则
-├── scripts/
-│   ├── serve_web.py        # 本地 WebGL2 + Story Director API 服务
-│   ├── text_to_dream.py    # 本地“文字故事 -> Slurm 编译 -> 拉回注册”脚本
-│   ├── compile_storyboard.py # 集群单剧本编译入口
-│   ├── export_standalone_html.py # 单文件离线 HTML 演示打包脚本
-│   └── verify_iter1_ops.py / verify_iter3.py # 本地 CPU 数学与算子单元测试
-├── web/                    # WebGL2 播放器前端 (index.html, shader.js, app.js, style.css)
-├── docs/                   # 架构指南 HTML 与专题技术报告
-├── outputs/                # 故事配置、指标 JSON 与索引（渲染大图在 GitHub Releases）
-├── .env.example            # 环境变量配置模板
-├── requirements.txt        # Python 依赖清单
-└── README.md               # 本文档
+├── dreamwarp/                         # 核心算法与生成管线
+│   ├── if_anagrams.py                 # DeepFloyd IF 像素扩散、12+1 双射算子、luma_invert 与 K=3
+│   ├── scorer.py                      # SigLIP-384 / CLIP 赛马、负 Margin 与防荧光/人体护栏
+│   ├── pixel_sr.py                    # Swin2SR 4× 对称融合超分与 K 向投影
+│   ├── sdxl_zoom.py                   # 9 通道 SDXL 偏心无边框外绘、多传送门与独立场景生成
+│   ├── color_transfer.py              # 纯 NumPy CIE Lab 解耦色彩对齐与局部边界对齐
+│   ├── depth.py                       # Depth Anything V2 离线深度估计与缩放深度连续对齐
+│   ├── director.py                    # 双阶段故事架构师、语义路由、因果约束与分镜审计
+│   └── compiler.py                    # 多核/分叉故事编译器、SDXL 零退化精修与算子防重正则
+├── web/                               # 纯零依赖前端（艺术画廊 + 60fps WebGL2 放映厅）
+│   ├── cinema_gallery.html            # 艺术画廊主页（36k 星尘星球、8 基调、4 算子、5 帷幕、6 结局星图）
+│   ├── cinema_reel.js                 # 画廊 3D 粒子星球、星空萤火虫与原生算子展台引擎
+│   ├── gallery_themes.html            # 8 套画廊视觉基调对比展示页
+│   ├── index.html                     # 60fps WebGL2 2.5D 放映厅主页面（含故事心流侧栏）
+│   ├── app.js · style.css             # 放映厅主控逻辑、多画幅自适应与双模式交互
+│   ├── shader.js · particles.js       # WebGL2 8 步 POM 渲染、target_texture 融合与 65k 粒子
+│   ├── transitions.js · mechanisms.js # 画面特征互动转场与通用画布物理机关
+│   ├── freeform.js · storymap.js      # 右键波动魔镜、画笔圈门与交互式 SVG 剧情星图手账
+│   ├── monument.js · director_studio.js # Web Audio 程序化拟音与可视化故事导演工坊
+│   └── assets/                        # 前端静态底图（如 b612_planet.png）
+├── scripts/                           # 运行、编排、部署与验收脚本
+│   ├── serve_web.py                   # 本地 WebGL2 + Story Director API 服务
+│   ├── build_gh_pages.py              # 方案 A 精选展厅 WebP 打包与零 404 静态站构建器
+│   ├── verify_phase2.py               # 全量展品清单、DAG 可达性、DOM 契约与 HTTP 烟雾验收
+│   ├── verify_iter1_ops.py / verify_iter3.py # CPU 数学等变性与算子单元测试
+│   ├── text_to_dream.py               # “文字故事 -> Slurm 编译 -> 拉回注册”命令行入口
+│   ├── compile_storyboard.py          # 集群单剧本编译入口
+│   ├── build_little_prince_odyssey56.py / assemble_little_prince_odyssey56.py # 56 幕小王子分片与组装
+│   ├── build_multires_showcase.py     # 多分辨率（16:9 / 4:3 / 3:4）展示剧本生成器
+│   ├── build_architecture_guide_html.py # 离线 HTML 架构指南生成脚本
+│   └── export_standalone_html.py      # 单文件离线 HTML 演示打包脚本
+├── docs/                              # 项目文档与离线技术指南
+│   ├── DreamWarp_Architecture_Guide.html # 零门槛交互式架构与原理解析指南（推荐先读）
+│   ├── EVOLUTION.md                   # 项目完整演进史（v1 → v6.0 · 21 阶段）
+│   ├── color_invert_improvement_report.md # luma_invert 正交反相与护栏专题报告
+│   └── long_story_audit_and_improvements.md # 10–22 幕长故事审计与改进报告
+├── outputs/                           # 展品索引 index.json（54 部）与各故事 manifest/metrics
+├── .env.example                       # API Key 与远程 Slurm 集群配置模板
+├── requirements.txt                   # Python 依赖清单
+└── README.md                          # 本文档
 ```
+
+> **双分支说明**：`main` 分支托管源码、文档与全部 54 部展品清单（原始 PNG 体积 730+ MB 由 `.gitignore` 忽略）；`gh-pages` 分支托管压缩打包后的精选在线展厅（15 部代表作 WebP，仅 **17.70 MB**），供浏览器免安装直接访问。
 
 ---
 
 ## 五、快速上手与运行指南
 
-### 1. 本地启动 WebGL2 交互播放器
+### 1. 免安装在线体验（推荐）
+直接访问 GitHub Pages 在线展厅：
+👉 **[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)**  
+可完整体验艺术画廊、36,000 粒子星球、魔术算子展台、56 幕《小王子》6 结局星图与全部 15 部精选展品的 2.5D 交互放映。
+
+### 2. 本地启动完整版（含全部 54 部展品与 AI 故事导演）
 ```bash
-# 克隆仓库并安装依赖
 git clone https://github.com/hezy116/DreamWarp.git
 cd DreamWarp
 pip install -r requirements.txt
 
-# （可选）配置环境变量，用于 LLM 分镜或远程 Slurm 集群提交
+# （可选）配置 LLM_API_KEY 与集群 SSH 参数
 cp .env.example .env
 
 # 启动本地 WebGL2 + Story Director 服务
 python scripts/serve_web.py
 ```
-* 打开浏览器访问 `http://localhost:8000/web/`（更新代码后按 `Ctrl + F5` 强刷）。
-* **离线完整演示包**：仓库仅托管源码、配置与文档；包含全部高清渲染图层的单文件独立播放器 `DreamWarp_Standalone_Demo.html` 请前往 GitHub **Releases** 下载，下载后直接用浏览器打开即可零配置体验。
+启动后在浏览器打开：
+- 艺术画廊主页：`http://localhost:8000/web/cinema_gallery.html`
+- 放映厅控制台：`http://localhost:8000/web/index.html`
 
-### 2. 通过任意文字故事自动生成新场景
+### 3. 运行测试与更新在线展厅
 ```bash
-# 1) 本地试运行分镜解析与英文 Prompt 生成（不占用 GPU）
-python scripts/text_to_dream.py "推开星象书房的圆形拱窗，看见翠绿瀑布森林，退远虚焦化作发光骷髅，最后拉远收进怀表。" --op hybrid --dry-run
+# 全量前端/清单/DAG 验收与本地 HTTP 烟雾测试
+python scripts/verify_phase2.py
 
-# 2) 一键提交集群 GPU 编译并自动拉回注册到 outputs/index.json（需先在 .env 配置 DREAMWARP_SSH_*）
+# 算子与数学单元测试
+python scripts/verify_iter1_ops.py
+python scripts/verify_iter3.py
+
+# 重新生成方案 A 静态 WebP 展厅包
+python scripts/build_gh_pages.py --out dist_gh_pages
+
+# 更新图文版架构指南 HTML
+python scripts/build_architecture_guide_html.py
+```
+
+### 4. 通过文字故事自动生成新作品
+```bash
+# 1) 本地试运行分镜解析（不占用 GPU）
+python scripts/text_to_dream.py "推开星象书房的圆形拱窗，看见翠绿瀑布森林，退远虚焦化作发光骷髅。" --op hybrid --dry-run
+
+# 2) 一键提交集群 GPU 编译并自动拉回注册到 outputs/index.json
 python scripts/text_to_dream.py "你的任意中文故事..." --op auto
 ```
 
-### 3. 本地 CPU 数学与算子单元测试
-```bash
-python scripts/verify_iter1_ops.py
-python scripts/verify_iter3.py
-```
-
-### 4. 集群离线 GPU 环境说明
-* 计算节点无外网时，请在 Slurm 脚本中保持 `HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`、`OMP_NUM_THREADS=4`，并根据集群情况调整 `scripts/slurm_*.sh` 或 `.env` 中的 `DREAMWARP_SLURM_*`。
-* 离线模型默认加载自 `~/models/`（`t5-xxl`、`if-i-xl`、`if-ii-m`、`sdxl-inpaint`、`depth-anything-v2-small`、`clip-vit-base-patch32` 等）。
-
 ---
 
-## 六、团队协作与文档索引
+## 六、团队协作与深度文档索引
 
-* **分支与 PR**：请从 `main` 拉取功能分支，提交 PR 前请确认通过 `verify_iter1_ops.py`、`verify_iter3.py` 及 `node --check web/app.js web/shader.js`。
-* **大文件与密钥**：切勿提交 `.env`、个人 API Key、模型权重（`*.pt`/`*.safetensors`）或生成图（`outputs/**/*.png`）。
+* **提交规范**：请从 `main` 拉取分支；提交前确保 `verify_phase2.py`、`verify_iter1_ops.py`、`verify_iter3.py` 与 `node --check web/app.js web/shader.js web/cinema_reel.js` 全部通过。切勿提交 `.env`、API Key、模型权重或大体积 PNG。
 * **深度文档索引**：
-  * 交互式架构与原理解析（推荐新人首先阅读）：[docs/DreamWarp_Architecture_Guide.html](docs/DreamWarp_Architecture_Guide.html)
-  * 项目完整演进史（v1 → v8）：[docs/EVOLUTION.md](docs/EVOLUTION.md)
-  * 正交亮度反相 `luma_invert` 与色彩护栏专题报告：[docs/color_invert_improvement_report.md](docs/color_invert_improvement_report.md)
-  * 10–22 幕超长故事审计与改进报告：[docs/long_story_audit_and_improvements.md](docs/long_story_audit_and_improvements.md)
+  * **交互式架构与原理指南（新人首选）**：[docs/DreamWarp_Architecture_Guide.html](docs/DreamWarp_Architecture_Guide.html)
+  * **完整演进史（v1 → v6.0 · 21 阶段）**：[docs/EVOLUTION.md](docs/EVOLUTION.md)
+  * **正交亮度反相 `luma_invert` 专题报告**：[docs/color_invert_improvement_report.md](docs/color_invert_improvement_report.md)
+  * **长故事审计与改进报告**：[docs/long_story_audit_and_improvements.md](docs/long_story_audit_and_improvements.md)

@@ -130,9 +130,18 @@
   }
 
   function renderQuadSwap(ctx, W, H, srcImg, dstImg, rawA) {
-    const moveProg = Math.max(0, Math.min(1, rawA / 0.88));
+    if (rawA <= 0.001 && srcImg) {
+      ctx.drawImage(srcImg, 0, 0, W, H);
+      return;
+    }
+    if (rawA >= 0.999 && dstImg) {
+      ctx.drawImage(dstImg, 0, 0, W, H);
+      return;
+    }
+
+    const moveProg = Math.max(0, Math.min(1, rawA / 0.94));
     const a = easeInOutCubic(moveProg);
-    const lockAlpha = rawA > 0.88 ? Math.min(1, (rawA - 0.88) / 0.12) : 0;
+    const lockAlpha = rawA > 0.94 ? easeInOutCubic(Math.min(1, (rawA - 0.94) / 0.06)) : 0;
 
     ctx.save();
     ctx.fillStyle = "#08070a";
@@ -146,35 +155,10 @@
       [1, 1, 0, 0],
     ];
 
-    // Subtle golden guide tracks connecting swap corners
-    if (a > 0.01 && lockAlpha < 0.99) {
-      ctx.save();
-      ctx.strokeStyle = `rgba(244, 223, 180, ${(0.24 * (1 - lockAlpha)).toFixed(2)})`;
-      ctx.setLineDash([7, 6]);
-      ctx.lineWidth = 1.6;
-      pairs.forEach(([sx, sy, tx, ty]) => {
-        ctx.beginPath();
-        ctx.moveTo((sx + 0.5) * hw, (sy + 0.5) * hh);
-        ctx.lineTo((tx + 0.5) * hw, (ty + 0.5) * hh);
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
     if (srcImg && lockAlpha < 0.99) {
-      const lift = Math.sin(a * Math.PI);
-      const tileScale = 1 - 0.045 * lift;
-      const tw = hw * tileScale;
-      const th = hh * tileScale;
       pairs.forEach(([sx, sy, tx, ty]) => {
-        const cx = (sx + (tx - sx) * a + 0.5) * hw;
-        const cy = (sy + (ty - sy) * a + 0.5) * hh;
-        const dx = cx - tw * 0.5;
-        const dy = cy - th * 0.5;
-
-        ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-        ctx.shadowBlur = 14 * lift;
+        const dx = (sx + (tx - sx) * a) * hw;
+        const dy = (sy + (ty - sy) * a) * hh;
         ctx.drawImage(
           srcImg,
           sx * srcImg.width * 0.5,
@@ -183,19 +167,15 @@
           srcImg.height * 0.5,
           dx,
           dy,
-          tw,
-          th
+          hw,
+          hh
         );
-        ctx.strokeStyle = `rgba(244, 223, 180, ${(0.55 * Math.max(0.25, lift)).toFixed(2)})`;
-        ctx.lineWidth = 1.6;
-        ctx.strokeRect(dx + 0.5, dy + 0.5, tw - 1, th - 1);
-        ctx.restore();
       });
     }
 
     if (dstImg && lockAlpha > 0.01) {
       ctx.save();
-      ctx.globalAlpha = easeInOutCubic(lockAlpha);
+      ctx.globalAlpha = lockAlpha;
       ctx.drawImage(dstImg, 0, 0, W, H);
       ctx.restore();
     }
@@ -229,8 +209,17 @@
     ctx.restore();
   }
 
-  function renderInnerCircle(ctx, W, H, img, rawA) {
+  function renderInnerCircle(ctx, W, H, img, rawA, dstImg) {
     if (!img) return;
+    if (rawA <= 0.002) {
+      ctx.drawImage(img, 0, 0, W, H);
+      return;
+    }
+    if (rawA >= 0.998 && dstImg) {
+      ctx.drawImage(dstImg, 0, 0, W, H);
+      return;
+    }
+
     const a = easeInOutCubic(Math.max(0, Math.min(1, rawA)));
     const cx = W * 0.5;
     const cy = H * 0.5;
@@ -248,20 +237,30 @@
     ctx.drawImage(img, -cx, -cy, W, H);
     ctx.restore();
 
-    const seamAlpha = 0.28 + 0.56 * Math.sin(a * Math.PI);
-    ctx.strokeStyle = `rgba(244, 223, 180, ${seamAlpha.toFixed(2)})`;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.stroke();
+    if (dstImg && rawA > 0.94) {
+      ctx.save();
+      ctx.globalAlpha = easeInOutCubic(Math.min(1, (rawA - 0.94) / 0.06));
+      ctx.drawImage(dstImg, 0, 0, W, H);
+      ctx.restore();
+    }
 
-    const theta = a * Math.PI;
-    const hx = cx + Math.cos(theta) * R;
-    const hy = cy + Math.sin(theta) * R;
-    ctx.beginPath();
-    ctx.arc(hx, hy, 7, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffe082";
-    ctx.fill();
+    const moving = Math.sin(a * Math.PI);
+    if (moving > 0.03) {
+      ctx.strokeStyle = `rgba(244, 223, 180, ${(0.72 * moving).toFixed(2)})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const theta = a * Math.PI;
+      const hx = cx + Math.cos(theta) * R;
+      const hy = cy + Math.sin(theta) * R;
+      ctx.globalAlpha = moving;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe082";
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -505,10 +504,13 @@
     let hovering = false;
     let demoAnim = null;
     let t0 = 0;
+    let lastTs = 0;
+    let idlePhase = 1.0;
 
     function setOperator(cfg) {
       mode = cfg.mode || "luma_invert";
       demoAnim = null;
+      idlePhase = 1.0;
       Promise.all([loadImage(cfg.imgA), loadImage(cfg.imgB || null)]).then(([a, b]) => {
         imgA = a;
         imgB = b;
@@ -527,42 +529,73 @@
       hovering = false;
     });
     canvas.addEventListener("click", () => {
-      demoAnim = { alpha: 0, dir: 1 };
+      demoAnim = { t: 0 };
     });
 
     function frame(ts) {
       if (!t0) t0 = ts;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
       const elapsed = (ts - t0) / 1000;
       const W = canvas.width;
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
+      let demoProg = null;
       if (demoAnim) {
-        demoAnim.alpha += 0.014 * demoAnim.dir;
-        if (demoAnim.alpha >= 1.18) {
-          demoAnim.alpha = 1.0;
-          demoAnim.dir = -1;
-        } else if (demoAnim.alpha <= -0.08) {
+        demoAnim.t += dt;
+        const t = demoAnim.t;
+        if (t < 1.7) {
+          demoProg = t / 1.7;
+        } else if (t < 5.3) {
+          demoProg = 1.0;
+        } else if (t < 7.0) {
+          demoProg = 1.0 - (t - 5.3) / 1.7;
+        } else {
           demoAnim = null;
+          idlePhase = 0;
         }
       }
 
-      if (!hovering) {
+      if (!hovering && !demoAnim) {
         if (mode === "luma_invert") {
           tgtX = 0.5 + 0.22 * Math.cos(elapsed * 0.68);
           tgtY = 0.5 + 0.16 * Math.sin(elapsed * 0.92);
         } else {
-          const wave = 0.5 - 0.5 * Math.cos(elapsed * 0.9);
+          const CYCLE = 8.6;
+          idlePhase = (idlePhase + dt) % CYCLE;
+          let wave = 0;
+          if (idlePhase < 1.8) {
+            wave = 0;
+          } else if (idlePhase < 3.5) {
+            wave = (idlePhase - 1.8) / 1.7;
+          } else if (idlePhase < 6.9) {
+            wave = 1.0;
+          } else {
+            wave = 1.0 - (idlePhase - 6.9) / 1.7;
+          }
           tgtX = wave;
           tgtY = wave;
         }
       }
-      curX += (tgtX - curX) * 0.14;
-      curY += (tgtY - curY) * 0.14;
 
-      const prog = demoAnim ? Math.max(0, Math.min(1, demoAnim.alpha)) : (mode === "hybrid" ? curY : curX);
+      if (!hovering && !demoAnim && mode !== "luma_invert") {
+        curX = tgtX;
+        curY = tgtY;
+      } else {
+        curX += (tgtX - curX) * 0.18;
+        curY += (tgtY - curY) * 0.18;
+        if (hovering) {
+          if (curX < 0.005) curX = 0;
+          else if (curX > 0.995) curX = 1;
+          if (curY < 0.005) curY = 0;
+          else if (curY > 0.995) curY = 1;
+        }
+      }
 
-      if (mode === "luma_invert" && !demoAnim) {
+      const prog = demoProg !== null ? Math.max(0, Math.min(1, demoProg)) : (mode === "hybrid" ? curY : curX);
+
+      if (mode === "luma_invert" && demoProg === null) {
         if (imgA) ctx.drawImage(imgA, 0, 0, W, H);
         if (imgB) {
           const px = curX * W;
@@ -599,7 +632,7 @@
       } else if (mode === "concentric_rings") {
         renderConcentricRings(ctx, W, H, imgA, prog);
       } else if (mode === "inner_circle") {
-        renderInnerCircle(ctx, W, H, imgA, prog);
+        renderInnerCircle(ctx, W, H, imgA, prog, imgB);
       } else if (mode === "rgb_cycle") {
         renderRgbCycle(ctx, W, H, imgA, imgB, prog);
       } else if (mode === "quad_swap") {
@@ -615,7 +648,7 @@
 
     return {
       setOperator,
-      triggerDemo() { demoAnim = { alpha: 0, dir: 1 }; },
+      triggerDemo() { demoAnim = { t: 0 }; },
     };
   }
 
@@ -1469,7 +1502,7 @@
     let camX = 0, camY = 0;
     let hovering = false;
     let strength = typeof opts.strength === "number" ? opts.strength : 0.022;
-    let relief = typeof opts.relief === "number" ? opts.relief : 0.28;
+    let relief = typeof opts.relief === "number" ? opts.relief : (opts.isMonument ? 0.30 : 0.0);
     let split = typeof opts.split === "number" ? opts.split : 0.0;
     let colorImg = null, depthImg = null;
     let imgAspect = 4 / 3;
@@ -1535,16 +1568,18 @@
         vec2 shift = uCam * uStrength * mix(0.35, 1.0, edgeDamp);
         vec2 uv = pomUv(vUv, shift);
         vec3 col = texture(uColorTex, uv).rgb;
-        float eps = 0.006;
-        float dL = texture(uDepthTex, clamp(uv - vec2(eps, 0.0), 0.002, 0.998)).r;
-        float dR = texture(uDepthTex, clamp(uv + vec2(eps, 0.0), 0.002, 0.998)).r;
-        float dU = texture(uDepthTex, clamp(uv - vec2(0.0, eps), 0.002, 0.998)).r;
-        float dD = texture(uDepthTex, clamp(uv + vec2(0.0, eps), 0.002, 0.998)).r;
-        vec3 nrm = normalize(vec3((dL - dR) * 2.2, (dU - dD) * 2.2, 0.14));
-        vec3 lightDir = normalize(vec3(-uCam.x * 0.9 + 0.25, -uCam.y * 0.9 - 0.35, 0.85));
-        float ndl = clamp(dot(nrm, lightDir), 0.0, 1.0);
         float dCenter = texture(uDepthTex, uv).r;
-        col *= mix(1.0, 0.84 + 0.30 * ndl + 0.08 * dCenter, uRelief);
+        if (uRelief > 0.001) {
+          float eps = 0.006;
+          float dL = texture(uDepthTex, clamp(uv - vec2(eps, 0.0), 0.002, 0.998)).r;
+          float dR = texture(uDepthTex, clamp(uv + vec2(eps, 0.0), 0.002, 0.998)).r;
+          float dU = texture(uDepthTex, clamp(uv - vec2(0.0, eps), 0.002, 0.998)).r;
+          float dD = texture(uDepthTex, clamp(uv + vec2(0.0, eps), 0.002, 0.998)).r;
+          vec3 nrm = normalize(vec3((dL - dR) * 2.2, (dU - dD) * 2.2, 0.14));
+          vec3 lightDir = normalize(vec3(-uCam.x * 0.9 + 0.25, -uCam.y * 0.9 - 0.35, 0.85));
+          float ndl = clamp(dot(nrm, lightDir), 0.0, 1.0);
+          col *= mix(1.0, 0.84 + 0.30 * ndl + 0.08 * dCenter, uRelief);
+        }
 
         if (uSplit > 0.01 && vUv.x > 1.0 - uSplit) {
           vec3 depthVis = mix(vec3(0.07, 0.09, 0.16), vec3(0.95, 0.82, 0.56), pow(dCenter, 0.92));
@@ -1595,6 +1630,7 @@
     function setScene(scene) {
       readyColor = false;
       readyDepth = false;
+      relief = typeof scene.relief === "number" ? scene.relief : (scene.isMonument ? 0.30 : 0.0);
       const imC = new Image();
       imC.onload = () => {
         colorImg = imC;

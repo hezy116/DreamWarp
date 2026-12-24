@@ -112,7 +112,7 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
     return vec4(turboDepthColor(texture(dTex, pomUV).r), 1.0);
   }
   vec4 col = texture(tex, pomUV);
-  if ((u_parallaxOn == 1 || u_monumentLight == 1) && u_hasDepth == 1) {
+  if (u_monumentLight == 1 && u_hasDepth == 1) {
     float eps = 1.0 / 256.0;
     float dL = texture(dTex, clamp(pomUV - vec2(eps, 0.0), 0.0, 1.0)).r;
     float dR = texture(dTex, clamp(pomUV + vec2(eps, 0.0), 0.0, 1.0)).r;
@@ -121,9 +121,9 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
     vec3 norm = normalize(vec3((dL - dR) * 5.0, (dU - dD) * 5.0, 1.0));
     vec3 lightDir = normalize(vec3(-0.35 + u_parallax.x * 0.85, 0.45 + u_parallax.y * 0.85, 0.82));
     float ndl = max(dot(norm, lightDir), 0.0);
-    float rim = pow(1.0 - max(norm.z, 0.0), 1.6) * (u_monumentLight == 1 ? 0.28 : 0.16);
-    float baseAmb = u_monumentLight == 1 ? 0.82 : 0.88;
-    float diffGain = u_monumentLight == 1 ? 0.30 : 0.20;
+    float rim = pow(1.0 - max(norm.z, 0.0), 1.6) * 0.28;
+    float baseAmb = 0.82;
+    float diffGain = 0.30;
     col.rgb = clamp(col.rgb * (baseAmb + diffGain * ndl) + vec3(1.0, 0.94, 0.85) * (rim * ndl), 0.0, 1.0);
   }
   return col;

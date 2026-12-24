@@ -799,9 +799,9 @@
             <button class="op-tab" data-key="inner">04 内圆转盘</button>
           </div>
 
-          <h3 id="opTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《小王子：烈日古井 ↔ 午夜星环神井》</h3>
+          <h3 id="opTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《小王子：白昼古井 ↔ 午夜星环神井》</h3>
           <p id="opPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;margin-bottom:14px;">
-            “正午烈日褪去的一瞬，撒哈拉石灰岩古井在月光下直接翻入午夜星环。”
+            “沙漠深处的水井在白昼映着金沙，拨开明暗反相，井水便浮现出午夜银河。”
           </p>
           <p class="plain-note" id="opPlain">
             <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。
@@ -809,7 +809,7 @@
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <button class="btn-cta" id="opDemoBtn">▶ 自动演示一次</button>
-            <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_grand_odyssey_56">进入放映厅体验 →</a>
+            <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_v5_spatial_tree">进入放映厅体验 →</a>
           </div>
           <div class="op-footnote">
             全引擎共内置 <strong>13 种精确可逆算子</strong> · 除上方 4 种主打互动外，还涵盖其余 <strong>9 种</strong>：180° 空间倒转、90° 旋转、对角镜像翻折、垂直水面翻折、横向卷轴循环、4×4 拼图、三层同心圆环、频域远近隐显、单图三视角复合算子。
@@ -940,7 +940,7 @@
           <span class="chapter-num">CHAPTER III · 2.5D DEPTH &amp; RELIEF</span>
           <h2>2.5D 立体景深 × 多画幅光影视差</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">Depth Anything V2 为每一幕雕刻连续景深，WebGL2 八步视差遮挡与浮雕光影让平面的插画真正立起来。</p>
+          <p class="chapter-lead">Depth Anything V2 为每一幕雕刻连续景深，WebGL2 八步视差遮挡让平面的插画真正立起来，并仅在纪念碑谷几何画风下启用专属动态浮雕打光。</p>
           <span class="illus-tag">插画风 A · 2.5D 多层景深雕版</span>
         </div>
         <div class="chapter-art" aria-hidden="true">
@@ -962,23 +962,23 @@
       <div class="split-showcase">
         <div class="stage-frame">
           <canvas id="depth25dCanvas" width="768" height="461"></canvas>
-          <div class="stage-cue" id="depth25dCue">✨ 晃动鼠标，体验真实 2.5D 立体视差与浮雕光影</div>
+          <div class="stage-cue" id="depth25dCue">🏛 晃动鼠标 · 纪念碑谷大场景 2.5D 立体视差 + 动态浮雕打光</div>
         </div>
 
         <div>
           <div class="op-tabs" id="depth25dTabs">
-            <button class="op-tab active" data-key="clocktower">01 零点钟楼 1:1</button>
+            <button class="op-tab active" data-key="archipelago">01 云端群岛 16:9</button>
             <button class="op-tab" data-key="bathhouse">02 汤屋红桥 1:1</button>
-            <button class="op-tab" data-key="kyoto">03 雨夜京都 4:3</button>
+            <button class="op-tab" data-key="skytrain">03 天空电车站 4:3</button>
             <button class="op-tab" data-key="garden">04 浮空花房 16:9</button>
           </div>
 
-          <h3 id="depth25dTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《零点钟楼 · 逆流时砂》（1:1 机械星盘）</h3>
+          <h3 id="depth25dTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《云端群岛 · 几何灯塔群岛》（16:9 纪念碑谷）</h3>
           <p id="depth25dPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;margin-bottom:14px;">
-            “近景鎏金星盘、暖光机械拱门与远景晴空拉开近乎满幅的景深，宛如立于眼前。”
+            “层叠粉紫浮岛、紫色阶梯长桥与中央几何灯塔在 16:9 宽银幕中立体错落，光影随视角流转。”
           </p>
           <p class="plain-note" id="depth25dPlain">
-            <strong>2.5D 立体原理：</strong>先由 Depth Anything V2 估算整幅画的近白远黑景深图，再在 WebGL2 片元着色器中做 <strong>8 步视差遮挡（POM）</strong> 与法线浮雕打光——近处建筑位移大、远处云海位移小，无需 3D 建模即可 60fps 立体漫游。
+            <strong>纪念碑谷专属打光 + 大场景纵深：</strong>Depth Anything V2 精准刻画近景岩峰、中景几何塔楼与远景云海，仅在纪念碑谷画风下启用法线浮雕动态打光，凸显等轴测几何建筑的明暗棱角。
           </p>
 
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:0.84rem;color:var(--muted);">
@@ -994,7 +994,7 @@
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <button class="btn-cta" id="depth25dCompareBtn">👁 切换景深图对比</button>
-            <a class="btn-ghost" id="depth25dLink" href="index.html?story=story_chronos_clocktower_mystery_22">进入 2.5D 放映厅体验 →</a>
+            <a class="btn-ghost" id="depth25dLink" href="index.html?story=story_monument_cloud_archipelago_16x9">进入 2.5D 放映厅体验 →</a>
           </div>
         </div>
       </div>
@@ -1180,7 +1180,7 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v39"></script>
+  <script src="cinema_reel.js?v=v42"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
@@ -1282,22 +1282,22 @@
       const OP_DATA = {
         luma: {
           mode: "luma_invert",
-          imgA: "../outputs/stories/little_prince_grand_odyssey_56/p4_stage_4.png",
-          imgB: "../outputs/stories/little_prince_grand_odyssey_56/p4_stage_5.png",
-          cue: "🌙 移动鼠标，在烈日古井中照亮午夜星环神井",
-          title: "《小王子：烈日古井 ↔ 午夜星环神井》",
-          poem: "“正午烈日褪去的一瞬，撒哈拉石灰岩古井在月光下直接翻入午夜星环。”",
+          imgA: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_0.png",
+          imgB: "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.png",
+          cue: "🌙 移动鼠标，在白昼古井中照亮午夜银河",
+          title: "《小王子：白昼古井 ↔ 午夜星环神井》",
+          poem: "“沙漠深处的水井在白昼映着金沙，拨开明暗反相，井水便浮现出午夜银河。”",
           plain: "<strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。",
-          link: "index.html?story=story_little_prince_grand_odyssey_56",
+          link: "index.html?story=story_little_prince_v5_spatial_tree",
         },
         quad: {
           mode: "quad_swap",
           imgA: "../outputs/stories/shadow_bookstore_monument/stage_1.png",
           imgB: "../outputs/stories/shadow_bookstore_monument/stage_2.png",
-          cue: "❖ 左右划过画布，观察四块实体拼图沿完整轨迹滑移重组",
+          cue: "❖ 左右划过画布，观察四象限无缝滑移重组并清晰驻留",
           title: "《影之书店：无封皮薄册 ↔ 火车站台长椅》",
-          poem: "“随手抽出的褪色蓝墨薄册子，沿四象限轨道完整滑移后化作火车站台的长椅。”",
-          plain: "<strong>设计巧思：</strong>把画布拆为 2×2 实体板块沿对角轨道完整错位平移（0%→88% 全程清晰可见轨迹），直到严丝合缝落位才锁定终态，既保留建筑与道具结构，又完成“旧书变站台回忆”的隐喻。",
+          poem: "“随手抽出的褪色蓝墨薄册子，沿四象限完整无缝滑移后化作火车站台的长椅。”",
+          plain: "<strong>设计巧思：</strong>把画布无缝拆为 2×2 四象限并沿对角线完整平移重组，全程不加人工接缝描边，落位后稳稳停驻展现第二重场景，完成“旧书变站台回忆”的隐喻。",
           link: "index.html?story=story_shadow_bookstore_monument",
         },
         rgb: {
@@ -1429,44 +1429,53 @@
 
       // 4. CHAPTER III: 2.5D Depth & Relief Showcase
       const DEPTH25D_DATA = {
-        clocktower: {
-          img: "../outputs/stories/chronos_clocktower_mystery_22/stage_18.png",
-          depthImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_18_depth.png",
-          title: "《零点钟楼 · 逆流时砂》（1:1 机械星盘）",
-          poem: "“近景鎏金星盘、暖光机械拱门与远景晴空拉开近乎满幅的景深，宛如立于眼前。”",
-          plain: "<strong>2.5D 立体原理：</strong>先由 Depth Anything V2 估算整幅画的近白远黑景深图，再在 WebGL2 片元着色器中做 <strong>8 步视差遮挡（POM）</strong> 与法线浮雕打光——近处表盘位移大、远处拱门位移小，无需 3D 建模即可 60fps 立体漫游。",
-          link: "index.html?story=story_chronos_clocktower_mystery_22",
+        archipelago: {
+          img: "../outputs/stories/monument_cloud_archipelago_16x9/stage_3.png",
+          depthImg: "../outputs/stories/monument_cloud_archipelago_16x9/stage_3_depth.png",
+          isMonument: true,
+          cue: "🏛 晃动鼠标 · 纪念碑谷大场景 2.5D 立体视差 + 动态浮雕打光",
+          title: "《云端群岛 · 几何灯塔群岛》（16:9 纪念碑谷）",
+          poem: "“层叠粉紫浮岛、紫色阶梯长桥与中央几何灯塔在 16:9 宽银幕中立体错落，光影随视角流转。”",
+          plain: "<strong>纪念碑谷专属打光 + 大场景纵深：</strong>Depth Anything V2 精准刻画近景岩峰、中景几何塔楼与远景云海，仅在纪念碑谷画风下启用法线浮雕动态打光，凸显等轴测几何建筑的明暗棱角。",
+          link: "index.html?story=story_monument_cloud_archipelago_16x9",
         },
         bathhouse: {
           img: "../outputs/stories/spirited_away_monument/stage_0.png",
           depthImg: "../outputs/stories/spirited_away_monument/stage_0_depth.png",
+          isMonument: true,
+          cue: "🏛 晃动鼠标 · 纪念碑谷三层景深视差 + 动态浮雕打光",
           title: "《千与千寻 · 汤屋红桥》（1:1 纪念碑谷）",
           poem: "“悬垂红灯笼、几何汤屋亭台与远方蔚蓝海面构成纯净利落的三层空间纵深。”",
-          plain: "<strong>三层空间分离：</strong>前景红灯笼随指针轻盈晃动，中景木桥屋檐稳稳托起，远景圆形海面缓缓退后，拖动「景深透视」滑块可直接对比原画与深度图。",
+          plain: "<strong>纪念碑谷专属打光 + 三层空间分离：</strong>前景红灯笼随指针轻盈晃动，中景木桥屋檐随视角流转浮雕光影，远景海面缓缓退后，拖动「景深透视」滑块可直接对比原画与深度图。",
           link: "index.html?story=story_spirited_away_monument",
         },
-        kyoto: {
-          img: "../outputs/stories/cyber_kyoto_rain_4x3/stage_0.png",
-          depthImg: "../outputs/stories/cyber_kyoto_rain_4x3/stage_0_depth.png",
-          title: "《雨夜京都 · 云端赤桥电车》（4:3 浮世绘）",
-          poem: "“朱红木桥、近景檐下红灯笼与撑伞身影形成鲜明的近中远三层空间纵深。”",
-          plain: "<strong>近中远层次：</strong>红灯笼与木廊作为前景率先随视角滑动，中景朱红木桥与水面倒影稳稳承托，远景云山层层退后，立体感在 4:3 画幅里尤为舒展。",
+        skytrain: {
+          img: "../outputs/stories/cyber_kyoto_rain_4x3/stage_3.png",
+          depthImg: "../outputs/stories/cyber_kyoto_rain_4x3/stage_3_depth.png",
+          isMonument: false,
+          cue: "✨ 晃动鼠标 · 新海诚浮世绘大场景纯净 2.5D 立体视差（保持原画光色）",
+          title: "《雨夜京都 · 云海高架电车站》（4:3 浮世绘大场景）",
+          poem: "“站台立柱、撑伞候车身影与横跨金云的朱红天空电车拉开四重空间纵深，原画通透色彩分毫不改。”",
+          plain: "<strong>大场景几何纵深 · 纯净视差：</strong>前景立柱与站台护栏、中景红色高架电车、远景海平线在深度图中界限锐利；非纪念碑谷画风关闭法线打光，仅保留纯净 8 步视差遮挡，忠实呈现浮世绘明快色泽。",
           link: "index.html?story=story_cyber_kyoto_rain_4x3",
         },
         garden: {
           img: "../outputs/stories/watercolor_floating_garden_16x9/stage_0.png",
           depthImg: "../outputs/stories/watercolor_floating_garden_16x9/stage_0_depth.png",
+          isMonument: false,
+          cue: "✨ 晃动鼠标 · 水彩绘本纯净 2.5D 立体视差（保持原画光色）",
           title: "《浮空花房 · 仲夏流萤夜》（16:9 宽银幕水彩）",
           poem: "“前景深木门框与盆栽向日葵退后，窗外流萤晴空在宽银幕视差中缓缓展开。”",
-          plain: "<strong>推窗透视感：</strong>前景木门框与水壶贴近镜头、窗棂后的蓝天层峦退居深处，即使拉到最大立体深度档位也保持边缘干净锐利。",
+          plain: "<strong>推窗透视感 · 纯净视差：</strong>前景木门框与水壶贴近镜头、窗棂后的蓝天层峦退居深处；非纪念碑谷画风保持原本通透水彩光色，不叠加额外浮雕打光。",
           link: "index.html?story=story_watercolor_floating_garden_16x9",
         },
       };
 
       const depth25dCtrl = Reel.createDepth25DShowcase({
         canvas: document.getElementById("depth25dCanvas"),
-        ...DEPTH25D_DATA.clocktower,
+        ...DEPTH25D_DATA.archipelago,
       });
+      const depth25dCue = document.getElementById("depth25dCue");
       const depth25dTitle = document.getElementById("depth25dTitle");
       const depth25dPoem = document.getElementById("depth25dPoem");
       const depth25dPlain = document.getElementById("depth25dPlain");
@@ -1480,6 +1489,7 @@
         depth25dTabs.forEach((t) => t.classList.toggle("active", t === tab));
         const d = DEPTH25D_DATA[tab.dataset.key];
         depth25dCtrl.setScene(d);
+        if (depth25dCue) depth25dCue.textContent = d.cue;
         depth25dTitle.textContent = d.title;
         depth25dPoem.textContent = d.poem;
         depth25dPlain.innerHTML = d.plain;

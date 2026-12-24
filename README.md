@@ -100,7 +100,6 @@ DreamWarp/
 ├── web/                               # 纯零依赖前端（艺术画廊 + 60fps WebGL2 放映厅）
 │   ├── cinema_gallery.html            # 艺术画廊主页（36k 星尘星球、8 基调、4 算子、5 帷幕、6 结局星图）
 │   ├── cinema_reel.js                 # 画廊 3D 粒子星球、星空萤火虫与原生算子展台引擎
-│   ├── gallery_themes.html            # 8 套画廊视觉基调对比展示页
 │   ├── index.html                     # 60fps WebGL2 2.5D 放映厅主页面（含故事心流侧栏）
 │   ├── app.js · style.css             # 放映厅主控逻辑、多画幅自适应与双模式交互
 │   ├── shader.js · particles.js       # WebGL2 8 步 POM 渲染、target_texture 融合与 65k 粒子

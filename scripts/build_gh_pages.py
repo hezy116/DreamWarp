@@ -270,7 +270,7 @@ def build_site(out_dir: Path) -> None:
     )
 
     # Convert literal ../outputs/*.png references in staged HTML files to .webp
-    for html_name in ("cinema_gallery.html", "gallery_themes.html"):
+    for html_name in ("cinema_gallery.html",):
         hp = web_dst / html_name
         txt = hp.read_text(encoding="utf-8")
 

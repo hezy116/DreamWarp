@@ -100,6 +100,8 @@
     magicLens: gl.getUniformLocation(program, "u_magicLens"),
     lensCenter: gl.getUniformLocation(program, "u_lensCenter"),
     lensRadius: gl.getUniformLocation(program, "u_lensRadius"),
+    lensTex: gl.getUniformLocation(program, "u_lensTex"),
+    hasLensTex: gl.getUniformLocation(program, "u_hasLensTex"),
     parallax: gl.getUniformLocation(program, "u_parallax"),
     tex0: gl.getUniformLocation(program, "u_tex0"),
     tex1: gl.getUniformLocation(program, "u_tex1"),
@@ -155,11 +157,17 @@
           render();
         },
         onRightLens: (on) => {
+          if (on && !rightMouseLens && !magicLensMode && !shiftLens) {
+            lockMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
+          } else if (!on && !magicLensMode && !shiftLens) {
+            clearMagicLensPreview();
+          }
           rightMouseLens = on;
           render();
         },
         onPointerMoveUV: (u, v, buttons) => {
           pointerActive = true;
+          lastPointerUV = [u, v];
           rightMouseLens = Boolean(buttons & 2);
           targetParallax[0] = u * 2.0 - 1.0;
           targetParallax[1] = -(v * 2.0 - 1.0);
@@ -183,6 +191,7 @@
   const cinemaBeatsDots = document.getElementById("cinemaBeatsDots");
   const cinemaHint = document.getElementById("cinemaHint");
   const dagOverlay = document.getElementById("dagOverlay");
+  const viewportCard = document.getElementById("viewportCard");
   const directorBtn = document.getElementById("directorBtn");
   const gallerySettingsBtn = document.getElementById("gallerySettingsBtn");
   const galleryPopover = document.getElementById("galleryPopover");
@@ -233,6 +242,8 @@
   const aspectBadge = document.getElementById("aspectBadge");
   const liveStoryMap = document.getElementById("liveStoryMap");
   const dwellProgressBar = document.getElementById("dwellProgressBar");
+  const lensHintBadge = document.getElementById("lensHintBadge");
+  const mapFirefliesCanvas = document.getElementById("mapFirefliesCanvas");
   const playerSkyBg = document.getElementById("playerSkyBg");
   const playerFirefliesFg = document.getElementById("playerFirefliesFg");
 
@@ -263,6 +274,9 @@
   let dagSubtreeDepths = new Map();
   let lastMapRenderKey = "";
   let autoEndingHold = false;
+  let lastPointerUV = [0.5, 0.5];
+  let lockedLensTexKey = null;
+  let lockedLensLabel = "";
 
   function isMonumentStyleStory() {
     return Boolean(currentManifest && currentManifest.theme === "monument");
@@ -310,8 +324,9 @@
     if (!interactCue) return;
     const prevKey = interactCue.dataset.cueKey || "";
     const nextKey = `${isBeat ? "1" : "0"}:${text}`;
-    interactCue.classList.remove("hidden", "active-beat", "subtle");
+    interactCue.classList.remove("hidden", "active-beat", "glow-active", "subtle");
     interactCue.classList.add(isBeat ? "active-beat" : "subtle");
+    if (isBeat) interactCue.classList.add("glow-active");
     if (prevKey !== nextKey) {
       interactCue.dataset.cueKey = nextKey;
       interactCue.textContent = "";
@@ -446,6 +461,122 @@
     flashbackTag.textContent = fb.title ? `✨ ${fb.title}` : "✨ 伏笔回响";
     flashbackQuote.textContent = fb.quote || "";
     flashbackCard.classList.remove("hidden");
+  }
+
+  function getSegDestTexKey(seg) {
+    if (!seg) return null;
+    if (seg.type === "zoom_out") return seg.outer_texture || seg.target_texture || seg.texture || null;
+    if (seg.type === "zoom_in" || seg.type === "zoom") return seg.inner_texture || seg.target_texture || seg.texture || null;
+    return seg.target_texture || seg.texture || seg.inner_texture || seg.outer_texture || null;
+  }
+
+  function getBranchDestTexKey(nextNodeId, currentVisibleKey) {
+    if (!currentManifest || !currentManifest.dag || !currentManifest.dag.nodes) return null;
+    const nodes = currentManifest.dag.nodes;
+    const nxt = nodes[nextNodeId];
+    if (!nxt || typeof nxt.segment !== "number") return null;
+    const seg = currentManifest.segments[nxt.segment];
+    let texKey = getSegDestTexKey(seg);
+    if ((!texKey || texKey === currentVisibleKey) && nxt.next && nodes[nxt.next]) {
+      const nxt2 = nodes[nxt.next];
+      const seg2 = currentManifest.segments[nxt2.segment];
+      const tex2 = getSegDestTexKey(seg2);
+      if (tex2) texKey = tex2;
+    }
+    return texKey;
+  }
+
+  function getChoiceAnchorUV(ch, idx, total) {
+    if (Array.isArray(ch.region) && ch.region.length === 2) {
+      return [ch.region[0], ch.region[1]];
+    }
+    if (dagOverlay && !dagOverlay.classList.contains("hidden")) {
+      const btns = dagOverlay.querySelectorAll(".dag-actions button");
+      const btn = btns[idx];
+      if (btn) {
+        const cRect = canvas.getBoundingClientRect();
+        const bRect = btn.getBoundingClientRect();
+        if (cRect.width > 10 && cRect.height > 10) {
+          return [
+            Math.max(0.05, Math.min(0.95, (bRect.left + bRect.width * 0.5 - cRect.left) / cRect.width)),
+            Math.max(0.05, Math.min(0.95, (bRect.top + bRect.height * 0.5 - cRect.top) / cRect.height)),
+          ];
+        }
+      }
+    }
+    return [(idx + 0.5) / Math.max(1, total), 0.58];
+  }
+
+  function isAtChoicePoint() {
+    if (!currentManifest || !currentManifest.dag || !dagState || !currentManifest.dag.nodes) return false;
+    const node = currentManifest.dag.nodes[dagState.currentNodeId];
+    if (!node || node.ending || !Array.isArray(node.choices) || node.choices.length === 0) return false;
+    const overlayOpen = (dagOverlay && !dagOverlay.classList.contains("hidden")) ||
+      (interactCanvas && !interactCanvas.classList.contains("hidden"));
+    const { localU } = getSegmentAndLocalAlpha(timelineT);
+    return overlayOpen || localU >= 0.82;
+  }
+
+  function clearMagicLensPreview() {
+    lockedLensTexKey = null;
+    lockedLensLabel = "";
+  }
+
+  function lockMagicLensPreview(u, v) {
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) {
+      clearMagicLensPreview();
+      return;
+    }
+    const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
+    const currentVisibleKey = getSegDestTexKey(seg);
+
+    if (isAtChoicePoint()) {
+      const node = currentManifest.dag.nodes[dagState.currentNodeId];
+      const unlocked = node.choices.filter(isChoiceUnlocked);
+      const pool = unlocked.length > 0 ? unlocked : node.choices;
+      let bestChoice = pool[0];
+      let bestDist = Infinity;
+      pool.forEach((ch, ci) => {
+        const [ax, ay] = getChoiceAnchorUV(ch, ci, pool.length);
+        const d = Math.hypot(u - ax, v - ay);
+        if (d < bestDist) {
+          bestDist = d;
+          bestChoice = ch;
+        }
+      });
+      if (bestChoice && bestChoice.next) {
+        lockedLensTexKey = getBranchDestTexKey(bestChoice.next, currentVisibleKey);
+        lockedLensLabel = bestChoice.label || "";
+        return;
+      }
+    }
+
+    // Default: show the next scene
+    if (localU < 0.85) {
+      if (seg.type === "warp" && !seg.target_texture) {
+        lockedLensTexKey = null;
+      } else {
+        lockedLensTexKey = getSegDestTexKey(seg);
+      }
+      lockedLensLabel = "";
+      return;
+    }
+
+    if (currentManifest.dag && dagState && currentManifest.dag.nodes) {
+      const node = currentManifest.dag.nodes[dagState.currentNodeId];
+      const nextId = node ? (node.next || pickDefaultNextDagNode(node)) : null;
+      if (nextId) {
+        lockedLensTexKey = getBranchDestTexKey(nextId, currentVisibleKey);
+        lockedLensLabel = "";
+        return;
+      }
+    } else if (idx + 1 < currentManifest.segments.length) {
+      lockedLensTexKey = getSegDestTexKey(currentManifest.segments[idx + 1]);
+      lockedLensLabel = "";
+      return;
+    }
+    lockedLensTexKey = null;
+    lockedLensLabel = "";
   }
 
   function updateHUD(idx, seg, localU) {
@@ -609,6 +740,25 @@
         );
       } else {
         setCueText("🔦 右键唤出波动魔镜", false, false, idx);
+      }
+    }
+
+    if (lensHintBadge) {
+      const isLensOn = magicLensMode || rightMouseLens || shiftLens;
+      const atChoice = isAtChoicePoint();
+      const isWarpSeg = seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw";
+      if (isLensOn) {
+        lensHintBadge.textContent = lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视中（透视下一幕）";
+        lensHintBadge.classList.add("glow-active");
+      } else if (atChoice) {
+        lensHintBadge.textContent = "🔦 右键魔镜：靠近不同分叉点窥探结局";
+        lensHintBadge.classList.add("glow-active");
+      } else if (isWarpSeg) {
+        lensHintBadge.textContent = "🔦 右键魔镜：透视变形后的下一幕";
+        lensHintBadge.classList.add("glow-active");
+      } else {
+        lensHintBadge.textContent = "🔦 右键魔镜：透视下一幕";
+        lensHintBadge.classList.remove("glow-active");
       }
     }
 
@@ -806,6 +956,19 @@
     gl.uniform1i(uniforms.magicLens, isLensActive ? 1 : 0);
     gl.uniform2f(uniforms.lensCenter, curParallax[0] * 0.5 + 0.5, 0.5 - curParallax[1] * 0.5);
     gl.uniform1f(uniforms.lensRadius, 0.22);
+
+    const lensEntry = (isLensActive && lockedLensTexKey) ? textureCache.get(lockedLensTexKey) : null;
+    if (lensEntry && lensEntry.tex) {
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, lensEntry.tex);
+      gl.uniform1i(uniforms.lensTex, 4);
+      gl.uniform1i(uniforms.hasLensTex, 1);
+    } else {
+      gl.uniform1i(uniforms.hasLensTex, 0);
+    }
+    if (dagOverlay) {
+      dagOverlay.classList.toggle("lens-peeking", isLensActive && !dagOverlay.classList.contains("hidden"));
+    }
 
     const resolvedTrName = getResolvedTransition(seg);
 
@@ -1653,7 +1816,9 @@
 
   function hideDagOverlay() {
     dagOverlay.classList.add("hidden");
+    dagOverlay.classList.remove("lens-peeking");
     dagOverlay.innerHTML = "";
+    if (viewportCard) viewportCard.classList.remove("dag-open");
     if (freeformInteract) freeformInteract.clear();
   }
 
@@ -1726,12 +1891,7 @@
 
     dagOverlay.innerHTML = "";
     dagOverlay.classList.remove("hidden");
-
-    const nodes = currentManifest.dag.nodes;
-    const crumb = document.createElement("div");
-    crumb.className = "dag-breadcrumb";
-    crumb.textContent = "轨迹: " + dagState.history.map((id) => (nodes[id] && nodes[id].title) || id).join(" → ");
-    dagOverlay.appendChild(crumb);
+    if (viewportCard) viewportCard.classList.add("dag-open");
 
     if (Array.isArray(node.choices) && node.choices.length > 0) {
       node.choices.forEach((ch, idx) => {
@@ -2059,7 +2219,11 @@
     const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
     const nx = u * 2.0 - 1.0;
     const ny = v * 2.0 - 1.0;
+    lastPointerUV = [u, v];
     if (e.button === 2) {
+      if (!rightMouseLens && !magicLensMode && !shiftLens) {
+        lockMagicLensPreview(u, v);
+      }
       rightMouseLens = true;
       pointerActive = true;
       targetParallax[0] = nx;
@@ -2115,6 +2279,7 @@
     const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
     const nx = u * 2.0 - 1.0;
     const ny = v * 2.0 - 1.0;
+    lastPointerUV = [u, v];
     pointerActive = true;
     rightMouseLens = Boolean(e.buttons & 2);
     targetParallax[0] = nx;
@@ -2141,6 +2306,7 @@
   canvas.addEventListener("pointerup", (e) => {
     if (e.button === 2) {
       rightMouseLens = false;
+      if (!magicLensMode && !shiftLens) clearMagicLensPreview();
       render();
       return;
     }
@@ -2263,12 +2429,20 @@
 
   magicLensBtn.addEventListener("click", () => {
     magicLensMode = !magicLensMode;
+    if (magicLensMode) {
+      lockMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
+    } else if (!rightMouseLens && !shiftLens) {
+      clearMagicLensPreview();
+    }
     magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 右键唤出";
     render();
   });
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Shift") {
+      if (!shiftLens && !rightMouseLens && !magicLensMode) {
+        lockMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
+      }
       shiftLens = true;
       render();
     }
@@ -2285,15 +2459,58 @@
   window.addEventListener("keyup", (e) => {
     if (e.key === "Shift") {
       shiftLens = false;
+      if (!rightMouseLens && !magicLensMode) clearMagicLensPreview();
       render();
     }
   });
 
+  if (dagOverlay) {
+    dagOverlay.addEventListener("contextmenu", (e) => e.preventDefault());
+    dagOverlay.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+      const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+      lastPointerUV = [u, v];
+      pointerActive = true;
+      rightMouseLens = Boolean(e.buttons & 2);
+      targetParallax[0] = u * 2.0 - 1.0;
+      targetParallax[1] = -(v * 2.0 - 1.0);
+      if (rightMouseLens || magicLensMode || shiftLens) render();
+    });
+    dagOverlay.addEventListener("pointerdown", (e) => {
+      if (e.button === 2) {
+        const rect = canvas.getBoundingClientRect();
+        const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+        const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+        lastPointerUV = [u, v];
+        if (!rightMouseLens && !magicLensMode && !shiftLens) {
+          lockMagicLensPreview(u, v);
+        }
+        rightMouseLens = true;
+        pointerActive = true;
+        targetParallax[0] = u * 2.0 - 1.0;
+        targetParallax[1] = -(v * 2.0 - 1.0);
+        if (monumentKit) monumentKit.playWaterShimmer();
+        render();
+      }
+    });
+    dagOverlay.addEventListener("pointerup", (e) => {
+      if (e.button === 2) {
+        rightMouseLens = false;
+        if (!magicLensMode && !shiftLens) clearMagicLensPreview();
+        render();
+      }
+    });
+  }
+
   if (interactCanvas) {
     interactCanvas.addEventListener("pointermove", (e) => {
       const rect = interactCanvas.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2.0 - 1.0;
-      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2.0 - 1.0;
+      const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+      const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+      const nx = u * 2.0 - 1.0;
+      const ny = v * 2.0 - 1.0;
+      lastPointerUV = [u, v];
       pointerActive = true;
       rightMouseLens = Boolean(e.buttons & 2);
       targetParallax[0] = nx;
@@ -2302,6 +2519,13 @@
     });
     interactCanvas.addEventListener("pointerdown", (e) => {
       if (e.button === 2) {
+        const rect = interactCanvas.getBoundingClientRect();
+        const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
+        const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
+        lastPointerUV = [u, v];
+        if (!rightMouseLens && !magicLensMode && !shiftLens) {
+          lockMagicLensPreview(u, v);
+        }
         rightMouseLens = true;
         render();
       }
@@ -2309,6 +2533,7 @@
     interactCanvas.addEventListener("pointerup", (e) => {
       if (e.button === 2) {
         rightMouseLens = false;
+        if (!magicLensMode && !shiftLens) clearMagicLensPreview();
         render();
       }
     });
@@ -2703,6 +2928,9 @@
     }
     if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
       playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
+    }
+    if (mapFirefliesCanvas && window.DreamStoryMap && typeof window.DreamStoryMap.initFireflies === "function") {
+      window.DreamStoryMap.initFireflies(mapFirefliesCanvas);
     }
     applyPlayerTheme(initTheme || "obsidian-louvre");
     const storyParam = qs.get("story");

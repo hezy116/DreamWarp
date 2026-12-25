@@ -36,6 +36,8 @@ uniform sampler2D u_tex0;
 uniform sampler2D u_tex1;
 uniform sampler2D u_depthTex0;
 uniform sampler2D u_depthTex1;
+uniform sampler2D u_lensTex;
+uniform int u_hasLensTex;
 
 // u_mode: 0 = warp (incl. flip_v, color_invert), 1 = zoom (in/out), 2 = jigsaw tile, 3 = cinema transitions (20..24)
 uniform int u_mode;
@@ -139,6 +141,9 @@ vec4 lockToTarget(vec4 col) {
 }
 
 vec4 sampleMagicAlt(vec2 uv) {
+  if (u_hasLensTex == 1) {
+    return texture(u_lensTex, uv);
+  }
   if (u_hasTarget == 1) {
     return texture(u_tex1, uv);
   }

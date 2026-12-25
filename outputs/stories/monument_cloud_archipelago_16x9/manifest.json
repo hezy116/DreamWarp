@@ -92,5 +92,7 @@
       "inner_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_2_depth.png"
     }
   ],
-  "theme": "monument"
+  "theme": "monument",
+  "ending_title": "终章 · 漫游云端群岛的尽头",
+  "ending_summary": "粉紫浮岛与紫色阶梯长桥在风声里缓缓连成一体，中央灯塔点亮了整片翡翠海域。这场跨越昼夜与潮汐的漂流，最终停泊在云海最宁静的港湾。"
 }

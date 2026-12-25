@@ -164,5 +164,7 @@
       "inner_depth_texture": "stories/shadow_bookstore_ink/stage_5_depth.png"
     }
   ],
-  "theme": "default"
+  "theme": "default",
+  "ending_title": "终章 · 淡墨长卷里的再见",
+  "ending_summary": "水墨晕开的雨巷尽头，油纸伞收拢在青石阶前，煤油灯影映亮了半页蓝墨批注。你把最想忘却的告别留在书肆深处，转身步入澄澈清朗的清晨。"
 }

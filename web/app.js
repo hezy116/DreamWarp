@@ -147,13 +147,10 @@
           const { idx } = getSegmentAndLocalAlpha(timelineT);
           completedInteractSegs.add(idx);
           waitingForInteract = null;
+          playing = false;
+          playBtn.textContent = "▶ 自动穿行";
           springSnapTarget = Math.min(currentManifest.segments.length, idx + 0.998);
-          setTimeout(() => {
-            if (currentManifest && interactiveMode) {
-              playing = true;
-              playBtn.textContent = "⏸ 暂停";
-            }
-          }, 260);
+          pendingSnapComplete = true;
           render();
         },
         onRightLens: (on) => {
@@ -189,10 +186,12 @@
   const cinemaBeat = document.getElementById("cinemaBeat");
   const cinemaText = document.getElementById("cinemaText");
   const cinemaBeatsDots = document.getElementById("cinemaBeatsDots");
-  const cinemaHint = document.getElementById("cinemaHint");
   const dagOverlay = document.getElementById("dagOverlay");
   const viewportCard = document.getElementById("viewportCard");
+  const theaterLayout = document.getElementById("theaterLayout");
   const directorBtn = document.getElementById("directorBtn");
+  const devModeBtn = document.getElementById("devModeBtn");
+  const controlDock = document.getElementById("controlDock");
   const gallerySettingsBtn = document.getElementById("gallerySettingsBtn");
   const galleryPopover = document.getElementById("galleryPopover");
   const canvasGrid = document.getElementById("canvasGrid");
@@ -241,6 +240,13 @@
   const aspectRatioSelect = document.getElementById("aspectRatioSelect");
   const aspectBadge = document.getElementById("aspectBadge");
   const liveStoryMap = document.getElementById("liveStoryMap");
+  const mapLegend = document.getElementById("mapLegend");
+  const endingStoryPanel = document.getElementById("endingStoryPanel");
+  const endingStoryTitle = document.getElementById("endingStoryTitle");
+  const endingStreamText = document.getElementById("endingStreamText");
+  const endingReturnMapBtn = document.getElementById("endingReturnMapBtn");
+  const endingRewindForkBtn = document.getElementById("endingRewindForkBtn");
+  const endingRestartBtn = document.getElementById("endingRestartBtn");
   const dwellProgressBar = document.getElementById("dwellProgressBar");
   const lensHintBadge = document.getElementById("lensHintBadge");
   const mapFirefliesCanvas = document.getElementById("mapFirefliesCanvas");
@@ -277,6 +283,10 @@
   let lastPointerUV = [0.5, 0.5];
   let lockedLensTexKey = null;
   let lockedLensLabel = "";
+  let devMode = false;
+  let pendingSnapComplete = false;
+  let pendingDagAdvanceNodeId = null;
+  let endingStreamTimer = null;
 
   function isMonumentStyleStory() {
     return Boolean(currentManifest && currentManifest.theme === "monument");
@@ -579,6 +589,70 @@
     lockedLensLabel = "";
   }
 
+  function hideEndingInSidebar() {
+    if (endingStreamTimer) {
+      clearTimeout(endingStreamTimer);
+      endingStreamTimer = null;
+    }
+    if (endingStoryPanel) endingStoryPanel.classList.add("hidden");
+    if (liveStoryMap) liveStoryMap.classList.remove("hidden");
+    if (mapLegend) mapLegend.classList.remove("hidden");
+    refreshStoryMapUI();
+  }
+
+  function showEndingInSidebar(title, summary) {
+    if (!endingStoryPanel || !endingStoryTitle || !endingStreamText) return;
+    if (endingStreamTimer) {
+      clearTimeout(endingStreamTimer);
+      endingStreamTimer = null;
+    }
+    if (liveStoryMap) liveStoryMap.classList.add("hidden");
+    if (mapLegend) mapLegend.classList.add("hidden");
+    endingStoryPanel.classList.remove("hidden");
+    endingStoryTitle.textContent = title || "✦ 终章回响";
+
+    if (endingRewindForkBtn) {
+      let hasFork = false;
+      if (currentManifest && currentManifest.dag && dagState && Array.isArray(dagState.history)) {
+        const nodes = currentManifest.dag.nodes || {};
+        for (let i = dagState.history.length - 2; i >= 0; i--) {
+          const nd = nodes[dagState.history[i]];
+          if (nd && Array.isArray(nd.choices) && nd.choices.length > 0) {
+            hasFork = true;
+            break;
+          }
+        }
+      }
+      endingRewindForkBtn.classList.toggle("hidden", !hasFork);
+    }
+
+    const fullText = String(summary || "故事在这里画上温柔的句点。你可以返回星图，重新踏入不同的时空分支。").trim();
+    endingStreamText.innerHTML = "";
+    const cursor = document.createElement("span");
+    cursor.className = "streaming-cursor";
+    endingStreamText.appendChild(cursor);
+
+    let pos = 0;
+    function stepToken() {
+      if (pos >= fullText.length) {
+        cursor.remove();
+        endingStreamTimer = null;
+        return;
+      }
+      const chunkLen = Math.min(fullText.length - pos, (pos % 3 === 0 ? 2 : 1));
+      const chunk = fullText.slice(pos, pos + chunkLen);
+      pos += chunkLen;
+      const span = document.createElement("span");
+      span.className = "tok-fade";
+      span.textContent = chunk;
+      endingStreamText.insertBefore(span, cursor);
+      const lastCh = chunk[chunk.length - 1];
+      const delay = /[，。！？…；—]/.test(lastCh) ? 165 : (32 + Math.floor(Math.random() * 24));
+      endingStreamTimer = setTimeout(stepToken, delay);
+    }
+    stepToken();
+  }
+
   function updateHUD(idx, seg, localU) {
     const total = currentManifest.segments.length;
     const trLabel = (seg.type === "transition" ? (seg.transition || "ripple_dissolve") : seg.type).toUpperCase();
@@ -607,10 +681,13 @@
 
     const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
     const isDagOpen = !dagOverlay.classList.contains("hidden") || (interactCanvas && !interactCanvas.classList.contains("hidden"));
-    const showMech = interactiveMode && !playing && !isDagOpen && (
-      seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw" ||
-      (waitingForInteract && waitingForInteract.segIdx === idx)
+    const isInteractableMechSeg = !seg.no_interact && seg.warp !== "identity" && (
+      seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw"
     );
+    const showMech = interactiveMode && !playing && !rewindState && springSnapTarget === null &&
+      !isDagOpen && !completedInteractSegs.has(idx) && (
+        isInteractableMechSeg || (waitingForInteract && waitingForInteract.segIdx === idx)
+      );
     if (onCanvasMech) {
       onCanvasMech.sync(seg, localU, showMech);
     }
@@ -684,82 +761,71 @@
       }
       const isMidMorph = localU > 0.18 && localU < 0.82;
       cinemaBar.classList.toggle("cinema-mid", isMidMorph);
-      const activeTr = seg.type === "transition" ? seg.transition : transitionOverride;
-      if (activeTr === "mosaic_flip") {
-        cinemaHint.textContent = "🪟 点击画面任意处敲碎琉璃彩砖";
-      } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
-        cinemaHint.textContent = "✨ 移动或按住左键吸聚星尘粒子";
-      } else if (currentManifest.dag) {
-        cinemaHint.textContent = interactiveMode
-          ? (beats ? "💬 点击字幕切换节拍 · 右键唤出魔镜 · 分叉口圈画传送门" : "🌿 右键唤出魔镜 · 分叉口圈画传送门")
-          : "🎬 自动影院默认探索路线中 · 按住右键随时唤出波动魔镜";
-      } else {
-        cinemaHint.textContent = interactiveMode
-          ? "🖱️ 拖拽画面互动 · 右键随时唤出波动魔镜"
-          : "🎬 自动影院连播中 · 按住右键随时唤出波动魔镜";
-      }
     }
 
+    const activeTr = getResolvedTransition(seg);
+    const isWaiting = Boolean(waitingForInteract && waitingForInteract.segIdx === idx);
+    const atChoice = isAtChoicePoint();
+    const isWarpSeg = !seg.no_interact && seg.warp !== "identity" && (
+      seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw"
+    );
+
     if (interactCue) {
-      const activeTr = getResolvedTransition(seg);
-      const isWaiting = Boolean(waitingForInteract && waitingForInteract.segIdx === idx);
       if (rewindState) {
-        setCueText(`⏪ 正在倒序逆变换穿越回「${rewindState.targetLabel || "上一节点"}」...`, true, false, idx);
+        setCueText(`⏪ 正在倒序逆变换穿越回「${rewindState.targetLabel || "上一节点"}」`, true, false, idx);
+      } else if (atChoice && interactiveMode) {
+        setCueText("🔀 请选择梦境分支（点击光点 / 画圈或按 1·2·3）", true, false, idx);
       } else if (activeTr === "mosaic_flip") {
         setCueText(
-          isWaiting ? "🪟 等待互动 · 点击画面任意处敲碎彩砖进入下一幕！" : "🪟 可互动 · 点击画面任意处切换敲碎中心",
+          isWaiting ? "🪟 点击画面任意处敲碎彩砖" : "🪟 可点击画面切换敲碎中心",
           true,
           isWaiting,
           idx
         );
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
         setCueText(
-          isWaiting ? "✨ 等待互动 · 按住左键划过画面吸聚并释放发光细尘！" : "✨ 可互动 · 移动/按住左键吸聚发光细尘",
+          isWaiting ? "✨ 按住左键划过画面吸聚并释放微尘" : "✨ 移动/按住左键吸聚发光微尘",
           true,
           isWaiting,
           idx
         );
       } else if (activeTr === "depth_peel") {
         setCueText(
-          isWaiting ? "🧱 等待互动 · 按住左键左右拖拽剥离 2.5D 景深层！" : "🧱 可互动 · 左右晃动鼠标往前景缝隙后偷看",
+          isWaiting ? "🧱 按住左键左右拖拽剥离 2.5D 景深层" : "🧱 左右晃动鼠标观察 2.5D 景深",
           true,
           isWaiting,
           idx
         );
       } else if (!interactiveMode) {
-        setCueText("🎬 自动影院 · 默认探索路线", false, false, idx);
-      } else if (seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw") {
-        const hint = (onCanvasMech && onCanvasMech.getPromptHint(seg)) || "⚙️ 画面机关可互动 · 拖拽机关或按住右键使用波动魔镜";
-        setCueText(hint, true, isWaiting, idx);
+        setCueText("🎬 自动影院连播中", false, false, idx);
+      } else if (isWarpSeg && !completedInteractSegs.has(idx)) {
+        const hint = (onCanvasMech && onCanvasMech.getPromptHint(seg)) || "⚙️ 拖拽画面机关完成变身";
+        setCueText(hint, isWaiting || showMech, isWaiting, idx);
       } else if (isGeomDial) {
         setCueText(
-          monumentMode ? "🏛 机关可互动 · 抓住中央金色轮盘旋转，松手磁吸对齐！" : "🌀 可互动 · 拖拽拧转画面 · 右键随时唤出波动魔镜",
-          true,
+          monumentMode ? "🏛 可拖拽旋转画面 / 机关" : "🌀 可拖拽拧转画面",
+          false,
           false,
           idx
         );
       } else {
-        setCueText("🔦 右键唤出波动魔镜", false, false, idx);
+        setCueText("🖱️ 晃动体验 2.5D 视差", false, false, idx);
       }
     }
 
     if (lensHintBadge) {
       const isLensOn = magicLensMode || rightMouseLens || shiftLens;
-      const atChoice = isAtChoicePoint();
-      const isWarpSeg = seg.type === "warp" || seg.type === "quad_swap" || seg.type === "jigsaw";
+      const needsPromptGlow = isLensOn || atChoice || isWaiting || (isWarpSeg && interactiveMode && !completedInteractSegs.has(idx));
       if (isLensOn) {
         lensHintBadge.textContent = lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视中（透视下一幕）";
-        lensHintBadge.classList.add("glow-active");
       } else if (atChoice) {
-        lensHintBadge.textContent = "🔦 右键魔镜：靠近不同分叉点窥探结局";
-        lensHintBadge.classList.add("glow-active");
-      } else if (isWarpSeg) {
-        lensHintBadge.textContent = "🔦 右键魔镜：透视变形后的下一幕";
-        lensHintBadge.classList.add("glow-active");
+        lensHintBadge.textContent = "🔦 按住右键魔镜：靠近分叉点窥探结局";
+      } else if (isWarpSeg || isWaiting) {
+        lensHintBadge.textContent = "🔦 按住右键魔镜：透视变化后的下一幕";
       } else {
-        lensHintBadge.textContent = "🔦 右键魔镜：透视下一幕";
-        lensHintBadge.classList.remove("glow-active");
+        lensHintBadge.textContent = "🔦 按住右键魔镜：透视下一幕";
       }
+      lensHintBadge.classList.toggle("glow-active", Boolean(needsPromptGlow));
     }
 
     let pastDagSegs = null;
@@ -1154,9 +1220,12 @@
     if (mechCanvas) { mechCanvas.width = natW; mechCanvas.height = natH; }
     if (interactCanvas) { interactCanvas.width = natW; interactCanvas.height = natH; }
     document.documentElement.style.setProperty("--stage-aspect", String(natW / Math.max(1, natH)));
+    const ar = natW / Math.max(1, natH);
     if (aspectBadge) {
-      const ar = natW / Math.max(1, natH);
       aspectBadge.textContent = ar > 1.45 ? "宽银幕画卷" : (ar > 1.12 ? "经典横幅" : (ar < 0.88 ? "竖屏画卷" : "方框画卷"));
+    }
+    if (theaterLayout) {
+      theaterLayout.dataset.layout = ar > 1.45 ? "wide" : (ar < 0.88 ? "portrait" : "square");
     }
 
     currentManifest = manifest;
@@ -1165,6 +1234,8 @@
     dwellTotal = 0;
     autoEndingHold = false;
     rewindState = null;
+    pendingSnapComplete = false;
+    pendingDagAdvanceNodeId = null;
     maxReachedSeg = 0;
     lastMapRenderKey = "";
     waitingForInteract = null;
@@ -1174,6 +1245,7 @@
     lastEndDwellSeg = -1;
     syncMonumentEggState();
     updateDwellBar();
+    hideEndingInSidebar();
     timelineSlider.max = String(manifest.segments.length);
     timelineSlider.value = "0";
 
@@ -1228,6 +1300,8 @@
       playerSkyCtrl.syncThemeColors();
     }
 
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
     render();
   }
 
@@ -1713,7 +1787,10 @@
     dwellRemaining = 0;
     dwellTotal = 0;
     autoEndingHold = false;
+    pendingSnapComplete = false;
+    pendingDagAdvanceNodeId = null;
     updateDwellBar();
+    hideEndingInSidebar();
     hideDagOverlay();
 
     if (target.type === "dag" && currentManifest.dag && dagState) {
@@ -1833,12 +1910,28 @@
       monumentKit.playSecretUnlock();
     }
     grantNodeClue(nextNode);
+    hideEndingInSidebar();
     hideDagOverlay();
-    timelineT = typeof nextNode.segment === "number" ? nextNode.segment : 0;
-    dwellRemaining = 0.6;
-    waitingForInteract = null;
+    const nxtSegIdx = typeof nextNode.segment === "number" ? nextNode.segment : 0;
+    timelineT = nxtSegIdx;
+    maxReachedSeg = Math.max(maxReachedSeg, nxtSegIdx);
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
+    dwellRemaining = 0;
+    dwellTotal = 0;
+    pendingSnapComplete = false;
+    pendingDagAdvanceNodeId = null;
+    waitingForInteract = null;
+    const nxtSegObj = currentManifest.segments[nxtSegIdx];
+    if (nextNode.ending && nxtSegObj && (nxtSegObj.no_interact || nxtSegObj.warp === "identity")) {
+      playing = false;
+      playBtn.textContent = "▶ 自动穿行";
+      render();
+      showEndingInSidebar(nextNode.ending_title || nextNode.title, nextNode.ending_summary);
+      return;
+    }
+    dwellRemaining = 0.6;
+    dwellTotal = 0.6;
     playing = true;
     playBtn.textContent = "⏸ 暂停";
     render();
@@ -1871,6 +1964,13 @@
     dagState.promptShownForNode = dagState.currentNodeId;
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
+
+    if (node.ending) {
+      hideDagOverlay();
+      render();
+      showEndingInSidebar(node.ending_title || node.title, node.ending_summary);
+      return;
+    }
 
     const isFreeformNode = currentManifest.interaction_mode === "freeform" && !node.ending && Array.isArray(node.choices) && node.choices.some((c) => Array.isArray(c.region));
     if (isFreeformNode && freeformInteract) {
@@ -2034,6 +2134,36 @@
         if (monumentKit) monumentKit.playSnapChord();
         monumentDial.classList.add("snapped");
         setTimeout(() => monumentDial.classList.remove("snapped"), 450);
+
+        if (pendingSnapComplete) {
+          pendingSnapComplete = false;
+          const { idx: snapIdx, seg: snapSeg } = getSegmentAndLocalAlpha(timelineT);
+          const snapNode = (currentManifest.dag && dagState && currentManifest.dag.nodes)
+            ? currentManifest.dag.nodes[dagState.currentNodeId]
+            : null;
+          if (snapNode && snapNode.ending) {
+            playing = false;
+            playBtn.textContent = "▶ 自动穿行";
+            render();
+            showEndingInSidebar(snapNode.ending_title || snapNode.title, snapNode.ending_summary);
+            requestAnimationFrame(animate);
+            return;
+          }
+          if (interactiveMode && snapNode && Array.isArray(snapNode.choices) && snapNode.choices.length > 0) {
+            render();
+            showDagPromptForNode(snapNode);
+            requestAnimationFrame(animate);
+            return;
+          }
+          const pacing = getSegmentPacing(snapSeg, snapIdx, snapNode);
+          dwellRemaining = pacing.endDwell;
+          dwellTotal = pacing.endDwell;
+          pendingDagAdvanceNodeId = snapNode ? dagState.currentNodeId : null;
+          lastEndDwellSeg = snapIdx;
+          updateDwellBar();
+          playing = true;
+          playBtn.textContent = "⏸ 暂停";
+        }
       } else {
         timelineT += diff * Math.min(1.0, dt * 14.0);
       }
@@ -2046,7 +2176,8 @@
         ? currentManifest.dag.nodes[dagState.currentNodeId]
         : null;
       const playTr = getResolvedTransition(playSeg);
-      const isInteractiveWarp = playSeg.type === "warp" || playSeg.type === "quad_swap" || playSeg.type === "jigsaw";
+      const isNoInteract = Boolean(playSeg.no_interact || playSeg.warp === "identity");
+      const isInteractiveWarp = !isNoInteract && (playSeg.type === "warp" || playSeg.type === "quad_swap" || playSeg.type === "jigsaw");
       const isInteractivePlay = Boolean((playTr && INTERACTIVE_TR_SET.has(playTr)) || isInteractiveWarp);
       if (interactiveMode && isInteractivePlay && playU < 0.06 && !completedInteractSegs.has(playIdx)) {
         timelineT = playIdx;
@@ -2055,6 +2186,7 @@
         waitingForInteract = { segIdx: playIdx, trName: playTr || playSeg.warp || playSeg.type };
         dwellRemaining = 0;
         dwellTotal = 0;
+        pendingDagAdvanceNodeId = null;
         updateDwellBar();
         render();
         requestAnimationFrame(animate);
@@ -2075,11 +2207,23 @@
             playing = false;
             playBtn.textContent = "▶ 自动穿行";
             render();
+            if (activeNode && activeNode.ending) {
+              showEndingInSidebar(activeNode.ending_title || activeNode.title, activeNode.ending_summary);
+            } else if (!currentManifest.dag) {
+              showEndingInSidebar(currentManifest.ending_title || currentManifest.title, currentManifest.ending_summary);
+            }
             requestAnimationFrame(animate);
             return;
           }
-          if (currentManifest.dag && dagState && activeNode && playU >= 0.96) {
-            const nextId = pickDefaultNextDagNode(activeNode);
+          if (
+            currentManifest.dag &&
+            dagState &&
+            activeNode &&
+            pendingDagAdvanceNodeId &&
+            pendingDagAdvanceNodeId === dagState.currentNodeId
+          ) {
+            pendingDagAdvanceNodeId = null;
+            const nextId = interactiveMode ? activeNode.next : pickDefaultNextDagNode(activeNode);
             if (nextId) {
               const nxt = currentManifest.dag.nodes[nextId];
               dagState.currentNodeId = nextId;
@@ -2090,6 +2234,15 @@
               maxReachedSeg = Math.max(maxReachedSeg, nxtSeg);
               lastDwellSeg = -1;
               lastEndDwellSeg = -1;
+              const nxtSegObj = currentManifest.segments[nxtSeg];
+              if (nxt && nxt.ending && nxtSegObj && (nxtSegObj.no_interact || nxtSegObj.warp === "identity")) {
+                playing = false;
+                playBtn.textContent = "▶ 自动穿行";
+                render();
+                showEndingInSidebar(nxt.ending_title || nxt.title, nxt.ending_summary);
+                requestAnimationFrame(animate);
+                return;
+              }
               dirty = true;
             } else {
               playing = false;
@@ -2105,6 +2258,7 @@
           lastDwellSeg = segIdx;
           dwellRemaining = pacing.startDwell;
           dwellTotal = pacing.startDwell;
+          pendingDagAdvanceNodeId = null;
           updateDwellBar();
         } else {
           timelineT += dt * effSpeed;
@@ -2116,6 +2270,7 @@
                 autoEndingHold = true;
                 dwellRemaining = pacing.endDwell;
                 dwellTotal = pacing.endDwell;
+                pendingDagAdvanceNodeId = null;
                 updateDwellBar();
                 render();
                 requestAnimationFrame(animate);
@@ -2125,6 +2280,7 @@
                 lastEndDwellSeg = segIdx;
                 dwellRemaining = pacing.endDwell;
                 dwellTotal = pacing.endDwell;
+                pendingDagAdvanceNodeId = dagState.currentNodeId;
                 updateDwellBar();
                 render();
                 requestAnimationFrame(animate);
@@ -2136,16 +2292,16 @@
               requestAnimationFrame(animate);
               return;
             } else if (activeNode && activeNode.next) {
-              const nxt = currentManifest.dag.nodes[activeNode.next];
-              dagState.currentNodeId = activeNode.next;
-              dagState.history.push(activeNode.next);
-              grantNodeClue(nxt);
-              const nxtSeg = nxt && typeof nxt.segment === "number" ? nxt.segment : 0;
-              timelineT = nxtSeg;
-              maxReachedSeg = Math.max(maxReachedSeg, nxtSeg);
-              dwellRemaining = 0.65;
-              dwellTotal = 0.65;
-              updateDwellBar();
+              if (lastEndDwellSeg !== segIdx) {
+                lastEndDwellSeg = segIdx;
+                dwellRemaining = pacing.endDwell;
+                dwellTotal = pacing.endDwell;
+                pendingDagAdvanceNodeId = dagState.currentNodeId;
+                updateDwellBar();
+                render();
+                requestAnimationFrame(animate);
+                return;
+              }
             } else {
               playing = false;
               playBtn.textContent = "▶ 自动穿行";
@@ -2179,6 +2335,7 @@
             timelineT = maxT - 0.002;
             playing = false;
             playBtn.textContent = "▶ 自动穿行";
+            showEndingInSidebar(currentManifest.ending_title || currentManifest.title, currentManifest.ending_summary);
           }
           dirty = true;
         }
@@ -2438,7 +2595,46 @@
     render();
   });
 
+  if (devModeBtn && controlDock) {
+    devModeBtn.addEventListener("click", () => {
+      devMode = !devMode;
+      devModeBtn.textContent = devMode ? "🛠 开发模式: 开" : "🛠 开发模式: 关";
+      controlDock.classList.toggle("hidden", !devMode);
+      document.body.classList.toggle("dev-mode", devMode);
+    });
+  }
+
+  if (endingReturnMapBtn) {
+    endingReturnMapBtn.addEventListener("click", () => {
+      hideEndingInSidebar();
+    });
+  }
+  if (endingRewindForkBtn) {
+    endingRewindForkBtn.addEventListener("click", () => {
+      if (!currentManifest || !currentManifest.dag || !dagState) return;
+      const nodes = currentManifest.dag.nodes || {};
+      for (let i = dagState.history.length - 2; i >= 0; i--) {
+        const nid = dagState.history[i];
+        if (nodes[nid] && Array.isArray(nodes[nid].choices) && nodes[nid].choices.length > 0) {
+          startReverseRewind({ type: "dag", nodeId: nid });
+          return;
+        }
+      }
+    });
+  }
+  if (endingRestartBtn) {
+    endingRestartBtn.addEventListener("click", () => {
+      resetBtn.click();
+    });
+  }
+
   window.addEventListener("keydown", (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+      e.preventDefault();
+      playBtn.click();
+      return;
+    }
     if (e.key === "Shift") {
       if (!shiftLens && !rightMouseLens && !magicLensMode) {
         lockMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
@@ -2630,12 +2826,15 @@
     dwellRemaining = 0;
     dwellTotal = 0;
     autoEndingHold = false;
+    pendingSnapComplete = false;
+    pendingDagAdvanceNodeId = null;
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
     waitingForInteract = null;
     completedInteractSegs.clear();
     maxReachedSeg = 0;
     updateDwellBar();
+    hideEndingInSidebar();
     playBtn.textContent = "▶ 自动穿行";
     if (currentManifest && currentManifest.dag && currentManifest.dag.nodes) {
       dagState = {
@@ -2652,6 +2851,8 @@
     } else {
       timelineT = 0;
     }
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
     render();
   });
 

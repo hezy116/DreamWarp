@@ -82,5 +82,7 @@
       "inner_depth_texture": "stories/artnouveau_celestial_tower_3x4/stage_2_depth.png"
     }
   ],
-  "theme": "default"
+  "theme": "default",
+  "ending_title": "终章 · 彩绘玻璃穹顶的晨光",
+  "ending_summary": "金色月桂藤蔓与星象长梯在琉璃穹顶下重新合拢，镜湖倒影里的星海化作第一缕曙光。你收起手中的星盘，推开了通往下一重黎明的窄门。"
 }

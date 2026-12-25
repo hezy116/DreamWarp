@@ -1511,6 +1511,33 @@
       "inner_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6.png",
       "outer_depth_texture": "stories/little_prince_grand_odyssey_56/bridge_p4_end6_depth.png",
       "inner_depth_texture": "stories/little_prince_grand_odyssey_56/p5_stage_6_depth.png"
+    },
+    {
+      "title": "终章 · 星海守灯人",
+      "subtitle": "星桥远去，你留在这颗每分钟都有一次日落的小小行星上。铜灯柱在微光里安静亮起，你陪伴着全宇宙唯一不荒唐的大人，把黑夜点成温柔的港湾。",
+      "type": "warp",
+      "warp": "identity",
+      "no_interact": true,
+      "texture": "stories/little_prince_grand_odyssey_56/p2_stage_3.png",
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p2_stage_3_depth.png"
+    },
+    {
+      "title": "终章 · 金色麦浪的约定",
+      "subtitle": "你没有继续赶路，而是坐在夕阳漫溢的金色麦田边。从此每次风吹过麦浪，赤狐都会在金黄的穗影里想起你的脚步声，那是只属于你们的驯服秘密。",
+      "type": "warp",
+      "warp": "identity",
+      "no_interact": true,
+      "texture": "stories/little_prince_grand_odyssey_56/p3_stage_9.png",
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p3_stage_9_depth.png"
+    },
+    {
+      "title": "终章 · 星际快车漫游者",
+      "subtitle": "你踏上穿行于雪峰与银河之间的午夜星辰快车，玻璃窗外掠过数不清的微光星港。或许连你自己也还没想好要去往哪里，却把最纯粹的好奇留给了整片宇宙。",
+      "type": "warp",
+      "warp": "identity",
+      "no_interact": true,
+      "texture": "stories/little_prince_grand_odyssey_56/p4_stage_3.png",
+      "depth_texture": "stories/little_prince_grand_odyssey_56/p4_stage_3_depth.png"
     }
   ],
   "dag": {
@@ -1880,7 +1907,7 @@
         "subtitle": "双拱门左别新生幼苗的守望，右展晨曦沐浴、生机勃勃的 B612",
         "ending": true,
         "ending_title": "结局 IV · 枯萎玫瑰与新生花种",
-        "ending_summary": "迟归令玫瑰化作星尘，但你在火山旁埋下新的花种，学会了真正的责任与守望。"
+        "ending_summary": "迟归令玻璃罩里的花瓣化作星尘，但你在温热的火山灰旁埋下了新的金色花种。失去让你真正懂得了责任与守望，微光里新芽正在悄悄破土。"
       },
       "n50": {
         "segment": 50,
@@ -1900,7 +1927,7 @@
         "subtitle": "双圆框左守 B612 永放玫瑰，右连地球撒哈拉仰望星空的飞行员",
         "ending": true,
         "ending_title": "结局 V · 永不枯萎的盛放玫瑰",
-        "ending_summary": "携狐狸的秘密与星井清泉归来，珊瑚红玫瑰在午夜星辉里永远盛放。"
+        "ending_summary": "携着狐狸的秘密与沙漠星井的清泉归来，玻璃罩内的珊瑚红玫瑰在午夜星辉中重新舒展花瓣。这一次，你再也不会读不懂她带刺的温柔。"
       },
       "n53": {
         "segment": 53,
@@ -1938,7 +1965,7 @@
         "subtitle": "右侧飞行员与小羊望向夜空，左侧 B612 的小王子与盛放玫瑰微笑招手",
         "ending": true,
         "ending_title": "结局 VI · 五亿星铃与双星相望",
-        "ending_summary": "B612 的盛放玫瑰与地球沙漠的飞行员在五亿颗星铃的笑声里隔空重逢。"
+        "ending_summary": "B612 的盛放玫瑰与地球撒哈拉沙漠的飞行员在五亿颗会发笑的金色星铃间隔空重逢。无论相隔多少光年，只要仰望夜空，整片银河都在替你们微笑。"
       },
       "n59": {
         "segment": 59,
@@ -1965,28 +1992,28 @@
         "next": "n53"
       },
       "end_lamplighter": {
-        "segment": 13,
+        "segment": 63,
         "title": "结局 I · 星海守灯人",
         "subtitle": "你留在极速昼夜的 B329 星球点亮万千星灯，成为航船永远不灭的坐标。",
         "ending": true,
         "ending_title": "结局 I · 星海守灯人",
-        "ending_summary": "陪伴唯一不荒唐的大人，在每一分钟一次的日落里点亮温柔的星海。"
+        "ending_summary": "星桥远去，你留在这颗每分钟都有一次日落的小小行星上。铜灯柱在微光里安静亮起，你陪伴着全宇宙唯一不荒唐的大人，把黑夜点成温柔的港湾。"
       },
       "end_wheatfield": {
-        "segment": 33,
+        "segment": 64,
         "title": "结局 II · 金色麦浪的约定",
         "subtitle": "小王子与赤狐在夕阳下的金色麦浪里定下约定：每次麦风吹起，都是想念的回声。",
         "ending": true,
         "ending_title": "结局 II · 金色麦浪的约定",
-        "ending_summary": "留在夕阳麦田，把驯服与被爱的秘密留给整片金黄大地。"
+        "ending_summary": "你没有继续赶路，而是坐在夕阳漫溢的金色麦田边。从此每次风吹过麦浪，赤狐都会在金黄的穗影里想起你的脚步声，那是只属于你们的驯服秘密。"
       },
       "end_train": {
-        "segment": 38,
+        "segment": 65,
         "title": "结局 III · 星际快车漫游者",
         "subtitle": "把鼻子贴在快车窗玻璃上，随星辰铁道驶向永不重复的银河远方。",
         "ending": true,
         "ending_title": "结局 III · 星际快车漫游者",
-        "ending_summary": "乘着午夜星辰快车穿越雪峰与星海，永远保持孩童般的好奇。"
+        "ending_summary": "你踏上穿行于雪峰与银河之间的午夜星辰快车，玻璃窗外掠过数不清的微光星港。或许连你自己也还没想好要去往哪里，却把最纯粹的好奇留给了整片宇宙。"
       }
     }
   }

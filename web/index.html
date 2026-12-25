@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v45" />
+  <link rel="stylesheet" href="style.css?v=v46" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
@@ -58,6 +58,7 @@
           <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
           <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
           <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差与动态光照">2.5D 视差: 开</button>
+          <button id="devModeBtn" class="btn secondary" title="开启开发模式：显示底部时间轴、倍速与单幕调试控制栏">🛠 开发模式: 关</button>
         </div>
       </div>
     </header>
@@ -177,7 +178,7 @@
     </section>
 
     <main class="stage-area">
-      <div class="theater-layout">
+      <div class="theater-layout" id="theaterLayout" data-layout="square">
         <div class="cinema-stage-unit">
           <div class="canvas-grid" id="canvasGrid">
             <div class="viewport-card" id="viewportCard">
@@ -225,7 +226,6 @@
 
           <div class="utility-hint-strip">
             <div class="interact-cue hidden" id="interactCue"></div>
-            <div class="cinema-hint" id="cinemaHint">🖱️ 滚轮/按住拧动画面 · 鼠标晃动体验 2.5D POM 视差</div>
             <div class="lens-hint-badge" id="lensHintBadge">🔦 右键魔镜：透视下一幕</div>
           </div>
         </div>
@@ -236,7 +236,7 @@
             <span class="chronicle-map-heading">🗺 剧情星图</span>
             <span class="aspect-badge" id="aspectBadge">方框画卷</span>
           </div>
-          <div class="map-legend">点击已探索星点可倒序逆变换回溯 · 直线剧情默认折叠</div>
+          <div class="map-legend" id="mapLegend">点击已探索星点可倒序逆变换回溯 · 直线剧情默认折叠</div>
           <div class="clue-tray hidden" id="clueTray"></div>
 
           <div class="flashback-card hidden" id="flashbackCard">
@@ -247,12 +247,23 @@
             </div>
           </div>
 
+          <div class="ending-story-panel hidden" id="endingStoryPanel">
+            <div class="ending-badge">✦ 终章回响</div>
+            <h3 class="ending-story-title" id="endingStoryTitle"></h3>
+            <div class="ending-stream-text" id="endingStreamText"></div>
+            <div class="ending-actions">
+              <button type="button" class="btn primary" id="endingReturnMapBtn">🗺 返回剧情星图</button>
+              <button type="button" class="btn secondary hidden" id="endingRewindForkBtn">↺ 回到上一分叉口</button>
+              <button type="button" class="btn secondary" id="endingRestartBtn">⏮ 重温开篇</button>
+            </div>
+          </div>
+
           <div class="live-story-map" id="liveStoryMap"></div>
         </aside>
       </div>
     </main>
 
-    <footer class="control-dock">
+    <footer class="control-dock hidden" id="controlDock">
       <div class="playback-row">
         <button id="playBtn" class="btn primary">▶ 自动穿行</button>
         <button id="resetBtn" class="btn secondary">↺ 回到起点</button>
@@ -281,8 +292,8 @@
   <script src="mechanisms.js?v=v29"></script>
   <script src="monument.js?v=v28"></script>
   <script src="freeform.js?v=v29"></script>
-  <script src="storymap.js?v=v45"></script>
+  <script src="storymap.js?v=v46"></script>
   <script src="director_studio.js?v=v28"></script>
-  <script src="app.js?v=v45"></script>
+  <script src="app.js?v=v46"></script>
 </body>
 </html>

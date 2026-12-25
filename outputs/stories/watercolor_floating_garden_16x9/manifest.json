@@ -82,5 +82,7 @@
       "inner_depth_texture": "stories/watercolor_floating_garden_16x9/stage_2_depth.png"
     }
   ],
-  "theme": "default"
+  "theme": "default",
+  "ending_title": "终章 · 仲夏流萤夜的花房",
+  "ending_summary": "白昼的蜜金向日葵悄然隐入夜色，取而代之的是漫天翡翠流萤与星光水泽。铜水壶安静留在花房石阶旁，整座浮空山谷一起沉入温柔的仲夏梦乡。"
 }

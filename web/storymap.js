@@ -253,20 +253,20 @@
         const curIdx = history.length - 1;
         const clues = dagState.discoveredClues || new Map();
 
-        const W = 330;
-        const rowStep = 52;
-        const H = Math.max(220, displayLayers.length * rowStep + 46);
+        const W = 390;
+        const rowStep = 58;
+        const H = Math.max(240, displayLayers.length * rowStep + 48);
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
         const pos = new Map();
         displayLayers.forEach((arr, d) => {
-          const y = 26 + d * rowStep;
+          const y = 30 + d * rowStep;
           if (arr.length === 1) {
-            pos.set(arr[0].id, { x: 82, y, single: true });
+            pos.set(arr[0].id, { x: 54, y, single: true });
           } else {
-            const usableW = W - 80;
+            const usableW = W - 96;
             arr.forEach((item, colIdx) => {
-              const x = 44 + (colIdx / Math.max(1, arr.length - 1)) * usableW;
+              const x = 48 + (colIdx / Math.max(1, arr.length - 1)) * usableW;
               pos.set(item.id, { x, y, single: false });
             });
           }
@@ -340,46 +340,47 @@
                 const halo = document.createElementNS(svgNS, "circle");
                 halo.setAttribute("cx", p.x.toFixed(1));
                 halo.setAttribute("cy", p.y.toFixed(1));
-                halo.setAttribute("r", "12");
-                halo.setAttribute("fill", "rgba(253, 230, 138, 0.24)");
+                halo.setAttribute("r", "14");
+                halo.setAttribute("fill", "rgba(253, 230, 138, 0.25)");
                 halo.setAttribute("class", "map-node-halo");
                 g.appendChild(halo);
                 activeEl = g;
               }
 
-              const pillW = p.single ? 196 : 114;
-              const pillH = 22;
-              const rx = p.single ? p.x - 10 : p.x - pillW * 0.5;
-              const ry = p.y - pillH * 0.5;
-              const rect = document.createElementNS(svgNS, "rect");
-              rect.setAttribute("x", rx.toFixed(1));
-              rect.setAttribute("y", ry.toFixed(1));
-              rect.setAttribute("width", String(pillW));
-              rect.setAttribute("height", String(pillH));
-              rect.setAttribute("rx", "11");
-              rect.setAttribute(
+              const dot = document.createElementNS(svgNS, "circle");
+              dot.setAttribute("cx", p.x.toFixed(1));
+              dot.setAttribute("cy", p.y.toFixed(1));
+              dot.setAttribute("r", containsCurrent ? "8.2" : "5.8");
+              dot.setAttribute("class", "map-node-core");
+              dot.setAttribute(
                 "fill",
-                containsCurrent ? "rgba(253, 230, 138, 0.16)" : (allPast || anyVisited ? "rgba(56, 189, 248, 0.14)" : "rgba(30, 41, 59, 0.55)")
+                containsCurrent ? "#fde68a" : (allPast || anyVisited ? "#38bdf8" : "#1e293b")
               );
-              rect.setAttribute(
+              dot.setAttribute(
                 "stroke",
-                containsCurrent ? "#fde68a" : (allPast || anyVisited ? "rgba(125, 211, 252, 0.55)" : "rgba(148, 163, 184, 0.34)")
+                containsCurrent ? "#fffbeb" : (allPast || anyVisited ? "#bae6fd" : "#64748b")
               );
-              rect.setAttribute("stroke-width", "1.2");
-              rect.setAttribute("stroke-dasharray", containsCurrent || allPast ? "none" : "3 2");
-              g.appendChild(rect);
+              dot.setAttribute("stroke-width", containsCurrent ? "2.1" : "1.4");
+              if (!containsCurrent && !allPast) dot.setAttribute("stroke-dasharray", "2.5 2");
+              g.appendChild(dot);
 
               const lbl = document.createElementNS(svgNS, "text");
-              lbl.setAttribute("x", (rx + pillW * 0.5).toFixed(1));
-              lbl.setAttribute("y", (p.y + 3.8).toFixed(1));
-              lbl.setAttribute("text-anchor", "middle");
-              lbl.setAttribute("font-size", "10");
+              if (p.single) {
+                lbl.setAttribute("x", (p.x + 16).toFixed(1));
+                lbl.setAttribute("y", (p.y + 4.5).toFixed(1));
+                lbl.setAttribute("text-anchor", "start");
+              } else {
+                lbl.setAttribute("x", p.x.toFixed(1));
+                lbl.setAttribute("y", (p.y + 18).toFixed(1));
+                lbl.setAttribute("text-anchor", "middle");
+              }
+              lbl.setAttribute("font-size", containsCurrent ? "13.5" : (p.single ? "12" : "11"));
               lbl.setAttribute("font-weight", containsCurrent ? "700" : "500");
               lbl.setAttribute("fill", containsCurrent ? "#fde68a" : (allPast || anyVisited ? "#bae6fd" : "#94a3b8"));
               if (containsCurrent) {
                 const curNd = nodes[dagState.currentNodeId];
-                const curTitle = shortNodeLabel((curNd && curNd.title) || dagState.currentNodeId, (curNd && curNd.segment) || 0, 8);
-                lbl.textContent = p.single ? `✦ ${curTitle} · 展开 ${meta.members.length} 幕` : `✦ ${curTitle} (+${meta.members.length})`;
+                const curTitle = shortNodeLabel((curNd && curNd.title) || dagState.currentNodeId, (curNd && curNd.segment) || 0, 9);
+                lbl.textContent = p.single ? `✦ ${curTitle} (+${meta.members.length})` : `✦ ${curTitle} (+${meta.members.length})`;
               } else {
                 lbl.textContent = `⋯ 展开 ${meta.members.length} 幕`;
               }
@@ -426,30 +427,30 @@
             const circle = document.createElementNS(svgNS, "circle");
             circle.setAttribute("cx", p.x.toFixed(1));
             circle.setAttribute("cy", p.y.toFixed(1));
-            circle.setAttribute("r", isCurrent ? "7.4" : (isPast ? "5.8" : (isChoice || isEnd ? "5.4" : "4.5")));
+            circle.setAttribute("r", isCurrent ? "8.5" : (isPast ? "6.8" : (isChoice || isEnd ? "6.2" : "5.5")));
             circle.setAttribute("class", "map-node-core");
             circle.setAttribute(
               "fill",
               isCurrent ? "#fde68a" : (isPast ? (isEnd ? "#34d399" : "#38bdf8") : "#1e293b")
             );
             circle.setAttribute("stroke", isCurrent ? "#fffbeb" : (isPast ? "#bae6fd" : "#475569"));
-            circle.setAttribute("stroke-width", isCurrent ? "2.1" : "1.3");
+            circle.setAttribute("stroke-width", isCurrent ? "2.2" : "1.4");
             g.appendChild(circle);
 
             const lbl = document.createElementNS(svgNS, "text");
-            const concise = shortNodeLabel(rawTitle, nd.segment || 0, p.single ? 14 : 8);
+            const concise = shortNodeLabel(rawTitle, nd.segment || 0, p.single ? 16 : 9);
             const prefix = isEnd ? "🏁 " : (clueLocked ? "🔒 " : (nd.grants_clue ? "🔑 " : ""));
             lbl.textContent = `${prefix}${concise}`;
             if (p.single) {
-              lbl.setAttribute("x", (p.x + 14).toFixed(1));
-              lbl.setAttribute("y", (p.y + 4).toFixed(1));
+              lbl.setAttribute("x", (p.x + 16).toFixed(1));
+              lbl.setAttribute("y", (p.y + 4.5).toFixed(1));
               lbl.setAttribute("text-anchor", "start");
             } else {
               lbl.setAttribute("x", p.x.toFixed(1));
-              lbl.setAttribute("y", (p.y + 16).toFixed(1));
+              lbl.setAttribute("y", (p.y + 18).toFixed(1));
               lbl.setAttribute("text-anchor", "middle");
             }
-            lbl.setAttribute("font-size", isCurrent ? "11" : "10");
+            lbl.setAttribute("font-size", isCurrent ? "13.5" : (p.single ? "12.5" : "11.5"));
             lbl.setAttribute("font-weight", isCurrent ? "700" : "500");
             lbl.setAttribute("fill", isCurrent ? "#fde68a" : (isPast ? "#e2e8f0" : "#64748b"));
             g.appendChild(lbl);
@@ -462,9 +463,9 @@
             if (item.collapseChainId) {
               const colBtn = document.createElementNS(svgNS, "text");
               colBtn.setAttribute("x", String(W - 14));
-              colBtn.setAttribute("y", (p.y + 3.5).toFixed(1));
+              colBtn.setAttribute("y", (p.y + 4).toFixed(1));
               colBtn.setAttribute("text-anchor", "end");
-              colBtn.setAttribute("font-size", "9.5");
+              colBtn.setAttribute("font-size", "11");
               colBtn.setAttribute("fill", "#7dd3fc");
               colBtn.setAttribute("class", "map-chain-collapse-btn");
               colBtn.textContent = "⌃ 收起";
@@ -505,15 +506,15 @@
         if (segs.length - 2 >= currentSeg + 1) pushRange(currentSeg + 1, segs.length - 2, "lin_future", false);
         if (segs.length > 1 && currentSeg < segs.length - 1) rows.push({ type: "seg", idx: segs.length - 1 });
 
-        const W = 330;
-        const rowStep = 46;
-        const H = Math.max(180, rows.length * rowStep + 40);
+        const W = 390;
+        const rowStep = 52;
+        const H = Math.max(200, rows.length * rowStep + 40);
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-        const cx = 42;
+        const cx = 44;
 
         for (let r = 0; r < rows.length - 1; r++) {
-          const y1 = 26 + r * rowStep;
-          const y2 = 26 + (r + 1) * rowStep;
+          const y1 = 28 + r * rowStep;
+          const y2 = 28 + (r + 1) * rowStep;
           const curItem = rows[r];
           const isPastEdge = curItem.type === "chain" ? curItem.isPastGroup : (curItem.idx < currentSeg);
           const line = document.createElementNS(svgNS, "line");
@@ -528,27 +529,26 @@
         }
 
         rows.forEach((row, r) => {
-          const cy = 26 + r * rowStep;
+          const cy = 28 + r * rowStep;
           if (row.type === "chain") {
             const g = document.createElementNS(svgNS, "g");
             g.setAttribute("class", "map-chain-pill");
-            const rect = document.createElementNS(svgNS, "rect");
-            rect.setAttribute("x", String(cx - 12));
-            rect.setAttribute("y", String(cy - 11));
-            rect.setAttribute("width", "184");
-            rect.setAttribute("height", "22");
-            rect.setAttribute("rx", "11");
-            rect.setAttribute("fill", row.isPastGroup ? "rgba(56, 189, 248, 0.14)" : "rgba(30, 41, 59, 0.55)");
-            rect.setAttribute("stroke", row.isPastGroup ? "rgba(125, 211, 252, 0.55)" : "rgba(148, 163, 184, 0.34)");
-            rect.setAttribute("stroke-width", "1.2");
-            if (!row.isPastGroup) rect.setAttribute("stroke-dasharray", "3 2");
-            g.appendChild(rect);
+            const dot = document.createElementNS(svgNS, "circle");
+            dot.setAttribute("cx", String(cx));
+            dot.setAttribute("cy", String(cy));
+            dot.setAttribute("r", "5.6");
+            dot.setAttribute("class", "map-node-core");
+            dot.setAttribute("fill", row.isPastGroup ? "#38bdf8" : "#1e293b");
+            dot.setAttribute("stroke", row.isPastGroup ? "#bae6fd" : "#64748b");
+            dot.setAttribute("stroke-width", "1.4");
+            if (!row.isPastGroup) dot.setAttribute("stroke-dasharray", "2.5 2");
+            g.appendChild(dot);
 
             const lbl = document.createElementNS(svgNS, "text");
-            lbl.setAttribute("x", String(cx + 80));
-            lbl.setAttribute("y", String(cy + 3.8));
-            lbl.setAttribute("text-anchor", "middle");
-            lbl.setAttribute("font-size", "10");
+            lbl.setAttribute("x", String(cx + 16));
+            lbl.setAttribute("y", String(cy + 4.5));
+            lbl.setAttribute("text-anchor", "start");
+            lbl.setAttribute("font-size", "12");
             lbl.setAttribute("fill", row.isPastGroup ? "#bae6fd" : "#94a3b8");
             lbl.textContent = row.isPastGroup
               ? `⋯ 展开已走 ${row.count} 幕`
@@ -591,22 +591,22 @@
           const circle = document.createElementNS(svgNS, "circle");
           circle.setAttribute("cx", String(cx));
           circle.setAttribute("cy", String(cy));
-          circle.setAttribute("r", isCurrent ? "7.4" : (isPast ? "5.8" : "4.8"));
+          circle.setAttribute("r", isCurrent ? "8.5" : (isPast ? "6.8" : "5.5"));
           circle.setAttribute("class", "map-node-core");
           circle.setAttribute("fill", isCurrent ? "#fde68a" : (isPast ? "#38bdf8" : "#1e293b"));
           circle.setAttribute("stroke", isCurrent ? "#fffbeb" : (isPast ? "#bae6fd" : "#475569"));
-          circle.setAttribute("stroke-width", isCurrent ? "2.1" : "1.3");
+          circle.setAttribute("stroke-width", isCurrent ? "2.2" : "1.4");
           g.appendChild(circle);
 
           const lbl = document.createElementNS(svgNS, "text");
           lbl.setAttribute("x", String(cx + 16));
-          lbl.setAttribute("y", String(cy + 4));
+          lbl.setAttribute("y", String(cy + 4.5));
           lbl.setAttribute("text-anchor", "start");
-          lbl.setAttribute("font-size", isCurrent ? "11.5" : "10.5");
+          lbl.setAttribute("font-size", isCurrent ? "13.5" : "12.5");
           lbl.setAttribute("font-weight", isCurrent ? "700" : "500");
           lbl.setAttribute("fill", isCurrent ? "#fde68a" : (isPast ? "#e2e8f0" : "#64748b"));
           const prefix = (!isCurrent && !isPast) ? "🔒 " : "";
-          lbl.textContent = `${prefix}${i + 1}. ${shortNodeLabel(rawTitle, i, 13)}`;
+          lbl.textContent = `${prefix}${i + 1}. ${shortNodeLabel(rawTitle, i, 15)}`;
           g.appendChild(lbl);
 
           if (isPast) {

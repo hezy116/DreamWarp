@@ -52,6 +52,7 @@ uniform int u_monumentLight;
 uniform int u_magicLens;
 uniform vec2 u_lensCenter;
 uniform float u_lensRadius;
+uniform float u_aspect;
 uniform vec2 u_parallax;
 uniform float u_alpha;
 uniform float u_time;
@@ -185,10 +186,12 @@ vec4 sampleMagicAlt(vec2 uv) {
 
 vec4 applyMagicLens(vec4 baseCol) {
   if (u_magicLens == 0) return baseCol;
-  vec2 toPx = v_screenUV - u_lensCenter;
+  float asp = u_aspect > 0.01 ? u_aspect : 1.0;
+  vec2 aspectScale = asp >= 1.0 ? vec2(asp, 1.0) : vec2(1.0, 1.0 / asp);
+  vec2 toPx = (v_screenUV - u_lensCenter) * aspectScale;
   float dLens = length(toPx);
   if (dLens > u_lensRadius + 0.04) return baseCol;
-  vec2 dir = dLens > 1e-4 ? toPx / dLens : vec2(0.0);
+  vec2 dir = dLens > 1e-4 ? (toPx / dLens) / aspectScale : vec2(0.0);
   float waveEnv = 1.0 - smoothstep(0.0, u_lensRadius, dLens);
   float ripAmp = sin(dLens * 52.0 - u_time * 5.6) * 0.014 * waveEnv;
   vec2 ripUV = clamp(v_screenUV + dir * ripAmp, 0.0, 1.0);

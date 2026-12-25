@@ -100,6 +100,7 @@
     magicLens: gl.getUniformLocation(program, "u_magicLens"),
     lensCenter: gl.getUniformLocation(program, "u_lensCenter"),
     lensRadius: gl.getUniformLocation(program, "u_lensRadius"),
+    aspect: gl.getUniformLocation(program, "u_aspect"),
     lensTex: gl.getUniformLocation(program, "u_lensTex"),
     hasLensTex: gl.getUniformLocation(program, "u_hasLensTex"),
     parallax: gl.getUniformLocation(program, "u_parallax"),
@@ -165,10 +166,9 @@
         onPointerMoveUV: (u, v, buttons) => {
           pointerActive = true;
           lastPointerUV = [u, v];
-          rightMouseLens = Boolean(buttons & 2);
+          rightMouseLens = Boolean(buttons & 2) && canUseMagicLens();
           targetParallax[0] = u * 2.0 - 1.0;
           targetParallax[1] = -(v * 2.0 - 1.0);
-          if (rightMouseLens || magicLensMode || shiftLens) render();
         },
       })
     : null;
@@ -281,6 +281,7 @@
   let lastMapRenderKey = "";
   let autoEndingHold = false;
   let lastPointerUV = [0.5, 0.5];
+  let lensUV = [0.5, 0.5];
   let lockedLensTexKey = null;
   let lockedLensLabel = "";
   let devMode = false;
@@ -527,16 +528,31 @@
     return overlayOpen || localU >= 0.82;
   }
 
+  function isSceneTransitioning() {
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) return false;
+    if (rewindState !== null || springSnapTarget !== null) return true;
+    if (playing && dwellRemaining <= 0) {
+      const { localU } = getSegmentAndLocalAlpha(timelineT);
+      if (localU > 0.03 && localU < 0.97) return true;
+    }
+    return false;
+  }
+
+  function canUseMagicLens() {
+    return !isSceneTransitioning();
+  }
+
   function clearMagicLensPreview() {
     lockedLensTexKey = null;
     lockedLensLabel = "";
   }
 
   function lockMagicLensPreview(u, v) {
-    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) {
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0 || !canUseMagicLens()) {
       clearMagicLensPreview();
       return;
     }
+    lensUV = [u, v];
     const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
     const currentVisibleKey = getSegDestTexKey(seg);
 
@@ -814,9 +830,12 @@
     }
 
     if (lensHintBadge) {
-      const isLensOn = magicLensMode || rightMouseLens || shiftLens;
-      const needsPromptGlow = isLensOn || atChoice || isWaiting || (isWarpSeg && interactiveMode && !completedInteractSegs.has(idx));
-      if (isLensOn) {
+      const transitioning = isSceneTransitioning();
+      const isLensOn = !transitioning && (magicLensMode || rightMouseLens || shiftLens);
+      const needsPromptGlow = !transitioning && (isLensOn || atChoice || isWaiting || (isWarpSeg && interactiveMode && !completedInteractSegs.has(idx)));
+      if (transitioning) {
+        lensHintBadge.textContent = "🔦 场景切换中 · 静止后可用魔镜";
+      } else if (isLensOn) {
         lensHintBadge.textContent = lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视中（透视下一幕）";
       } else if (atChoice) {
         lensHintBadge.textContent = "🔦 按住右键魔镜：靠近分叉点窥探结局";
@@ -1011,7 +1030,7 @@
     const isGeomWarp = seg.type !== "zoom" && seg.type !== "zoom_in" && seg.type !== "zoom_out" && seg.type !== "jigsaw" && seg.type !== "quad_swap" && seg.warp !== "hybrid" && seg.warp !== "color_invert" && seg.warp !== "luma_invert" && seg.warp !== "rgb_cycle";
     const isZoom = seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out";
     const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
-    const isLensActive = magicLensMode || rightMouseLens || shiftLens;
+    const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && canUseMagicLens();
     const timeSec = performance.now() * 0.001;
     const px = curParallax[0] * parallaxScale + (monumentMode ? sunAngleOffset[0] : 0.0);
     const py = curParallax[1] * parallaxScale + (monumentMode ? sunAngleOffset[1] : 0.0);
@@ -1020,8 +1039,9 @@
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
     gl.uniform1i(uniforms.monumentLight, isMonumentStyleStory() ? 1 : 0);
     gl.uniform1i(uniforms.magicLens, isLensActive ? 1 : 0);
-    gl.uniform2f(uniforms.lensCenter, curParallax[0] * 0.5 + 0.5, 0.5 - curParallax[1] * 0.5);
+    gl.uniform2f(uniforms.lensCenter, lensUV[0], lensUV[1]);
     gl.uniform1f(uniforms.lensRadius, 0.22);
+    gl.uniform1f(uniforms.aspect, canvas.width / Math.max(1, canvas.height));
 
     const lensEntry = (isLensActive && lockedLensTexKey) ? textureCache.get(lockedLensTexKey) : null;
     if (lensEntry && lensEntry.tex) {
@@ -2087,6 +2107,8 @@
           lastDwellSeg = -1;
           lastEndDwellSeg = -1;
           rewindState = null;
+          playing = true;
+          playBtn.textContent = "⏸ 暂停";
         }
         render();
       } else if (rewindState.mode === "dag" && dagState && currentManifest.dag) {
@@ -2118,6 +2140,14 @@
             lastDwellSeg = -1;
             lastEndDwellSeg = -1;
             rewindState = null;
+            if (interactiveMode && hopNode && Array.isArray(hopNode.choices) && hopNode.choices.length > 0) {
+              render();
+              showDagPromptForNode(hopNode);
+              requestAnimationFrame(animate);
+              return;
+            }
+            playing = true;
+            playBtn.textContent = "⏸ 暂停";
           }
         }
         render();
@@ -2341,7 +2371,21 @@
         }
       }
     }
-    if (magicLensMode || rightMouseLens || shiftLens) {
+    const lensAllowed = canUseMagicLens();
+    if (!lensAllowed && rightMouseLens) {
+      rightMouseLens = false;
+      if (!magicLensMode && !shiftLens) clearMagicLensPreview();
+    }
+    if ((magicLensMode || rightMouseLens || shiftLens) && lensAllowed) {
+      const ldx = lastPointerUV[0] - lensUV[0];
+      const ldy = lastPointerUV[1] - lensUV[1];
+      if (Math.abs(ldx) < 0.001 && Math.abs(ldy) < 0.001) {
+        lensUV[0] = lastPointerUV[0];
+        lensUV[1] = lastPointerUV[1];
+      } else {
+        lensUV[0] += ldx * 0.48;
+        lensUV[1] += ldy * 0.48;
+      }
       dirty = true;
     }
     if (dirty && currentManifest) {
@@ -2367,7 +2411,6 @@
 
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("dragstart", (e) => e.preventDefault());
-  canvas.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!currentManifest) return;
@@ -2378,6 +2421,7 @@
     const ny = v * 2.0 - 1.0;
     lastPointerUV = [u, v];
     if (e.button === 2) {
+      if (!canUseMagicLens()) return;
       if (!rightMouseLens && !magicLensMode && !shiftLens) {
         lockMagicLensPreview(u, v);
       }
@@ -2438,7 +2482,7 @@
     const ny = v * 2.0 - 1.0;
     lastPointerUV = [u, v];
     pointerActive = true;
-    rightMouseLens = Boolean(e.buttons & 2);
+    rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
     targetParallax[0] = nx;
     targetParallax[1] = -ny;
 
@@ -2453,10 +2497,6 @@
       const segMax = segMin + 0.998;
       timelineT = Math.max(segMin, Math.min(segMax, timelineT + (dx / dragState.width) * 1.8));
       render();
-    } else if (currentManifest && !playing) {
-      const { seg } = getSegmentAndLocalAlpha(timelineT);
-      const trName = getResolvedTransition(seg);
-      if (magicLensMode || rightMouseLens || shiftLens || PARTICLE_TRANSITIONS[trName] !== undefined) render();
     }
   });
 
@@ -2470,9 +2510,12 @@
     pointerDown = false;
     if (dragState && dragState.isDepthPeel && dragState.moved && currentManifest) {
       const { idx, localU } = getSegmentAndLocalAlpha(timelineT);
-      if (localU >= 0.40) {
+      if (localU >= 0.35) {
         completedInteractSegs.add(idx);
         waitingForInteract = null;
+        playing = true;
+        playBtn.textContent = "⏸ 暂停";
+      } else if (!waitingForInteract) {
         playing = true;
         playBtn.textContent = "⏸ 暂停";
       }
@@ -2535,10 +2578,28 @@
   const endDialDrag = () => {
     if (!dialDragState) return;
     dialDragState = null;
+    if (!currentManifest) return;
     const segIdx = Math.floor(timelineT);
     const frac = timelineT - segIdx;
-    if (frac > 0.01 && frac < 0.25) springSnapTarget = segIdx;
-    else if (frac >= 0.58 && frac < 0.99) springSnapTarget = Math.min(currentManifest.segments.length, segIdx + 1);
+    const { seg } = getSegmentAndLocalAlpha(timelineT);
+    const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg && (seg.warp || seg.type));
+    if (isGeomDial) {
+      if (frac >= 0.42) {
+        completedInteractSegs.add(segIdx);
+        waitingForInteract = null;
+        springSnapTarget = Math.min(currentManifest.segments.length, segIdx + 0.998);
+        pendingSnapComplete = true;
+      } else {
+        if (frac > 0.01) springSnapTarget = segIdx;
+        if (!waitingForInteract) {
+          playing = true;
+          playBtn.textContent = "⏸ 暂停";
+        }
+      }
+    } else if (!waitingForInteract && (!dagOverlay || dagOverlay.classList.contains("hidden"))) {
+      playing = true;
+      playBtn.textContent = "⏸ 暂停";
+    }
   };
   monumentDial.addEventListener("pointerup", endDialDrag);
   monumentDial.addEventListener("pointercancel", endDialDrag);
@@ -2555,6 +2616,13 @@
         waitingForInteract = null;
       }
       hideDagOverlay();
+      playing = true;
+      playBtn.textContent = "⏸ 暂停";
+    } else if (
+      !waitingForInteract &&
+      (!dagOverlay || dagOverlay.classList.contains("hidden")) &&
+      (!endingStoryPanel || endingStoryPanel.classList.contains("hidden"))
+    ) {
       playing = true;
       playBtn.textContent = "⏸ 暂停";
     }
@@ -2668,13 +2736,13 @@
       const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
       lastPointerUV = [u, v];
       pointerActive = true;
-      rightMouseLens = Boolean(e.buttons & 2);
+      rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
       targetParallax[0] = u * 2.0 - 1.0;
       targetParallax[1] = -(v * 2.0 - 1.0);
-      if (rightMouseLens || magicLensMode || shiftLens) render();
     });
     dagOverlay.addEventListener("pointerdown", (e) => {
       if (e.button === 2) {
+        if (!canUseMagicLens()) return;
         const rect = canvas.getBoundingClientRect();
         const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
         const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
@@ -2708,13 +2776,13 @@
       const ny = v * 2.0 - 1.0;
       lastPointerUV = [u, v];
       pointerActive = true;
-      rightMouseLens = Boolean(e.buttons & 2);
+      rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
       targetParallax[0] = nx;
       targetParallax[1] = -ny;
-      if (rightMouseLens || magicLensMode || shiftLens) render();
     });
     interactCanvas.addEventListener("pointerdown", (e) => {
       if (e.button === 2) {
+        if (!canUseMagicLens()) return;
         const rect = interactCanvas.getBoundingClientRect();
         const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
         const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
@@ -2772,24 +2840,6 @@
   });
 
   // Controls
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      if (!currentManifest) return;
-      playing = false;
-      rewindState = null;
-      playBtn.textContent = "▶ 自动穿行";
-      const minT = (currentManifest.dag && dagState && currentManifest.dag.nodes[dagState.currentNodeId])
-        ? (currentManifest.dag.nodes[dagState.currentNodeId].segment || 0)
-        : 0;
-      const maxAllowed = getMaxManualT();
-      timelineT = Math.max(minT, Math.min(maxAllowed, timelineT + e.deltaY * 0.0012));
-      render();
-    },
-    { passive: false }
-  );
-
   timelineSlider.addEventListener("input", (e) => {
     if (!currentManifest) return;
     playing = false;

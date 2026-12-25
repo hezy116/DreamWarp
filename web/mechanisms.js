@@ -142,10 +142,6 @@
       const c = this.canvas;
       c.addEventListener("contextmenu", (e) => e.preventDefault());
       c.addEventListener("dragstart", (e) => e.preventDefault());
-      c.addEventListener("wheel", (e) => {
-        if (!this.active) return;
-        e.preventDefault();
-      }, { passive: false });
 
       c.addEventListener("pointerdown", (e) => {
         if (!this.active || !this.mech) return;
@@ -233,10 +229,10 @@
         }
         if (!this.dragging) return;
         this.dragging = false;
-        if (this.localU >= 0.58) {
+        if (this.localU >= 0.42) {
           if (this.monumentKit) this.monumentKit.playSnapChord();
           this.onComplete(1.0);
-        } else if (this.localU < 0.15) {
+        } else {
           this._emitProgress(0.0);
         }
         this.draw();

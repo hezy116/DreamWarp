@@ -11,6 +11,7 @@ outputs/**/*.png
 outputs/**/*.jpg
 outputs/**/*.webp
 outputs/DreamWarp_Standalone_Demo.html
+dist_gh_pages/
 .DS_Store
 Thumbs.db
 

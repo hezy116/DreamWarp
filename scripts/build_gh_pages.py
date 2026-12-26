@@ -1,4 +1,4 @@
-"""Build a lightweight, self-contained static GitHub Pages bundle (Plan A: 15 curated stories + WebP)."""
+"""Build a lightweight, self-contained static GitHub Pages bundle (Plan A: 17 curated stories + WebP)."""
 
 from __future__ import annotations
 
@@ -220,7 +220,17 @@ def _on_rm_error(func, path, _exc_info) -> None:
 
 def build_site(out_dir: Path) -> None:
     if out_dir.exists():
-        shutil.rmtree(out_dir, onerror=_on_rm_error)
+        # Preserve `.git` when rebuilding into an output dir that was initialized
+        # as a gh-pages deploy repo, so repeated publishes keep their history
+        # instead of creating a brand-new orphan commit every time.
+        for child in out_dir.iterdir():
+            if child.name == ".git":
+                continue
+            if child.is_dir() and not child.is_symlink():
+                shutil.rmtree(child, onerror=_on_rm_error)
+            else:
+                os.chmod(child, stat.S_IWRITE)
+                child.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     outputs_src = ROOT / "outputs"

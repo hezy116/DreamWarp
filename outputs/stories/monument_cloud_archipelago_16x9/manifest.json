@@ -1,0 +1,98 @@
+{
+  "id": "story_monument_cloud_archipelago_16x9",
+  "title": "纪念碑谷 · 云海灯塔群岛 (16:9 宽银幕)",
+  "story_input": "宽阔的粉彩等轴测云海之上，石桥回廊的四块几何露台突然滑移重组，拼成通往孤岛灯塔的浮空阶梯，最后全景拉开成整片粉色云海群岛。",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 云海粉彩长廊 → S1 四象限回廊机关 (zoom_in)",
+      "subtitle": "四块对称的几何石台与阶梯静静咬合",
+      "prompt_from": "S0 云海粉彩长廊",
+      "prompt_to": "S1 四象限回廊机关",
+      "action_beat": "石台准备按 2x2 象限滑移",
+      "narration_beats": [
+        "四座小石塔分别占据画面的四个角落。",
+        "机关咬合声响起，石阶即将重新排列。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_cloud_archipelago_16x9/stage_0.webp",
+      "inner_texture": "stories/monument_cloud_archipelago_16x9/stage_1.webp",
+      "outer_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_0_depth.webp",
+      "inner_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_1_depth.webp"
+    },
+    {
+      "title": "2. S1 四象限回廊机关 → S2 重组浮空灯塔 (quad_swap)",
+      "subtitle": "2×2 滑块顺滑错位重组，碎裂回廊竟合拢成一座发光的象牙灯塔",
+      "prompt_from": "S1 四象限回廊机关",
+      "prompt_to": "S2 重组浮空灯塔",
+      "action_beat": "四象限滑块合拢为灯塔",
+      "narration_beats": [
+        "原本分散在四角的石台向中心交汇。",
+        "一座高耸的象牙白灯塔稳稳立在云海中央。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/monument_cloud_archipelago_16x9/stage_1.webp",
+      "target_texture": "stories/monument_cloud_archipelago_16x9/stage_2.webp",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          23.63,
+          21.85
+        ],
+        [
+          22.16,
+          27.16
+        ]
+      ],
+      "concealment": 0.74,
+      "margin": 1.78,
+      "realism_penalty": 18.0,
+      "max_neon_ratio": 0.3697,
+      "min_anchor_gap": -7.64,
+      "depth_texture": "stories/monument_cloud_archipelago_16x9/stage_1_depth.webp",
+      "target_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_2_depth.webp"
+    },
+    {
+      "title": "3. S2 重组浮空灯塔 → S3 群岛日出全景 (zoom_out)",
+      "subtitle": "镜头向宽银幕两侧拉远，整片云海灯塔群岛在晨曦中连成一体",
+      "prompt_from": "S2 重组浮空灯塔",
+      "prompt_to": "S3 群岛日出全景",
+      "action_beat": "拉远展示宽银幕群岛全景",
+      "narration_beats": [
+        "金色晨光穿过每一座粉彩拱门。",
+        "灯塔的光束指引着下一段幻梦航程。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/monument_cloud_archipelago_16x9/stage_3.webp",
+      "inner_texture": "stories/monument_cloud_archipelago_16x9/stage_2.webp",
+      "outer_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_3_depth.webp",
+      "inner_depth_texture": "stories/monument_cloud_archipelago_16x9/stage_2_depth.webp"
+    }
+  ],
+  "theme": "monument",
+  "ending_title": "终章 · 漫游云端群岛的尽头",
+  "ending_summary": "粉紫浮岛与紫色阶梯长桥在风声里缓缓连成一体，中央灯塔点亮了整片翡翠海域。这场跨越昼夜与潮汐的漂流，最终停泊在云海最宁静的港湾。"
+}

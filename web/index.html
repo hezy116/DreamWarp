@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
+  <link rel="stylesheet" href="style.css?v=v49" />
+</head>
+<body data-theme="obsidian-louvre">
+  <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
+  <canvas id="playerFirefliesFg" class="player-fireflies-fg" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">DW</span>
+        <h1>幻梦空间 <span class="brand-en">DREAMWARP</span></h1>
+      </div>
+
+      <label class="exhibition-select-wrap">
+        <span class="exhibition-lbl">展品</span>
+        <select id="presetSelect"></select>
+      </label>
+
+      <div class="top-controls">
+        <a id="galleryHomeLink" class="btn secondary" href="cinema_gallery.html" title="返回电影感艺术画廊主页">🏛 画廊主页</a>
+        <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
+        <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
+        <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
+        <button id="gallerySettingsBtn" class="btn secondary" title="展开视觉基调、视图模式、音效、魔镜与 2.5D 视差设置">⚙ 展厅设置</button>
+      </div>
+
+      <div class="gallery-popover hidden" id="galleryPopover">
+        <div class="popover-title">展厅画质与机关设置</div>
+        <label class="control-group popover-row">
+          <span>视觉基调</span>
+          <select id="playerThemeSelect" title="与画廊主页同步的 8 套视觉基调">
+            <option value="obsidian-louvre">01 暗夜卢浮宫</option>
+            <option value="ivory-atelier">02 素白画册</option>
+            <option value="song-scroll">03 东方宣纸</option>
+            <option value="pastel-pavilion">04 粉彩幻境</option>
+            <option value="velvet-cinema">05 丝绒影院</option>
+            <option value="celestial-atlas">06 午夜星象</option>
+            <option value="moma-whitecube">07 现代白盒</option>
+            <option value="emerald-salon">08 祖母绿沙龙</option>
+          </select>
+        </label>
+        <label class="control-group popover-row">
+          <span>视图模式</span>
+          <select id="viewModeSelect">
+            <option value="normal">沉浸视图</option>
+            <option value="compare">双屏对比</option>
+            <option value="depth">深度缓冲预览</option>
+            <option value="xray">🔬 X-Ray 透视</option>
+          </select>
+        </label>
+        <div class="popover-toggles">
+          <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
+          <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
+          <button id="magicLensBtn" class="btn secondary" title="仅在剧情分叉路口按住鼠标右键（或 Shift）唤出波动魔镜预览分支走向">🔦 魔镜透视: 分叉口右键</button>
+          <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 自动立体视差演映">2.5D 视差: 开</button>
+          <button id="depthLightBtn" class="btn secondary" title="切换纪念碑谷画风的 2.5D 法线浮雕打光（默认关闭）">✨ 2.5D 光影: 关</button>
+          <button id="devModeBtn" class="btn secondary" title="开启开发模式：显示底部时间轴、倍速与单幕调试控制栏">🛠 开发模式: 关</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="director-drawer hidden" id="directorDrawer">
+      <div class="director-header">
+        <strong>🎬 Story Director Studio（全流程透明编排 · 可视化微调 · 一键集群出片）</strong>
+        <span class="director-hint" id="apiServerHint">输入自然故事 + 选择风格/拓扑，全程可查看与修改 Pass 1 圣经、场景 Prompt、转场参数与 JSON</span>
+      </div>
+      <div class="api-config-bar">
+        <label class="api-field">
+          <span>API 提供商</span>
+          <select id="apiProviderSelect">
+            <option value="local_deepseek">DeepSeek (本机已配置)</option>
+            <option value="deepseek">DeepSeek (自定义 Key)</option>
+            <option value="openai">OpenAI</option>
+            <option value="qwen">通义千问 (DashScope)</option>
+            <option value="custom">自定义兼容接口</option>
+          </select>
+        </label>
+        <label class="api-field api-url">
+          <span>Base URL</span>
+          <input id="apiBaseUrl" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1" />
+        </label>
+        <label class="api-field">
+          <span>Model</span>
+          <input id="apiModel" type="text" value="deepseek-chat" placeholder="deepseek-chat" />
+        </label>
+        <label class="api-field api-key">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" placeholder="使用本机配置可留空，或输入 sk-..." />
+        </label>
+        <button id="testApiBtn" class="btn secondary">🔌 测试连接</button>
+        <span id="apiStatusText" class="api-status">检测中...</span>
+      </div>
+      <div class="director-input-row">
+        <textarea id="storyInput" rows="3" placeholder="输入任意中文故事（支持多幕连续场景、支线构想或希望重点刻画的道具意象...）"></textarea>
+        <div class="director-actions">
+          <div class="director-options-grid">
+            <select id="stylePresetSelect" title="故事画面生成美术风格">
+              <option value="monument_valley">🏛 纪念碑谷等轴测 (推荐)</option>
+              <option value="oil_painting">🎨 古典写实油画</option>
+              <option value="watercolor_storybook">📖 治愈水彩绘本</option>
+              <option value="ukiyo_e_woodblock">🌊 浮世绘木刻版画</option>
+              <option value="ink_wash_scroll">🖌 东方水墨青绿长卷</option>
+              <option value="custom">✨ 自定义画风</option>
+            </select>
+            <input id="customStyleInput" type="text" placeholder="自定义画风关键词 (选自定义画风时生效)" />
+            <select id="opSelect" title="首选核心视错觉算子">
+              <option value="auto">算子: 自动匹配</option>
+              <option value="rotate180">rotate180 (180°颠倒)</option>
+              <option value="luma_invert">luma_invert (正交亮度反相·保色相)</option>
+              <option value="transpose">transpose (对角线翻折)</option>
+              <option value="quad_swap">quad_swap (2×2滑块重组)</option>
+              <option value="roll_x_half">roll_x_half (全景卷轴横移)</option>
+              <option value="rgb_cycle">rgb_cycle (RGB色相轮换)</option>
+              <option value="flip_v">flip_v (镜像翻转)</option>
+              <option value="color_invert">color_invert (反相)</option>
+              <option value="concentric_rings">concentric_rings (同心圆环)</option>
+              <option value="inner_circle">inner_circle (内圆转盘)</option>
+              <option value="hybrid">hybrid (频域远近)</option>
+              <option value="jigsaw">jigsaw (4×4碎块拼图)</option>
+            </select>
+            <select id="stageCountSelect" title="期望总幕数">
+              <option value="auto">幕数: 按故事长度自动</option>
+              <option value="4">4 幕 (1 核心)</option>
+              <option value="5">5 幕 (K=3 单图三视角)</option>
+              <option value="7">7 幕 (2 核心)</option>
+              <option value="10">10 幕 (3 核心)</option>
+              <option value="13">13 幕 (4 核心)</option>
+              <option value="16">16 幕 (5 核心)</option>
+              <option value="22">22 幕 (7 核心超长)</option>
+            </select>
+            <select id="coreModeSelect" title="核心变身视角数">
+              <option value="k2">核心模式: 标准双视角 (K=2)</option>
+              <option value="k3">核心模式: 单图三视角 (K=3)</option>
+            </select>
+            <select id="outpaintScaleSelect" title="SDXL 空间外绘拉远倍数">
+              <option value="2.8">外绘比例: 2.8× 偏心防劫持 (推荐)</option>
+              <option value="2.6">外绘比例: 2.6× 偏心扩展</option>
+              <option value="2.0">外绘比例: 2.0× 经典居中</option>
+            </select>
+            <select id="seedCountSelect" title="Stage I 并发种子赛马数">
+              <option value="6">筛选种子: 6 种子 (推荐)</option>
+              <option value="4">筛选种子: 4 种子</option>
+              <option value="2">筛选种子: 2 种子快速</option>
+            </select>
+            <select id="aspectRatioSelect" title="生成画面画幅比例与分辨率">
+              <option value="1:1">画幅: 1:1 正方 (1024×1024)</option>
+              <option value="16:9">画幅: 16:9 电影宽屏 (1280×768)</option>
+              <option value="4:3">画幅: 4:3 古典画框 (1024×768)</option>
+              <option value="3:4">画幅: 3:4 竖版海报 (768×1024)</option>
+              <option value="9:16">画幅: 9:16 竖屏长卷 (768×1280)</option>
+            </select>
+            <label class="dir-chk-inline" title="勾选后保留各幕独立昼夜色温（例如白昼↔午夜），不强制拉齐全局色调">
+              <input id="skipPaletteChk" type="checkbox" checked />
+              <span>保留分幕独立昼夜色温</span>
+            </label>
+          </div>
+          <div class="director-btn-row">
+            <button id="bibleBtn" class="btn secondary">① 仅生成故事圣经</button>
+            <button id="choreographBtn" class="btn primary">✨ AI 一键两步编排</button>
+            <button id="loadCurrentSbBtn" class="btn secondary">📂 载入当前作品剧本</button>
+            <button id="validateSbBtn" class="btn secondary">✅ 校验剧本</button>
+            <button id="compileStoryBtn" class="btn secondary">🚀 提交集群 GPU 生成</button>
+            <button id="downloadSbBtn" class="btn secondary">⬇ 导出 JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="director-chips">
+        <button class="chip-btn" data-story="我推开那扇生锈的铁门，门后没有走廊，只有一片向下延伸的棋盘格水面。我刚迈出一步，脚下的黑格突然下沉，白格则化作无数白色的蝶群轰然散开，托着我滑进了一座倒挂在天空中的玻璃温室。温室里没有土，所有的藤蔓都倒垂着生长，顶端结满发光的怀表。一只没有指针的旧表突然裂开，从中跌出一串银色的钥匙，落进我面前的茶杯里。茶水瞬间沸腾，化作浓稠的蓝雾漫过桌沿，将四周的玻璃墙壁腐蚀出无数个闪烁的星洞。">🦋 棋盘温室与星洞茶杯 (10幕·3核心)</button>
+        <button class="chip-btn" data-story="推开星象书房的圆形拱窗，看见彩蝶与繁花盛开的翠绿花园，退远虚焦竟浮现暗夜中发光的纯白猫头鹰，最后镜头拉远封存在书桌上的古老怀表里。">🦉 星夜怀表 (频域混合)</button>
+        <button class="chip-btn" data-story="穿过石砌圆形拱门，看见铺满细碎野花与青苔的森林瀑布，退远虚焦竟化作暗夜中发光的骷髅头，最后镜头拉远收入书桌的玻璃水晶球。">💀 瀑布骷髅 (高对比 Hybrid)</button>
+      </div>
+      <div id="directorStatus" class="director-status hidden"></div>
+      <div class="director-preview" id="directorPreview"></div>
+    </section>
+
+    <main class="stage-area">
+      <div class="theater-layout" id="theaterLayout" data-layout="square">
+        <div class="cinema-stage-unit">
+          <div class="canvas-grid" id="canvasGrid">
+            <div class="viewport-card" id="viewportCard">
+              <canvas id="glCanvas" width="1024" height="1024"></canvas>
+              <div class="xray-panel hidden" id="xrayPanel"></div>
+              <div class="dag-overlay hidden" id="dagOverlay"></div>
+              <canvas id="mechCanvas" class="mech-canvas hidden" width="1024" height="1024"></canvas>
+              <canvas id="interactCanvas" class="interact-canvas hidden" width="1024" height="1024"></canvas>
+              <div class="start-overlay hidden" id="startOverlay">
+                <div class="start-overlay-card">
+                  <div class="start-eyebrow">✦ DREAMWARP · 幻梦空间</div>
+                  <h2 class="start-story-title" id="startStoryTitle">幻梦空间</h2>
+                  <p class="start-story-desc" id="startStoryDesc">在同一张画幅中穿梭多重光学幻境与命运分支。选择一种观演方式开启本片：</p>
+                  <div class="start-mode-grid">
+                    <button type="button" class="btn primary start-mode-btn" id="startInteractiveBtn">
+                      <strong>🎮 互动探索开始</strong>
+                      <span>亲手解开视错觉机关，并在分叉路口抉择命运</span>
+                    </button>
+                    <button type="button" class="btn secondary start-mode-btn" id="startCinemaBtn">
+                      <strong>🎬 影院连播开始</strong>
+                      <span>免操作自动连续演映，沉浸欣赏一镜到底的梦境流转</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="top-hud-pill" id="topHudPill">第 1 幕 · 共 1 幕</div>
+              <div class="cinema-bar" id="cinemaBar">
+                <div class="cinema-beat" id="cinemaBeat"></div>
+                <div class="cinema-text gradient-flow" id="cinemaText">Loading...</div>
+                <div class="cinema-beats-dots hidden" id="cinemaBeatsDots"></div>
+              </div>
+              <div class="hud-overlay hidden" id="hudOverlay">
+                <div class="hud-pill" id="segmentBadge">Segment 1 / 1</div>
+                <div class="hud-title" id="stageTitle">Loading...</div>
+                <div class="hud-subtitle" id="storySubtitle"></div>
+                <div class="hud-prompts" id="stagePrompts"></div>
+              </div>
+              <div class="dwell-track"><div id="dwellProgressBar" class="dwell-fill"></div></div>
+            </div>
+
+            <div class="viewport-card reference-card hidden" id="referenceCard">
+              <img id="refImg" alt="Reference View" />
+              <div class="hud-overlay">
+                <div class="hud-pill">原图 / 目标参考</div>
+                <div class="hud-title" id="refTitle">Reference</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="utility-hint-strip">
+            <div class="interact-cue hidden" id="interactCue"></div>
+            <div class="lens-hint-badge" id="lensHintBadge">🔦 右键魔镜：透视下一幕</div>
+          </div>
+        </div>
+
+        <aside class="story-chronicle" id="storyChronicle" aria-label="剧情星图与探索轨迹">
+          <canvas id="mapFirefliesCanvas" class="map-fireflies-canvas" aria-hidden="true"></canvas>
+          <div class="chronicle-header">
+            <span class="chronicle-map-heading">🗺 剧情星图</span>
+            <span class="aspect-badge" id="aspectBadge">方框画卷</span>
+          </div>
+          <div class="map-legend" id="mapLegend">点击已探索星点可倒序逆变换回溯 · 直线剧情默认折叠</div>
+          <div class="clue-tray hidden" id="clueTray"></div>
+
+          <div class="flashback-card hidden" id="flashbackCard">
+            <img id="flashbackImg" alt="Memory Callback" />
+            <div class="flashback-body">
+              <div class="flashback-tag" id="flashbackTag">✨ 伏笔回响</div>
+              <div class="flashback-quote" id="flashbackQuote"></div>
+            </div>
+          </div>
+
+          <div class="ending-story-panel hidden" id="endingStoryPanel">
+            <div class="ending-badge">✦ 终章回响</div>
+            <h3 class="ending-story-title" id="endingStoryTitle"></h3>
+            <div class="ending-stream-text" id="endingStreamText"></div>
+            <div class="ending-actions">
+              <button type="button" class="btn primary" id="endingReturnMapBtn">🗺 返回剧情星图</button>
+              <button type="button" class="btn secondary hidden" id="endingRewindForkBtn">↺ 回到上一分叉口</button>
+              <button type="button" class="btn secondary" id="endingRestartBtn">⏮ 重温开篇</button>
+            </div>
+          </div>
+
+          <div class="live-story-map" id="liveStoryMap"></div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="control-dock hidden" id="controlDock">
+      <div class="playback-row">
+        <button id="playBtn" class="btn primary">▶ 自动穿行</button>
+        <button id="resetBtn" class="btn secondary">↺ 回到起点</button>
+
+        <div class="slider-wrap">
+          <span class="mono-label">t = <strong id="tValue">0.00</strong></span>
+          <input id="timelineSlider" type="range" min="0" max="1" step="0.001" value="0" />
+        </div>
+
+        <label class="speed-wrap">
+          <span>速度</span>
+          <input id="speedSlider" type="range" min="0.1" max="1.2" step="0.05" value="0.30" />
+          <span id="speedValue" class="mono-label">0.30x</span>
+        </label>
+      </div>
+
+      <div class="segment-pills" id="segmentPills"></div>
+    </footer>
+    <div class="story-map-modal hidden" id="storyMapModal"></div>
+  </div>
+
+  <script src="cinema_reel.js?v=v49"></script>
+  <script src="shader.js?v=v49"></script>
+  <script src="particles.js?v=v28"></script>
+  <script src="transitions.js?v=v28"></script>
+  <script src="mechanisms.js?v=v47"></script>
+  <script src="monument.js?v=v28"></script>
+  <script src="freeform.js?v=v29"></script>
+  <script src="storymap.js?v=v49"></script>
+  <script src="director_studio.js?v=v28"></script>
+  <script src="app.js?v=v49"></script>
+</body>
+</html>

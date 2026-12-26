@@ -1,0 +1,684 @@
+{
+  "id": "story_chronos_clocktower_mystery_22",
+  "title": "零点钟楼：逆流时砂与双生真凶",
+  "story_input": "零点钟声敲响，侦探手持黄铜沙漏与银质钥匙登上雾夜钟楼。转动内圆齿轮表盘，怀表化作猫头鹰徽记。昼夜翻转揭示暗室案卷，四宫格滑块拼出双生兄弟合照，对角折展露出密道机关，180度倒转揭开钟摆后的真凶面具，色彩流转点燃赤红警铃，同心圆锁打开尘封密室。侦探手持沙漏与银钥匙立于晨光钟楼，揭晓双生阴谋。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "钟楼大厅中央镶嵌着刻满罗马数字的黄铜怀表表盘",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "type": "zoom_in",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_0.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_1.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_0_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_1_depth.webp"
+    },
+    {
+      "title": "2. S1 → S2 (inner_circle)",
+      "subtitle": "内圆转盘旋动，表盘化作银色齿轮间振翅的猫头鹰徽记",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_1.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_2.webp",
+      "confusion_matrix": [
+        [
+          21.89,
+          16.08
+        ],
+        [
+          20.61,
+          19.52
+        ]
+      ],
+      "concealment": 0.662,
+      "margin": -1.09,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.92,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_1_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_2_depth.webp"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双面怀表镜左映猫头鹰徽记，右连日光档案室与黄铜沙漏",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_3.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_2.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_3_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_2_depth.webp"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "白昼阳光照耀着堆满白色卷宗的钟楼调查档案室",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_3.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_4.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_3_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_4_depth.webp"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "昼夜明暗翻转，档案室化作烛火摇曳的午夜密谋暗室",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_4.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_5.webp",
+      "confusion_matrix": [
+        [
+          21.96,
+          10.99
+        ],
+        [
+          17.3,
+          18.66
+        ]
+      ],
+      "concealment": 0.8349,
+      "margin": 1.36,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0108,
+      "min_anchor_gap": 2.94,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_4_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_5_depth.webp"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "双扇彩绘玻璃门左映午夜暗室，右连铜板密码壁与银钥匙",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_6.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_5.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_6_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_5_depth.webp"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "四块铭刻齿轮密码的青铜壁板封锁着钟楼密道",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_6.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_7.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_6_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_7_depth.webp"
+    },
+    {
+      "title": "8. S7 → S8 (quad_swap)",
+      "subtitle": "四宫格滑块重组，壁板拼出被撕裂的红衣双生家族肖像",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "type": "quad_swap",
+      "texture": "stories/chronos_clocktower_mystery_22/stage_7.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_8.webp",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          13.77,
+          17.28
+        ],
+        [
+          13.88,
+          21.88
+        ]
+      ],
+      "concealment": 0.6214,
+      "margin": -3.51,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0067,
+      "min_anchor_gap": 6.09,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_7_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_8_depth.webp"
+    },
+    {
+      "title": "9. S8 → S9 (dual_portal_out)",
+      "subtitle": "双面走廊镜左映红丝绒宅邸长廊，右连几何铁桥与黄铜沙漏",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_9.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_8.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_9_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_8_depth.webp"
+    },
+    {
+      "title": "10. S9 → S10 (dual_portal_in)",
+      "subtitle": "斜向延伸的铁艺旋转阶梯通往钟楼顶层机房",
+      "prompt_from": "S9",
+      "prompt_to": "S10",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_9.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_10.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_9_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_10_depth.webp"
+    },
+    {
+      "title": "11. S10 → S11 (transpose)",
+      "subtitle": "对角折展，阶梯化作藏匿银质密码钥匙的机关蓝图",
+      "prompt_from": "S10",
+      "prompt_to": "S11",
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_10.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_11.webp",
+      "confusion_matrix": [
+        [
+          15.02,
+          18.4
+        ],
+        [
+          13.41,
+          19.66
+        ]
+      ],
+      "concealment": 0.592,
+      "margin": -3.38,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0003,
+      "min_anchor_gap": 4.62,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_10_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_11_depth.webp"
+    },
+    {
+      "title": "12. S11 → S12 (dual_portal_out)",
+      "subtitle": "双扇铁窗左映机关蓝图库，右连悬垂巨型钟摆与银钥匙",
+      "prompt_from": "S11",
+      "prompt_to": "S12",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_12.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_11.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_12_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_11_depth.webp"
+    },
+    {
+      "title": "13. S12 → S13 (dual_portal_in)",
+      "subtitle": "钟楼核心悬垂着刻满星象的巨大金色钟摆",
+      "prompt_from": "S12",
+      "prompt_to": "S13",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_12.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_13.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_12_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_13_depth.webp"
+    },
+    {
+      "title": "14. S13 → S14 (rotate180)",
+      "subtitle": "180度倒转，钟摆化作戴着羽饰面具的神秘幕后黑手",
+      "prompt_from": "S13",
+      "prompt_to": "S14",
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_13.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_14.webp",
+      "confusion_matrix": [
+        [
+          25.34,
+          6.7
+        ],
+        [
+          16.27,
+          18.13
+        ]
+      ],
+      "concealment": 0.8952,
+      "margin": 1.87,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.79,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_13_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_14_depth.webp"
+    },
+    {
+      "title": "15. S14 → S15 (dual_portal_out)",
+      "subtitle": "双面菱花镜左映天鹅绒假面，右连幽蓝蒸汽锅炉与黄铜沙漏",
+      "prompt_from": "S14",
+      "prompt_to": "S15",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_15.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_14.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_15_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_14_depth.webp"
+    },
+    {
+      "title": "16. S15 → S16 (dual_portal_in)",
+      "subtitle": "幽蓝冷光笼罩着停止运转的冰冷蒸汽机房",
+      "prompt_from": "S15",
+      "prompt_to": "S16",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_15.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_16.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_15_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_16_depth.webp"
+    },
+    {
+      "title": "17. S16 → S17 (rgb_cycle)",
+      "subtitle": "色彩流转，机房化作炽红警铃大作的金色熔炉大厅",
+      "prompt_from": "S16",
+      "prompt_to": "S17",
+      "type": "warp",
+      "warp": "rgb_cycle",
+      "strength": 1.0,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_16.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_17.webp",
+      "confusion_matrix": [
+        [
+          24.9,
+          12.52
+        ],
+        [
+          23.82,
+          25.55
+        ]
+      ],
+      "concealment": 0.8002,
+      "margin": 1.73,
+      "realism_penalty": 13.173,
+      "max_neon_ratio": 0.242,
+      "min_anchor_gap": -5.23,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_16_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_17_depth.webp"
+    },
+    {
+      "title": "18. S17 → S18 (dual_portal_out)",
+      "subtitle": "双扇铜闸左映炽红熔炉，右连三重同心圆密室门与银钥匙",
+      "prompt_from": "S17",
+      "prompt_to": "S18",
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_18.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_17.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_18_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_17_depth.webp"
+    },
+    {
+      "title": "19. S18 → S19 (dual_portal_in)",
+      "subtitle": "三重同心青铜密码锁紧闭着顶楼最后的真相密室",
+      "prompt_from": "S18",
+      "prompt_to": "S19",
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_18.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_19.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_18_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_19_depth.webp"
+    },
+    {
+      "title": "20. S19 → S20 (concentric_rings)",
+      "subtitle": "三环反向旋开，显露出守护时间源泉的金色星象时间核心",
+      "prompt_from": "S19",
+      "prompt_to": "S20",
+      "type": "warp",
+      "warp": "concentric_rings",
+      "strength": 1.0,
+      "texture": "stories/chronos_clocktower_mystery_22/stage_19.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_20.webp",
+      "confusion_matrix": [
+        [
+          25.37,
+          23.96
+        ],
+        [
+          24.15,
+          25.71
+        ]
+      ],
+      "concealment": 0.6211,
+      "margin": 1.41,
+      "realism_penalty": 2.194,
+      "max_neon_ratio": 0.0019,
+      "min_anchor_gap": -0.33,
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_19_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_20_depth.webp"
+    },
+    {
+      "title": "21. S20 → S21 (zoom_out)",
+      "subtitle": "晨光穿透钟楼穹顶，侦探手持沙漏与银钥匙封存双生谜案",
+      "prompt_from": "S20",
+      "prompt_to": "S21",
+      "type": "zoom_out",
+      "scale": 2.0,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/chronos_clocktower_mystery_22/stage_21.webp",
+      "inner_texture": "stories/chronos_clocktower_mystery_22/stage_20.webp",
+      "outer_depth_texture": "stories/chronos_clocktower_mystery_22/stage_21_depth.webp",
+      "inner_depth_texture": "stories/chronos_clocktower_mystery_22/stage_20_depth.webp"
+    },
+    {
+      "title": "终章一 · 逆流时砂的轮回 (色块OT粒子)",
+      "subtitle": "微尘飞舞重组，怀表与猫头鹰徽记在零点重现",
+      "prompt_from": "S21",
+      "prompt_to": "S2",
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/chronos_clocktower_mystery_22/stage_21.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_2.webp",
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_21_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_2_depth.webp"
+    },
+    {
+      "title": "终章二 · 炽红熔炉的沉默 (点击琉璃彩砖)",
+      "subtitle": "敲碎彩绘玻璃砖，火光映出封存的蒸汽核心",
+      "prompt_from": "S21",
+      "prompt_to": "S17",
+      "type": "transition",
+      "transition": "mosaic_flip",
+      "texture": "stories/chronos_clocktower_mystery_22/stage_21.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_17.webp",
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_21_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_17_depth.webp"
+    },
+    {
+      "title": "终章三 · 双生画廊的对峙 (2.5D景深层剥离)",
+      "subtitle": "前景墙柱向两侧剥离，显露红丝绒宅邸的真实画卷",
+      "prompt_from": "S21",
+      "prompt_to": "S8",
+      "type": "transition",
+      "transition": "depth_peel",
+      "texture": "stories/chronos_clocktower_mystery_22/stage_21.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_8.webp",
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_21_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_8_depth.webp"
+    },
+    {
+      "title": "真结局 · 守钟核心的永恒黎明 (色块OT粒子)",
+      "subtitle": "金色星砂汇聚为永恒星象时间核心，双生谜案彻底终结",
+      "prompt_from": "S21",
+      "prompt_to": "S20",
+      "type": "transition",
+      "transition": "ot_particles",
+      "texture": "stories/chronos_clocktower_mystery_22/stage_21.webp",
+      "target_texture": "stories/chronos_clocktower_mystery_22/stage_20.webp",
+      "depth_texture": "stories/chronos_clocktower_mystery_22/stage_21_depth.webp",
+      "target_depth_texture": "stories/chronos_clocktower_mystery_22/stage_20_depth.webp"
+    }
+  ],
+  "interaction_mode": "freeform",
+  "dag": {
+    "start": "n0",
+    "nodes": {
+      "n0": {
+        "segment": 0,
+        "title": "序幕 · 启程",
+        "next": "n1"
+      },
+      "n1": {
+        "segment": 1,
+        "title": "核心一 · 初窥异象",
+        "next": "n2"
+      },
+      "n2": {
+        "segment": 2,
+        "title": "双界之门 I",
+        "next": "n3"
+      },
+      "n3": {
+        "segment": 3,
+        "title": "踏入回廊",
+        "next": "n4"
+      },
+      "n4": {
+        "segment": 4,
+        "title": "核心二 · 真相初现",
+        "next": "n5"
+      },
+      "n5": {
+        "segment": 5,
+        "title": "分叉一 · 双线抉择",
+        "prompt": "午夜档案室现出两条线索：左侧通往青铜密码库，右侧直指假面钟摆密道",
+        "choices": [
+          {
+            "label": "支线 A · 破译青铜家族密板",
+            "region": [
+              0.26,
+              0.48
+            ],
+            "next": "a6"
+          },
+          {
+            "label": "支线 B · 潜入铁梯机关追查假面",
+            "region": [
+              0.74,
+              0.48
+            ],
+            "next": "b9"
+          }
+        ]
+      },
+      "a6": {
+        "segment": 6,
+        "title": "支线 A · 线索追迹",
+        "next": "a7"
+      },
+      "a7": {
+        "segment": 7,
+        "title": "核心三 · 秘境显现",
+        "next": "a8"
+      },
+      "a8": {
+        "segment": 8,
+        "title": "获线索 · 双生家族红衣印记",
+        "grants_clue": {
+          "id": "chronos_twin_seal",
+          "label": "双生家族红衣印记"
+        },
+        "next": "n14"
+      },
+      "b9": {
+        "segment": 9,
+        "title": "支线 B · 逆向潜入",
+        "next": "b10"
+      },
+      "b10": {
+        "segment": 10,
+        "title": "核心四 · 对角折展",
+        "next": "b11"
+      },
+      "b11": {
+        "segment": 11,
+        "title": "深层秘道",
+        "next": "b12"
+      },
+      "b12": {
+        "segment": 12,
+        "title": "核心五 · 颠倒真容",
+        "next": "b13"
+      },
+      "b13": {
+        "segment": 13,
+        "title": "获线索 · 黑手天鹅绒假面",
+        "grants_clue": {
+          "id": "chronos_velvet_mask",
+          "label": "黑手天鹅绒假面"
+        },
+        "next": "n14"
+      },
+      "n14": {
+        "segment": 14,
+        "title": "双线合流 · 暗涌",
+        "next": "n15"
+      },
+      "n15": {
+        "segment": 15,
+        "title": "终局前夜",
+        "next": "n16"
+      },
+      "n16": {
+        "segment": 16,
+        "title": "核心六 · 剧变时刻",
+        "next": "n17"
+      },
+      "n17": {
+        "segment": 17,
+        "title": "最终密门",
+        "next": "n18"
+      },
+      "n18": {
+        "segment": 18,
+        "title": "门后回响",
+        "next": "n19"
+      },
+      "n19": {
+        "segment": 19,
+        "title": "核心七 · 终极觉醒",
+        "next": "n20"
+      },
+      "n20": {
+        "segment": 20,
+        "title": "终章抉择 · 四重命运",
+        "prompt": "晨光钟楼已集结最终证据：择一揭晓双生真凶的四重命运",
+        "choices": [
+          {
+            "label": "重回猫头鹰齿轮 · 时砂倒流",
+            "region": [
+              0.22,
+              0.44
+            ],
+            "next": "end_1"
+          },
+          {
+            "label": "封存熔炉警铃 · 缄默结局",
+            "region": [
+              0.78,
+              0.44
+            ],
+            "next": "end_2"
+          },
+          {
+            "label": "凭「双生印记」 · 揭露伪装",
+            "region": [
+              0.34,
+              0.72
+            ],
+            "requires_clue": "chronos_twin_seal",
+            "locked_hint": "需先在支线 A 找到「双生家族红衣印记」解锁",
+            "next": "end_3"
+          },
+          {
+            "label": "凭「天鹅绒假面」 · 真相终局",
+            "region": [
+              0.66,
+              0.72
+            ],
+            "requires_clue": "chronos_velvet_mask",
+            "locked_hint": "需先在支线 B 找到「黑手天鹅绒假面」解锁",
+            "next": "end_4"
+          }
+        ]
+      },
+      "end_1": {
+        "segment": 21,
+        "ending": true,
+        "ending_title": "结局一 · 逆流时砂的轮回",
+        "ending_summary": "你拨动怀表让时间逆流，但双生兄弟的阴谋仍在零点钟声中周而复始。"
+      },
+      "end_2": {
+        "segment": 22,
+        "ending": true,
+        "ending_title": "结局二 · 炽红熔炉的沉默",
+        "ending_summary": "你敲碎蒸汽熔炉的警报玻璃，钟楼归于沉寂，却也埋葬了部分真相。"
+      },
+      "end_3": {
+        "segment": 23,
+        "ending": true,
+        "ending_title": "结局三 · 双生画廊的对峙",
+        "ending_summary": "凭借红衣家族印记，你当众拆穿了长兄冒名顶替的真相。"
+      },
+      "end_4": {
+        "segment": 24,
+        "ending": true,
+        "ending_title": "真结局 · 守钟核心的永恒黎明",
+        "ending_summary": "集齐暗室假面证据后，三重同心圆锁彻底开启，金色时间源泉在晨光中重获自由！"
+      }
+    }
+  }
+}

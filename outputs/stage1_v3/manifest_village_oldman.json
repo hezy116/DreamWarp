@@ -1,0 +1,17 @@
+{
+  "id": "stage1_v3_village_oldman_rot180",
+  "title": "Stage 1 v3 (DeepFloyd IF): Snowy Village <-> Old Man (180°)",
+  "segments": [
+    {
+      "type": "warp",
+      "title": "Snowy Village <-> Old Man (180°)",
+      "prompt_from": "Snowy Mountain Village (α=0)",
+      "prompt_to": "Old Man Portrait (α=1)",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stage1_v3/village_oldman_rot180_canonical.webp"
+    }
+  ],
+  "ending_title": "终章 · 雪峰灯火与岁月长者",
+  "ending_summary": "风雪夜里亮着暖光的木屋与教堂尖塔，在画面倒转半周后化作了白须长者深邃温柔的眼眸。山谷与面容本是同一场漫长岁月的正反两面。"
+}

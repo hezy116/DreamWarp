@@ -1,0 +1,160 @@
+{
+  "id": "story_shadow_bookstore_ukiyoe",
+  "title": "影之书店：剪下一段再见",
+  "story_input": "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门。店主是个总戴着老花镜的老人，他并不收钱，只在木牌上写着：“凡购书者，需押下一段遗忘的影子。”\n\n我随手抽出一本没有封皮的薄册子，里面用褪色的蓝墨水记满了我童年时丢失的玩具。正要结账，老人却指了指我脚下：“你今天的影子太轻了，像一阵风，换不走这么沉的故事。”他递给我一把生锈的小剪刀，“除非你把现在最想忘掉的一件事剪下来，缝进书页里。”\n\n我犹豫了很久，最后剪下了自己站在火车站台告别的那一幕。书页合上的瞬间，柜台上的煤油灯轻轻晃了晃，老人满意地点点头，把书推给我。走出店门时，雨已经停了，我低头看去，脚下的影子确实短了一截，但怀里那本旧册子却变得温热起来。从那以后，每当我走在陌生的城市里，总觉得巷子深处还有一盏灯，替我保管着那段没说完的再见。",
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "站台告别，剪下最痛的一幕",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "主人公用生锈剪刀剪下火车站台告别的一幕，场景旋转180度，象征对过去的视角颠倒。",
+      "narration_beats": [
+        "我剪下了站在火车站台告别的那一幕。",
+        "剪刀落下，记忆翻转，过去从此颠倒。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ukiyoe/stage_0.webp",
+      "inner_texture": "stories/shadow_bookstore_ukiyoe/stage_1.webp",
+      "outer_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_0_depth.webp",
+      "inner_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_1_depth.webp"
+    },
+    {
+      "title": "2. S1 → S2 (flip_v)",
+      "subtitle": "书页合上，剪刀与旧册相触",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "剪下的记忆被缝入无封皮旧书，书页合上，生锈剪刀与褪色蓝墨水书页相触，视角完成翻转。",
+      "narration_beats": [
+        "书页合上的瞬间，剪刀与旧册相触。",
+        "那段再见，被缝进了褪色的蓝墨水里。"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/shadow_bookstore_ukiyoe/stage_1.webp",
+      "target_texture": "stories/shadow_bookstore_ukiyoe/stage_2.webp",
+      "confusion_matrix": [
+        [
+          26.37,
+          22.87
+        ],
+        [
+          18.06,
+          22.73
+        ]
+      ],
+      "concealment": 0.7543,
+      "margin": 3.5,
+      "realism_penalty": 2.298,
+      "max_neon_ratio": 0.1421,
+      "min_anchor_gap": 2.33,
+      "depth_texture": "stories/shadow_bookstore_ukiyoe/stage_1_depth.webp",
+      "target_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_2_depth.webp"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双生门洞，记忆与灯火之间",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "旧书店内浮现双生漩涡门洞，左接站台记忆，右接煤油灯柜台，主人公在门前犹豫。",
+      "narration_beats": [
+        "门洞分开，一边是站台，一边是灯火。",
+        "我站在中间，不知该把记忆交给哪一边。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ukiyoe/stage_3.webp",
+      "inner_texture": "stories/shadow_bookstore_ukiyoe/stage_2.webp",
+      "outer_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_3_depth.webp",
+      "inner_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_2_depth.webp"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "煤油灯晃，记忆由痛转暖",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "柜台上的煤油灯轻轻晃动，亮度反转，记忆从痛苦回忆变为温暖珍藏。",
+      "narration_beats": [
+        "煤油灯轻轻晃了晃，光暗颠倒。",
+        "痛的那段记忆，忽然变得温热。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/shadow_bookstore_ukiyoe/stage_3.webp",
+      "inner_texture": "stories/shadow_bookstore_ukiyoe/stage_4.webp",
+      "outer_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_3_depth.webp",
+      "inner_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_4_depth.webp"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "旧册温热，影子短了一截",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "书页合上后，旧册变得温热，脚下的影子短了一截，老人满意地点头。",
+      "narration_beats": [
+        "旧册变得温热，脚下的影子短了一截。",
+        "老人点头，把书推回我怀里。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/shadow_bookstore_ukiyoe/stage_4.webp",
+      "target_texture": "stories/shadow_bookstore_ukiyoe/stage_5.webp",
+      "confusion_matrix": [
+        [
+          19.53,
+          20.83
+        ],
+        [
+          19.78,
+          22.38
+        ]
+      ],
+      "concealment": 0.5509,
+      "margin": -1.3,
+      "realism_penalty": 5.301,
+      "max_neon_ratio": 0.2493,
+      "min_anchor_gap": 4.84,
+      "depth_texture": "stories/shadow_bookstore_ukiyoe/stage_4_depth.webp",
+      "target_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_5_depth.webp"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "雨停出巷，灯仍替我保管再见",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "主人公走出书店，雨已停，影子短了一截，怀里旧册温热，巷子深处仍有一盏灯替他保管未说完的再见。",
+      "narration_beats": [
+        "走出店门，雨停了，影子短了一截。",
+        "巷子深处，还有一盏灯替我保管那段再见。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/shadow_bookstore_ukiyoe/stage_6.webp",
+      "inner_texture": "stories/shadow_bookstore_ukiyoe/stage_5.webp",
+      "outer_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_6_depth.webp",
+      "inner_depth_texture": "stories/shadow_bookstore_ukiyoe/stage_5_depth.webp"
+    }
+  ],
+  "theme": "default",
+  "ending_title": "终章 · 版画夜巷的余温",
+  "ending_summary": "墨线勾勒的窄巷在雨歇后泛起柔和靛蓝，旧书店的木牌在风中轻轻摇晃。那段轻如风的旧日影子留在了木格抽屉里，而你带着轻盈的脚步继续向前。"
+}

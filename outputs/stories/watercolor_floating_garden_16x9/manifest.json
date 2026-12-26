@@ -1,0 +1,88 @@
+{
+  "id": "story_watercolor_floating_garden_16x9",
+  "title": "浮空向日葵水彩花房 (16:9 吉卜力水彩)",
+  "story_input": "盛夏午后，我推开悬崖木屋通往山谷的雕花铁门，远处云海里飘浮着一座向日葵玻璃花房。走近玻璃花房时，正午阳光突然被夏夜的银蓝星河翻转替代，白昼向日葵化作发光的仲夏夜萤火虫花海。穿过萤火虫花房后，镜头退远成整片被星河与漂浮岛屿环绕的午夜山谷。",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 云崖木屋推门 → S1 白昼向日葵花房 (zoom_in)",
+      "subtitle": "步入玻璃花房，金色向日葵与透明水彩光斑在穹顶下舒展",
+      "prompt_from": "S0 云崖木屋推门",
+      "prompt_to": "S1 白昼向日葵花房",
+      "action_beat": "花房内正午阳光正炽",
+      "narration_beats": [
+        "玻璃穹顶折射出温暖的蜜金色光线。",
+        "每一片向日葵花瓣都像刚落笔的透明水彩。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.55,
+        0.48
+      ],
+      "outer_texture": "stories/watercolor_floating_garden_16x9/stage_0.webp",
+      "inner_texture": "stories/watercolor_floating_garden_16x9/stage_1.webp",
+      "outer_depth_texture": "stories/watercolor_floating_garden_16x9/stage_0_depth.webp",
+      "inner_depth_texture": "stories/watercolor_floating_garden_16x9/stage_1_depth.webp"
+    },
+    {
+      "title": "2. S1 白昼向日葵花房 → S2 仲夏夜萤火虫花湾 (luma_invert)",
+      "subtitle": "明暗一念翻转：炽烈白昼退去，花房竟化作流萤飞舞的仲夏星夜湖湾",
+      "prompt_from": "S1 白昼向日葵花房",
+      "prompt_to": "S2 仲夏夜萤火虫花湾",
+      "action_beat": "正交亮度反相，白昼花房直接翻入仲夏流萤夜",
+      "narration_beats": [
+        "阳光与阴影在瞬间彼此交换位置。",
+        "花瓣变成幽蓝夜色里闪烁的翡翠流萤与星光湖湾。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/watercolor_floating_garden_16x9/stage_1.webp",
+      "target_texture": "stories/watercolor_floating_garden_16x9/stage_2.webp",
+      "confusion_matrix": [
+        [
+          29.23,
+          21.19
+        ],
+        [
+          25.96,
+          26.91
+        ]
+      ],
+      "concealment": 0.7834,
+      "margin": 0.95,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0559,
+      "min_anchor_gap": 2.16,
+      "depth_texture": "stories/watercolor_floating_garden_16x9/stage_1_depth.webp",
+      "target_depth_texture": "stories/watercolor_floating_garden_16x9/stage_2_depth.webp"
+    },
+    {
+      "title": "3. S2 仲夏夜萤火虫花湾 → S3 星河环抱的浮空山谷 (zoom_out)",
+      "subtitle": "退远俯瞰整片被星海环抱的仲夏山谷，铜壶安静留在花房石阶旁",
+      "prompt_from": "S2 仲夏夜萤火虫花湾",
+      "prompt_to": "S3 星河环抱的浮空山谷",
+      "action_beat": "镜头拉远至星河与浮岛环绕的夜谷全景",
+      "narration_beats": [
+        "夜风拂过石阶旁的铜水壶，水面倒映着整片星河。",
+        "浮空花房与山谷一起沉入静谧的仲夏梦境。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.5,
+        0.5
+      ],
+      "outer_texture": "stories/watercolor_floating_garden_16x9/stage_3.webp",
+      "inner_texture": "stories/watercolor_floating_garden_16x9/stage_2.webp",
+      "outer_depth_texture": "stories/watercolor_floating_garden_16x9/stage_3_depth.webp",
+      "inner_depth_texture": "stories/watercolor_floating_garden_16x9/stage_2_depth.webp"
+    }
+  ],
+  "theme": "default",
+  "ending_title": "终章 · 仲夏流萤夜的花房",
+  "ending_summary": "白昼的蜜金向日葵悄然隐入夜色，取而代之的是漫天翡翠流萤与星光水泽。铜水壶安静留在花房石阶旁，整座浮空山谷一起沉入温柔的仲夏梦乡。"
+}

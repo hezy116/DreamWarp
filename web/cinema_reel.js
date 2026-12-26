@@ -1571,9 +1571,7 @@
       }
 
       void main() {
-        float edgeDamp = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x)
-                       * smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
-        vec2 shift = uCam * uStrength * mix(0.35, 1.0, edgeDamp);
+        vec2 shift = clamp(uCam * uStrength, vec2(-0.024), vec2(0.024));
         vec2 uv = pomUv(vUv, shift);
         vec3 col = texture(uColorTex, uv).rgb;
         float dCenter = texture(uDepthTex, uv).r;
@@ -1663,27 +1661,14 @@
       imD.src = scene.depthImg;
     }
 
-    canvas.addEventListener("pointermove", (e) => {
-      const r = canvas.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      hovering = true;
-      targetCamX = ((e.clientX - r.left) / r.width - 0.5) * 2.0;
-      targetCamY = ((e.clientY - r.top) / r.height - 0.5) * 2.0;
-    }, { passive: true });
-    canvas.addEventListener("pointerleave", () => {
-      hovering = false;
-    }, { passive: true });
-
     if (opts.img && opts.depthImg) {
       setScene({ img: opts.img, depthImg: opts.depthImg });
     }
 
     function draw(nowMs) {
       const t = nowMs * 0.001;
-      if (!hovering) {
-        targetCamX = Math.sin(t * 0.85) * 0.65;
-        targetCamY = Math.sin(t * 1.35) * 0.42;
-      }
+      targetCamX = Math.sin(t * 0.65) * 0.68;
+      targetCamY = Math.sin(t * 1.05) * 0.42;
       camX += (targetCamX - camX) * 0.11;
       camY += (targetCamY - camY) * 0.11;
 

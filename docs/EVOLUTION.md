@@ -309,4 +309,20 @@ flowchart LR
 - **核心改进**：
   1. **全链路多分辨率支持（`if_anagrams.py`、`color_transfer.py`、`sdxl_zoom.py`、`compiler.py`、`serve_web.py`、`web/app.js`）**：打通 `1:1`（1024×1024）、`16:9`（1280×768）、`4:3`（1024×768）、`3:4`（768×1024）生成与前端自适应画幅，并实测上线 4 部代表作（`watercolor_floating_garden_16x9`、`cyber_kyoto_rain_4x3`、`artnouveau_celestial_tower_3x4`、`monument_cloud_archipelago_16x9`）。
   2. **56 幕 13 星域 6 结局《小王子》史诗编年史（`build_little_prince_odyssey56.py`、`assemble_little_prince_odyssey56.py`）**：5 分片并发编译并合成为 **51 段连续变换 · 54 个 DAG 节点 · 6 重命运结局**（含线索解锁玫瑰三重归宿），同步升级画廊第二幕交互式 SVG 6 结局剧情星图。
-  3. **GitHub Pages 轻量在线展厅（`scripts/build_gh_pages.py`、`gh-pages` 分支）**：精选 15 部代表作与画廊素材批量转为高画质 WebP（387 个文件、仅 **17.70 MB**），推送至独立 `gh-pages` 分支并通过零 404 纯静态实测，实现浏览器免安装分享直开。
+- **GitHub Pages 轻量在线展厅（`scripts/build_gh_pages.py`、`gh-pages` 分支）**：精选 15 部代表作与画廊素材批量转为高画质 WebP（387 个文件、仅 **17.70 MB**），推送至独立 `gh-pages` 分支并通过零 404 纯静态实测，实现浏览器免安装分享直开。
+
+---
+
+## Slide 22 · 阶段二十二（v6.1）：零硬切长片精修、2.5D 过采样防畸变与影院放映厅沉浸重构
+
+- **当时的问题**：
+  1. 《小王子》十三星域长片在跨星域接缝处存在 3 处直接切图，且部分交互关卡完成状态与字幕提示存在竞态；
+  2. 2.5D POM 视差在画幅边缘因非均匀 `edgeGuard` 缩放和边界 clamp 出现轻微拉伸扭曲，鼠标跟随视差在放映厅中反而不如自动运镜自然；
+  3. 放映厅底部控制栏过重，魔镜非 1:1 画幅下呈椭圆，且缺乏开场模式选择与可折叠的连续星图交互。
+- **核心改进**：
+  1. **《小王子》零硬切 66 段完整版（`outputs/stories/little_prince_grand_odyssey_56`）**：补齐 `identity` 终章停留与双传送门桥梁，达成 **66 段连续变换 · 66 节点 · 6 结局 · 0 处硬切**，并修复 `luma_invert` 交互完成竞态（`pendingSnapComplete` + `pendingDagAdvanceNodeId`）。
+  2. **2.5D 均匀内缩过采样（`web/shader.js`、`web/cinema_reel.js`）**：以 `OVERSCAN = 0.022` 均匀内缩采样本底替代非均匀 `edgeGuard`，配合有界最大偏移（`<= 0.016`）消除边缘像素拉丝与几何弯折；将放映厅与画廊第三章 2.5D 演示升级为**平滑自主运镜**，并默认关闭纪念碑谷 2.5D 法线浮雕打光。
+  3. **画廊与放映厅交互精炼（`web/cinema_gallery.html`、`web/index.html`、`web/app.js`、`web/storymap.js`）**：
+     - 画廊第一章精选 `luma_invert`、`quad_swap`（无人工接缝）、`rgb_cycle` 与经典 1024p `rotate180`（雪村 ↔ 老人肖像），第三章升级 4 组大场景立体展品；
+     - 放映厅新增半透明**入场模式选择遮罩**（`#startOverlay`）、删除冗杂的纪念碑谷转轮与实验滤镜、时间轴栏收纳至「🛠 开发模式」、仅在**分叉路口**启用**圆形按距离选分支水波魔镜**，并将侧栏升级为**萤火虫可折叠剧情星图 + 快速倒序回溯 + 终章自回归流式尾声面板**；
+     - 同步扩充 `gh-pages` 在线展厅至 **17 部精选作品（约 21 MB）**。

@@ -126,7 +126,6 @@
   const storyMapModal = document.getElementById("storyMapModal");
   const cinemaSubBtn = document.getElementById("cinemaSubBtn");
   const magicLensBtn = document.getElementById("magicLensBtn");
-  const monumentDial = document.getElementById("monumentDial");
   const mechCanvas = document.getElementById("mechCanvas");
   const interactCanvas = document.getElementById("interactCanvas");
   const freeformInteract = (window.DreamFreeformInteract && interactCanvas)
@@ -167,12 +166,16 @@
           pointerActive = true;
           lastPointerUV = [u, v];
           rightMouseLens = Boolean(buttons & 2) && canUseMagicLens();
-          targetParallax[0] = u * 2.0 - 1.0;
-          targetParallax[1] = -(v * 2.0 - 1.0);
         },
       })
     : null;
   const parallaxBtn = document.getElementById("parallaxBtn");
+  const depthLightBtn = document.getElementById("depthLightBtn");
+  const startOverlay = document.getElementById("startOverlay");
+  const startStoryTitle = document.getElementById("startStoryTitle");
+  const startStoryDesc = document.getElementById("startStoryDesc");
+  const startInteractiveBtn = document.getElementById("startInteractiveBtn");
+  const startCinemaBtn = document.getElementById("startCinemaBtn");
   const xrayPanel = document.getElementById("xrayPanel");
   const hudOverlay = document.getElementById("hudOverlay");
   const topHudPill = document.getElementById("topHudPill");
@@ -262,16 +265,13 @@
   let lastFrameTime = performance.now();
   let compareOpen = false;
   let parallaxEnabled = true;
+  let depthLightEnabled = false;
   let cinemaSubEnabled = true;
   let interactiveMode = true;
-  let monumentMode = true;
   let magicLensMode = false;
   let rightMouseLens = false;
   let shiftLens = false;
   let pointerDown = false;
-  let dialDragState = null;
-  let sunAngleOffset = [0.0, 0.0];
-  let sunCompassAngle = 0.0;
   let waitingForInteract = null;
   const completedInteractSegs = new Set();
   let maxReachedSeg = 0;
@@ -293,8 +293,31 @@
     return Boolean(currentManifest && currentManifest.theme === "monument");
   }
 
-  function syncMonumentEggState() {
-    monumentMode = interactiveMode;
+  function showStartOverlay(manifest) {
+    if (!startOverlay || !manifest) return;
+    if (startStoryTitle) {
+      startStoryTitle.textContent = manifest.title || "幻梦空间";
+    }
+    if (startStoryDesc) {
+      const segCount = Array.isArray(manifest.segments) ? manifest.segments.length : 1;
+      const hasDag = Boolean(manifest.dag && manifest.dag.nodes);
+      const branchHint = hasDag ? " · 含多结局分支剧情" : "";
+      startStoryDesc.textContent = `全片共 ${segCount} 幕连续光学幻境${branchHint}。请选择一种观演方式开启本片：`;
+    }
+    startOverlay.classList.remove("hidden");
+  }
+
+  function startFromOverlay(useInteractive) {
+    interactiveMode = Boolean(useInteractive);
+    if (playModeBtn) {
+      playModeBtn.textContent = interactiveMode ? "🎮 互动模式" : "🎬 自动影院";
+      playModeBtn.classList.toggle("primary", interactiveMode);
+      playModeBtn.classList.toggle("secondary", !interactiveMode);
+    }
+    if (startOverlay) startOverlay.classList.add("hidden");
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
+    render();
   }
 
   const INTERACTIVE_TR_SET = new Set([
@@ -539,7 +562,11 @@
   }
 
   function canUseMagicLens() {
-    return !isSceneTransitioning();
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) return false;
+    if (startOverlay && !startOverlay.classList.contains("hidden")) return false;
+    if (endingStoryPanel && !endingStoryPanel.classList.contains("hidden")) return false;
+    if (isSceneTransitioning()) return false;
+    return isAtChoicePoint();
   }
 
   function clearMagicLensPreview() {
@@ -707,16 +734,6 @@
     if (onCanvasMech) {
       onCanvasMech.sync(seg, localU, showMech);
     }
-    const hideDialForMech = Boolean(onCanvasMech && onCanvasMech.active);
-    monumentDial.classList.toggle("hidden", !monumentMode || hideDialForMech);
-    if (monumentMode && !hideDialForMech) {
-      monumentDial.classList.toggle("centered", isGeomDial);
-      monumentDial.classList.toggle("docked", !isGeomDial);
-      const deg = isGeomDial ? (localU * 180).toFixed(1) : (sunCompassAngle * 180 / Math.PI).toFixed(1);
-      monumentDial.style.transform = isGeomDial
-        ? `translate(-50%, -50%) rotate(${deg}deg)`
-        : `rotate(${deg}deg)`;
-    }
 
     hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
     topHudPill.classList.toggle("hidden", !cinemaSubEnabled);
@@ -818,33 +835,28 @@
         const hint = (onCanvasMech && onCanvasMech.getPromptHint(seg)) || "⚙️ 拖拽画面机关完成变身";
         setCueText(hint, isWaiting || showMech, isWaiting, idx);
       } else if (isGeomDial) {
-        setCueText(
-          monumentMode ? "🏛 可拖拽旋转画面 / 机关" : "🌀 可拖拽拧转画面",
-          false,
-          false,
-          idx
-        );
+        setCueText("🌀 可拖拽旋转画面机关", false, false, idx);
       } else {
-        setCueText("🖱️ 晃动体验 2.5D 视差", false, false, idx);
+        setCueText(parallaxEnabled ? "🎥 2.5D 自动立体运镜演映中" : "✨ 沉浸观赏中", false, false, idx);
       }
     }
 
     if (lensHintBadge) {
       const transitioning = isSceneTransitioning();
-      const isLensOn = !transitioning && (magicLensMode || rightMouseLens || shiftLens);
-      const needsPromptGlow = !transitioning && (isLensOn || atChoice || isWaiting || (isWarpSeg && interactiveMode && !completedInteractSegs.has(idx)));
-      if (transitioning) {
-        lensHintBadge.textContent = "🔦 场景切换中 · 静止后可用魔镜";
-      } else if (isLensOn) {
-        lensHintBadge.textContent = lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视中（透视下一幕）";
-      } else if (atChoice) {
-        lensHintBadge.textContent = "🔦 按住右键魔镜：靠近分叉点窥探结局";
-      } else if (isWarpSeg || isWaiting) {
-        lensHintBadge.textContent = "🔦 按住右键魔镜：透视变化后的下一幕";
+      const isEndingNow = Boolean((endingStoryPanel && !endingStoryPanel.classList.contains("hidden")) || (activeNode && activeNode.ending));
+      const isOverlayOpen = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
+      const showLensHint = atChoice && !isEndingNow && !transitioning && !isOverlayOpen;
+      if (!showLensHint) {
+        lensHintBadge.classList.add("hidden");
+        lensHintBadge.classList.remove("glow-active");
       } else {
-        lensHintBadge.textContent = "🔦 按住右键魔镜：透视下一幕";
+        const isLensOn = magicLensMode || rightMouseLens || shiftLens;
+        lensHintBadge.classList.remove("hidden");
+        lensHintBadge.textContent = isLensOn
+          ? (lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视：靠近分叉点窥探结局")
+          : "🔦 按住右键魔镜：靠近分叉点窥探结局";
+        lensHintBadge.classList.add("glow-active");
       }
-      lensHintBadge.classList.toggle("glow-active", Boolean(needsPromptGlow));
     }
 
     let pastDagSegs = null;
@@ -1030,14 +1042,22 @@
     const isGeomWarp = seg.type !== "zoom" && seg.type !== "zoom_in" && seg.type !== "zoom_out" && seg.type !== "jigsaw" && seg.type !== "quad_swap" && seg.warp !== "hybrid" && seg.warp !== "color_invert" && seg.warp !== "luma_invert" && seg.warp !== "rgb_cycle";
     const isZoom = seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out";
     const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
-    const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && canUseMagicLens();
+    const lensAllowed = canUseMagicLens();
+    if (!lensAllowed && (magicLensMode || rightMouseLens || shiftLens)) {
+      magicLensMode = false;
+      rightMouseLens = false;
+      shiftLens = false;
+      clearMagicLensPreview();
+      if (magicLensBtn) magicLensBtn.textContent = "🔦 魔镜透视: 分叉口右键";
+    }
+    const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && lensAllowed;
     const timeSec = performance.now() * 0.001;
-    const px = curParallax[0] * parallaxScale + (monumentMode ? sunAngleOffset[0] : 0.0);
-    const py = curParallax[1] * parallaxScale + (monumentMode ? sunAngleOffset[1] : 0.0);
+    const px = curParallax[0] * parallaxScale;
+    const py = curParallax[1] * parallaxScale;
     gl.uniform2f(uniforms.parallax, px, py);
     gl.uniform1f(uniforms.time, timeSec);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
-    gl.uniform1i(uniforms.monumentLight, isMonumentStyleStory() ? 1 : 0);
+    gl.uniform1i(uniforms.monumentLight, (depthLightEnabled && isMonumentStyleStory()) ? 1 : 0);
     gl.uniform1i(uniforms.magicLens, isLensActive ? 1 : 0);
     gl.uniform2f(uniforms.lensCenter, lensUV[0], lensUV[1]);
     gl.uniform1f(uniforms.lensRadius, 0.22);
@@ -1320,9 +1340,10 @@
       playerSkyCtrl.syncThemeColors();
     }
 
-    playing = true;
-    playBtn.textContent = "⏸ 暂停";
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
     render();
+    showStartOverlay(manifest);
   }
 
   let apiBackendAvailable = false;
@@ -1952,9 +1973,10 @@
     }
     dwellRemaining = 0.6;
     dwellTotal = 0.6;
-    playing = true;
-    playBtn.textContent = "⏸ 暂停";
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
     render();
+    showStartOverlay(manifest);
   }
 
   function rewindDagBranch() {
@@ -2079,7 +2101,11 @@
     lastFrameTime = now;
     let dirty = false;
 
-    if (!pointerActive) {
+    if (parallaxEnabled) {
+      const tSec = now * 0.001;
+      targetParallax[0] = Math.sin(tSec * 0.55) * 0.58;
+      targetParallax[1] = Math.sin(tSec * 0.85) * 0.34;
+    } else {
       targetParallax[0] = 0.0;
       targetParallax[1] = 0.0;
     }
@@ -2162,8 +2188,6 @@
         timelineT = springSnapTarget;
         springSnapTarget = null;
         if (monumentKit) monumentKit.playSnapChord();
-        monumentDial.classList.add("snapped");
-        setTimeout(() => monumentDial.classList.remove("snapped"), 450);
 
         if (pendingSnapComplete) {
           pendingSnapComplete = false;
@@ -2427,8 +2451,6 @@
       }
       rightMouseLens = true;
       pointerActive = true;
-      targetParallax[0] = nx;
-      targetParallax[1] = -ny;
       if (monumentKit) monumentKit.playWaterShimmer();
       render();
       return;
@@ -2483,8 +2505,6 @@
     lastPointerUV = [u, v];
     pointerActive = true;
     rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
-    targetParallax[0] = nx;
-    targetParallax[1] = -ny;
 
     if (dragState && dragState.isDepthPeel && currentManifest) {
       if (!dragState.moved && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) <= 8) {
@@ -2532,81 +2552,17 @@
     pointerActive = false;
     pointerDown = false;
     rightMouseLens = false;
-    targetParallax[0] = 0.0;
-    targetParallax[1] = 0.0;
   });
 
-  monumentDial.addEventListener("pointerdown", (e) => {
-    if (!currentManifest || !monumentMode) return;
-    e.stopPropagation();
-    const r = monumentDial.getBoundingClientRect();
-    const cx = r.left + r.width * 0.5;
-    const cy = r.top + r.height * 0.5;
-    playing = false;
-    playBtn.textContent = "▶ 自动穿行";
-    dialDragState = { cx, cy, lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx) };
-    monumentDial.setPointerCapture(e.pointerId);
-  });
-
-  monumentDial.addEventListener("pointermove", (e) => {
-    if (!dialDragState || !currentManifest) return;
-    const ang = Math.atan2(e.clientY - dialDragState.cy, e.clientX - dialDragState.cx);
-    let dAng = ang - dialDragState.lastAngle;
-    if (dAng > Math.PI) dAng -= 2 * Math.PI;
-    if (dAng < -Math.PI) dAng += 2 * Math.PI;
-    dialDragState.lastAngle = ang;
-    const { seg } = getSegmentAndLocalAlpha(timelineT);
-    const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
-    if (isGeomDial) {
-      timelineT = Math.max(0, Math.min(currentManifest.segments.length, timelineT + dAng / Math.PI));
-      const { localU } = getSegmentAndLocalAlpha(timelineT);
-      if (monumentKit) {
-        const step = Math.floor(localU * 8);
-        if (step !== lastTickStep) {
-          lastTickStep = step;
-          monumentKit.playTick(localU);
-        }
-      }
-    } else {
-      sunCompassAngle += dAng;
-      sunAngleOffset = [Math.cos(sunCompassAngle) * 0.75, Math.sin(sunCompassAngle) * 0.75];
-      if (monumentKit) monumentKit.playTick(((sunCompassAngle % (Math.PI * 2)) + Math.PI * 2) / (Math.PI * 2));
-    }
-    render();
-  });
-
-  const endDialDrag = () => {
-    if (!dialDragState) return;
-    dialDragState = null;
-    if (!currentManifest) return;
-    const segIdx = Math.floor(timelineT);
-    const frac = timelineT - segIdx;
-    const { seg } = getSegmentAndLocalAlpha(timelineT);
-    const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg && (seg.warp || seg.type));
-    if (isGeomDial) {
-      if (frac >= 0.42) {
-        completedInteractSegs.add(segIdx);
-        waitingForInteract = null;
-        springSnapTarget = Math.min(currentManifest.segments.length, segIdx + 0.998);
-        pendingSnapComplete = true;
-      } else {
-        if (frac > 0.01) springSnapTarget = segIdx;
-        if (!waitingForInteract) {
-          playing = true;
-          playBtn.textContent = "⏸ 暂停";
-        }
-      }
-    } else if (!waitingForInteract && (!dagOverlay || dagOverlay.classList.contains("hidden"))) {
-      playing = true;
-      playBtn.textContent = "⏸ 暂停";
-    }
-  };
-  monumentDial.addEventListener("pointerup", endDialDrag);
-  monumentDial.addEventListener("pointercancel", endDialDrag);
+  if (startInteractiveBtn) {
+    startInteractiveBtn.addEventListener("click", () => startFromOverlay(true));
+  }
+  if (startCinemaBtn) {
+    startCinemaBtn.addEventListener("click", () => startFromOverlay(false));
+  }
 
   playModeBtn.addEventListener("click", () => {
     interactiveMode = !interactiveMode;
-    syncMonumentEggState();
     playModeBtn.textContent = interactiveMode ? "🎮 互动模式" : "🎬 自动影院";
     playModeBtn.classList.toggle("primary", interactiveMode);
     playModeBtn.classList.toggle("secondary", !interactiveMode);
@@ -2653,13 +2609,19 @@
   });
 
   magicLensBtn.addEventListener("click", () => {
+    if (!canUseMagicLens()) {
+      magicLensMode = false;
+      clearMagicLensPreview();
+      magicLensBtn.textContent = "🔦 魔镜透视: 分叉口右键";
+      return;
+    }
     magicLensMode = !magicLensMode;
     if (magicLensMode) {
       lockMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
     } else if (!rightMouseLens && !shiftLens) {
       clearMagicLensPreview();
     }
-    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 右键唤出";
+    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 分叉口右键";
     render();
   });
 
@@ -2737,8 +2699,6 @@
       lastPointerUV = [u, v];
       pointerActive = true;
       rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
-      targetParallax[0] = u * 2.0 - 1.0;
-      targetParallax[1] = -(v * 2.0 - 1.0);
     });
     dagOverlay.addEventListener("pointerdown", (e) => {
       if (e.button === 2) {
@@ -2752,8 +2712,6 @@
         }
         rightMouseLens = true;
         pointerActive = true;
-        targetParallax[0] = u * 2.0 - 1.0;
-        targetParallax[1] = -(v * 2.0 - 1.0);
         if (monumentKit) monumentKit.playWaterShimmer();
         render();
       }
@@ -2772,13 +2730,9 @@
       const rect = interactCanvas.getBoundingClientRect();
       const u = (e.clientX - rect.left) / Math.max(rect.width, 1);
       const v = (e.clientY - rect.top) / Math.max(rect.height, 1);
-      const nx = u * 2.0 - 1.0;
-      const ny = v * 2.0 - 1.0;
       lastPointerUV = [u, v];
       pointerActive = true;
       rightMouseLens = Boolean(e.buttons & 2) && canUseMagicLens();
-      targetParallax[0] = nx;
-      targetParallax[1] = -ny;
     });
     interactCanvas.addEventListener("pointerdown", (e) => {
       if (e.button === 2) {
@@ -2812,6 +2766,14 @@
     }
     render();
   });
+
+  if (depthLightBtn) {
+    depthLightBtn.addEventListener("click", () => {
+      depthLightEnabled = !depthLightEnabled;
+      depthLightBtn.textContent = depthLightEnabled ? "✨ 2.5D 光影: 开" : "✨ 2.5D 光影: 关";
+      render();
+    });
+  }
 
   if (gallerySettingsBtn && galleryPopover) {
     gallerySettingsBtn.addEventListener("click", (e) => {
@@ -2901,9 +2863,10 @@
     } else {
       timelineT = 0;
     }
-    playing = true;
-    playBtn.textContent = "⏸ 暂停";
+    playing = false;
+    playBtn.textContent = "▶ 自动穿行";
     render();
+    showStartOverlay(manifest);
   });
 
   directorBtn.addEventListener("click", () => {

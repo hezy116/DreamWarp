@@ -371,7 +371,7 @@
       </p>
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi-num">12 + 1 种</div><div class="kpi-lbl">精确可逆魔术算子（含自研 luma_invert 与 K=3）</div></div>
-        <div class="kpi"><div class="kpi-num">4 ~ 56 幕</div><div class="kpi-lbl">支持 13 星域 · 6 结局《小王子》史诗编年史</div></div>
+        <div class="kpi"><div class="kpi-num">4 ~ 66 幕</div><div class="kpi-lbl">支持 13 星域 · 6 结局 · 0 硬切《小王子》史诗编年史</div></div>
         <div class="kpi"><div class="kpi-num">4 种画幅</div><div class="kpi-lbl">1:1 / 16:9 / 4:3 / 3:4 多分辨率无边框外绘</div></div>
         <div class="kpi"><div class="kpi-num">36,000 粒子</div><div class="kpi-lbl">60fps WebGL2 艺术画廊与 GitHub Pages 在线展厅</div></div>
       </div>
@@ -589,9 +589,9 @@
 
       <h3 id="ch3-5">3.5 浏览器里的 60fps 2.5D 交互影院（<code>web/</code>）</h3>
       <ul>
-        <li><strong>2.5D POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图，WebGL2 片元着色器做 8 步射线步进稳跑 60fps；<code>align_zoom_depth_maps</code> 保证缩放边界深度连续不裂边。</li>
+        <li><strong>2.5D POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图，WebGL2 片元着色器以<strong>均匀内缩过采样（Overscan = 2.2%）+ 8 步射线步进</strong>稳跑 60fps 并彻底消除边缘拉伸畸变；<code>align_zoom_depth_maps</code> 保证缩放边界深度连续不裂边，默认采用平滑自主运镜演示（法线浮雕打光默认关闭，可按需开启）。</li>
         <li><strong><code>target_texture</code> 终态零跳变融合</strong>：核心段在 $lpha \in [0.88, 1.0]$ 平滑锁定融合到精确的 <code>stage_{i+1}.png</code>，消除实时近似算子切换时的微小跳变。</li>
-        <li><strong>艺术画廊与多画幅放映厅</strong>：<code>cinema_gallery.html</code> 以 <strong>36,000 颗星尘粒子</strong>呈现 B612 星球与 8 重梦境变形；放映厅支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 自适应画幅、星空萤火虫背景、右侧「故事发展心流」时间轴与 LRU 96 纹理显存回收。</li>
+        <li><strong>艺术画廊与多画幅放映厅</strong>：<code>cinema_gallery.html</code> 以 <strong>36,000 颗星尘粒子</strong>呈现 B612 星球与 8 重梦境变形；放映厅支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 自适应画幅、入场模式选择遮罩、分叉口圆形水波魔镜、可折叠萤火虫剧情星图（支持快速倒序逆变换回溯与终章自回归流式尾声），以及开发模式收纳与 LRU 96 纹理显存回收。</li>
       </ul>
     </section>
 
@@ -646,7 +646,8 @@
         <div class="tl-item"><strong>阶段 6（v6 / v3.x）</strong>：自研 <code>luma_invert</code> + 负 Margin 强惩罚消灭荧光鬼屋；<code>target_texture</code> 消除跨幕跳变；防残缺人体四层护栏与交互式剧情星图手账上线。</div>
         <div class="tl-item"><strong>阶段 7（v5.0）</strong>：回归纯净光学核心，推出 <code>2.6×–2.8×</code> 偏心多传送门空间树、<code>K=3</code> 三视角核心与零退化 SDXL 域对齐，实现主流程零 PPT 切屏。</div>
         <div class="tl-item"><strong>阶段 8（v5.2）</strong>：升级电影艺术画廊主页（36,000 粒子 B612 星球、8 基调、4 算子原生展台、5 重画风帷幕）并重构放映厅「故事发展心流」侧栏。</div>
-        <div class="tl-item"><strong>阶段 9（v6.0 现行版）</strong>：全链路支持 <code>16:9 / 4:3 / 3:4</code> 多分辨率、合成 56 幕 13 星域 6 结局《小王子》史诗编年史，并发布 17.70 MB <code>gh-pages</code> 在线展厅。</div>
+        <div class="tl-item"><strong>阶段 9（v6.0）</strong>：全链路支持 <code>16:9 / 4:3 / 3:4</code> 多分辨率、合成 13 星域 6 结局《小王子》史诗编年史，并发布 <code>gh-pages</code> 在线展厅。</div>
+        <div class="tl-item"><strong>阶段 10（v6.1 现行版）</strong>：实现《小王子》<strong>66 段 · 0 硬切</strong>闭环；2.5D POM 升级均匀过采样防边缘畸变与自主运镜；放映厅上线入场模式遮罩、分叉口圆形水波魔镜与可折叠萤火虫剧情星图，<code>gh-pages</code> 扩充至 17 部精选作品。</div>
       </div>
     </section>
 

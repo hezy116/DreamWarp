@@ -72,14 +72,15 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   if (u_hasDepth == 0 || u_parallaxOn == 0 || dot(u_parallax, u_parallax) < 1e-5) {
     return uv;
   }
-  float edgeGuard = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
-  vec2 maxShift = vec2(-u_parallax.x, u_parallax.y) * 0.018 * edgeGuard;
-  const int STEPS = 6;
+  const float OVERSCAN = 0.022;
+  vec2 baseUV = (uv - 0.5) * (1.0 - 2.0 * OVERSCAN) + 0.5;
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.015, vec2(-0.016), vec2(0.016));
+  const int STEPS = 8;
   float layerStep = 1.0 / float(STEPS);
   vec2 uvStep = maxShift * layerStep;
-  vec2 curUV = uv;
+  vec2 curUV = baseUV;
   float curLayer = 1.0;
-  float sampledD = texture(dTex, clamp(curUV, 0.0, 1.0)).r;
+  float sampledD = texture(dTex, curUV).r;
   vec2 prevUV = curUV;
   float prevD = sampledD;
   float prevLayer = curLayer;
@@ -92,12 +93,12 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
     prevLayer = curLayer;
     curUV += uvStep;
     curLayer -= layerStep;
-    sampledD = texture(dTex, clamp(curUV, 0.0, 1.0)).r;
+    sampledD = texture(dTex, clamp(curUV, 0.002, 0.998)).r;
   }
   float afterD = sampledD - curLayer;
   float beforeD = prevD - prevLayer;
   float w = afterD / (afterD - beforeD + 1e-5);
-  return clamp(mix(curUV, prevUV, clamp(w, 0.0, 1.0)), 0.0, 1.0);
+  return clamp(mix(curUV, prevUV, clamp(w, 0.0, 1.0)), 0.002, 0.998);
 }
 
 vec3 overlayXrayGrid(vec3 baseCol, vec2 warpedUV, vec2 origUV) {

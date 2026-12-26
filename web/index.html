@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v47" />
+  <link rel="stylesheet" href="style.css?v=v48" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
@@ -56,8 +56,9 @@
         <div class="popover-toggles">
           <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
           <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
-          <button id="magicLensBtn" class="btn secondary" title="按住鼠标右键（或 Shift）即可随时唤出波动魔镜透视隐藏世界；点击可锁定开关">🔦 魔镜透视: 右键唤出</button>
-          <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 深度视差与动态光照">2.5D 视差: 开</button>
+          <button id="magicLensBtn" class="btn secondary" title="仅在剧情分叉路口按住鼠标右键（或 Shift）唤出波动魔镜预览分支走向">🔦 魔镜透视: 分叉口右键</button>
+          <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 自动立体视差演映">2.5D 视差: 开</button>
+          <button id="depthLightBtn" class="btn secondary" title="切换纪念碑谷画风的 2.5D 法线浮雕打光（默认关闭）">✨ 2.5D 光影: 关</button>
           <button id="devModeBtn" class="btn secondary" title="开启开发模式：显示底部时间轴、倍速与单幕调试控制栏">🛠 开发模式: 关</button>
         </div>
       </div>
@@ -187,18 +188,22 @@
               <div class="dag-overlay hidden" id="dagOverlay"></div>
               <canvas id="mechCanvas" class="mech-canvas hidden" width="1024" height="1024"></canvas>
               <canvas id="interactCanvas" class="interact-canvas hidden" width="1024" height="1024"></canvas>
-              <div class="monument-dial hidden" id="monumentDial" title="按住并旋转纪念碑谷机关轮盘（松手自动磁吸对齐，伴随八音盒音效）">
-                <svg viewBox="0 0 128 128" width="112" height="112">
-                  <circle cx="64" cy="64" r="54" fill="rgba(15,23,42,0.42)" stroke="rgba(253,230,138,0.68)" stroke-width="2" stroke-dasharray="6 4" />
-                  <circle cx="64" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
-                  <line x1="64" y1="16" x2="64" y2="112" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
-                  <line x1="16" y1="64" x2="112" y2="64" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
-                  <circle cx="64" cy="18" r="7.5" fill="#fde68a" stroke="rgba(15,23,42,0.85)" stroke-width="2" />
-                  <circle cx="110" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
-                  <circle cx="64" cy="110" r="5" fill="rgba(255,255,255,0.9)" />
-                  <circle cx="18" cy="64" r="5" fill="rgba(255,255,255,0.9)" />
-                  <circle cx="64" cy="64" r="10" fill="rgba(253,230,138,0.25)" stroke="#fde68a" stroke-width="1.8" />
-                </svg>
+              <div class="start-overlay hidden" id="startOverlay">
+                <div class="start-overlay-card">
+                  <div class="start-eyebrow">✦ DREAMWARP · 幻梦空间</div>
+                  <h2 class="start-story-title" id="startStoryTitle">幻梦空间</h2>
+                  <p class="start-story-desc" id="startStoryDesc">在同一张画幅中穿梭多重光学幻境与命运分支。选择一种观演方式开启本片：</p>
+                  <div class="start-mode-grid">
+                    <button type="button" class="btn primary start-mode-btn" id="startInteractiveBtn">
+                      <strong>🎮 互动探索开始</strong>
+                      <span>亲手解开视错觉机关，并在分叉路口抉择命运</span>
+                    </button>
+                    <button type="button" class="btn secondary start-mode-btn" id="startCinemaBtn">
+                      <strong>🎬 影院连播开始</strong>
+                      <span>免操作自动连续演映，沉浸欣赏一镜到底的梦境流转</span>
+                    </button>
+                  </div>
+                </div>
               </div>
               <div class="top-hud-pill" id="topHudPill">第 1 幕 · 共 1 幕</div>
               <div class="cinema-bar" id="cinemaBar">

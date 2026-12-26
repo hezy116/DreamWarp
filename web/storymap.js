@@ -274,6 +274,10 @@
 
         const resolvePosKey = (nid) => {
           if (pos.has(nid)) return nid;
+          const headMeta = chainMetaByHead.get(nid);
+          if (headMeta && !this.expandedChains.has(headMeta.chainId) && pos.has(headMeta.chainId)) {
+            return headMeta.chainId;
+          }
           const headId = hiddenMemberToHead.get(nid);
           if (headId) {
             const meta = chainMetaByHead.get(headId);

@@ -826,8 +826,9 @@ select#presetSelect {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(6, 10, 22, 0.58);
-  backdrop-filter: blur(8px);
+  /* Plain translucent veil instead of a full-screen backdrop blur: blurring over the live
+     animated canvas every frame roughly halved frame rate on integrated GPUs. */
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.66), rgba(4, 7, 16, 0.82));
 }
 
 .start-overlay.hidden {

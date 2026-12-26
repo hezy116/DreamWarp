@@ -63,10 +63,12 @@
       }
 
       let lastTs = performance.now();
+      let rafId = null;
+      let inView = false;
+      let tabVisible = document.visibilityState !== "hidden";
       function tick(ts) {
-        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
         lastTs = ts;
-        syncSize();
         ctx.clearRect(0, 0, w, h);
 
         const t = ts * 0.001;
@@ -99,9 +101,35 @@
           ctx.arc(px, py, rad, 0, Math.PI * 2);
           ctx.fill();
         }
-        requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(tick);
       }
-      requestAnimationFrame(tick);
+      // Only animate while the (initially hidden) map canvas is actually on screen.
+      function syncLoop() {
+        const should = inView && tabVisible;
+        if (should && rafId === null) {
+          syncSize();
+          lastTs = performance.now();
+          rafId = requestAnimationFrame(tick);
+        } else if (!should && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+      if (typeof IntersectionObserver === "function") {
+        const io = new IntersectionObserver((entries) => {
+          inView = entries[entries.length - 1].isIntersecting;
+          syncLoop();
+        }, { threshold: 0.01 });
+        io.observe(canvasEl);
+      } else {
+        inView = true;
+      }
+      document.addEventListener("visibilitychange", () => {
+        tabVisible = document.visibilityState !== "hidden";
+        syncLoop();
+      });
+      window.addEventListener("resize", () => { if (inView) syncSize(); });
+      syncLoop();
     }
 
     open(manifest, navState) {

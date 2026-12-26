@@ -23,7 +23,8 @@ void main() {
 }
 `;
 
-const FRAGMENT_SHADER_SRC = `#version 300 es
+// Shared fragment prelude: uniforms + POM / sampling / lens helpers.
+const FRAGMENT_COMMON_SRC = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -133,6 +134,16 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
   return col;
 }
 
+// Lightweight sampler for cinematic transitions (mode 3). It keeps depth-preview support
+// but skips POM / monument relief; avoiding 10+ duplicated POM loops inside mode 3 keeps
+// the monolithic shader ~3x faster to compile on ANGLE/D3D11 (blocks first paint).
+vec4 samplePlain(sampler2D tex, sampler2D dTex, vec2 uv) {
+  if (u_depthPreview == 1 && u_hasDepth == 1) {
+    return vec4(turboDepthColor(texture(dTex, uv).r), 1.0);
+  }
+  return texture(tex, uv);
+}
+
 vec4 lockToTarget(vec4 col) {
   if (u_hasTarget == 1 && u_alpha > 0.88) {
     float lockW = smoothstep(0.88, 1.0, clamp(u_alpha, 0.0, 1.0));
@@ -213,8 +224,10 @@ vec2 applyWarp(vec2 dst, int warpType, float alpha, float strength) {
   }
   return dst;
 }
+`;
 
-vec4 computeScene() {
+// Core modes: 0 = optical warps, 1 = multi-scale zoom, 2 = jigsaw tiles.
+const FRAGMENT_CORE_BODY = `vec4 computeScene() {
   if (u_mode == 2) {
     return lockToTarget(texture(u_tex0, clamp(v_uv, 0.0, 1.0)));
   }
@@ -363,92 +376,6 @@ vec4 computeScene() {
     vec4 base = lockToTarget(col);
     return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
   }
-
-  if (u_mode == 3) {
-    float a = clamp(u_alpha, 0.0, 1.0);
-    if (u_warpType == 20) {
-      vec2 d = v_uv - vec2(0.5);
-      float r = length(d) / 0.7072;
-      float front = a * 1.35 - 0.15;
-      float waveEnv = exp(-pow((r - front) * 9.0, 2.0)) * sin(a * 3.14159265);
-      float ripple = sin((r - front) * 42.0) * 0.032 * waveEnv;
-      vec2 dir = r > 1e-4 ? d / length(d) : vec2(0.0);
-      vec4 c0 = sampleOut(u_tex0, u_depthTex0, clamp(v_uv + dir * ripple, 0.0, 1.0));
-      vec4 c1 = sampleOut(u_tex1, u_depthTex1, clamp(v_uv - dir * ripple * 0.45, 0.0, 1.0));
-      float mask = smoothstep(front - 0.18, front + 0.06, r);
-      vec3 col = mix(c1.rgb, c0.rgb, mask);
-      col += vec3(0.45, 0.78, 1.0) * waveEnv * 0.32;
-      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv + dir * ripple, v_uv), 1.0);
-    }
-
-    if (u_warpType == 21) {
-      float curlX = 1.18 - a * 1.36;
-      float radius = 0.13 * sin(a * 3.14159265) + 0.025;
-      float dist = v_uv.x - curlX;
-      vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
-      if (dist > radius) {
-        float shadow = smoothstep(radius, radius + 0.22, dist);
-        vec3 col = c1.rgb * (0.35 + 0.65 * shadow);
-        return vec4(overlayXrayGrid(col, v_uv, v_uv), 1.0);
-      }
-      if (dist > 0.0) {
-        float theta = asin(clamp(dist / max(radius, 1e-4), 0.0, 1.0));
-        float arcFront = curlX + radius * theta;
-        float arcBack = curlX + radius * (3.14159265 - theta);
-        float shade = 0.55 + 0.45 * cos(theta);
-        if (arcBack <= 1.0) {
-          vec4 cBack = sampleOut(u_tex0, u_depthTex0, vec2(arcBack, v_uv.y));
-          vec3 paper = mix(cBack.rgb * 0.72, vec3(0.92, 0.89, 0.82), 0.32) * shade;
-          return vec4(overlayXrayGrid(paper, vec2(arcBack, v_uv.y), v_uv), 1.0);
-        }
-        vec4 cFront = sampleOut(u_tex0, u_depthTex0, vec2(clamp(arcFront, 0.0, 1.0), v_uv.y));
-        return vec4(overlayXrayGrid(cFront.rgb * shade, vec2(arcFront, v_uv.y), v_uv), 1.0);
-      }
-      vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
-      return vec4(overlayXrayGrid(c0.rgb, v_uv, v_uv), 1.0);
-    }
-
-    if (u_warpType == 22) {
-      float diag = (v_uv.x * 0.72 + v_uv.y * 0.28);
-      float sweepPos = -0.22 + a * 1.44;
-      float beam = exp(-pow((diag - sweepPos) / 0.085, 2.0)) * sin(a * 3.14159265);
-      float reveal = 1.0 - smoothstep(sweepPos - 0.06, sweepPos + 0.08, diag);
-      vec4 c0 = sampleOut(u_tex0, u_depthTex0, v_uv);
-      vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
-      vec3 col = mix(c0.rgb, c1.rgb, reveal) + vec3(1.0, 0.84, 0.48) * beam * 0.55;
-      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
-    }
-
-    if (u_warpType == 24) {
-      float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
-      float layer = floor(clamp(d0, 0.0, 0.999) * 5.0) / 5.0;
-      float lp = clamp((a * 1.45 - (1.0 - layer) * 0.45) / 0.55, 0.0, 1.0);
-      float easeL = lp * lp * (3.0 - 2.0 * lp);
-      float side = v_uv.x >= 0.5 ? 1.0 : -1.0;
-      vec2 peelUV = v_uv - vec2(side * easeL * (0.28 + 0.35 * layer), 0.0);
-      float inBounds = step(0.0, peelUV.x) * step(peelUV.x, 1.0);
-      float fgAlpha = (1.0 - easeL) * inBounds;
-      vec4 c0 = sampleOut(u_tex0, u_depthTex0, clamp(peelUV, 0.0, 1.0));
-      vec2 peekUV = clamp(v_uv + vec2(u_parallax.x * 0.03 * (1.0 - a), 0.0), 0.0, 1.0);
-      vec4 c1 = sampleOut(u_tex1, u_depthTex1, peekUV);
-      float edgeGlow = exp(-pow((fgAlpha - 0.5) * 6.0, 2.0)) * sin(a * 3.14159265);
-      vec3 col = mix(c1.rgb, c0.rgb, fgAlpha) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.25;
-      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), peelUV, v_uv), 1.0);
-    }
-
-    float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
-    float n = fract(sin(dot(floor(v_uv * 220.0), vec2(12.9898, 78.233))) * 43758.5453);
-    float order = clamp((1.0 - d0) * 0.65 + n * 0.35, 0.0, 1.0);
-    float thresh = a * 1.24 - 0.12;
-    float edgeGlow = exp(-pow((order - thresh) * 14.0, 2.0)) * sin(a * 3.14159265);
-    float mask = smoothstep(thresh - 0.08, thresh + 0.08, order);
-    vec2 driftUV = clamp(v_uv + vec2(0.0, -0.025 * (1.0 - mask) * (1.0 - a)), 0.0, 1.0);
-    vec4 c0 = sampleOut(u_tex0, u_depthTex0, driftUV);
-    vec4 c1 = sampleOut(u_tex1, u_depthTex1, v_uv);
-    vec3 col = mix(c1.rgb, c0.rgb, mask) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.65;
-    return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
-  }
-
   // u_mode == 1: Continuous multi-scale zoom
   float curZoom = pow(max(u_zoomScale, 1.0001), clamp(u_alpha, 0.0, 1.0));
   float wCam = (1.0 - 1.0 / curZoom) / max(1.0 - 1.0 / max(u_zoomScale, 1.0001), 1e-4);
@@ -488,14 +415,111 @@ vec4 computeScene() {
   }
   return colOuter;
 }
+`;
 
-void main() {
+// Mode 3 only: cinema transitions (ripple / page curl / light sweep / depth dissolve / depth peel).
+// Split into its own program so it links lazily in the background; previously the monolithic
+// shader took 7-9s to link on integrated GPUs (ANGLE/D3D11) and blocked first paint.
+const FRAGMENT_TRANSITION_BODY = `vec4 computeScene() {
+  if (u_mode == 3) {
+    float a = clamp(u_alpha, 0.0, 1.0);
+    if (u_warpType == 20) {
+      vec2 d = v_uv - vec2(0.5);
+      float r = length(d) / 0.7072;
+      float front = a * 1.35 - 0.15;
+      float waveEnv = exp(-pow((r - front) * 9.0, 2.0)) * sin(a * 3.14159265);
+      float ripple = sin((r - front) * 42.0) * 0.032 * waveEnv;
+      vec2 dir = r > 1e-4 ? d / length(d) : vec2(0.0);
+      vec4 c0 = samplePlain(u_tex0, u_depthTex0, clamp(v_uv + dir * ripple, 0.0, 1.0));
+      vec4 c1 = samplePlain(u_tex1, u_depthTex1, clamp(v_uv - dir * ripple * 0.45, 0.0, 1.0));
+      float mask = smoothstep(front - 0.18, front + 0.06, r);
+      vec3 col = mix(c1.rgb, c0.rgb, mask);
+      col += vec3(0.45, 0.78, 1.0) * waveEnv * 0.32;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv + dir * ripple, v_uv), 1.0);
+    }
+
+    if (u_warpType == 21) {
+      float curlX = 1.18 - a * 1.36;
+      float radius = 0.13 * sin(a * 3.14159265) + 0.025;
+      float dist = v_uv.x - curlX;
+      vec4 c1 = samplePlain(u_tex1, u_depthTex1, v_uv);
+      if (dist > radius) {
+        float shadow = smoothstep(radius, radius + 0.22, dist);
+        vec3 col = c1.rgb * (0.35 + 0.65 * shadow);
+        return vec4(overlayXrayGrid(col, v_uv, v_uv), 1.0);
+      }
+      if (dist > 0.0) {
+        float theta = asin(clamp(dist / max(radius, 1e-4), 0.0, 1.0));
+        float arcFront = curlX + radius * theta;
+        float arcBack = curlX + radius * (3.14159265 - theta);
+        float shade = 0.55 + 0.45 * cos(theta);
+        if (arcBack <= 1.0) {
+          vec4 cBack = samplePlain(u_tex0, u_depthTex0, vec2(arcBack, v_uv.y));
+          vec3 paper = mix(cBack.rgb * 0.72, vec3(0.92, 0.89, 0.82), 0.32) * shade;
+          return vec4(overlayXrayGrid(paper, vec2(arcBack, v_uv.y), v_uv), 1.0);
+        }
+        vec4 cFront = samplePlain(u_tex0, u_depthTex0, vec2(clamp(arcFront, 0.0, 1.0), v_uv.y));
+        return vec4(overlayXrayGrid(cFront.rgb * shade, vec2(arcFront, v_uv.y), v_uv), 1.0);
+      }
+      vec4 c0 = samplePlain(u_tex0, u_depthTex0, v_uv);
+      return vec4(overlayXrayGrid(c0.rgb, v_uv, v_uv), 1.0);
+    }
+
+    if (u_warpType == 22) {
+      float diag = (v_uv.x * 0.72 + v_uv.y * 0.28);
+      float sweepPos = -0.22 + a * 1.44;
+      float beam = exp(-pow((diag - sweepPos) / 0.085, 2.0)) * sin(a * 3.14159265);
+      float reveal = 1.0 - smoothstep(sweepPos - 0.06, sweepPos + 0.08, diag);
+      vec4 c0 = samplePlain(u_tex0, u_depthTex0, v_uv);
+      vec4 c1 = samplePlain(u_tex1, u_depthTex1, v_uv);
+      vec3 col = mix(c0.rgb, c1.rgb, reveal) + vec3(1.0, 0.84, 0.48) * beam * 0.55;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
+    }
+
+    if (u_warpType == 24) {
+      float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
+      float layer = floor(clamp(d0, 0.0, 0.999) * 5.0) / 5.0;
+      float lp = clamp((a * 1.45 - (1.0 - layer) * 0.45) / 0.55, 0.0, 1.0);
+      float easeL = lp * lp * (3.0 - 2.0 * lp);
+      float side = v_uv.x >= 0.5 ? 1.0 : -1.0;
+      vec2 peelUV = v_uv - vec2(side * easeL * (0.28 + 0.35 * layer), 0.0);
+      float inBounds = step(0.0, peelUV.x) * step(peelUV.x, 1.0);
+      float fgAlpha = (1.0 - easeL) * inBounds;
+      vec4 c0 = samplePlain(u_tex0, u_depthTex0, clamp(peelUV, 0.0, 1.0));
+      vec2 peekUV = clamp(v_uv + vec2(u_parallax.x * 0.03 * (1.0 - a), 0.0), 0.0, 1.0);
+      vec4 c1 = samplePlain(u_tex1, u_depthTex1, peekUV);
+      float edgeGlow = exp(-pow((fgAlpha - 0.5) * 6.0, 2.0)) * sin(a * 3.14159265);
+      vec3 col = mix(c1.rgb, c0.rgb, fgAlpha) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.25;
+      return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), peelUV, v_uv), 1.0);
+    }
+
+    float d0 = u_hasDepth == 1 ? texture(u_depthTex0, v_uv).r : (1.0 - length(v_uv - vec2(0.5)));
+    float n = fract(sin(dot(floor(v_uv * 220.0), vec2(12.9898, 78.233))) * 43758.5453);
+    float order = clamp((1.0 - d0) * 0.65 + n * 0.35, 0.0, 1.0);
+    float thresh = a * 1.24 - 0.12;
+    float edgeGlow = exp(-pow((order - thresh) * 14.0, 2.0)) * sin(a * 3.14159265);
+    float mask = smoothstep(thresh - 0.08, thresh + 0.08, order);
+    vec2 driftUV = clamp(v_uv + vec2(0.0, -0.025 * (1.0 - mask) * (1.0 - a)), 0.0, 1.0);
+    vec4 c0 = samplePlain(u_tex0, u_depthTex0, driftUV);
+    vec4 c1 = samplePlain(u_tex1, u_depthTex1, v_uv);
+    vec3 col = mix(c1.rgb, c0.rgb, mask) + vec3(0.45, 0.85, 1.0) * edgeGlow * 0.65;
+    return vec4(overlayXrayGrid(clamp(col, 0.0, 1.0), v_uv, v_uv), 1.0);
+  }
+  return texture(u_tex0, v_uv);
+}
+`;
+
+const FRAGMENT_MAIN_SRC = `void main() {
   vec4 baseCol = computeScene();
   outColor = applyMagicLens(baseCol);
 }
 `;
 
+const FRAGMENT_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_CORE_BODY + FRAGMENT_MAIN_SRC;
+const TRANSITION_FRAGMENT_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_TRANSITION_BODY + FRAGMENT_MAIN_SRC;
+
 window.DreamWarpShaders = {
   VERTEX_SHADER_SRC,
   FRAGMENT_SHADER_SRC,
+  TRANSITION_FRAGMENT_SHADER_SRC,
 };

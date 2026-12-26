@@ -30,7 +30,10 @@
   };
 
   const canvas = document.getElementById("glCanvas");
-  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
+  // Fullscreen post-processing quad: MSAA and a preserved back-buffer are pure overhead
+  // here (no geometry edges to smooth, nothing reads the canvas back), so disable both
+  // for much better frame pacing on integrated GPUs.
+  const gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: false });
   if (!gl) {
     alert("WebGL2 is required to run DreamWarp Viewer.");
     return;
@@ -46,22 +49,49 @@
     return shader;
   }
 
-  let program;
+  // Link programs without blocking the main thread: with KHR_parallel_shader_compile
+  // the GPU-process compile overlaps manifest + texture loading, and we poll completion
+  // instead of stalling on LINK_STATUS.
+  const parallelCompileExt = gl.getExtension("KHR_parallel_shader_compile");
+  let vertexShader = null;
   try {
-    program = gl.createProgram();
-    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, window.DreamWarpShaders.VERTEX_SHADER_SRC));
-    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, window.DreamWarpShaders.FRAGMENT_SHADER_SRC));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program));
-    }
-    gl.useProgram(program);
+    vertexShader = compileShader(gl.VERTEX_SHADER, window.DreamWarpShaders.VERTEX_SHADER_SRC);
   } catch (err) {
     console.error("WebGL2 Shader Error:", err);
     const st = document.getElementById("stageTitle");
     if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
     return;
   }
+
+  function createProgramBundle(fragSrc) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vertexShader);
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fragSrc));
+    gl.linkProgram(prog);
+    return { program: prog, ready: false, failed: false, posLoc: -1, uvLoc: -1, uniforms: null };
+  }
+
+  let coreBundle = null;
+  try {
+    coreBundle = createProgramBundle(window.DreamWarpShaders.FRAGMENT_SHADER_SRC);
+  } catch (err) {
+    console.error("WebGL2 Shader Error:", err);
+    const st = document.getElementById("stageTitle");
+    if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
+    return;
+  }
+  // Cinema transitions live in a second, lazily linked program (started only after the
+  // core program is live, so they never delay the first frame).
+  let transBundle = null;
+
+  let shaderReady = false;
+  let activeBundle = null;
+  let posLoc = -1;
+  let uvLoc = -1;
+  let uniforms = {};
+  let particleMorph = null;
+  let featureTransitions = null;
+  const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
 
   // 1x1 neutral fallback depth texture so TEXTURE2/TEXTURE3 are always complete
   const fallbackDepthTex = gl.createTexture();
@@ -82,40 +112,123 @@
   // Dynamic 16-tile (96 vertices * 4 floats: x, y, u, v) buffer for Jigsaw
   const jigsawBuf = gl.createBuffer();
   const jigsawVerts = new Float32Array(16 * 6 * 4);
-  const particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
-  const featureTransitions = window.DreamFeatureTransitions ? new window.DreamFeatureTransitions(gl) : null;
-  const monumentKit = window.DreamMonumentKit ? new window.DreamMonumentKit() : null;
 
-  const posLoc = gl.getAttribLocation(program, "a_pos");
-  const uvLoc = gl.getAttribLocation(program, "a_uv");
+  function bundleLinkComplete(bundle) {
+    if (!bundle || bundle.ready || bundle.failed) return true;
+    if (parallelCompileExt && !gl.getProgramParameter(bundle.program, parallelCompileExt.COMPLETION_STATUS_KHR)) {
+      return false;
+    }
+    return true;
+  }
 
-  const uniforms = {
-    useCustomUV: gl.getUniformLocation(program, "u_useCustomUV"),
-    parallaxOn: gl.getUniformLocation(program, "u_parallaxOn"),
-    hasDepth: gl.getUniformLocation(program, "u_hasDepth"),
-    hasTarget: gl.getUniformLocation(program, "u_hasTarget"),
-    depthPreview: gl.getUniformLocation(program, "u_depthPreview"),
-    xrayGrid: gl.getUniformLocation(program, "u_xrayGrid"),
-    monumentLight: gl.getUniformLocation(program, "u_monumentLight"),
-    magicLens: gl.getUniformLocation(program, "u_magicLens"),
-    lensCenter: gl.getUniformLocation(program, "u_lensCenter"),
-    lensRadius: gl.getUniformLocation(program, "u_lensRadius"),
-    aspect: gl.getUniformLocation(program, "u_aspect"),
-    lensTex: gl.getUniformLocation(program, "u_lensTex"),
-    hasLensTex: gl.getUniformLocation(program, "u_hasLensTex"),
-    parallax: gl.getUniformLocation(program, "u_parallax"),
-    tex0: gl.getUniformLocation(program, "u_tex0"),
-    tex1: gl.getUniformLocation(program, "u_tex1"),
-    depthTex0: gl.getUniformLocation(program, "u_depthTex0"),
-    depthTex1: gl.getUniformLocation(program, "u_depthTex1"),
-    mode: gl.getUniformLocation(program, "u_mode"),
-    warpType: gl.getUniformLocation(program, "u_warpType"),
-    alpha: gl.getUniformLocation(program, "u_alpha"),
-    time: gl.getUniformLocation(program, "u_time"),
-    strength: gl.getUniformLocation(program, "u_strength"),
-    zoomScale: gl.getUniformLocation(program, "u_zoomScale"),
-    zoomCenter: gl.getUniformLocation(program, "u_zoomCenter"),
-  };
+  function activateBundle(bundle) {
+    if (!bundle || !bundle.ready) return false;
+    if (activeBundle !== bundle) {
+      gl.useProgram(bundle.program);
+      activeBundle = bundle;
+      posLoc = bundle.posLoc;
+      uvLoc = bundle.uvLoc;
+      uniforms = bundle.uniforms;
+    }
+    return true;
+  }
+
+  function finalizeBundle(bundle) {
+    if (!bundle || bundle.ready || bundle.failed) return;
+    try {
+      const p = bundle.program;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(p) || "Program link failed");
+      }
+      bundle.posLoc = gl.getAttribLocation(p, "a_pos");
+      bundle.uvLoc = gl.getAttribLocation(p, "a_uv");
+      bundle.uniforms = {
+        useCustomUV: gl.getUniformLocation(p, "u_useCustomUV"),
+        parallaxOn: gl.getUniformLocation(p, "u_parallaxOn"),
+        hasDepth: gl.getUniformLocation(p, "u_hasDepth"),
+        hasTarget: gl.getUniformLocation(p, "u_hasTarget"),
+        depthPreview: gl.getUniformLocation(p, "u_depthPreview"),
+        xrayGrid: gl.getUniformLocation(p, "u_xrayGrid"),
+        monumentLight: gl.getUniformLocation(p, "u_monumentLight"),
+        magicLens: gl.getUniformLocation(p, "u_magicLens"),
+        lensCenter: gl.getUniformLocation(p, "u_lensCenter"),
+        lensRadius: gl.getUniformLocation(p, "u_lensRadius"),
+        aspect: gl.getUniformLocation(p, "u_aspect"),
+        lensTex: gl.getUniformLocation(p, "u_lensTex"),
+        hasLensTex: gl.getUniformLocation(p, "u_hasLensTex"),
+        parallax: gl.getUniformLocation(p, "u_parallax"),
+        tex0: gl.getUniformLocation(p, "u_tex0"),
+        tex1: gl.getUniformLocation(p, "u_tex1"),
+        depthTex0: gl.getUniformLocation(p, "u_depthTex0"),
+        depthTex1: gl.getUniformLocation(p, "u_depthTex1"),
+        mode: gl.getUniformLocation(p, "u_mode"),
+        warpType: gl.getUniformLocation(p, "u_warpType"),
+        alpha: gl.getUniformLocation(p, "u_alpha"),
+        time: gl.getUniformLocation(p, "u_time"),
+        strength: gl.getUniformLocation(p, "u_strength"),
+        zoomScale: gl.getUniformLocation(p, "u_zoomScale"),
+        zoomCenter: gl.getUniformLocation(p, "u_zoomCenter"),
+      };
+      bundle.ready = true;
+    } catch (err) {
+      bundle.failed = true;
+      console.error("WebGL2 Shader Error:", err);
+      if (bundle === coreBundle) {
+        const st = document.getElementById("stageTitle");
+        if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
+      }
+    }
+  }
+
+  // Deferred until the main program is linked so the ambient sky/firefly canvas does not
+  // compete with GPU-process shader compilation during page load.
+  function ensurePlayerSky() {
+    if (!shaderReady) return;
+    if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
+      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
+      playerSkyCtrl.syncThemeColors();
+    }
+  }
+
+  function pollShaderBundles() {
+    if (coreBundle.failed) return;
+    if (!coreBundle.ready) {
+      if (!bundleLinkComplete(coreBundle)) {
+        setTimeout(pollShaderBundles, 24);
+        return;
+      }
+      finalizeBundle(coreBundle);
+    }
+    if (coreBundle.ready && !shaderReady) {
+      particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
+      featureTransitions = window.DreamFeatureTransitions ? new window.DreamFeatureTransitions(gl) : null;
+      activateBundle(coreBundle);
+      shaderReady = true;
+      // Paint the first frame as soon as the core shader is linked (manifest may already be loaded).
+      if (currentManifest) render();
+      ensurePlayerSky();
+    }
+    if (shaderReady && !coreBundle.failed) {
+      if (!transBundle && window.DreamWarpShaders.TRANSITION_FRAGMENT_SHADER_SRC) {
+        try {
+          transBundle = createProgramBundle(window.DreamWarpShaders.TRANSITION_FRAGMENT_SHADER_SRC);
+        } catch (err) {
+          console.warn("Cinema transition shader unavailable:", err);
+          transBundle = { program: null, ready: false, failed: true, posLoc: -1, uvLoc: -1, uniforms: null };
+        }
+      }
+      if (transBundle && !transBundle.ready && !transBundle.failed) {
+        if (bundleLinkComplete(transBundle)) {
+          finalizeBundle(transBundle);
+          // Repaint if a transition frame was drawn through the plain-still fallback.
+          if (transBundle.ready && currentManifest) render();
+        } else {
+          setTimeout(pollShaderBundles, 24);
+        }
+      }
+    }
+  }
+  setTimeout(pollShaderBundles, 0);
 
   // DOM elements
   const presetSelect = document.getElementById("presetSelect");
@@ -1030,11 +1143,17 @@
   }
 
   function render() {
-    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) {
+    if (!shaderReady || !currentManifest || !currentManifest.segments || currentManifest.segments.length === 0) {
       return;
     }
     const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
     const easedAlpha = smoothstep(localU);
+    const resolvedTrName = getResolvedTransition(seg);
+    const isParticleTr = Boolean(resolvedTrName && PARTICLE_TRANSITIONS[resolvedTrName] !== undefined && particleMorph);
+    const isFeatureTr = Boolean(resolvedTrName && FEATURE_TRANSITIONS[resolvedTrName] && featureTransitions);
+    const isCinemaTr = Boolean(resolvedTrName && !isParticleTr && !isFeatureTr && TRANSITION_TYPE_MAP[resolvedTrName] !== undefined);
+    const useTransProgram = Boolean(isCinemaTr && transBundle && transBundle.ready);
+    activateBundle(useTransProgram ? transBundle : coreBundle);
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.02, 0.03, 0.07, 1.0);
@@ -1076,8 +1195,6 @@
       dagOverlay.classList.toggle("lens-peeking", isLensActive && !dagOverlay.classList.contains("hidden"));
     }
 
-    const resolvedTrName = getResolvedTransition(seg);
-
     if (resolvedTrName && PARTICLE_TRANSITIONS[resolvedTrName] !== undefined && particleMorph) {
       const isZoomOut = seg.type === "zoom_out";
       const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
@@ -1115,7 +1232,7 @@
           canvas.width,
           pairVbo
         );
-        gl.useProgram(program);
+        gl.useProgram(activeBundle.program);
       }
     } else if (resolvedTrName && FEATURE_TRANSITIONS[resolvedTrName] && featureTransitions) {
       const isZoomOut = seg.type === "zoom_out";
@@ -1125,31 +1242,45 @@
       const e1 = textureCache.get(dstTex || srcTex);
       if (!e0 || !e1) return;
       featureTransitions.drawMosaic(e0.tex, e1.tex, easedAlpha);
-      gl.useProgram(program);
+      gl.useProgram(activeBundle.program);
     } else if (resolvedTrName) {
-      const trCode = TRANSITION_TYPE_MAP[resolvedTrName] ?? 20;
       const isZoomOut = seg.type === "zoom_out";
       const srcTex = isZoomOut ? (seg.inner_texture || seg.texture) : (seg.outer_texture || seg.texture);
       const dstTex = isZoomOut ? (seg.outer_texture || seg.target_texture) : (seg.inner_texture || seg.target_texture);
       const srcDepth = isZoomOut ? (seg.inner_depth_texture || seg.depth_texture) : (seg.outer_depth_texture || seg.depth_texture);
       const dstDepth = isZoomOut ? (seg.outer_depth_texture || seg.target_depth_texture) : (seg.inner_depth_texture || seg.target_depth_texture);
-      const hasD = bindDepthPair(srcDepth, dstDepth);
-      const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
       const e0 = textureCache.get(srcTex);
       const e1 = textureCache.get(dstTex || srcTex);
       if (!e0 || !e1) return;
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, e0.tex);
-      gl.uniform1i(uniforms.tex0, 0);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, e1.tex);
-      gl.uniform1i(uniforms.tex1, 1);
-      gl.uniform1i(uniforms.hasTarget, 1);
-      gl.uniform1i(uniforms.mode, 3);
-      gl.uniform1i(uniforms.warpType, trCode);
-      gl.uniform1f(uniforms.alpha, easedAlpha);
-      gl.uniform1f(uniforms.strength, seg.strength ?? 1.0);
-      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+      if (useTransProgram) {
+        const trCode = TRANSITION_TYPE_MAP[resolvedTrName] ?? 20;
+        const hasD = bindDepthPair(srcDepth, dstDepth);
+        const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, e0.tex);
+        gl.uniform1i(uniforms.tex0, 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, e1.tex);
+        gl.uniform1i(uniforms.tex1, 1);
+        gl.uniform1i(uniforms.hasTarget, 1);
+        gl.uniform1i(uniforms.mode, 3);
+        gl.uniform1i(uniforms.warpType, trCode);
+        gl.uniform1f(uniforms.alpha, easedAlpha);
+        gl.uniform1f(uniforms.strength, seg.strength ?? 1.0);
+        gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+      } else {
+        // Transition program is still linking in the background: show a plain still
+        // (the HUD still updates; the real transition appears as soon as the link completes).
+        const vertCount = bindFullscreenQuad(false);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, (easedAlpha >= 0.5 ? e1 : e0).tex);
+        gl.uniform1i(uniforms.tex0, 0);
+        gl.uniform1i(uniforms.hasTarget, 0);
+        gl.uniform1i(uniforms.mode, 0);
+        gl.uniform1i(uniforms.warpType, 0);
+        gl.uniform1f(uniforms.alpha, 0.0);
+        gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+      }
     } else if (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out") {
       const hasD = bindDepthPair(seg.outer_depth_texture, seg.inner_depth_texture);
       const vertCount = bindFullscreenQuad(parallaxEnabled && hasD);
@@ -1334,10 +1465,7 @@
       segmentPills.appendChild(btn);
     });
 
-    if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
-      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
-      playerSkyCtrl.syncThemeColors();
-    }
+    ensurePlayerSky();
 
     playing = false;
     playBtn.textContent = "▶ 自动穿行";
@@ -2100,7 +2228,13 @@
     lastFrameTime = now;
     let dirty = false;
 
-    if (parallaxEnabled) {
+    const overlayUp = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
+    if (overlayUp && !playing) {
+      // Keep the first frame static behind the start menu to avoid continuous full-screen
+      // POM redraws while the user is deciding a mode.
+      targetParallax[0] = curParallax[0];
+      targetParallax[1] = curParallax[1];
+    } else if (parallaxEnabled) {
       const tSec = now * 0.001;
       targetParallax[0] = Math.sin(tSec * 0.55) * 0.58;
       targetParallax[1] = Math.sin(tSec * 0.85) * 0.34;
@@ -3139,9 +3273,7 @@
     if (!initTheme) {
       try { initTheme = localStorage.getItem("dreamwarp_theme"); } catch (_) {}
     }
-    if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
-      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
-    }
+    ensurePlayerSky();
     if (mapFirefliesCanvas && window.DreamStoryMap && typeof window.DreamStoryMap.initFireflies === "function") {
       window.DreamStoryMap.initFireflies(mapFirefliesCanvas);
     }

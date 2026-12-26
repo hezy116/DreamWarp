@@ -33,6 +33,48 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
+  // Drives an rAF loop only while its canvas is on screen and the tab is visible,
+  // so off-screen sections (operator playground, 2.5D stage, scrolled-away hero, hidden
+  // story map) stop consuming CPU/GPU entirely.
+  function createVisibilityLoop(el, step) {
+    let rafId = null;
+    let running = false;
+    let inView = true;
+    let tabVisible = document.visibilityState !== "hidden";
+    function onFrame(ts) {
+      rafId = null;
+      if (!running || !inView || !tabVisible) return;
+      step(ts);
+      if (running && inView && tabVisible) rafId = requestAnimationFrame(onFrame);
+    }
+    function sync() {
+      const shouldRun = running && inView && tabVisible;
+      if (shouldRun && rafId === null) {
+        rafId = requestAnimationFrame(onFrame);
+      } else if (!shouldRun && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+    if (el && typeof IntersectionObserver === "function") {
+      const io = new IntersectionObserver((entries) => {
+        for (const en of entries) inView = en.isIntersecting;
+        sync();
+      }, { rootMargin: "100px 0px" });
+      io.observe(el);
+    }
+    document.addEventListener("visibilitychange", () => {
+      tabVisible = document.visibilityState !== "hidden";
+      sync();
+    });
+    return {
+      start() { running = true; sync(); },
+      stop() { running = false; sync(); },
+      isActive() { return running && inView && tabVisible; },
+      isInView() { return inView; },
+    };
+  }
+
   const _featherBuf = document.createElement("canvas");
   let _featherCtx = null;
 
@@ -371,7 +413,6 @@
     let curT = 0;
     let targetT = 0;
     let autoPlay = Boolean(opts.autoPlay);
-    let rafId = null;
     let lastTs = 0;
     let lastReportedT = -1;
     let activePause = null; // { t, remaining, total, isEnd }
@@ -470,13 +511,13 @@
       if (Math.abs(diff) > 0.0008) {
         curT += diff * 0.14;
         draw();
-      } else if (autoPlay || loopFadeAlpha > 0.005) {
+      } else if (fadeDir !== 0 || loopFadeAlpha > 0.005) {
         draw();
       }
-      rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(tick);
+    const loop = createVisibilityLoop(canvas, tick);
+    loop.start();
 
     return {
       setTargetT(t) {
@@ -495,7 +536,7 @@
         }
       },
       isAutoPlay() { return autoPlay; },
-      destroy() { if (rafId) cancelAnimationFrame(rafId); },
+      destroy() { loop.stop(); },
     };
   }
 
@@ -649,10 +690,10 @@
         renderTransition(ctx, W, H, { type: mode }, imgA, imgB, prog);
       }
 
-      requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(frame);
+    const loop = createVisibilityLoop(canvas, frame);
+    loop.start();
 
     return {
       setOperator,
@@ -691,12 +732,70 @@
     let curMy = 0.5;
     let pal = getThemeCanvasPalette();
 
+    // Soft glows are pre-rendered into tiny sprites once per theme instead of building
+    // dozens of radial gradients on every frame; stars are batched into 16 alpha levels
+    // per tint so 2,500 stars render with <50 fill() calls instead of 2,500 style swaps.
+    const STAR_LEVELS = 16;
+    const STAR_COUNT = 2500;
+    const BUCKET_COUNT = 3 * STAR_LEVELS;
+    let glowSpriteWarm = null;
+    let glowSpriteMint = null;
+    let coreSpriteWarm = null;
+    let coreSpriteMint = null;
+    let starFillStyles = [];
+    const starBuckets = Array.from({ length: BUCKET_COUNT }, () => new Float32Array(STAR_COUNT * 3));
+    const starCounts = new Int32Array(BUCKET_COUNT);
+
+    function makeSprite(size, coreCol, glowCol) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const g = c.getContext("2d");
+      const r = size * 0.5;
+      const grad = g.createRadialGradient(r, r, 0, r, r, r);
+      grad.addColorStop(0, coreCol);
+      if (glowCol) {
+        grad.addColorStop(0.30, glowCol);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+      } else {
+        grad.addColorStop(0.5, coreCol);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+      }
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(r, r, r, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    function hexToRgb(hex) {
+      const h = String(hex || "#ffffff").replace("#", "");
+      const full = h.length === 3 ? h.split("").map((ch) => ch + ch).join("") : h.padEnd(6, "0");
+      const n = parseInt(full, 16) || 0xffffff;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
     function syncThemeColors() {
       pal = getThemeCanvasPalette();
+      glowSpriteWarm = makeSprite(64, pal.ffA, pal.ffAGlow);
+      glowSpriteMint = makeSprite(64, pal.ffB, pal.ffBGlow);
+      coreSpriteWarm = makeSprite(32, pal.ffA, null);
+      coreSpriteMint = makeSprite(32, pal.ffB, null);
+      starFillStyles = [];
+      for (let tint = 0; tint < 3; tint++) {
+        const [r, g, b] = hexToRgb(pal.starCols[tint]);
+        for (let lv = 0; lv < STAR_LEVELS; lv++) {
+          const a = ((lv + 0.5) / STAR_LEVELS).toFixed(3);
+          starFillStyles.push(`rgba(${r},${g},${b},${a})`);
+        }
+      }
     }
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Soft star/glow layers do not need retina density: two full-screen translucent
+      // canvases at DPR 2 were the main compositor bottleneck on integrated GPUs
+      // (gallery measured 33 fps at DPR 2 -> 56 fps when capped to 1x).
+      const dpr = Math.min(window.devicePixelRatio || 1, 1);
       W = bgCanvas.clientWidth || window.innerWidth;
       H = bgCanvas.clientHeight || window.innerHeight;
       [bgCanvas, fgCanvas].forEach((c) => {
@@ -721,7 +820,7 @@
     }
 
     // 2,500 ultra-fine pinpoint stars in polar coordinates orbiting the planet center
-    const stars = Array.from({ length: 2500 }, (_, i) => {
+    const stars = Array.from({ length: STAR_COUNT }, (_, i) => {
       const isInnerSwirl = i < 1450;
       const depth = 0.15 + hash(i * 5 + 4) * 0.85;
       const distNorm = isInnerSwirl
@@ -757,7 +856,12 @@
     }));
 
     let t0 = 0;
+    let lastDrawTs = -1e9;
     function draw(ts) {
+      // Ambient star/firefly layer: 30 fps is visually indistinguishable for slow glows and
+      // halves 2D raster + full-screen compositing cost while the WebGL stage is animating.
+      if (ts - lastDrawTs < 30) return;
+      lastDrawTs = ts;
       if (!t0) t0 = ts;
       const t = (ts - t0) / 1000;
       curMx += (mx - curMx) * 0.06;
@@ -769,8 +873,9 @@
         : { x: W * 0.72, y: H * 0.50 };
       const maxDim = Math.max(W, H);
 
-      // --- 1. Background Ultra-Fine Orbiting Starfield ---
+      // --- 1. Background Ultra-Fine Orbiting Starfield (batched rects per tint+alpha bucket) ---
       bgCtx.clearRect(0, 0, W, H);
+      starCounts.fill(0);
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const ang = s.angle0 + t * s.omega;
@@ -779,16 +884,34 @@
         const py = oc.y + Math.sin(ang) * rad * s.ellipY + (curMy - 0.5) * -20 * s.depth;
         if (px < -4 || px > W + 4 || py < -4 || py > H + 4) continue;
         const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
-        bgCtx.globalAlpha = pal.starAlpha * tw * (0.42 + 0.58 * s.depth);
-        bgCtx.fillStyle = pal.starCols[s.tint];
+        const alpha = pal.starAlpha * tw * (0.42 + 0.58 * s.depth);
+        const lv = Math.min(STAR_LEVELS - 1, (alpha * STAR_LEVELS) | 0);
+        const bi = s.tint * STAR_LEVELS + lv;
+        const arr = starBuckets[bi];
+        const p = starCounts[bi] * 3;
+        starCounts[bi]++;
         const sz = s.r * pal.starScale;
-        bgCtx.fillRect(px, py, sz, sz);
+        arr[p] = px;
+        arr[p + 1] = py;
+        arr[p + 2] = sz;
       }
-      bgCtx.globalAlpha = 1;
+      for (let bi = 0; bi < BUCKET_COUNT; bi++) {
+        const count = starCounts[bi];
+        if (!count) continue;
+        const arr = starBuckets[bi];
+        bgCtx.fillStyle = starFillStyles[bi];
+        bgCtx.beginPath();
+        for (let k = 0; k < count; k++) {
+          const p = k * 3;
+          bgCtx.rect(arr[p], arr[p + 1], arr[p + 2], arr[p + 2]);
+        }
+        bgCtx.fill();
+      }
 
-      // --- 2. Foreground Flowing Luminous Fireflies ---
+      // --- 2. Foreground Flowing Luminous Fireflies (pre-rendered sprites) ---
       fgCtx.clearRect(0, 0, W, H);
-      fireflies.forEach((f) => {
+      for (let fi = 0; fi < fireflies.length; fi++) {
+        const f = fireflies[fi];
         const rawX = (f.x + t * f.vx) % 1.08 - 0.04;
         const rawY = f.y + Math.sin(t * f.freq + f.phase) * f.ampY;
         let px = rawX * W;
@@ -810,34 +933,25 @@
         if (f.trail.length > 7) f.trail.pop();
 
         const pulse = 0.45 + 0.55 * Math.sin(t * 2.2 + f.phase);
-        const coreCol = f.mint ? pal.ffB : pal.ffA;
-        const glowCol = f.mint ? pal.ffBGlow : pal.ffAGlow;
+        const coreSprite = f.mint ? coreSpriteMint : coreSpriteWarm;
+        const glowSprite = f.mint ? glowSpriteMint : glowSpriteWarm;
 
         for (let k = f.trail.length - 1; k >= 1; k--) {
           const tp = f.trail[k];
+          const tr = f.r * (1 - k * 0.11);
           fgCtx.globalAlpha = (1 - k / f.trail.length) * (pal.isLight ? 0.42 : 0.34) * pulse;
-          fgCtx.fillStyle = coreCol;
-          fgCtx.beginPath();
-          fgCtx.arc(tp.x, tp.y, f.r * (1 - k * 0.11), 0, Math.PI * 2);
-          fgCtx.fill();
+          fgCtx.drawImage(coreSprite, tp.x - tr, tp.y - tr, tr * 2, tr * 2);
         }
 
-        const grad = fgCtx.createRadialGradient(px, py, 0, px, py, f.r * 5.2);
-        grad.addColorStop(0, coreCol);
-        grad.addColorStop(0.30, glowCol);
-        grad.addColorStop(1, "transparent");
+        const R = f.r * 5.2;
         fgCtx.globalAlpha = (pal.isLight ? 0.82 : 0.92) * pulse;
-        fgCtx.fillStyle = grad;
-        fgCtx.beginPath();
-        fgCtx.arc(px, py, f.r * 5.2, 0, Math.PI * 2);
-        fgCtx.fill();
-      });
+        fgCtx.drawImage(glowSprite, px - R, py - R, R * 2, R * 2);
+      }
       fgCtx.globalAlpha = 1;
-
-      requestAnimationFrame(draw);
     }
 
-    requestAnimationFrame(draw);
+    const loop = createVisibilityLoop(bgCanvas, draw);
+    loop.start();
     return { syncThemeColors };
   }
 
@@ -1037,7 +1151,7 @@
     }
 
     // WebGL2 gl.POINTS (36,000 fine stardust) + synchronized 3D translucent underlay quad
-    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true });
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, preserveDrawingBuffer: false, premultipliedAlpha: true, powerPreference: "high-performance" });
     let glProg = null;
     let glLocs = null;
     let quadProg = null;
@@ -1430,7 +1544,6 @@
 
       const toCloud = stateClouds[toIdx] || stateClouds[fromIdx];
       if (!toCloud) {
-        requestAnimationFrame(draw);
         return;
       }
 
@@ -1447,7 +1560,6 @@
       }
 
       if (gl && gl.isContextLost()) {
-        requestAnimationFrame(draw);
         return;
       }
 
@@ -1526,10 +1638,10 @@
         }
       }
 
-      requestAnimationFrame(draw);
     }
 
-    requestAnimationFrame(draw);
+    const loop = createVisibilityLoop(canvas, draw);
+    loop.start();
 
     return {
       morphNext,
@@ -1540,7 +1652,7 @@
 
   function createDepth25DShowcase(opts) {
     const canvas = opts.canvas;
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, premultipliedAlpha: false });
+    const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false });
     const ctx2d = gl ? null : canvas.getContext("2d");
 
     let targetCamX = 0, targetCamY = 0;
@@ -1733,9 +1845,9 @@
         ctx2d.clearRect(0, 0, canvas.width, canvas.height);
         ctx2d.drawImage(colorImg, 0, 0, canvas.width, canvas.height);
       }
-      requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
+    const loop = createVisibilityLoop(canvas, draw);
+    loop.start();
 
     return {
       setScene,

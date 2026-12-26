@@ -940,8 +940,9 @@
           const ny = (y / SAMPLE_SZ) - 0.5;
 
           if (isAlphaMask) {
-            if (a <= 65) continue;
+            if (a <= 115) continue;
             const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+            if (a < 210 && maxC < 52) continue;
             if (maxC - minC > 24 || maxC > 180) {
               r = Math.min(255, Math.round(r * 1.1 + 10));
               g = Math.min(255, Math.round(g * 1.08 + 8));
@@ -1035,28 +1036,29 @@
       return { out, posArr, colArr, metaArr, stateCanvas, isCircle: !isAlphaMask, scale: sc };
     }
 
-    // WebGL2 gl.POINTS (90,000 fine stardust) + synchronized 3D translucent underlay quad
-    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+    // WebGL2 gl.POINTS (36,000 fine stardust) + synchronized 3D translucent underlay quad
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true });
     let glProg = null;
     let glLocs = null;
     let quadProg = null;
     let quadLocs = null;
     let quadVbo = null;
+    let quadVao = null;
+    let particleVao = null;
     const glBufs = new Array(states.length).fill(null);
 
     if (gl) {
       const qVsSrc = `#version 300 es
         precision highp float;
         in vec2 a_qpos;
-        uniform float u_time;
         uniform float u_tiltX;
         uniform float u_tiltY;
         uniform float u_bobY;
         out vec2 v_uv;
         void main() {
           v_uv = a_qpos + vec2(0.5);
-          float cTY = cos(u_tiltY + sin(u_time * 0.55) * 0.04);
-          float sTY = sin(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float cTY = cos(u_tiltY);
+          float sTY = sin(u_tiltY);
           float cTX = cos(u_tiltX);
           float sTX = sin(u_tiltX);
           float rx = a_qpos.x * cTY;
@@ -1064,7 +1066,7 @@
           float ry = a_qpos.y * cTX - rz * sTX;
           float rz2 = a_qpos.y * sTX + rz * cTX;
           float persp = 1.0 / max(0.55, 1.0 - rz2 * 0.34);
-          gl_Position = vec4(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY, 0.0, 1.0);
+          gl_Position = vec4(rx * 1.66 * persp, -ry * 1.66 * persp + u_bobY, 0.0, 1.0);
         }
       `;
       const qFsSrc = `#version 300 es
@@ -1084,12 +1086,12 @@
             float d = length(v_uv - vec2(0.5)) / max(0.2, u_scale);
             mask = smoothstep(0.455, 0.25, d);
           } else {
-            mask = smoothstep(0.22, 0.88, tex.a);
+            mask = smoothstep(0.42, 0.92, tex.a);
           }
           float a = mask * tex.a * u_underlayAlpha;
           if (a < 0.004) discard;
           vec3 rgb = u_isLight == 1 ? tex.rgb : clamp(tex.rgb * 1.08, 0.0, 1.0);
-          outColor = vec4(rgb, a);
+          outColor = vec4(rgb * a, a);
         }
       `;
       const vsSrc = `#version 300 es
@@ -1113,6 +1115,7 @@
 
         out vec3 v_col;
         out float v_twinkle;
+        out float v_edgeFade;
 
         float easeInOutCubic(float x) {
           float t = clamp(x, 0.0, 1.0);
@@ -1120,7 +1123,7 @@
         }
 
         void main() {
-          float prog = u_prog;
+          float prog = clamp(u_prog, 0.0, 1.0);
           vec2 nxy;
           float z = 0.0;
           vec3 col;
@@ -1128,8 +1131,8 @@
           float seed = a_meta1.y;
 
           if (prog >= 0.999) {
-            float breathe = 1.0 + 0.006 * sin(u_time * 1.8 + seed * 6.2831);
-            nxy = a_pos1 * breathe + vec2(cos(u_time * 1.3 + seed * 12.0), sin(u_time * 1.1 + seed * 9.0)) * 0.0014;
+            float breathe = 1.0 + 0.006 * sin(u_time * 1.6 + seed * 6.2831);
+            nxy = a_pos1 * breathe;
             col = a_col1;
             sz = a_meta1.x;
           } else {
@@ -1140,15 +1143,30 @@
             float twist = arc * (1.85 + 1.3 * 0.5 * (a_meta0.w + a_meta1.w)) * u_swirlDir;
             float ct = cos(twist);
             float st = sin(twist);
-            float rBoost = 1.0 + arc * (0.28 + 0.22 * a_meta0.y);
+            float rBoost = 1.0 + arc * (0.14 + 0.11 * a_meta0.y);
             nxy = vec2(lxy.x * ct - lxy.y * st, lxy.x * st + lxy.y * ct) * rBoost;
-            z = arc * (0.45 * sin(a_meta0.z + a_meta0.y * 6.2831));
+            z = arc * (0.42 * sin(a_meta0.z + a_meta0.y * 6.2831));
             col = mix(a_col0, a_col1, u);
-            sz = mix(a_meta0.x, a_meta1.x, u) * (1.0 + arc * 0.42);
+            sz = mix(a_meta0.x, a_meta1.x, u) * (1.0 + arc * 0.40);
           }
 
-          float cTY = cos(u_tiltY + sin(u_time * 0.55) * 0.04);
-          float sTY = sin(u_tiltY + sin(u_time * 0.55) * 0.04);
+          float floatWeight = smoothstep(0.75, 1.0, prog);
+          float edgeLift = smoothstep(0.16, 0.48, a_meta1.w);
+          float phaseA = u_time * (0.72 + seed * 0.78) + seed * 6.2831 + a_meta1.z * 2.0;
+          float phaseB = u_time * (0.52 + (1.0 - seed) * 0.62) + seed * 19.3;
+          float driftAmp = mix(0.0038, 0.0095, edgeLift * 0.68 + seed * 0.32);
+          vec2 floatXY = vec2(
+            sin(phaseA) * 0.72 + cos(phaseB * 1.25) * 0.28,
+            cos(phaseA * 0.88) * 0.72 + sin(phaseB * 1.12) * 0.28
+          ) * driftAmp;
+          float riseWave = sin(u_time * (0.45 + seed * 0.50) + seed * 31.4) * 0.0055 * edgeLift;
+          float floatZ = sin(phaseB * 0.9 + a_meta1.z) * (0.022 + 0.036 * edgeLift);
+
+          nxy += (floatXY + vec2(0.0, -riseWave)) * floatWeight;
+          z += floatZ * floatWeight;
+
+          float cTY = cos(u_tiltY);
+          float sTY = sin(u_tiltY);
           float cTX = cos(u_tiltX);
           float sTX = sin(u_tiltX);
 
@@ -1158,7 +1176,8 @@
           float rz2 = nxy.y * sTX + rz * cTX;
           float persp = 1.0 / max(0.55, 1.0 - rz2 * 0.34);
 
-          vec2 ndc = vec2(rx * 1.88 * persp, -ry * 1.88 * persp + u_bobY);
+          vec2 ndc = vec2(rx * 1.66 * persp, -ry * 1.66 * persp + u_bobY);
+          v_edgeFade = smoothstep(0.99, 0.84, max(abs(ndc.x), abs(ndc.y)));
           gl_Position = vec4(ndc, 0.0, 1.0);
           float basePt = sz * persp * u_dpr * (u_isLight == 1 ? 1.58 : 1.78);
           gl_PointSize = clamp(basePt, 1.50, 3.30);
@@ -1177,6 +1196,7 @@
         precision highp int;
         in vec3 v_col;
         in float v_twinkle;
+        in float v_edgeFade;
         uniform int u_isLight;
         out vec4 outColor;
         void main() {
@@ -1184,9 +1204,10 @@
           if (d > 1.0) discard;
           float core = exp(-d * d * 9.5);
           float halo = exp(-d * d * 2.3) * (u_isLight == 1 ? 0.30 : 0.48);
-          float alpha = clamp((core * 0.95 + halo) * v_twinkle, 0.0, 1.0) * (u_isLight == 1 ? 0.86 : 0.88);
+          float alpha = clamp((core * 0.95 + halo) * v_twinkle, 0.0, 1.0) * (u_isLight == 1 ? 0.86 : 0.88) * v_edgeFade;
+          if (alpha < 0.002) discard;
           vec3 rgb = u_isLight == 1 ? v_col : clamp(v_col * (1.06 + 0.34 * core), 0.0, 1.0);
-          outColor = vec4(rgb, alpha);
+          outColor = vec4(rgb * alpha, alpha);
         }
       `;
       const compile = (type, src) => {
@@ -1226,7 +1247,6 @@
         if (!gl.getProgramParameter(quadProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(quadProg));
         quadLocs = {
           qpos: gl.getAttribLocation(quadProg, "a_qpos"),
-          time: gl.getUniformLocation(quadProg, "u_time"),
           tiltX: gl.getUniformLocation(quadProg, "u_tiltX"),
           tiltY: gl.getUniformLocation(quadProg, "u_tiltY"),
           bobY: gl.getUniformLocation(quadProg, "u_bobY"),
@@ -1239,6 +1259,15 @@
         quadVbo = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, -0.5,0.5, -0.5,0.5, 0.5,-0.5, 0.5,0.5]), gl.STATIC_DRAW);
+
+        quadVao = gl.createVertexArray();
+        gl.bindVertexArray(quadVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadVbo);
+        gl.enableVertexAttribArray(quadLocs.qpos);
+        gl.vertexAttribPointer(quadLocs.qpos, 2, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+
+        particleVao = gl.createVertexArray();
       } catch (e) {
         console.warn("WebGL2 particle shader fallback:", e);
         glProg = null;
@@ -1382,9 +1411,10 @@
     }
 
     let t0 = 0;
-    function draw(ts) {
-      if (!t0) t0 = ts;
-      const t = (ts - t0) / 1000;
+    function draw() {
+      const nowMs = performance.now();
+      if (!t0) t0 = nowMs;
+      const t = (nowMs - t0) / 1000;
       curTiltX += (hoverTiltX - curTiltX) * 0.08;
       curTiltY += (hoverTiltY - curTiltY) * 0.08;
 
@@ -1408,12 +1438,17 @@
       if (freezeMorphAlpha !== null) {
         rawProg = freezeMorphAlpha;
       } else if (isMorphing) {
-        rawProg = (ts - morphStartMs) / 1650;
+        rawProg = Math.max(0, (nowMs - morphStartMs) / 1650);
         if (rawProg >= 1) {
           rawProg = 1;
           isMorphing = false;
           fromIdx = toIdx;
         }
+      }
+
+      if (gl && gl.isContextLost()) {
+        requestAnimationFrame(draw);
+        return;
       }
 
       if (gl && glProg && glBufs[toIdx]) {
@@ -1423,21 +1458,20 @@
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND);
-        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         // Pass 1: Synchronized 3D translucent underlay (fades to 0 during 0.16..0.82 vortex flight)
         const baseUnderA = pal.isLight ? 0.66 : 0.58;
-        const bobY = (Math.sin(t * 1.15) * 6) / Math.max(1, cssH);
-        const tiltYVal = curTiltY + Math.sin(t * 0.55) * 0.04;
-        if (quadProg && quadVbo) {
+        const bobY = (Math.sin(t * 1.05) * 9.0) / Math.max(1, cssH);
+        const tiltYVal = curTiltY + Math.sin(t * 0.52) * 0.055;
+        if (quadProg && quadVbo && quadVao) {
           const drawUnderlay = (buf, alphaVal) => {
             if (!buf || !buf.tex || alphaVal <= 0.005) return;
+            gl.bindVertexArray(quadVao);
             gl.useProgram(quadProg);
-            bindVec(quadVbo, quadLocs.qpos, 2);
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, buf.tex);
             gl.uniform1i(quadLocs.tex, 0);
-            gl.uniform1f(quadLocs.time, t);
             gl.uniform1f(quadLocs.tiltX, curTiltX);
             gl.uniform1f(quadLocs.tiltY, tiltYVal);
             gl.uniform1f(quadLocs.bobY, bobY);
@@ -1446,6 +1480,7 @@
             gl.uniform1i(quadLocs.isCircle, buf.isCircle);
             gl.uniform1i(quadLocs.isLight, pal.isLight ? 1 : 0);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.bindVertexArray(null);
           };
           if (rawProg >= 0.999) {
             drawUnderlay(b1, baseUnderA);
@@ -1457,7 +1492,8 @@
           }
         }
 
-        // Pass 2: 90,000 ultra-fine luminous stardust particles
+        // Pass 2: 36,000 ultra-fine luminous floating stardust particles
+        if (particleVao) gl.bindVertexArray(particleVao);
         gl.useProgram(glProg);
         bindVec(b0.pos, glLocs.pos0, 2);
         bindVec(b0.col, glLocs.col0, 3);
@@ -1476,6 +1512,7 @@
         gl.uniform1i(glLocs.isLight, pal.isLight ? 1 : 0);
 
         gl.drawArrays(gl.POINTS, 0, N);
+        if (particleVao) gl.bindVertexArray(null);
       } else if (ctx2d) {
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx2d.clearRect(0, 0, cssW, cssH);

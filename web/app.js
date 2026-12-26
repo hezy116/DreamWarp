@@ -1283,7 +1283,6 @@
     springSnapTarget = null;
     lastDwellSeg = -1;
     lastEndDwellSeg = -1;
-    syncMonumentEggState();
     updateDwellBar();
     hideEndingInSidebar();
     timelineSlider.max = String(manifest.segments.length);
@@ -1973,10 +1972,10 @@
     }
     dwellRemaining = 0.6;
     dwellTotal = 0.6;
-    playing = false;
-    playBtn.textContent = "▶ 自动穿行";
+    if (startOverlay) startOverlay.classList.add("hidden");
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
     render();
-    showStartOverlay(manifest);
   }
 
   function rewindDagBranch() {
@@ -2863,10 +2862,10 @@
     } else {
       timelineT = 0;
     }
-    playing = false;
-    playBtn.textContent = "▶ 自动穿行";
+    if (startOverlay) startOverlay.classList.add("hidden");
+    playing = true;
+    playBtn.textContent = "⏸ 暂停";
     render();
-    showStartOverlay(manifest);
   });
 
   directorBtn.addEventListener("click", () => {
@@ -3156,6 +3155,7 @@
     try {
       await refreshIndexAndSelect(demoParam || null);
     } catch (err) {
+      console.error("DREAMWARP_INIT_ERR:", err && (err.stack || err));
       await selectManifest("stage0_test/manifest.json");
     }
     if (qs.get("open") === "director" && directorDrawer) {
@@ -3163,7 +3163,6 @@
     }
     if (qs.get("mode") === "auto") {
       interactiveMode = false;
-      syncMonumentEggState();
       playModeBtn.textContent = "🎬 自动影院";
       playModeBtn.classList.remove("primary");
       playModeBtn.classList.add("secondary");

@@ -885,6 +885,7 @@ select#presetSelect {
   padding: 13px 15px;
   border-radius: 12px;
   line-height: 1.4;
+  white-space: normal;
 }
 
 .start-mode-btn strong {

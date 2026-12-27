@@ -1,0 +1,338 @@
+{
+  "id": "dream_lantern_bridge",
+  "title": "纸伞上的鲤鱼旗",
+  "story_input": "梅雨夜的东海道驿站，雨丝把石板路织成一张湿黑的网。一个卖伞的少女蹲在檐下，指沾朱砂，在一柄油纸伞上画了一尾金鱼。也就在这时，雨滴砸落，金鱼竟甩尾游出了伞面，在屋檐之间蜿蜒滑行。她追着它穿过湿滑的巷道，旅舍窗棂后有人慌忙拉上纸门，店主们挥手驱赶她，仿佛她是一个招来噩兆的游魂。那尾朱红金鱼跃上屋脊，越游越高，所过之处，家家户户的灯笼都亮了起来。无数灯笼连缀成桥，横跨富士山的雪顶，桥下倒流的星河卷起漩涡。她踏上桥面，雾气翻涌，灯笼被拉成一圈圈同心圆环，将富士山圈在中心，山是那枚瞳孔，她是阵眼。忽然，所有灯笼熄灭，她跌回伞下。少女撑开了那柄伞，墨迹未干，涟漪层层扩散，圈住了她自己的倒影。金鱼安静卧在掌心，再没游走。",
+  "style": "ukiyo_e_woodblock",
+  "causal_props": [
+    "oil-paper umbrella with wet vermilion goldfish painting",
+    "vermilion-stained fingertips",
+    "paper lanterns"
+  ],
+  "design_notes": [
+    "13 stages = 4 cores (K=4): zoom_in -> CORE_1 rotate180 -> dual_portal(2) -> CORE_2 transpose -> dual_portal(2) -> CORE_3 concentric_rings -> dual_portal(2) -> CORE_4 inner_circle -> zoom_out",
+    "因果闭环：S0指纹上的朱砂 -> 伞面金鱼 -> 金鱼出水化生(S1-S2) -> 湿巷追逐与横跨富士的灯笼桥(S3-S6) -> 同心圆环、山为瞳孔(S7-S8) -> 灯笼熄灭、伞内墨痕涟漪与掌心金鱼(S9-S12)，道具全程回归掌心。",
+    "PALETTE PHYSICS: rotate180 / transpose / concentric_rings / inner_circle 均为像素置换算子，每一对 View0-View1 共享同一套普鲁士蓝夜色+朱红+赭黄灯笼调色板，仅靠构图置换完成变形。",
+    "ANATOMY SAFETY: 所有人物动作仅出现在 S0、S3/S6/S9 双门户桥接与 S12；四个 CORE 核心视图只绘伞、金鱼、灯笼、石板、富士山等物象，绝不出现人体或身体局部。",
+    "每对 CORE 视图核心名词互斥（伞/画迹 vs 活鱼/屋瓦；石碑湿巷 vs 富士灯笼桥；木桥灯列 vs 同心光环；闭伞石阶 vs 开伞墨圈）。",
+    "S0 与 S12 采用 scale=2.6 偏心连续光学缩放（center 偏移），不设硬切。"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "梅雨檐下，卖伞少女指沾朱砂，在油纸伞上描出一尾红金鱼",
+      "narrative_role": "setup_action",
+      "action_beat": "朱砂指尖在油纸伞纸上画金鱼，一滴雨正砸向伞面——起因落笔。",
+      "narration_beats": [
+        "东海道的梅雨，把石板路织成一张湿黑的网。",
+        "我蹲在檐下，指上朱砂未干，替这柄油纸伞添一尾金鱼。",
+        "雨滴已悬在纸上——只差一声响。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a young umbrella seller in indigo short kimono and ochre obi crouching under dark eaves, vermilion-stained fingertips painting a red goldfish onto an oil-paper umbrella, rain flooding the wet black stone lane, Prussian blue night"
+    },
+    {
+      "label": "S1",
+      "subtitle": "雨滴砸落伞面，朱砂金鱼在纸上倏然翻身",
+      "narrative_role": "core_trigger",
+      "action_beat": "雨点击中伞面，画中金鱼在纸纹里翻转身形，静止的图像开始活过来。",
+      "narration_beats": [
+        "啪——雨点砸在油纸伞上。",
+        "朱砂的线条忽然一颤。",
+        "鱼尾在纸上翻了个身。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a closed oil-paper umbrella, one painted vermilion goldfish stroke, heavy silver raindrops striking the paper, black eaves, Prussian blue night"
+    },
+    {
+      "label": "S2",
+      "subtitle": "金鱼甩尾游出伞面，屋顶灯笼顺势亮起",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "画中金鱼脱纸而出，成为活物滑过屋脊，赭黄纸灯笼随它游过而次第点亮。",
+      "narration_beats": [
+        "它甩尾游出了伞面。",
+        "屋檐之间，一尾朱红在雨里滑行。",
+        "它游过之处，灯笼一盏盏亮了。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a living vermilion goldfish leaping free above black ceramic roof tiles, glowing ochre lanterns, layered indigo clouds, night rain"
+    },
+    {
+      "label": "S3",
+      "subtitle": "两扇纸门之间：左边鱼光满檐，右边湿黑巷道正等着她",
+      "narrative_role": "causal_bridge",
+      "action_beat": "由檐间活鱼过渡到她的追赶——纸门开合的驿站，一边是鱼影，一边是湿巷。",
+      "narration_beats": [
+        "我提起木屐追出去。",
+        "纸门后有人慌忙拉上窗棂。",
+        "这条湿巷，正好容一尾鱼通过。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of twin open paper sliding doors: on the left a vermilion goldfish soaring past glowing ochre roof lanterns, on the right a rain-slicked black stone alley lined with paper lanterns, Prussian blue night clouds"
+    },
+    {
+      "label": "S4",
+      "subtitle": "湿滑巷道，纸门紧闭，店主挥袖将她驱赶",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "驿站家家闭户驱赶，湿巷与灯笼在水洼中映成一片颠倒的光。",
+      "narration_beats": [
+        "窗棂一扇扇合上。",
+        "店主们挥手赶我，像赶一个招来噩兆的游魂。",
+        "只有水洼里的灯，不肯熄。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a wet black stone lane, rows of ochre paper lanterns glowing, sliding paper doors shut tight, puddles reflecting vermilion light, layered clouds"
+    },
+    {
+      "label": "S5",
+      "subtitle": "街道与天空互换：鱼行成桥横跨富士，星河在桥下倒流",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "金鱼越游越高，灯笼的路径自街面折上天空，连成横跨雪顶的灯桥，桥下星河倒卷成漩涡。",
+      "narration_beats": [
+        "它跃上屋脊，越游越高。",
+        "无数灯笼连成一座桥，横跨富士的雪顶。",
+        "桥下的星河，倒着卷起了漩涡。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a lantern bridge spanning snow-capped Fuji, an inverted river of stars flowing beneath, layered indigo clouds, night rain"
+    },
+    {
+      "label": "S6",
+      "subtitle": "两道朱红鸟居：穿过湿巷，即是灯桥",
+      "narrative_role": "causal_bridge",
+      "action_beat": "她踏出驿站的最后一道门，脚下的石路变成通往富士的桥面。",
+      "narration_beats": [
+        "最后一道门，我没回头。",
+        "鸟居之后，雨声变成了风。",
+        "我踏上桥面，雾从脚下翻涌上来。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of twin vermilion torii gates: the left gate opens on a rain-black stone alley with shut paper doors, the right gate opens on a glowing lantern bridge crossing Fuji under rising clouds"
+    },
+    {
+      "label": "S7",
+      "subtitle": "灯桥横过富士雪顶，雾自桥下翻涌",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "桥与灯列在雾中开始弯折，向山心收拢。",
+      "narration_beats": [
+        "灯桥开始弯了。",
+        "雾里，山影越来越近。",
+        "桥成了一圈，又圈了一圈。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a long bridge lined with ochre paper lanterns crossing the dark snow peak of Fuji, layered clouds, night rain"
+    },
+    {
+      "label": "S8",
+      "subtitle": "灯笼拉成同心环，富士为瞳，她为阵眼",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "灯笼环环相扣，将富士圈成瞳孔，少女成为阵眼——噩兆之眼成形。",
+      "narration_beats": [
+        "一圈，一圈，又一圈。",
+        "山成了那枚瞳孔。",
+        "而我，是这阵眼。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of concentric rings of warm ochre lantern light spiraling around a dark volcanic peak like an eye pupil, deep indigo night"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双灯环门户：左边是圈住富士的光环，右边是一柄静卧的油纸伞",
+      "narrative_role": "causal_bridge",
+      "action_beat": "目击之眼熄灭塌缩，幻象收束回她檐下的那柄伞上。",
+      "narration_beats": [
+        "然后，所有灯笼一齐灭了。",
+        "光环收回成一点。",
+        "我听见雨声——我跌回了伞下。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of twin circular portals: the left ringed with dimming ochre lanterns around Fuji's peak, the right holding a single closed indigo oil-paper umbrella leaning on wet stones"
+    },
+    {
+      "label": "S10",
+      "subtitle": "灯尽墨冷，油纸伞静靠湿石阶",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "幻象落幕，只剩檐下雨与那柄未干的伞。",
+      "narration_beats": [
+        "纸灯笼的余烬凉了。",
+        "雨又回到石板路上。",
+        "只有这柄伞，还带着朱砂的气味。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of a closed indigo oil-paper umbrella leaning against a wet stone step, dying ember lanterns gone dark, Prussian blue mist"
+    },
+    {
+      "label": "S11",
+      "subtitle": "伞面撑开，墨迹涟漪层层扩散，圈住自己的倒影",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "伞面如水面，墨痕涟漪向她自身聚拢，圈住倒影，也圈住归途。",
+      "narration_beats": [
+        "我撑开了那柄伞。",
+        "墨还没干，涟漪一层层漫开。",
+        "它圈住了我自己的倒影。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of an open oil-paper umbrella seen from above, black ink ripples circling its paper surface, one small vermilion goldfish resting at the center"
+    },
+    {
+      "label": "S12",
+      "subtitle": "檐下收伞，金鱼安卧掌心，朱砂未干，雨声渐歇",
+      "narrative_role": "resolution_action",
+      "action_beat": "她收起伞，金鱼静静卧在沾朱砂的掌心不再游走——化生复归，因果圆满。",
+      "narration_beats": [
+        "伞收了，雨也快停了。",
+        "朱红的一尾，安安静静卧在我掌心里。",
+        "这一次，它没有游走。"
+      ],
+      "prompt": "a traditional Japanese ukiyo-e woodblock print of the umbrella seller in indigo short kimono kneeling under dark eaves, folding her oil-paper umbrella, ink ripples settling, a quiet vermilion goldfish resting in her vermilion-stained palm, paper lanterns dark, Prussian blue rainy night"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.38,
+        0.52
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.6,
+        0.5
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "umbrella-selling girl with vermilion-stained fingertips, indigo short kimono, ochre obi, wooden geta, carrying an oil-paper umbrella",
+    "visual_bible": "Crisp sumi ink contours, flat mineral pigments of Prussian blue, vermilion, ochre; wet black stone lanes; lantern-gold glow; layered ukiyo-e clouds, bold silhouettes, dramatic night rain.",
+    "emotional_arc": {
+      "act1_setup": "On a rainy Tokaido post station, the girl paints a red goldfish on an oil-paper umbrella; a raindrop wakes it and it swims free.",
+      "act2_conflict": "She chases the fish through wet alleys while inns shut paper doors and shopkeepers drive her off as an omen; the fish leaps to roofs and lights lanterns into a bridge over Fuji and an inverted star river.",
+      "act3_resolution": "The lanterns coil into concentric rings, then go dark; she falls back under the umbrella, opens it, and ink ripples encircle her reflection as the goldfish rests quietly in her palm."
+    },
+    "causal_props": [
+      "oil-paper umbrella with wet vermilion goldfish painting",
+      "vermilion-stained fingertips",
+      "paper lanterns"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The painted goldfish flips from image to living creature when rain strikes, turning the umbrella surface into a gateway and starting the chase."
+      },
+      {
+        "core_index": 2,
+        "operator": "transpose",
+        "causal_meaning": "As she pursues it through the station, the fish's path swaps street and sky, linking roof lanterns into a bridge across Fuji and reversing the star river below."
+      },
+      {
+        "core_index": 3,
+        "operator": "concentric_rings",
+        "causal_meaning": "The lantern bridge coils into rings around Fuji because the girl becomes the ritual center; the mountain reads as pupil and she as the eye of the omen."
+      },
+      {
+        "core_index": 4,
+        "operator": "inner_circle",
+        "causal_meaning": "When the lanterns die, the vision collapses inward to the umbrella; opening it reveals ink ripples circling her own reflection and returns the goldfish to her palm."
+      }
+    ]
+  },
+  "visual_bible": "Crisp sumi ink contours, flat mineral pigments of Prussian blue, vermilion, ochre; wet black stone lanes; lantern-gold glow; layered ukiyo-e clouds, bold silhouettes, dramatic night rain.",
+  "theme": "default",
+  "skip_palette_anchor": true,
+  "aspect_ratio": "16:9",
+  "dream_story": {
+    "title": "纸伞上的鲤鱼旗",
+    "story": "梅雨夜的东海道驿站，雨丝把石板路织成一张湿黑的网。一个卖伞的少女蹲在檐下，指沾朱砂，在一柄油纸伞上画了一尾金鱼。也就在这时，雨滴砸落，金鱼竟甩尾游出了伞面，在屋檐之间蜿蜒滑行。她追着它穿过湿滑的巷道，旅舍窗棂后有人慌忙拉上纸门，店主们挥手驱赶她，仿佛她是一个招来噩兆的游魂。那尾朱红金鱼跃上屋脊，越游越高，所过之处，家家户户的灯笼都亮了起来。无数灯笼连缀成桥，横跨富士山的雪顶，桥下倒流的星河卷起漩涡。她踏上桥面，雾气翻涌，灯笼被拉成一圈圈同心圆环，将富士山圈在中心，山是那枚瞳孔，她是阵眼。忽然，所有灯笼熄灭，她跌回伞下。少女撑开了那柄伞，墨迹未干，涟漪层层扩散，圈住了她自己的倒影。金鱼安静卧在掌心，再没游走。",
+    "logline": "梅雨夜，卖伞少女在纸伞上画的红金鱼游出伞面，化作横跨富士山的灯笼长桥，最终又归于一柄旧伞的涟漪之中。",
+    "beats": [
+      "梅雨夜，东海道驿站的卖伞少女在纸伞上画红金鱼",
+      "金鱼游出伞面，引她追逐穿过湿滑屋檐",
+      "灯笼连缀成桥横跨富士山，桥下星河倒流",
+      "灯灭伞开，金鱼归位，涟漪圈住倒影"
+    ],
+    "motifs": [
+      "朱红金鱼",
+      "油纸伞上的涟漪",
+      "灯笼长桥",
+      "富士山雪顶",
+      "倒流星河"
+    ],
+    "twist_op_hint": "concentric_rings",
+    "seed_text": "梅雨夜的东海道驿站，卖伞少女在纸伞上画了一尾朱红金鱼。雨滴落下，金鱼竟游出伞面，在屋檐间汇成一座横跨富士山的灯笼长桥，桥下是倒流的星河。",
+    "style_preset": "ukiyo_e_woodblock",
+    "custom_style": "",
+    "target_stages": 13,
+    "tone": "悬疑梦境",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_lantern_bridge",
+    "title_hint": "梅雨金鱼灯笼桥",
+    "seed_text": "梅雨夜的东海道驿站，卖伞少女在纸伞上画了一尾朱红金鱼。雨滴落下，金鱼竟游出伞面，在屋檐间汇成一座横跨富士山的灯笼长桥，桥下是倒流的星河。",
+    "style_preset": "ukiyo_e_woodblock",
+    "target_stages": 13,
+    "aspect_ratio": "16:9",
+    "tone": "悬疑梦境",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  "generation_meta": {
+    "source": "live /api/dream",
+    "llm_model": "deepseek-flash",
+    "estimated_minutes": 40,
+    "audit_valid": true
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "id": "dream_inverted_sundial",
+  "title": "日晷钟楼翻转时",
+  "story_input": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。影子像涨潮的沙，一寸寸漫过象牙色台阶。当最后一格台阶被影子吞没，整座钟楼缓缓翻转：白昼的石阶在明暗倒置中化作午夜星盘上的悬空回廊，十二座星座门依次亮起。门后是紫罗兰色的沙海，星座像金钉悬在头顶。测绘师站在星盘正中，看见自己的影子沿刻度走成一根指针。他解下腰间的金线，把正午的刻度系回天上。驼队仍抬头望日，以为这是最寻常的一个白昼。",
+  "style": "monument_valley",
+  "causal_props": [
+    "gold measuring cord",
+    "brass gnomon",
+    "ivory stair step"
+  ],
+  "design_notes": [
+    "7-stage two-core topology: zoom_in -> CORE_1(rotate180) -> dual_portal_out -> dual_portal_in -> CORE_2(inner_circle) -> zoom_out.",
+    "CORE_1 uses rotate180 so the last ivory stair step vanishing in the advancing shadow triggers the tower's full 180-degree inversion; both views share the unified ivory/coral/lavender/turquoise/gold/indigo palette since rotation preserves pixel histograms.",
+    "CORE_2 uses inner_circle as the radial star-dial: no human figures appear inside slicing/dial core frames, only the brass gnomon, scale marks and golden cord marks; the surveyor's shadow-pointer role is narrated and staged in the outer SDXL bridge and resolution frames.",
+    "Anatomy safety: human acting is confined to S0, the twin-portal bridge S3 and S6, always as a tiny distant figure with the gold measuring cord, brass gnomon or ivory stair step in hand.",
+    "Narration beats advance the causal chain: calibration -> swallowed step -> star-dial ignition -> cord tied from noon scale to sky -> caravans gazing at an ordinary sun."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "正午时分，测绘师踏上日晷钟楼的象牙色台阶，影子如潮水般上涌",
+      "narrative_role": "setup_action",
+      "action_beat": "测绘师佩金线、携黄铜晷针，在正午爬升日晷钟楼以校准刻度，影子如涨潮的沙漫过象牙台阶。",
+      "narration_beats": [
+        "正午。刻度必须有人来校。",
+        "影子涨得太快了，像逆流的沙。",
+        "再上一格，我就要碰到晷针的影尖。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny desert surveyor in sun-bleached ivory tunic, coral-red sash and turquoise headwrap climbing an ivory stair step of a pastel sundial clock tower, brass gnomon shadow creeping upward, gold measuring cord trailing from his belt, sunlit gold noon"
+    },
+    {
+      "label": "S1",
+      "subtitle": "最后一格象牙台阶被影子吞没，日晷面泛起紫色的微光",
+      "narrative_role": "core_trigger",
+      "action_beat": "影子漫过最后一格象牙台阶，晷面刻度失守，触发钟楼即将翻转。",
+      "narration_beats": [
+        "最后一格——没了。",
+        "它沉进影子里，像被沙收走。",
+        "刻度活了？它在等我翻转。"
+      ],
+      "prompt": "an isometric matte Escher illustration of an ivory stair step swallowed by long coral-red shadow beneath a brass gnomon, lavender and turquoise sundial masonry"
+    },
+    {
+      "label": "S2",
+      "subtitle": "钟楼翻转180度，白昼石阶化作午夜星盘上的悬空回廊",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "整座钟楼翻转，白昼石阶变成午夜星盘的悬空回廊，十二座星座门依次亮起。",
+      "narration_beats": [
+        "天翻过来了。",
+        "十二座星座门……一扇接一扇亮起。",
+        "原来背面一直是星盘。"
+      ],
+      "prompt": "an isometric matte Escher illustration of a midnight indigo star-dial corridor with hovering ivory arcades, coral-red arches, turquoise inlay and a single brass gnomon"
+    },
+    {
+      "label": "S3",
+      "subtitle": "他在双拱之间把金线从星盘悬廊牵向正午刻度，紫罗兰沙海在门外伏着",
+      "narrative_role": "causal_bridge",
+      "action_beat": "测绘师立于双拱之间，用金线把午夜悬廊与正午刻度相连，准备走入星盘中心。",
+      "narration_beats": [
+        "门后是紫罗兰色的沙海。",
+        "星座像金钉，悬在头顶。",
+        "我得把这根线，系回正午。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny desert surveyor in ivory tunic and coral-red sash tying his gold measuring cord between twin glass arches, a midnight star-dial corridor on the left and a radial ivory dial on the right, brass gnomon glowing, deep indigo sky"
+    },
+    {
+      "label": "S4",
+      "subtitle": "星盘中心的同心刻度缓缓转动，影子沿着刻度被拉成指针",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "同心刻度向内汇聚，影子被刻度牵引成一根径向指针。",
+      "narration_beats": [
+        "刻度一圈圈收进来。",
+        "我的影子……被拉直了。",
+        "它指向的，正是正午的位置。"
+      ],
+      "prompt": "an isometric matte Escher illustration of concentric radial ivory dial rings around a brass gnomon, golden cord tick marks, lavender and turquoise inlay, midnight indigo shadows"
+    },
+    {
+      "label": "S5",
+      "subtitle": "十二座星座门围成整圈星盘，金钉缀满午夜穹顶",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "星座门环绕星盘连成一圈，紫罗兰沙海与金钉星辰稳定悬于头顶。",
+      "narration_beats": [
+        "十二门合成了一整圈刻度。",
+        "紫罗兰沙海不再涨了。",
+        "星盘稳住了，就等一根指针归位。"
+      ],
+      "prompt": "an isometric matte Escher illustration of concentric midnight star-dial rings with twelve glowing zodiac gates circling a brass gnomon, gold nail-stars overhead, ivory and coral-red arcs"
+    },
+    {
+      "label": "S6",
+      "subtitle": "金线系回天上，沙漠仍是寻常白昼，驼队抬头望日",
+      "narrative_role": "resolution_action",
+      "action_beat": "测绘师把金线从正午刻度系上晷针与天空，隐藏秩序归位，驼队只看见最寻常的太阳。",
+      "narration_beats": [
+        "金线系上去了——正午回到刻度里。",
+        "钟楼背过身，藏起它的星盘。",
+        "驼队抬起头，只当这是一个寻常的白昼。"
+      ],
+      "prompt": "a minimalist pastel isometric illustration of a tiny desert surveyor in ivory tunic and coral-red sash tying his gold measuring cord from the noon scale up to the brass gnomon on the restored sundial tower, an ivory stair step at his feet, distant camel caravan gazing at the ordinary sun"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "S0",
+      "to": "S1",
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "note": "continuous optical push onto the ivory stair step and creeping brass gnomon shadow"
+    },
+    {
+      "from": "S1",
+      "to": "S2",
+      "type": "rotate180",
+      "core_index": 1,
+      "operator": "rotate180",
+      "note": "full-frame 180-degree inversion turns the day sundial face into the midnight star-dial corridor; histogram-preserving, palette unified"
+    },
+    {
+      "from": "S2",
+      "to": "S3",
+      "type": "dual_portal_out",
+      "note": "twin arched portals split the midnight arcade away from the radial dial domain",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "from": "S3",
+      "to": "S4",
+      "type": "dual_portal_in",
+      "note": "the twin portals close onto the radial concentric scale, entering the star-dial center",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "from": "S4",
+      "to": "S5",
+      "type": "inner_circle",
+      "core_index": 2,
+      "operator": "inner_circle",
+      "note": "radial dial rings expand outward into twelve circling zodiac gates; histogram-preserving, palette unified"
+    },
+    {
+      "from": "S5",
+      "to": "S6",
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "note": "continuous optical pull-out back to the desert noon with the tiny surveyor, cord and caravan"
+    }
+  ],
+  "story_bible": {
+    "protagonist": "Young desert surveyor-cartographer in sun-bleached ivory tunic, coral-red sash, turquoise headwrap, brass compass, and gold measuring cord.",
+    "visual_bible": "Clean matte pastel isometric architecture in ivory, coral-red, lavender, turquoise, sunlit gold, and midnight indigo; impossible staircases and geometric arches; noon light shifts to starlight.",
+    "emotional_arc": {
+      "act1_setup": "At desert noon, a young surveyor climbs a pastel sundial clock tower to calibrate time while shadows advance like rising sand across ivory steps.",
+      "act2_conflict": "When the final step is swallowed, the tower rotates 180 degrees and daylight stairs invert into suspended midnight star-dial corridors; twelve zodiac gates ignite.",
+      "act3_resolution": "At the dial's center he sees his shadow become a pointer, ties his golden cord from noon scale to sky, and restores hidden order while caravans gaze at the ordinary sun."
+    },
+    "causal_props": [
+      "gold measuring cord",
+      "brass gnomon",
+      "ivory stair step"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "The last ivory step vanishes under the advancing shadow, triggering the tower's full 180-degree rotation so its hidden midnight star-dial face becomes the active architecture."
+      },
+      {
+        "core_index": 2,
+        "operator": "inner_circle",
+        "causal_meaning": "Standing at the star-dial center, the surveyor's shadow is drawn inward along the scale marks as a radial pointer; his golden cord binds the noon calibration back to the sky and stabilizes the inverted world."
+      }
+    ]
+  },
+  "visual_bible": "Clean matte pastel isometric architecture in ivory, coral-red, lavender, turquoise, sunlit gold, and midnight indigo; impossible staircases and geometric arches; noon light shifts to starlight.",
+  "theme": "monument",
+  "skip_palette_anchor": true,
+  "aspect_ratio": "1:1",
+  "dream_story": {
+    "title": "日晷钟楼翻转时",
+    "story": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。影子像涨潮的沙，一寸寸漫过象牙色台阶。当最后一格台阶被影子吞没，整座钟楼缓缓翻转：白昼的石阶在明暗倒置中化作午夜星盘上的悬空回廊，十二座星座门依次亮起。门后是紫罗兰色的沙海，星座像金钉悬在头顶。测绘师站在星盘正中，看见自己的影子沿刻度走成一根指针。他解下腰间的金线，把正午的刻度系回天上。驼队仍抬头望日，以为这是最寻常的一个白昼。",
+    "logline": "一位年轻测绘师在正午爬上日晷钟楼校准时间，却在影子吞没最后一级台阶时，随整座钟楼翻转，踏入由十二星座门守护的午夜星盘。",
+    "beats": [
+      "起：沙漠正午，测绘师攀上粉彩等轴测的日晷钟楼，开始校准时间。",
+      "承：影子如潮漫过象牙色台阶，一寸寸逼近最后一格。",
+      "转：最后一格被影子吞没，钟楼缓缓翻转，白昼石阶明暗倒置成午夜星盘上的悬空回廊，十二星座门依次亮起。",
+      "合：测绘师以金线把正午刻度系回天上，而地面的驼队仍在等一个寻常白昼。"
+    ],
+    "motifs": [
+      "粉彩等轴测日晷钟楼",
+      "被影子吞没的最后一格台阶",
+      "午夜星盘上的悬空回廊",
+      "依次亮起的十二星座门",
+      "系住正午刻度的金线"
+    ],
+    "twist_op_hint": "luma_invert",
+    "seed_text": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。当最后一格台阶被影子吞没，整座钟楼缓缓翻转，白昼的石阶变成午夜星盘上的悬空回廊，十二座星座门依次亮起。",
+    "style_preset": "monument_valley",
+    "custom_style": "",
+    "target_stages": 7,
+    "tone": "史诗奇幻",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_inverted_sundial",
+    "title_hint": "倒悬日晷钟楼",
+    "seed_text": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。当最后一格台阶被影子吞没，整座钟楼缓缓翻转，白昼的石阶变成午夜星盘上的悬空回廊，十二座星座门依次亮起。",
+    "style_preset": "monument_valley",
+    "target_stages": 7,
+    "aspect_ratio": "1:1",
+    "tone": "史诗奇幻",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  },
+  "generation_meta": {
+    "source": "live /api/dream",
+    "llm_model": "deepseek-flash",
+    "estimated_minutes": 15,
+    "audit_valid": true
+  }
+}

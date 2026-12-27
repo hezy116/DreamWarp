@@ -1,0 +1,217 @@
+{
+  "id": "dream_dunhuang_deer",
+  "title": "月牙泉下莲花铃",
+  "story_input": "鸣沙山的月光下，风沙埋着整座旧城。九色鹿鹿踏着月牙泉的倒影奔来，蹄尖一沾水，便跃入石窟壁画，壁上颜料如潮水般合拢。藻井之上，飞天反弹琵琶，指尖一颤，鎏金青绿的云纹层层旋转成环，收束成一条悬空的星图回廊。九色鹿踏进廊中，四壁星斗如沙，风吹过处满是铃影，却无一是它要寻的那一枚。它俯身饮下廊心星水，水面倒影骤然翻转：层层同心圆里，莲花铃正在它自己的颈间微亮——原来遗失在风沙里的，一直随它而来。铃声一响，藻井轰然旋开，九色鹿回身，看见自己正站在画师最后一笔未干的月光里。",
+  "style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
+  "causal_props": [
+    "gilded lotus bell",
+    "crescent-spring star-water reflection",
+    "painter's still-wet moonlight brushstroke"
+  ],
+  "design_notes": [
+    "七幕结构：S0 月牙泉奔鹿启程，S1-S2 琵琶震云纹成同心星图回廊，S3 双拱门连接星图回廊与铃影风廊，S4-S5 星水倒影翻转揭示颈间莲铃，S6 莲铃震开藻井回到画师未干月光。",
+    "核心1采用 concentric_rings：以鎏金琵琶与层叠云纹收束为悬空星图，不用人物肢体进入转盘类算子。",
+    "核心2采用 flip_v：星水反射上下翻转，将暗部倒影翻成颈间莲铃的真相；两视图共享青绿鎏金朱砂的矿物色谱。",
+    "因果道具贯穿：gilded lotus bell 从空铃扣到颈间发亮，crescent-spring star-water reflection 触发倒影，painter's still-wet moonlight brushstroke 收束全篇。",
+    "所有提示词使用纯英文描述，保留敦煌壁画古赭地仗、青金孔雀石与朱砂设色、鎏金线描和藻井飞天纹样。"
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "月牙泉边，九色鹿破影奔来",
+      "narrative_role": "setup_action",
+      "action_beat": "九色鹿踏月牙泉倒影奔来，蹄尖分水，风沙埋城，空铃扣在喉间。",
+      "narration_beats": [
+        "鸣沙山的月光下，风沙埋住了整座旧城。",
+        "九色鹿踏着月牙泉的倒影奔来，蹄尖一沾水，便跃入石窟壁画。"
+      ],
+      "prompt": "Dunhuang mural style with gilt linework and azurite-malachite green on ochre plaster: an ivory Nine-Colored Deer with gilt antlers gallops along moonlit Crescent Spring, its hoof splitting the crescent-spring star-water reflection, windblown sand burying a lost city behind."
+    },
+    {
+      "label": "S1",
+      "subtitle": "琵琶一颤，云纹旋成同心圆",
+      "narrative_role": "core_trigger",
+      "action_beat": "飞天反弹琵琶，指尖一颤，鎏金青绿云纹层层旋转成同心圆环。",
+      "narration_beats": [
+        "藻井之上，飞天反弹琵琶。",
+        "指尖一颤，鎏金青绿的云纹便层层旋转成环。"
+      ],
+      "prompt": "a single gilded pipa floating at the center of concentric cloud volutes, azurite-malachite green and cinnabar on aged ochre plaster, Dunhuang mural linework"
+    },
+    {
+      "label": "S2",
+      "subtitle": "云环收束，悬空星图回廊成形",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "同心云环收束成一条悬空星图回廊，星斗如沙。",
+      "narration_beats": [
+        "层层云环收束成廊。",
+        "一条悬空星图回廊，在藻井之下缓缓展开。"
+      ],
+      "prompt": "suspended star-map corridor of concentric silver rings and drifting gold sand, one bright central star, azurite-malachite green on ochre plaster, Dunhuang mural"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双拱之间，鹿入星廊寻铃影",
+      "narrative_role": "causal_bridge",
+      "action_beat": "九色鹿踏入双拱门：左侧星图回廊，右侧风中铃影；空铃扣微亮，无一铃是所寻。",
+      "narration_beats": [
+        "九色鹿踏进廊中，四壁星斗如沙。",
+        "风吹过处满是铃影，却无一是它要寻的那一枚。"
+      ],
+      "prompt": "Nine-Colored Deer steps between twin open mural arches: left a suspended star-map corridor of concentric silver rings, right a wind-torn hall of bell shadows, its empty gold bell clasp faintly glowing, sand drifting across the threshold."
+    },
+    {
+      "label": "S4",
+      "subtitle": "俯饮星水，倒影开始翻转",
+      "narrative_role": "core_trigger",
+      "action_beat": "九色鹿俯身饮下廊心星水，水面倒影微光闪动，即将翻转。",
+      "narration_beats": [
+        "它俯身饮下廊心星水。",
+        "水面倒影骤然翻转。"
+      ],
+      "prompt": "full-body silhouette of a bowed antlered deer drinking still star-water, dim golden glint, azurite cinnabar on ochre plaster, Dunhuang mural, full-body distant silhouette"
+    },
+    {
+      "label": "S5",
+      "subtitle": "同心圆里，莲铃原在颈间",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "倒影翻转后，层层同心圆中，鎏金莲花铃正在九色鹿自己颈间微亮。",
+      "narration_beats": [
+        "层层同心圆里，莲花铃正在它自己的颈间微亮。",
+        "原来遗失在风沙里的，一直随它而来。"
+      ],
+      "prompt": "full-body silhouette of a radiant ivory stag, bright gilded lotus bell at its throat, concentric ripple rings, malachite gold on plaster, full-body distant silhouette"
+    },
+    {
+      "label": "S6",
+      "subtitle": "铃响藻井开，鹿立未干月光",
+      "narrative_role": "resolution_action",
+      "action_beat": "莲铃一响，藻井旋开，九色鹿回身，正站在画师最后一笔未干的月光里。",
+      "narration_beats": [
+        "铃声一响，藻井轰然旋开。",
+        "九色鹿回身，看见自己正站在画师最后一笔未干的月光里。"
+      ],
+      "prompt": "Nine-Colored Deer lifts its head as the gilded lotus bell rings at its throat, the caisson ceiling spirals open above, its hooves planted in the painter's still-wet moonlight brushstroke, gold dust drifting."
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core_index": 1
+    },
+    {
+      "type": "dual_portal_out",
+      "core_index": 1,
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "core_index": 2,
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core_index": 2
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.4,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "Nine-Colored Deer — an ivory stag with a nine-hued mane (gold, azurite, malachite, cinnabar), gilt branching antlers, azurite hooves, and a braided gold cord with an empty bell clasp at its throat.",
+    "visual_bible": "Dunhuang mural fresco texture, mineral azurite-malachite green and cinnabar red on aged ochre plaster, gilded linework, cool silver moonlight raking across warm lamp-lit cave; drifting sand and aqueous pigment tides.",
+    "emotional_arc": {
+      "act1_setup": "Under Crescent Spring's moon, the Nine-Colored Deer follows a buried city's wind-carried memory and slips through wet mural pigment into the cave.",
+      "act2_conflict": "Inside the revolving star-map corridor, wind and bell-shadows surround the deer, but every bell proves false; it searches for a lost gilded lotus bell it cannot name.",
+      "act3_resolution": "Drinking the corridor's star-water flips its reflection, revealing the lotus bell already at its own throat; the bell rings, the caisson opens, and the deer stands inside the painter's still-wet moonlight."
+    },
+    "causal_props": [
+      "gilded lotus bell",
+      "crescent-spring star-water reflection",
+      "painter's still-wet moonlight brushstroke"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "concentric_rings",
+        "causal_meaning": "The feitian's plucked pipa vibrates the gilded cloud scrolls into concentric rings, rotating the cave ceiling into the suspended star-map corridor that the deer must enter to continue its search."
+      },
+      {
+        "core_index": 2,
+        "operator": "flip_v",
+        "causal_meaning": "When the deer drinks the corridor's star-water, the vertical reflection flips the concentric ripples, exposing the truth that the lost lotus bell has been hanging at its own throat all along."
+      }
+    ]
+  },
+  "visual_bible": "Dunhuang mural fresco texture, mineral azurite-malachite green and cinnabar red on aged ochre plaster, gilded linework, cool silver moonlight raking across warm lamp-lit cave; drifting sand and aqueous pigment tides.",
+  "theme": "default",
+  "skip_palette_anchor": false,
+  "aspect_ratio": "4:3",
+  "dream_story": {
+    "title": "月牙泉下莲花铃",
+    "story": "鸣沙山的月光下，风沙埋着整座旧城。九色鹿鹿踏着月牙泉的倒影奔来，蹄尖一沾水，便跃入石窟壁画，壁上颜料如潮水般合拢。藻井之上，飞天反弹琵琶，指尖一颤，鎏金青绿的云纹层层旋转成环，收束成一条悬空的星图回廊。九色鹿踏进廊中，四壁星斗如沙，风吹过处满是铃影，却无一是它要寻的那一枚。它俯身饮下廊心星水，水面倒影骤然翻转：层层同心圆里，莲花铃正在它自己的颈间微亮——原来遗失在风沙里的，一直随它而来。铃声一响，藻井轰然旋开，九色鹿回身，看见自己正站在画师最后一笔未干的月光里。",
+    "logline": "九色鹿踏着月牙泉的倒影跃入壁画，在藻井旋开的星图回廊中寻回莲花铃，才发现它一直带在身边。",
+    "beats": [
+      "鸣沙山月光下风沙埋城，九色鹿自沙脊奔来",
+      "蹄踩月牙泉倒影，跃入石窟壁画，颜料合拢",
+      "藻井飞天反弹琵琶，鎏金青绿云纹层层旋成同心环",
+      "云纹收束为悬空星图回廊，九色鹿踏进其中",
+      "廊中满壁铃影皆非所要，俯身饮下廊心星水",
+      "水面对影翻转，层层同心圆中莲花铃在它颈间微亮"
+    ],
+    "motifs": [
+      "九色鹿",
+      "月牙泉倒影",
+      "藻井飞天反弹琵琶",
+      "鎏金青绿旋转云纹",
+      "莲花铃"
+    ],
+    "twist_op_hint": "concentric_rings",
+    "seed_text": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。",
+    "style_preset": "custom",
+    "custom_style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
+    "target_stages": 7,
+    "tone": "史诗奇幻",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_dunhuang_deer",
+    "title_hint": "敦煌九色鹿藻井",
+    "seed_text": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。",
+    "style_preset": "custom",
+    "custom_style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
+    "target_stages": 7,
+    "aspect_ratio": "4:3",
+    "tone": "史诗奇幻",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  },
+  "generation_meta": {
+    "source": "live /api/dream (recorded in home UI)",
+    "llm_model": null,
+    "estimated_minutes": 15,
+    "audit_valid": true
+  }
+}

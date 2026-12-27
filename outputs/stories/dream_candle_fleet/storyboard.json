@@ -1,0 +1,366 @@
+{
+  "id": "dream_candle_fleet",
+  "title": "雪山守夜人的铜灯",
+  "story_input": "暴风雪夜里，雪山修道院的守夜人提着铜油灯巡过回廊。灯芯早已熄灭，铜壳冰凉，他把它放回壁画前的老位置，像归还一件借来的心事。壁画上是一条金色的河，河岸画着十三座空码头。他俯身拂去灯罩上的雪，指尖触到灯芯——烛芯竟自己复燃了。\n火苗一跳，镜面回廊忽然活了：两壁镜中的倒影一个个站起，脱下黑斗篷，化成一支支挂白帆的木船。船队顺着壁画里的金色河流缓缓驶出，帆影与烛光一起摇，雪声退成橹声。他伸手去够最末那条船，指尖触到镜面，镜上漾起涟漪；镜中的船队翻了个身，变成油画里一条金色航道，而真实的回廊墙壁正悄悄变成河岸。\n老守夜人明白，他从不是守夜的人，而是被留下的那盏灯。船队驶向黎明，他吹熄铜灯，让镜中的自己继续远航。",
+  "style": "oil_painting",
+  "causal_props": [
+    "cold brass oil lamp",
+    "relit candle wick",
+    "golden river mural with thirteen empty docks"
+  ],
+  "design_notes": [
+    "13 stages = 4 cores (K=4): zoom_in -> CORE1(luma_invert) -> dual_portal bridge -> CORE2(transpose) -> bridge -> CORE3(flip_v) -> bridge -> CORE4(rotate180) -> zoom_out, never two consecutive zoom_outs.",
+    "CORE1 luma_invert flips the dark mirror cloister into luminous white-sailed boats while preserving the warm amber / cool blue hue family.",
+    "CORE2 transpose, CORE3 flip_v and CORE4 rotate180 are spatial permutations, so both views of each pair share one harmonious amber-gold and cool-blue palette.",
+    "Anatomy safety: human acting appears only in S0, the three dual_portal bridges and S12 (SDXL 1024p); every 64x64 core stage depicts only lamps, boats, murals and cloister architecture — no bodies, fingers or faces inside fold/flip/rotate/invert operations.",
+    "Recurring props (cold brass oil lamp, relit candle wick, golden river mural with thirteen empty docks) anchor cause and effect from S0's dead lamp to S12's extinguished lamp.",
+    "zoom_in and zoom_out use pure optical scale 2.6 with off-center framing ([0.6,0.5] and [0.38,0.52]) instead of hard scene cuts."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "守夜人提熄灭的铜灯巡过暴雪回廊",
+      "narrative_role": "setup_action",
+      "action_beat": "暴风雪夜，老守夜人穿过镜面回廊，把早已熄灭的冰凉铜灯抱向壁画",
+      "narration_beats": [
+        "雪压松檐，回廊里只剩我一个人的脚步。",
+        "灯芯冷了很久，铜壳比雪还凉。",
+        "该把它放回去了——放回壁画前的老地方。"
+      ],
+      "prompt": "An oil painting of an elderly night watchman in a snow-dusted black cloak walking a moonlit mirror-polished monastery cloister, carrying a cold brass oil lamp with an extinguished wick through drifting blizzard snow."
+    },
+    {
+      "label": "S1",
+      "subtitle": "暗镜回廊：黑斗篷静垂，烛火未燃",
+      "narrative_role": "core_trigger",
+      "action_beat": "他把铜灯放回壁画前，镜中暗影里的黑斗篷低垂如沉睡的僧影",
+      "narration_beats": [
+        "灯放回原处，镜子里的人影却一个都没散。",
+        "它们黑得像褪下的旧夜，一动不动。"
+      ],
+      "prompt": "A dark mirror-polished monastery corridor with thirteen folded black cloaks and one dim guttering amber candle stub."
+    },
+    {
+      "label": "S2",
+      "subtitle": "指尖触芯，烛火复燃，白帆船队亮起",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "烛芯自燃的一瞬，暗镜被点亮，黑斗篷化作挂白帆的木船",
+      "narration_beats": [
+        "指尖一碰，烛芯竟自己活了。",
+        "火苗一跳，镜里的黑斗篷全变成了白帆。"
+      ],
+      "prompt": "A luminous white-sailed wooden boat fleet glowing along a bright golden mirror corridor beneath warm amber candlelight."
+    },
+    {
+      "label": "S3",
+      "subtitle": "双拱之间：壁画金河与镜中船队相接",
+      "narrative_role": "causal_bridge",
+      "action_beat": "守夜人立在两重玻璃拱之间，左边是镜中扬帆，右边是壁画上十三座空码头，两景第一次彼此召唤",
+      "narration_beats": [
+        "左边镜子在开船，右边壁画还空着十三座码头。",
+        "我伸出手，才知道它们早就在等这一刻。"
+      ],
+      "prompt": "An oil painting of an elderly watchman in a snow-dusted black cloak standing between twin glass arches: the left arch frames glowing white-sailed wooden boats gliding down a golden mirror corridor, the right arch frames a golden river mural with thirteen empty docks, his reaching fingertips hovering near the glass."
+    },
+    {
+      "label": "S4",
+      "subtitle": "壁画平面：金河静卧，十三码头空悬",
+      "narrative_role": "core_trigger",
+      "action_beat": "壁画上的金色河流仍是一张平面，空码头静候船影换位",
+      "narration_beats": [
+        "画里的河是平的，平得不肯流动。",
+        "十三座空码头，只想换一个能站人的方向。"
+      ],
+      "prompt": "A flat golden river mural with thirteen empty painted docks covering a monastery wall, amber and deep blue brushwork."
+    },
+    {
+      "label": "S5",
+      "subtitle": "平面翻转，船队顺金河自画中驶出",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "壁画与回廊交换平面，木船沿金河驶入真实空间",
+      "narration_beats": [
+        "画里的河斜了过来，桅杆却笔直。",
+        "船出来了，雪声退成了橹声。"
+      ],
+      "prompt": "White-sailed wooden boats sailing along a mirror-polished cloister corridor of gilded arches, amber and deep blue reflections."
+    },
+    {
+      "label": "S6",
+      "subtitle": "指尖触镜，涟漪荡开，船舷随波翻转",
+      "narrative_role": "causal_bridge",
+      "action_beat": "他去够最末一条船，指尖触上镜面，涟漪与双拱同时荡开，镜中船队翻身成一条金色航道",
+      "narration_beats": [
+        "就差最后一条船，我伸手去够——",
+        "镜子凉了一下，波纹就开了。"
+      ],
+      "prompt": "An oil painting of an elderly watchman in a snow-dusted black cloak pressing his fingertips against a rippling mirror between two gilded arched portals: the left portal mirrors a white-sailed boat fleet mid-voyage on golden water, the right portal reveals ripples spreading across a cloister wall slowly turning into a riverbank."
+    },
+    {
+      "label": "S7",
+      "subtitle": "静水金池：白帆倒影安卧拱下",
+      "narrative_role": "core_trigger",
+      "action_beat": "船队停在如镜的金色水面上，倒影完整而平静，只待一翻身即是航道",
+      "narration_beats": [
+        "船都停在镜一样的水里，一动不动。",
+        "水里的帆，比我手里的灯还亮。"
+      ],
+      "prompt": "White-sailed wooden boats anchored on a still golden mirror pool below gilded cloister arches, calm amber reflections."
+    },
+    {
+      "label": "S8",
+      "subtitle": "倒影翻面，金航道铺上穹顶，墙成河岸",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "倒影上下翻覆，金色水纹升成航道，真实的回廊墙壁悄悄变作河岸",
+      "narration_beats": [
+        "水面一翻，航道反倒长到了头顶。",
+        "我摸到墙——墙已经凉成河岸的石头了。"
+      ],
+      "prompt": "An upside-down golden waterway rippling across polished cloister vaults, painted riverbank walls glowing warm amber below."
+    },
+    {
+      "label": "S9",
+      "subtitle": "两窗相对：此火与彼帆，谁是被留下的",
+      "narrative_role": "causal_bridge",
+      "action_beat": "他举灯立在两扇高拱窗前，左窗是镜中自己的烛火，右窗是驶向黎明的白帆船队",
+      "narration_beats": [
+        "左窗里是我，右窗里是我要去的路。",
+        "原来我不是守着灯的人——我是那盏被留下的灯。"
+      ],
+      "prompt": "An oil painting of an elderly watchman in a snow-dusted black cloak holding up the cold brass oil lamp before two tall arched windows: the left window frames his single warm candle flame mirrored on glass, the right window frames a white-sailed fleet gliding toward pale dawn over golden water."
+    },
+    {
+      "label": "S10",
+      "subtitle": "祭台孤灯：一盏火，一颗将熄的心",
+      "narrative_role": "core_trigger",
+      "action_beat": "铜灯立在镜面祭台上，火苗挺直，等待被吹熄或被远方带走",
+      "narration_beats": [
+        "灯立在祭台正中，火苗笔直地等我。",
+        "该由谁来熄它，该由谁去远航？"
+      ],
+      "prompt": "A tall cold brass oil lamp with one bright amber candle flame standing on a mirror-polished monastery altar beneath gilded arches."
+    },
+    {
+      "label": "S11",
+      "subtitle": "灯火倒悬天上，船队自驱向黎明",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "吹熄的一刻天地翻转，火不再是光而是航向，船队自行驶入晨曦",
+      "narration_beats": [
+        "我轻轻一吹，火就从灯里跳到了天上。",
+        "那边有黎明，而我开始听见橹声。"
+      ],
+      "prompt": "An upside-down golden mirror hall where a distant white-sailed fleet glides toward sunrise, warm amber light spilling across polished stone vaults."
+    },
+    {
+      "label": "S12",
+      "subtitle": "吹熄铜灯，镜中自己乘风远航",
+      "narrative_role": "resolution_action",
+      "action_beat": "老守夜人在金河壁画前吹熄冷铜灯，把远航交给镜中的自己，白帆队驶向破晓",
+      "narration_beats": [
+        "灯灭了，我却听见自己在船上回望。",
+        "去吧，我留在这里，做你回头时的那点光。",
+        "雪停了，画廊尽头已经泛白。"
+      ],
+      "prompt": "An oil painting of an elderly watchman in a snow-dusted black cloak bending to blow out his cold brass oil lamp with its fading relit candle wick before a golden river mural, as a white-sailed wooden boat fleet glides through the mirror toward pale dawn."
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "from": "S0",
+      "to": "S1",
+      "scale": 2.6,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "note": "Pure optical zoom into the mirror behind the lamp, no hard cut."
+    },
+    {
+      "type": "luma_invert",
+      "core_index": 1,
+      "from": "S1",
+      "to": "S2",
+      "note": "Dark mirror cloaks and faint stub flip to bright luminous white sails while warm amber / cool blue hues stay natural."
+    },
+    {
+      "type": "dual_portal_out",
+      "from": "S2",
+      "to": "S3",
+      "note": "The lit mirror corridor opens into the left glass arch of the bridge.",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "from": "S3",
+      "to": "S4",
+      "note": "The right glass arch settles onto the flat mural plane, entering CORE2.",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core_index": 2,
+      "from": "S4",
+      "to": "S5",
+      "note": "Diagonal fold trades mural plane with cloister space; shared amber-gold/blue palette preserved."
+    },
+    {
+      "type": "dual_portal_out",
+      "from": "S5",
+      "to": "S6",
+      "note": "Sailing boats condense into the rippling left portal of the fingerprint bridge.",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "from": "S6",
+      "to": "S7",
+      "note": "The ripples calm into the still golden mirror pool feeding CORE3.",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "flip_v",
+      "core_index": 3,
+      "from": "S7",
+      "to": "S8",
+      "note": "Vertical water-mirror flip turns anchored sails into an inverted golden waterway over the vaults."
+    },
+    {
+      "type": "dual_portal_out",
+      "from": "S8",
+      "to": "S9",
+      "note": "The inverted channel unfolds outward into the left arched window of the bridge.",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "from": "S9",
+      "to": "S10",
+      "note": "The right window contracts to the single altar flame entering CORE4.",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180",
+      "core_index": 4,
+      "from": "S10",
+      "to": "S11",
+      "note": "Whole-frame 180-degree inversion reverses keeper and flame; palette kept harmonious."
+    },
+    {
+      "type": "zoom_out",
+      "from": "S11",
+      "to": "S12",
+      "scale": 2.6,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "note": "Pure optical pull-back to the watchman extinguishing the brass lamp before the mural."
+    }
+  ],
+  "story_bible": {
+    "protagonist": "An elderly snow-country monastery night watchman in a snow-dusted black cloak, carrying a cold brass oil lamp with an extinguished wick.",
+    "visual_bible": "Luminous classical oil painting with rich brushwork, dramatic chiaroscuro, cool blue snow shadows, warm amber candle glow, gilded river tones, and mirror-polished sacred interiors.",
+    "emotional_arc": {
+      "act1_setup": "In a blizzard night, the watchman returns his dead brass lamp before a mural of a golden river and thirteen empty docks, treating it like a borrowed memory.",
+      "act2_conflict": "When the wick rekindles by his touch, mirror reflections rise as white-sailed boats and sail from the mural; touching the glass turns the fleet and corridor into a living golden waterway.",
+      "act3_resolution": "Realizing he is not the keeper but the kept lamp, he extinguishes the brass lamp so his mirror self can sail on toward dawn."
+    },
+    "causal_props": [
+      "cold brass oil lamp",
+      "relit candle wick",
+      "golden river mural with thirteen empty docks"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "luma_invert",
+        "causal_meaning": "The dead wick relights and dark mirrored monks invert into luminous white-sailed boats, awakening the corridor's hidden voyage."
+      },
+      {
+        "core_index": 2,
+        "operator": "transpose",
+        "causal_meaning": "The mural's flat golden river trades planes with the real cloister, letting the boat fleet sail out of painting into space."
+      },
+      {
+        "core_index": 3,
+        "operator": "flip_v",
+        "causal_meaning": "His touch ripples the mirror and overturns the fleet into a painted golden channel while the real wall becomes its riverbank."
+      },
+      {
+        "core_index": 4,
+        "operator": "rotate180",
+        "causal_meaning": "Blowing out the lamp reverses keeper and flame, leaving his mirrored self to continue the dawn voyage as the light he guarded."
+      }
+    ]
+  },
+  "visual_bible": "Luminous classical oil painting with rich brushwork, dramatic chiaroscuro, cool blue snow shadows, warm amber candle glow, gilded river tones, and mirror-polished sacred interiors.",
+  "theme": "default",
+  "skip_palette_anchor": false,
+  "aspect_ratio": "4:3",
+  "dream_story": {
+    "title": "雪山守夜人的铜灯",
+    "story": "暴风雪夜里，雪山修道院的守夜人提着铜油灯巡过回廊。灯芯早已熄灭，铜壳冰凉，他把它放回壁画前的老位置，像归还一件借来的心事。壁画上是一条金色的河，河岸画着十三座空码头。他俯身拂去灯罩上的雪，指尖触到灯芯——烛芯竟自己复燃了。\n火苗一跳，镜面回廊忽然活了：两壁镜中的倒影一个个站起，脱下黑斗篷，化成一支支挂白帆的木船。船队顺着壁画里的金色河流缓缓驶出，帆影与烛光一起摇，雪声退成橹声。他伸手去够最末那条船，指尖触到镜面，镜上漾起涟漪；镜中的船队翻了个身，变成油画里一条金色航道，而真实的回廊墙壁正悄悄变成河岸。\n老守夜人明白，他从不是守夜的人，而是被留下的那盏灯。船队驶向黎明，他吹熄铜灯，让镜中的自己继续远航。",
+    "logline": "熄灭的铜油灯在壁画前复燃，镜廊倒影化作白帆木船，载着守夜人的另一个自己驶向黎明。",
+    "beats": [
+      "暴风雪夜，守夜人将熄灭的铜油灯放回雪山修道院壁画前",
+      "烛芯复燃，镜面回廊的倒影化作白帆木船，沿金色河流驶出",
+      "指尖触镜，涟漪翻转，镜中船队变成油画里的金色航道",
+      "守夜人吹熄铜灯，让镜中的自己继续驶向黎明"
+    ],
+    "motifs": [
+      "熄灭又复燃的铜油灯",
+      "雪山修道院的镜面回廊",
+      "壁画里的金色河流与空码头",
+      "挂白帆的木船与摇动的烛影"
+    ],
+    "twist_op_hint": "flip_v",
+    "seed_text": "暴风雪夜，雪山修道院的守夜人把熄灭的铜油灯放回壁画前。烛芯复燃的瞬间，镜面回廊里的倒影化成一支支挂着白帆的木船，顺着油画里的金色河流驶向黎明。",
+    "style_preset": "oil_painting",
+    "custom_style": "",
+    "target_stages": 13,
+    "tone": "古典诗意",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_candle_fleet",
+    "title_hint": "雪夜烛火船队",
+    "seed_text": "暴风雪夜，雪山修道院的守夜人把熄灭的铜油灯放回壁画前。烛芯复燃的瞬间，镜面回廊里的倒影化成一支支挂着白帆的木船，顺着油画里的金色河流驶向黎明。",
+    "style_preset": "oil_painting",
+    "target_stages": 13,
+    "aspect_ratio": "4:3",
+    "tone": "古典诗意",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  "generation_meta": {
+    "source": "live /api/dream",
+    "llm_model": "deepseek-flash",
+    "estimated_minutes": 40,
+    "audit_valid": true
+  }
+}

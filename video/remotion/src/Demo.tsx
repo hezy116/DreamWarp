@@ -538,10 +538,10 @@ const HomeResultScene: React.FC<{
   const zoom = interpolate(frame, [0, duration * 0.5, duration], [1.02, 1.035, 1.045], clamp);
   let step = "① 补全的梦境故事";
   let detail = "标题 · 一句话摘要 · 起承转合节拍";
-  if (srcT >= scroll1 - 0.4 && srcT < scroll2 - 0.4) {
+  if (srcT >= scroll1 - 0.4 && srcT < scroll1 + 0.4) {
     step = "② 故事圣经 · 分镜剧本";
     detail = "主角设定 · 画风圣经 · 每幕 Prompt 与转场算子";
-  } else if (srcT >= scroll2 - 0.4) {
+  } else if (srcT >= scroll1 + 0.4) {
     step = "③ 提交集群 GPU 生成";
     detail = "同一份 storyboard.json → 学校 Slurm 集群出片";
   }
@@ -559,10 +559,10 @@ const HomeResultScene: React.FC<{
         style={{
           position: "absolute",
           right: 66,
-          top: 42,
+          bottom: 38,
           zIndex: 32,
           opacity: badgeIn,
-          transform: `translateY(${(1 - badgeIn) * -14}px)`,
+          transform: `translateY(${(1 - badgeIn) * 14}px)`,
         }}
       >
         <Chip tone="gold" style={{ fontSize: 17, padding: "9px 18px", boxShadow: "0 10px 30px rgba(0,0,0,0.45)" }}>

@@ -40,8 +40,9 @@ export function buildSegments(): Segment[] {
     const scroll2 = eventTime(ev, "result_scroll_2", scroll1 + 4);
     const compileHover = eventTime(ev, "compile_hover", scroll2 + 3);
 
-    // typing + option selection (real-time, max 18s)
-    const typingStart = 0.4;
+    // typing + option selection (real-time, max 18s); start just before the first click
+    const firstAction = eventTime(ev, "input_clicked", 1);
+    const typingStart = Math.max(0.4, firstAction - 1.4);
     const typingDur = Math.min(18, Math.max(4, genClick + 0.4 - typingStart));
     push({ kind: "homeTyping", duration: Math.round(typingDur * FPS), clip: homeClip, trimStart: typingStart });
 
@@ -49,9 +50,10 @@ export function buildSegments(): Segment[] {
     const loadTrim = Math.min(genClick + 0.25, Math.max(0, homeClip.clipDuration - 4));
     push({ kind: "homeLoading", duration: Math.round(3.6 * FPS), clip: homeClip, trimStart: loadTrim });
 
-    // result reveal + scroll-through (condensed to max 11.5s)
+    // result reveal + scroll to the "③ 提交集群 GPU 生成" card (stop before the sample gallery)
     const resStart = Math.max(0, resultShown - 0.35);
-    const resDur = Math.min(11.5, Math.max(4, homeEnd - resStart));
+    const resEnd = Math.min(homeEnd, scroll1 + 2.2);
+    const resDur = Math.min(14.5, Math.max(4, resEnd - resStart));
     push({
       kind: "homeResult",
       duration: Math.round(resDur * FPS),

@@ -1,0 +1,163 @@
+{
+  "id": "dream_whale_library",
+  "title": "鲸腹里的星图图书馆",
+  "story_input": "雨停了，旧码头的木桩还滴着水。一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中。鲸腹里没有黑暗，只有一座漂浮在潮汐上的星图图书馆，书架像浪一样起伏。小船长出翅膀，成了夹在书页间的书签；铜钥匙插进穹顶中央的圆锁——圆形天窗里，星轨一圈圈旋成漩涡，漩涡又慢慢缩成一枚圆孔。镜头拉远，那正是钥匙柄上的小孔；钥匙轻轻一转，整片海洋亮成了星空。",
+  "style": "watercolor_storybook",
+  "causal_props": [
+    "glowing brass key",
+    "folded paper boat",
+    "circular skylight lock"
+  ],
+  "design_notes": [
+    "4 stages, 1 core (K=2 quad-free optical core): transitions = [zoom_in, concentric_rings, zoom_out].",
+    "CORE_1 uses concentric_rings per the metaphor chain: the dome's concentric star trails contract into the round hole of the key's bow, revealing skylight and key as one hidden lock.",
+    "concentric_rings is a spatial permutation operator, so View 0 and View 1 share one unified indigo-teal + brass-gold palette; no human figures or body parts appear inside the dial/slicing core stages.",
+    "Both zoom_in and zoom_out use scale 2.8 with off-center centers ([0.6,0.5] and [0.38,0.52]) so the camera drifts optically instead of cutting.",
+    "Causal props (folded paper boat, glowing brass key, circular skylight lock) bookend the story: launched at the pier in S0, locked into the dome in S1-S2, turned to star-flood the ocean in S3."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "雨后旧码头，小船长载着铜钥匙启航",
+      "narrative_role": "setup_action",
+      "action_beat": "雨停水珠顺着木桩滴落，折纸小船载着发光的铜钥匙漂向海心。",
+      "narration_beats": [
+        "雨停了，旧码头的木桩还在滴水。",
+        "小船，你要把钥匙送去海心吗？",
+        "它亮得像一小块被摘下的星星。"
+      ],
+      "prompt": "a luminous hand-painted watercolor storybook illustration of a small paper-boat captain in a yellow raincoat and tiny sailor cap, kneeling on a folded paper boat and lifting a glowing brass key toward the sea heart, while rainwater drips from old weathered pier posts"
+    },
+    {
+      "label": "S1",
+      "subtitle": "鲸腹穹顶：星轨一圈圈旋向圆锁",
+      "narrative_role": "core_trigger",
+      "action_beat": "潮汐托起的星图图书馆里，穹顶天窗的同心星轨向内旋转收拢，中心正是那枚圆锁。",
+      "narration_beats": [
+        "鲸腹里没有黑暗，只有漂浮的星图图书馆。",
+        "穹顶的星轨，一圈一圈旋进中央的圆锁。",
+        "原来钥匙和天窗，本就是同一把锁。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of a round dome skylight, concentric brass star-trails spiraling inward toward one tiny glowing keyhole"
+    },
+    {
+      "label": "S2",
+      "subtitle": "漩涡缩成钥匙柄上的小圆孔",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "星轨漩涡不断缩小，最终收束为一枚圆孔——正是铜钥匙柄上的小孔。",
+      "narration_beats": [
+        "漩涡慢慢缩，缩成一枚圆孔。",
+        "小得刚好容得下钥匙柄上的小孔。",
+        "镜头拉远——天窗与钥匙，终于对上了。"
+      ],
+      "prompt": "a delicate watercolor storybook illustration of a huge brass key bow, concentric ripples radiating from its round hole on indigo tide"
+    },
+    {
+      "label": "S3",
+      "subtitle": "翅膀书签轻转钥匙，整片海洋亮成星空",
+      "narrative_role": "resolution_action",
+      "action_beat": "长出翅膀的书签小船长把铜钥匙插进圆锁轻轻一旋，星轨自天窗倾泻而下，整片海洋亮成星空。",
+      "narration_beats": [
+        "我长出了翅膀，成了夹在书页间的书签。",
+        "钥匙插进圆锁，轻轻转一下——",
+        "整片海洋，亮成了星空。"
+      ],
+      "prompt": "a luminous hand-painted watercolor storybook illustration of a childlike winged bookmark captain in a yellow raincoat turning the glowing brass key inside a round skylight lock, as circular star-trails unfurl and the indigo ocean brightens into a vast starry sky"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "description": "Continuous optical push from the rain-dripping pier into the glowing key held above the paper boat, landing on the whale-belly dome skylight."
+    },
+    {
+      "type": "rotate180",
+      "core_index": 1,
+      "from_index": 1,
+      "to_index": 2,
+      "description": "Concentric star trails of the dome skylight contract ring by ring into the small round hole of the brass key's bow — the hidden identity of lock and key."
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "description": "Camera pulls optically back from the tiny keyhole to reveal the winged bookmark captain turning the key, and the whole ocean flooding into starlight."
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A childlike paper-boat captain wearing a yellow raincoat and a tiny sailor cap",
+    "visual_bible": "Soft translucent watercolor washes and delicate ink linework, indigo-and-teal night sea with warm brass-gold glows, whimsical storybook composition, gentle top-down fairytale lighting.",
+    "emotional_arc": {
+      "act1_setup": "After the rain, the old pier drips while a folded paper boat carries a glowing brass key toward the heart of the sea.",
+      "act2_conflict": "A gentle blue whale swallows boat and starry sky; inside, a tide-floating star-map library transforms the captain into a winged bookmark as the key enters the dome lock.",
+      "act3_resolution": "The circular skylight’s star trails spiral down to a tiny round hole matching the key’s bow; the key turns and the whole ocean brightens into a starry sky."
+    },
+    "causal_props": [
+      "glowing brass key",
+      "folded paper boat",
+      "circular skylight lock"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "concentric_rings",
+        "causal_meaning": "The dome’s concentric star trails shrink into the round keyhole because skylight and key are one hidden lock; turning it reveals the ocean as the starry sky."
+      }
+    ]
+  },
+  "visual_bible": "Soft translucent watercolor washes and delicate ink linework, indigo-and-teal night sea with warm brass-gold glows, whimsical storybook composition, gentle top-down fairytale lighting.",
+  "theme": "default",
+  "skip_palette_anchor": false,
+  "aspect_ratio": "16:9",
+  "dream_story": {
+    "title": "鲸腹里的星图图书馆",
+    "story": "雨停了，旧码头的木桩还滴着水。一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中。鲸腹里没有黑暗，只有一座漂浮在潮汐上的星图图书馆，书架像浪一样起伏。小船长出翅膀，成了夹在书页间的书签；铜钥匙插进穹顶中央的圆锁——圆形天窗里，星轨一圈圈旋成漩涡，漩涡又慢慢缩成一枚圆孔。镜头拉远，那正是钥匙柄上的小孔；钥匙轻轻一转，整片海洋亮成了星空。",
+    "logline": "雨停后的旧码头，纸船载着铜钥匙被蓝鲸吞入腹中，在星图图书馆的圆形天窗里，漩涡缩成钥匙柄上的圆孔，一转便点亮了整片海。",
+    "beats": [
+      "雨停后的旧码头，纸船载着发光的铜钥匙漂向海心",
+      "温柔的蓝鲸连同整片星空一起吞下小船",
+      "鲸腹里是漂浮在潮汐上的星图图书馆，穹顶圆天窗的星轨旋成漩涡",
+      "漩涡缩成钥匙柄上的圆孔，钥匙一转，整片海洋亮成星空"
+    ],
+    "motifs": [
+      "滴水的旧码头木桩",
+      "载着发光铜钥匙的折纸小船",
+      "温柔的蓝鲸",
+      "潮汐上的星图书架",
+      "穹顶圆形星轨天窗"
+    ],
+    "twist_op_hint": "inner_circle",
+    "seed_text": "雨停后的旧码头，一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中——鲸鱼的肚子里，竟是一座漂浮在潮汐上的星图图书馆。",
+    "style_preset": "watercolor_storybook",
+    "custom_style": "",
+    "target_stages": 4,
+    "tone": "治愈童话",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_whale_library",
+    "title_hint": "鲸腹星图图书馆",
+    "seed_text": "雨停后的旧码头，一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中——鲸鱼的肚子里，竟是一座漂浮在潮汐上的星图图书馆。",
+    "style_preset": "watercolor_storybook",
+    "target_stages": 4,
+    "aspect_ratio": "16:9",
+    "tone": "治愈童话",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  },
+  "generation_meta": {
+    "source": "live /api/dream",
+    "llm_model": "deepseek-flash",
+    "estimated_minutes": 10,
+    "audit_valid": true
+  }
+}

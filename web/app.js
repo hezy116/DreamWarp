@@ -465,27 +465,9 @@
   }
 
   let pomWeightCur = 0.0;
-  let pomHoldStartMs = 0;
-
-  // 2.5D 定格展演脚本化扫视：定格后自动做一轮「中心 → 左 → 右（微上弧）→ 回正」的
-  // 视差运镜，让 2.5D 景深与浮雕打光清晰可见。s ∈ [0,1]；输出归一化相机偏移。
-  function easeSweep(x) {
-    const t = Math.max(0, Math.min(1, x));
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-  function sweepCamera(s) {
-    const t = Math.max(0, Math.min(1, s));
-    if (t <= 0.12) {
-      const k = easeSweep(t / 0.12);
-      return [-k, 0];
-    }
-    if (t <= 0.80) {
-      const k = easeSweep((t - 0.12) / 0.68);
-      return [-1 + 2 * k, 0.30 * Math.sin(Math.PI * k)];
-    }
-    const k = easeSweep((t - 0.80) / 0.20);
-    return [1 - k, 0];
-  }
+  let pomPointerActive = false;
+  let pomPointerX = 0.0;
+  let pomPointerY = 0.0;
 
   // 2.5D 定格展演目标权重：仅当画面真正静止（start/end 停留、identity 静止幕、暂停在定格
   // 帧）时才为 1；任何镜头运动（zoom 推拉、warp、quad_swap、转场、弹簧吸附、星图回溯、
@@ -2282,40 +2264,22 @@
 
     const overlayUp = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
     const pomTarget = computePomTarget(overlayUp);
-    if (pomTarget === 0) {
-      pomHoldStartMs = 0;
-    } else if (!pomHoldStartMs) {
-      pomHoldStartMs = now;
-    }
     if (!parallaxEnabled || pomTarget === 0) {
-      // 变化过程（推拉 / 转场 / 回溯 / 等待互动等）严格关闭 2.5D：目标归零由平滑器收拢
+      // 关闭时全程为 0；开启时变化过程（推拉 / 转场 / 回溯 / 等待互动等）严格关闭 2.5D
       targetParallax[0] = 0.0;
       targetParallax[1] = 0.0;
     } else {
-      // 固定场景定格：脚本化视差扫视（转场期间不会执行）
+      // 固定场景定格：自然的「活照片」微呼吸 + 鼠标/触摸轻轻转头看景。
+      // 不重启、不来回扫：连续低频漂浮相位贯穿全程，画面停稳时随权重淡入，离开前淡出。
       const stNow = getSegmentAndLocalAlpha(timelineT);
-      const isIdentityStill = stNow.seg && stNow.seg.type === "warp" && stNow.seg.warp === "identity";
-      const isTimedHold = !isIdentityStill && dwellTotal > 0;
-      const elapsed = Math.max(0, (now - pomHoldStartMs) / 1000);
-      if (isTimedHold && dwellTotal < 0.9) {
-        // 极短的段首停留：小幅轻瞥，不硬塞完整扫视
-        const dur = Math.max(0.25, dwellTotal - 0.25);
-        const k = Math.min(1, elapsed / dur);
-        const arc = Math.sin(Math.PI * k);
-        targetParallax[0] = -0.32 * arc;
-        targetParallax[1] = 0.10 * arc;
+      if (pomPointerActive) {
+        targetParallax[0] = Math.max(-1, Math.min(1, pomPointerX)) * 0.95;
+        targetParallax[1] = Math.max(-1, Math.min(1, pomPointerY)) * 0.55;
       } else {
-        const win = isTimedHold ? Math.min(2.8, Math.max(0.6, dwellTotal - 0.45)) : 2.8;
-        const cycle = isTimedHold ? win : 4.4;
-        const local = elapsed % cycle;
-        if (local <= win) {
-          const cam = sweepCamera(local / win);
-          targetParallax[0] = cam[0];
-          targetParallax[1] = cam[1];
-        } else {
-          targetParallax[0] = 0.0;
-          targetParallax[1] = 0.0;
-        }
+        const tSec = now * 0.001;
+        const phase = (stNow.idx || 0) * 1.7;
+        targetParallax[0] = Math.sin(tSec * 0.42 + phase) * 0.92;
+        targetParallax[1] = Math.sin(tSec * 0.27 + phase * 0.7 + 1.3) * 0.55;
       }
       if (overlayUp && !playing) {
         targetParallax[0] = 0.0;
@@ -2658,6 +2622,18 @@
 
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("dragstart", (e) => e.preventDefault());
+  // 2.5D 定格展演：定格时鼠标/触摸可轻轻转头看景（转场中权重为 0，不会被使用）
+  canvas.addEventListener("pointermove", (e) => {
+    if (!parallaxEnabled) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pomPointerActive = true;
+    pomPointerX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+    pomPointerY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+  }, { passive: true });
+  const clearPomPointer = () => { pomPointerActive = false; };
+  canvas.addEventListener("pointerleave", clearPomPointer, { passive: true });
+  canvas.addEventListener("pointercancel", clearPomPointer, { passive: true });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!currentManifest) return;
@@ -2989,7 +2965,7 @@
       curParallax = [0.0, 0.0];
       targetParallax = [0.0, 0.0];
       pomWeightCur = 0.0;
-      pomHoldStartMs = 0;
+      pomPointerActive = false;
     }
     render();
   });

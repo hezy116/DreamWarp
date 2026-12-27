@@ -91,7 +91,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v51`。
-   - 新增 `web/home.html` 引用 `home.css?v=2`、`home.js?v=4`、`cinema_reel.js?v=v51`。
+   - 新增 `web/home.html` 引用 `home.css?v=2`、`home.js?v=4`、`cinema_reel.js?v=v51`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
    - `web/index.html` 当前为混合版本号：`style.css` 为 `v52`，`cinema_reel.js` 为 `v51`，`shader.js` 为 `v54`，`app.js` 为 `v55`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
@@ -105,6 +105,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 ## 6. 交班状态、已知小项与后续待办
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
+- **项目介绍页（原艺术画廊 `web/cinema_gallery.html`，首页导航「📖 项目介绍」）**：保留并升级全部互动展台，新增 CHAPTER 0 项目总览（6 统计卡 + 10 亮点卡 + 五步造梦管线），第五章补充 AI 工坊 / 故事导演与质量护栏 / 放映厅亮点 / 8 项实测指标；首页圆形粒子彩蛋由 8 重扩展到 12 重场景（新增影之书店、雨夜京都、浮空花房、山海长卷）；顶部导航与右缘标尺同步为 8 个定位点；移动端导航精简为品牌 + 两个主按钮并让首屏自动下移。
 - **AI 造梦工坊（主页）**：
   - 入口：`web/home.html`（本地 `http://127.0.0.1:8000/web/home.html`；gh-pages 根 `index.html` 已重定向到它）。
   - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头 →「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；点示例「灵感胶囊」且选项未改时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。

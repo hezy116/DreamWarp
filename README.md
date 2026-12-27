@@ -100,7 +100,8 @@ DreamWarp/
 │   ├── director.py                    # 双阶段故事架构师、语义路由、因果约束与分镜审计
 │   └── compiler.py                    # 多核/分叉故事编译器、SDXL 零退化精修与算子防重正则
 ├── web/                               # 纯零依赖前端（艺术画廊 + 60fps WebGL2 放映厅）
-│   ├── cinema_gallery.html            # 艺术画廊主页（36k 星尘星球、8 基调、4 算子、5 帷幕、6 结局星图）
+│   ├── cinema_gallery.html            # 项目介绍页 & 互动展台（12 重星尘星球彩蛋、项目总览/五步管线/实测指标、4 算子+2.5D+5 帷幕、片库）
+│   ├── home.html · home.css · home.js # AI 造梦工坊主页（输入任意故事/意象 → AI 补全梦境并编排分镜）
 │   ├── cinema_reel.js                 # 画廊 3D 粒子星球、星空萤火虫与原生算子展台引擎
 │   ├── index.html                     # 60fps WebGL2 2.5D 放映厅主页面（含故事心流侧栏）
 │   ├── app.js · style.css             # 放映厅主控逻辑、多画幅自适应与双模式交互

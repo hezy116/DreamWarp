@@ -307,7 +307,7 @@ def build_site(out_dir: Path) -> None:
 
     _audit_site(out_dir)
 
-    all_files = [p for p in out_dir.rglob("*") if p.is_file()]
+    all_files = [p for p in out_dir.rglob("*") if p.is_file() and ".git" not in p.parts]
     total_mb = sum(p.stat().st_size for p in all_files) / (1024 * 1024)
     print(f"[PASS] Built GitHub Pages bundle at {out_dir}")
     print(f"[PASS] Stories: {len(curated_demos)} | Files: {len(all_files)} | Total Size: {total_mb:.2f} MB")

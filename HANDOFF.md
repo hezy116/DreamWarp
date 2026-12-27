@@ -71,9 +71,12 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 - `director.py` & `compiler.py`：Pass 1 故事圣经 + Pass 2 分镜双阶段 LLM 架构师、语义路由、因果信物审计与多核/分叉编译；《小王子》旗舰长片 `outputs/stories/little_prince_grand_odyssey_56` 为 **66 段连续变换 · 66 节点 · 6 结局 · 0 处硬切**。
 
 ### 4.2 前端画廊与放映厅（`web/`）
+- **全站统一主题**：除 `docs/DreamWarp_Architecture_Guide.html` 外，造梦工坊主页 / 项目介绍页 / 放映厅全部固定使用 `obsidian-louvre`（与造梦工坊一致的星云渐变 + 星空萤火虫）；项目介绍页底部主题切换条与放映厅「视觉基调」下拉均已移除，`?theme=` 与 localStorage 主题不再生效。
 - **项目介绍页 / 互动展台（`web/cinema_gallery.html` + `web/cinema_reel.js`）**：
   - 顶部为全站统一的 `.site-nav`（造梦工坊 / 项目介绍 / 交互放映厅 / 架构画册），与主页、放映厅一致；默认背景采用主页同款星云渐变 + 固定全屏星空/萤火虫（`#dreamSkyBg` / `#dreamFirefliesFg` 为 `position: fixed`），仍保留 8 套视觉基调切换（主题切换条）。
   - 开屏 `36,000` 颗 WebGL2 星尘粒子 + 同步 3D 半透明底图构成 B612 星球，可变形为 **12 重**梦境场景（已隔离 `quadVao` / `particleVao`、使用 `premultipliedAlpha: true` 并带有 3D 微漂浮效果）。
+  - 放映厅已移除剧情星图侧栏单独的萤火虫画布（`#mapFirefliesCanvas` / `DreamStoryMap.initFireflies` 已删除），仅保留主页同款背景星空萤火虫。
+  - **加载性能（`v60`）**：`shader.js` 拆分为 zoom/warp/tile 三个专用程序（zoom ~0.66s、tile ~0.26s 先/并行链接，warp ~2-3s、transition ~0.4s 后台懒链接）；`app.js` 按段落类型切换 bundle。`selectManifest` 改为渐进加载：先只加载起始幕 + 下一幕贴图立即出首帧/遮罩，其余贴图按播放顺序每批 4 张后台加载（`loadToken` 取消旧队列；`isSegmentLoaded`/`ensureSegmentTextures` 按需补载；`pendingTextureLoads` 去重）。实测本地首帧从 ~8.1s 降到 ~1.6s；切换展品 ~0.7s 并正确回到起始幕 + 开场遮罩。
   - 内容定位为「设计思路、亮点与互动细节」：CHAPTER I 4 大算子展台、CHAPTER II 空间剧情树、CHAPTER III 2.5D 展台、CHAPTER IV 五重画风帷幕、CHAPTER V AI 造梦工坊入口、CHAPTER VI 典藏片库（不重复主页/架构画册的冗长文字介绍）。
   - 注意：`.container { position: relative }` 使 `offsetTop` 相对容器而非文档，滚动定位/标尺高亮必须用 `getBoundingClientRect().top + scrollY`。
   - 注：第三章 2.5D 展品的浮雕打光由 `DEPTH25D_DATA.*.isMonument` 控制，项目介绍页不存在 `#depthLightBtn`。
@@ -93,9 +96,9 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 3. **DOM 与 Shader 契约**：`verify_phase2.py` 会校验 `web/app.js` 中所有 `document.getElementById(...)` 在 `web/index.html` 中均存在、无 TDZ、所有 54 部 `manifest` 及 12 个 DAG 资产完整，且 `web/shader.js` 中 `applyMagicLens(` 出现次数 `<= 2`。
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
-   - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`。
+   - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`（已移除底部 8 套基调切换条）。
    - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
-   - `web/index.html` 当前为混合版本号：`style.css` 为 `v53`，`cinema_reel.js` 为 `v52`，`shader.js` 为 `v58`，`app.js` 为 `v59`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - `web/index.html` 当前为混合版本号：`style.css` 为 `v54`，`cinema_reel.js` 为 `v52`，`shader.js` 为 `v59`，`app.js` 为 `v60`，`storymap.js` 为 `v51`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。

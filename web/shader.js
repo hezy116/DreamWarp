@@ -244,157 +244,12 @@ vec2 applyWarp(vec2 dst, int warpType, float alpha, float strength) {
 `;
 
 // Core modes: 0 = optical warps, 1 = multi-scale zoom, 2 = jigsaw tiles.
-const FRAGMENT_CORE_BODY = `vec4 computeScene() {
-  if (u_mode == 2) {
-    // Jigsaw / quad_swap tiles: use the same POM sampling as neighbouring zoom / warp
-    // segments so the 2.5D viewpoint does not jump at segment boundaries.
-    vec2 qUV = clamp(v_uv, 0.0, 1.0);
-    return sampleOut(u_tex0, u_depthTex0, qUV);
-  }
-
-  if (u_mode == 0) {
-    if (u_warpType == 4) {
-      float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
-      float cosT = cos(theta);
-      float denom = sign(cosT) * max(abs(cosT), 0.025);
-      float ySrc = (v_uv.y - 0.5) / denom + 0.5;
-      if (ySrc < 0.0 || ySrc > 1.0) {
-        return vec4(0.02, 0.03, 0.07, 1.0);
-      }
-      float shade = 0.35 + 0.65 * abs(cosT);
-      vec4 col = sampleOut(u_tex0, u_depthTex0, vec2(v_uv.x, ySrc));
-      return lockToTarget(vec4(col.rgb * shade, 1.0));
-    }
-
-    if (u_warpType == 5) {
-      vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
-      float r = length(v_uv - vec2(0.5)) / 0.7072;
-      float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
-      vec3 invCol = 1.0 - col.rgb;
-      return lockToTarget(vec4(mix(col.rgb, invCol, wave), 1.0));
-    }
-
-    if (u_warpType == 8) {
-      float a = clamp(u_alpha, 0.0, 1.0);
-      vec2 d = v_uv - vec2(0.5);
-      float r = length(d);
-      float R = 0.42;
-      vec2 uv = v_uv;
-      if (r <= R) {
-        float phi = -a * 3.14159265;
-        float c = cos(phi);
-        float s = sin(phi);
-        uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
-      }
-      vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
-      float seam = sin(a * 3.14159265) * exp(-pow((r - R) / 0.008, 2.0));
-      col.rgb += vec3(0.18, 0.55, 0.72) * seam;
-      vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
-      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
-    }
-
-    if (u_warpType == 9) {
-      float a = clamp(u_alpha, 0.0, 1.0);
-      vec2 d = v_uv - vec2(0.5);
-      float r = length(d);
-      float R1 = 0.27;
-      float R2 = 0.46;
-      vec2 uv = v_uv;
-      if (r <= R1) {
-        float phi = a * 3.14159265;
-        float c = cos(phi);
-        float s = sin(phi);
-        uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
-      } else if (r <= R2) {
-        float phi = -a * 1.57079633;
-        float c = cos(phi);
-        float s = sin(phi);
-        uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
-      }
-      vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
-      float seam1 = sin(a * 3.14159265) * exp(-pow((r - R1) / 0.007, 2.0));
-      float seam2 = sin(a * 3.14159265) * exp(-pow((r - R2) / 0.007, 2.0));
-      col.rgb += vec3(0.22, 0.65, 0.85) * (seam1 + seam2);
-      vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
-      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
-    }
-
-    if (u_warpType == 10) {
-      float a = clamp(u_alpha, 0.0, 1.0);
-      vec2 pomUV = applyPOM(v_uv, u_depthTex0);
-      if (a < 0.005) {
-        if (u_depthPreview == 1 && u_hasDepth == 1) {
-          return vec4(turboDepthColor(texture(u_depthTex0, pomUV).r), 1.0);
-        }
-        return texture(u_tex0, pomUV);
-      }
-      float sigmaUV = a * (u_strength / 256.0);
-      float stepUV = sigmaUV * 0.8;
-      vec3 acc = vec3(0.0);
-      float wSum = 0.0;
-      for (int iy = -3; iy <= 3; iy++) {
-        for (int ix = -3; ix <= 3; ix++) {
-          vec2 off = vec2(float(ix), float(iy)) * stepUV;
-          float d2 = dot(off, off) / max(2.0 * sigmaUV * sigmaUV, 1e-8);
-          float w = exp(-d2);
-          vec2 suv = clamp(pomUV + off, 0.0, 1.0);
-          vec3 rgb = (u_depthPreview == 1 && u_hasDepth == 1)
-            ? turboDepthColor(texture(u_depthTex0, suv).r)
-            : texture(u_tex0, suv).rgb;
-          acc += w * rgb;
-          wSum += w;
-        }
-      }
-      return lockToTarget(vec4(acc / wSum, 1.0));
-    }
-
-    if (u_warpType == 11) {
-      float a = clamp(u_alpha, 0.0, 1.0);
-      vec2 uv = vec2(fract(v_uv.x - a * 0.5), v_uv.y);
-      vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
-      vec4 base = lockToTarget(col);
-      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
-    }
-
-    if (u_warpType == 12) {
-      vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
-      float r = length(v_uv - vec2(0.5)) / 0.7072;
-      float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
-      vec3 cycCol = vec3(col.g, col.b, col.r);
-      return lockToTarget(vec4(mix(col.rgb, cycCol, wave), 1.0));
-    }
-
-    if (u_warpType == 13) {
-      float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
-      float cosT = cos(theta);
-      float denom = sign(cosT) * max(abs(cosT), 0.025);
-      vec2 p = v_uv - vec2(0.5);
-      vec2 dPar = vec2(0.5 * (p.x + p.y));
-      vec2 dPerp = p - dPar;
-      vec2 src = vec2(0.5) + dPar + dPerp / denom;
-      if (src.x < 0.0 || src.x > 1.0 || src.y < 0.0 || src.y > 1.0) {
-        return vec4(0.02, 0.03, 0.07, 1.0);
-      }
-      float shade = 0.35 + 0.65 * abs(cosT);
-      vec4 col = texture(u_tex0, src);
-      return lockToTarget(vec4(col.rgb * shade, 1.0));
-    }
-
-    if (u_warpType == 14) {
-      vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
-      float r = length(v_uv - vec2(0.5)) / 0.7072;
-      float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
-      float meanRgb = (col.r + col.g + col.b) / 3.0;
-      vec3 invLuma = clamp(col.rgb + vec3(1.0 - 2.0 * meanRgb), 0.0, 1.0);
-      return lockToTarget(vec4(mix(col.rgb, invLuma, wave), 1.0));
-    }
-
-    vec2 dst = v_uv * 2.0 - 1.0;
-    vec2 src = applyWarp(dst, u_warpType, u_alpha, u_strength);
-    vec2 uv = clamp(src * 0.5 + 0.5, 0.0, 1.0);
-    vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
-    vec4 base = lockToTarget(col);
-    return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+// Specialized scene bodies: splitting the old monolithic core (mode 0/1/2 in one program)
+// into three small programs cuts first-paint shader compile time on ANGLE/D3D11 from ~4.5s
+// to ~0.3s for the zoom program; warp (~2s) and tile (~0.2s) link in parallel/lazily.
+const FRAGMENT_ZOOM_BODY = `vec4 computeScene() {
+  if (u_mode != 1) {
+    return texture(u_tex0, clamp(v_uv, 0.0, 1.0));
   }
   // u_mode == 1: Continuous multi-scale zoom
   float curZoom = pow(max(u_zoomScale, 1.0001), clamp(u_alpha, 0.0, 1.0));
@@ -437,6 +292,170 @@ const FRAGMENT_CORE_BODY = `vec4 computeScene() {
     return mix(colOuter, colInner, clamp(wInner, 0.0, 1.0));
   }
   return colOuter;
+}
+`;
+
+const FRAGMENT_WARP_BODY = `vec4 computeScene() {
+  if (u_mode != 0) {
+    return texture(u_tex0, clamp(v_uv, 0.0, 1.0));
+  }
+      if (u_warpType == 4) {
+        float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
+        float cosT = cos(theta);
+        float denom = sign(cosT) * max(abs(cosT), 0.025);
+        float ySrc = (v_uv.y - 0.5) / denom + 0.5;
+        if (ySrc < 0.0 || ySrc > 1.0) {
+          return vec4(0.02, 0.03, 0.07, 1.0);
+        }
+        float shade = 0.35 + 0.65 * abs(cosT);
+        vec4 col = sampleOut(u_tex0, u_depthTex0, vec2(v_uv.x, ySrc));
+        return lockToTarget(vec4(col.rgb * shade, 1.0));
+      }
+
+      if (u_warpType == 5) {
+        vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
+        float r = length(v_uv - vec2(0.5)) / 0.7072;
+        float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
+        vec3 invCol = 1.0 - col.rgb;
+        return lockToTarget(vec4(mix(col.rgb, invCol, wave), 1.0));
+      }
+
+      if (u_warpType == 8) {
+        float a = clamp(u_alpha, 0.0, 1.0);
+        vec2 d = v_uv - vec2(0.5);
+        float r = length(d);
+        float R = 0.42;
+        vec2 uv = v_uv;
+        if (r <= R) {
+          float phi = -a * 3.14159265;
+          float c = cos(phi);
+          float s = sin(phi);
+          uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
+        }
+        vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
+        float seam = sin(a * 3.14159265) * exp(-pow((r - R) / 0.008, 2.0));
+        col.rgb += vec3(0.18, 0.55, 0.72) * seam;
+        vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
+        return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+      }
+
+      if (u_warpType == 9) {
+        float a = clamp(u_alpha, 0.0, 1.0);
+        vec2 d = v_uv - vec2(0.5);
+        float r = length(d);
+        float R1 = 0.27;
+        float R2 = 0.46;
+        vec2 uv = v_uv;
+        if (r <= R1) {
+          float phi = a * 3.14159265;
+          float c = cos(phi);
+          float s = sin(phi);
+          uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
+        } else if (r <= R2) {
+          float phi = -a * 1.57079633;
+          float c = cos(phi);
+          float s = sin(phi);
+          uv = clamp(vec2(0.5) + vec2(c * d.x - s * d.y, s * d.x + c * d.y), 0.0, 1.0);
+        }
+        vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
+        float seam1 = sin(a * 3.14159265) * exp(-pow((r - R1) / 0.007, 2.0));
+        float seam2 = sin(a * 3.14159265) * exp(-pow((r - R2) / 0.007, 2.0));
+        col.rgb += vec3(0.22, 0.65, 0.85) * (seam1 + seam2);
+        vec4 base = lockToTarget(vec4(clamp(col.rgb, 0.0, 1.0), 1.0));
+        return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+      }
+
+      if (u_warpType == 10) {
+        float a = clamp(u_alpha, 0.0, 1.0);
+        vec2 pomUV = applyPOM(v_uv, u_depthTex0);
+        if (a < 0.005) {
+          if (u_depthPreview == 1 && u_hasDepth == 1) {
+            return vec4(turboDepthColor(texture(u_depthTex0, pomUV).r), 1.0);
+          }
+          return texture(u_tex0, pomUV);
+        }
+        float sigmaUV = a * (u_strength / 256.0);
+        float stepUV = sigmaUV * 0.8;
+        vec3 acc = vec3(0.0);
+        float wSum = 0.0;
+        for (int iy = -3; iy <= 3; iy++) {
+          for (int ix = -3; ix <= 3; ix++) {
+            vec2 off = vec2(float(ix), float(iy)) * stepUV;
+            float d2 = dot(off, off) / max(2.0 * sigmaUV * sigmaUV, 1e-8);
+            float w = exp(-d2);
+            vec2 suv = clamp(pomUV + off, 0.0, 1.0);
+            vec3 rgb = (u_depthPreview == 1 && u_hasDepth == 1)
+              ? turboDepthColor(texture(u_depthTex0, suv).r)
+              : texture(u_tex0, suv).rgb;
+            acc += w * rgb;
+            wSum += w;
+          }
+        }
+        return lockToTarget(vec4(acc / wSum, 1.0));
+      }
+
+      if (u_warpType == 11) {
+        float a = clamp(u_alpha, 0.0, 1.0);
+        vec2 uv = vec2(fract(v_uv.x - a * 0.5), v_uv.y);
+        vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
+        vec4 base = lockToTarget(col);
+        return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+      }
+
+      if (u_warpType == 12) {
+        vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
+        float r = length(v_uv - vec2(0.5)) / 0.7072;
+        float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
+        vec3 cycCol = vec3(col.g, col.b, col.r);
+        return lockToTarget(vec4(mix(col.rgb, cycCol, wave), 1.0));
+      }
+
+      if (u_warpType == 13) {
+        float theta = clamp(u_alpha, 0.0, 1.0) * 3.14159265;
+        float cosT = cos(theta);
+        float denom = sign(cosT) * max(abs(cosT), 0.025);
+        vec2 p = v_uv - vec2(0.5);
+        vec2 dPar = vec2(0.5 * (p.x + p.y));
+        vec2 dPerp = p - dPar;
+        vec2 src = vec2(0.5) + dPar + dPerp / denom;
+        if (src.x < 0.0 || src.x > 1.0 || src.y < 0.0 || src.y > 1.0) {
+          return vec4(0.02, 0.03, 0.07, 1.0);
+        }
+        float shade = 0.35 + 0.65 * abs(cosT);
+        vec4 col = texture(u_tex0, src);
+        return lockToTarget(vec4(col.rgb * shade, 1.0));
+      }
+
+      if (u_warpType == 14) {
+        vec4 col = sampleOut(u_tex0, u_depthTex0, v_uv);
+        float r = length(v_uv - vec2(0.5)) / 0.7072;
+        float wave = smoothstep(r - 0.22, r + 0.05, clamp(u_alpha, 0.0, 1.0) * 1.27 - 0.05);
+        float meanRgb = (col.r + col.g + col.b) / 3.0;
+        vec3 invLuma = clamp(col.rgb + vec3(1.0 - 2.0 * meanRgb), 0.0, 1.0);
+        return lockToTarget(vec4(mix(col.rgb, invLuma, wave), 1.0));
+      }
+
+      vec2 dst = v_uv * 2.0 - 1.0;
+      vec2 src = applyWarp(dst, u_warpType, u_alpha, u_strength);
+      vec2 uv = clamp(src * 0.5 + 0.5, 0.0, 1.0);
+      vec4 col = sampleOut(u_tex0, u_depthTex0, uv);
+      vec4 base = lockToTarget(col);
+      return vec4(overlayXrayGrid(base.rgb, uv, v_uv), 1.0);
+  
+  return texture(u_tex0, clamp(v_uv, 0.0, 1.0));
+}
+`;
+
+const FRAGMENT_TILE_BODY = `vec4 computeScene() {
+  if (u_mode != 2) {
+    return texture(u_tex0, clamp(v_uv, 0.0, 1.0));
+  }
+      // Jigsaw / quad_swap tiles: use the same POM sampling as neighbouring zoom / warp
+      // segments so the 2.5D viewpoint does not jump at segment boundaries.
+      vec2 qUV = clamp(v_uv, 0.0, 1.0);
+      return sampleOut(u_tex0, u_depthTex0, qUV);
+  
+  return texture(u_tex0, clamp(v_uv, 0.0, 1.0));
 }
 `;
 
@@ -545,11 +564,15 @@ const FRAGMENT_MAIN_SRC = `void main() {
 }
 `;
 
-const FRAGMENT_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_CORE_BODY + FRAGMENT_MAIN_SRC;
+const FRAGMENT_ZOOM_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_ZOOM_BODY + FRAGMENT_MAIN_SRC;
+const FRAGMENT_WARP_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_WARP_BODY + FRAGMENT_MAIN_SRC;
+const FRAGMENT_TILE_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_TILE_BODY + FRAGMENT_MAIN_SRC;
 const TRANSITION_FRAGMENT_SHADER_SRC = FRAGMENT_COMMON_SRC + FRAGMENT_TRANSITION_BODY + FRAGMENT_MAIN_SRC;
 
 window.DreamWarpShaders = {
   VERTEX_SHADER_SRC,
-  FRAGMENT_SHADER_SRC,
+  FRAGMENT_ZOOM_SHADER_SRC,
+  FRAGMENT_WARP_SHADER_SRC,
+  FRAGMENT_TILE_SHADER_SRC,
   TRANSITION_FRAGMENT_SHADER_SRC,
 };

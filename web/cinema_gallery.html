@@ -656,26 +656,6 @@
     }
     .catalog-item:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--accent-2); }
 
-    /* Bottom Theme Dock */
-    .theme-dock {
-      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60;
-      display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
-      background: rgba(14, 12, 18, 0.92); border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58); backdrop-filter: blur(16px);
-      max-width: 96vw; overflow-x: auto;
-    }
-    .theme-dock-lbl { color: #d9b578; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
-    .theme-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
-      border-radius: 225px 14px 255px 14px / 14px 255px 14px 225px;
-      border: 1.2px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #e5e0d6;
-      font-family: var(--font-serif);
-      font-size: 0.75rem; cursor: pointer; white-space: nowrap;
-      transition: transform 0.15s ease;
-    }
-    .theme-btn:hover { transform: translateY(-1px); }
-    .theme-btn.active { background: #f4dfb4; color: #151109; border-color: #f4dfb4; font-weight: 700; }
-    .swatch-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
 
     /* ===== 项目介绍 · 首屏与通用标题 ===== */
     .opening-subtitle {
@@ -1286,17 +1266,6 @@
     </section>
   </main>
 
-  <nav class="theme-dock" id="themeDock" aria-label="切换主页视觉基调">
-    <span class="theme-dock-lbl">🎨 基调:</span>
-    <button class="theme-btn active" data-theme="obsidian-louvre"><span class="swatch-dot" style="background:linear-gradient(135deg,#09080c,#d9b578)"></span>01 暗夜卢浮宫</button>
-    <button class="theme-btn" data-theme="ivory-atelier"><span class="swatch-dot" style="background:linear-gradient(135deg,#f6f2ea,#a66c38)"></span>02 素白画册</button>
-    <button class="theme-btn" data-theme="song-scroll"><span class="swatch-dot" style="background:linear-gradient(135deg,#eceae2,#b83b2a)"></span>03 东方宣纸</button>
-    <button class="theme-btn" data-theme="pastel-pavilion"><span class="swatch-dot" style="background:linear-gradient(135deg,#262038,#f3a698)"></span>04 粉彩幻境</button>
-    <button class="theme-btn" data-theme="velvet-cinema"><span class="swatch-dot" style="background:linear-gradient(135deg,#160b0f,#e4a862)"></span>05 丝绒影院</button>
-    <button class="theme-btn" data-theme="celestial-atlas"><span class="swatch-dot" style="background:linear-gradient(135deg,#060c18,#7ec8ff)"></span>06 午夜星象</button>
-    <button class="theme-btn" data-theme="moma-whitecube"><span class="swatch-dot" style="background:linear-gradient(135deg,#ffffff,#4f46e5)"></span>07 现代白盒</button>
-    <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
-  </nav>
 
   <script src="cinema_reel.js?v=v52"></script>
   <script>
@@ -1365,42 +1334,8 @@
         getPlanetOrbitCenter
       );
 
-      // 1. 8-Theme Switcher + ?theme= + localStorage + keyboard 1..8
-      const themeBtns = Array.from(document.querySelectorAll(".theme-btn"));
-      function syncPlayerLinksTheme(themeId) {
-        document.querySelectorAll('a[href^="index.html"]').forEach((a) => {
-          try {
-            const url = new URL(a.getAttribute("href"), window.location.href);
-            url.searchParams.set("theme", themeId);
-            a.setAttribute("href", `index.html${url.search}`);
-          } catch (_) {}
-        });
-      }
-      function applyTheme(id) {
-        const target = themeBtns.find((b) => b.dataset.theme === id) || themeBtns[0];
-        const themeId = target.dataset.theme;
-        document.body.setAttribute("data-theme", themeId);
-        themeBtns.forEach((b) => b.classList.toggle("active", b === target));
-        skyCtrl.syncThemeColors();
-        particlePlanet.syncThemeColors();
-        syncPlayerLinksTheme(themeId);
-        try { localStorage.setItem("dreamwarp_theme", themeId); } catch (_) {}
-        try {
-          const u = new URL(window.location.href);
-          u.searchParams.set("theme", themeId);
-          window.history.replaceState({}, "", u.toString());
-        } catch (_) {}
-      }
-      themeBtns.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
-      let initThemeId = new URLSearchParams(window.location.search).get("theme");
-      if (!initThemeId) {
-        try { initThemeId = localStorage.getItem("dreamwarp_theme"); } catch (_) {}
-      }
-      applyTheme(initThemeId || "obsidian-louvre");
-      document.addEventListener("keydown", (e) => {
-        const n = Number(e.key);
-        if (n >= 1 && n <= themeBtns.length) applyTheme(themeBtns[n - 1].dataset.theme);
-      });
+      // 全站统一使用「造梦工坊」主题，不再提供手动风格切换
+      document.body.setAttribute("data-theme", "obsidian-louvre");
 
       // 2. CHAPTER I: Native Per-Operator Playground (User Selected: A, C, E, G)
       const OP_DATA = {

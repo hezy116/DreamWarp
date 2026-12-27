@@ -94,9 +94,9 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   float dD = texture(dTex, clamp(baseUV + eps.yx, 0.002, 0.998)).r;
   float depthGrad = abs(dL - dR) + abs(dU - dD);
   float edgeGuard = 1.0 - smoothstep(0.045, 0.18, depthGrad);
-  // Gentler displacement (was 0.015 / +-0.016): reduces silhouette smear and edge ghosting
-  // while keeping a clearly visible 2.5D sway.
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.0075, vec2(-0.008), vec2(0.008)) * edgeGuard;
+  // Static-hold 2.5D showcase: POM only runs while the picture is truly still (gated in
+  // app.js), so a clear displacement is used (edgeGuard still protects silhouettes).
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.011, vec2(-0.011), vec2(0.011)) * edgeGuard;
   if (dot(maxShift, maxShift) < 1e-12) {
     return baseUV;
   }

@@ -826,8 +826,9 @@ select#presetSelect {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(6, 10, 22, 0.58);
-  backdrop-filter: blur(8px);
+  /* Plain translucent veil instead of a full-screen backdrop blur: blurring over the live
+     animated canvas every frame roughly halved frame rate on integrated GPUs. */
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.66), rgba(4, 7, 16, 0.82));
 }
 
 .start-overlay.hidden {
@@ -1772,12 +1773,16 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   opacity: 1;
   color: #fff7cc;
   font-weight: 700;
+  text-shadow: 0 0 10px rgba(253, 230, 138, 0.78), 0 0 22px rgba(245, 158, 11, 0.46);
+  will-change: opacity;
   animation: lampBreathGold 1.15s ease-in-out infinite;
 }
 
 .utility-hint-strip .interact-cue.glow-active::before {
   opacity: 1;
   background: #fde68a;
+  box-shadow: 0 0 10px #fde68a, 0 0 20px rgba(245, 158, 11, 0.85);
+  will-change: transform, opacity;
   animation: lampDotGold 1.15s ease-in-out infinite;
 }
 
@@ -1785,33 +1790,39 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   opacity: 1;
   color: #e0f2fe;
   font-weight: 700;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.78), 0 0 22px rgba(56, 189, 248, 0.46);
+  will-change: opacity;
   animation: lampBreathCyan 1.15s ease-in-out infinite;
 }
 
 .utility-hint-strip .lens-hint-badge.glow-active::before {
   opacity: 1;
   background: #7dd3fc;
+  box-shadow: 0 0 10px #7dd3fc, 0 0 20px rgba(56, 189, 248, 0.85);
+  will-change: transform, opacity;
   animation: lampDotCyan 1.15s ease-in-out infinite;
 }
 
+/* Compositor-only keyframes (opacity / transform): animating text-shadow / box-shadow
+   forced a repaint every frame over the live WebGL stage and dropped frames. */
 @keyframes lampBreathGold {
-  0%, 100% { opacity: 0.38; text-shadow: 0 0 4px rgba(253, 230, 138, 0.25); }
-  50% { opacity: 1; text-shadow: 0 0 14px rgba(253, 230, 138, 0.98), 0 0 30px rgba(245, 158, 11, 0.72); }
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
 }
 
 @keyframes lampDotGold {
-  0%, 100% { transform: scale(0.85); box-shadow: 0 0 4px rgba(253, 230, 138, 0.35); }
-  50% { transform: scale(1.38); box-shadow: 0 0 12px #fde68a, 0 0 26px rgba(245, 158, 11, 0.95); }
+  0%, 100% { transform: scale(0.85); opacity: 0.66; }
+  50% { transform: scale(1.38); opacity: 1; }
 }
 
 @keyframes lampBreathCyan {
-  0%, 100% { opacity: 0.38; text-shadow: 0 0 4px rgba(125, 211, 252, 0.25); }
-  50% { opacity: 1; text-shadow: 0 0 14px rgba(125, 211, 252, 0.98), 0 0 30px rgba(56, 189, 248, 0.72); }
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
 }
 
 @keyframes lampDotCyan {
-  0%, 100% { transform: scale(0.85); box-shadow: 0 0 4px rgba(125, 211, 252, 0.35); }
-  50% { transform: scale(1.38); box-shadow: 0 0 12px #7dd3fc, 0 0 26px rgba(56, 189, 248, 0.95); }
+  0%, 100% { transform: scale(0.85); opacity: 0.66; }
+  50% { transform: scale(1.38); opacity: 1; }
 }
 
 /* Right-hand Live Story Constellation Map integrated seamlessly into starry background */
@@ -1981,9 +1992,11 @@ body.dev-mode .story-chronicle {
   50% { box-shadow: 0 0 20px rgba(217, 181, 120, 0.45); }
 }
 
+/* Opacity/transform only: animating a CSS blur filter over the WebGL stage repainted
+   the caption every frame and caused a half-second stutter after each subtitle change. */
 @keyframes dreamTextReveal {
-  0% { opacity: 0; transform: translateY(7px); filter: blur(5px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(7px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .dream-text-reveal {
@@ -2034,13 +2047,10 @@ body.dev-mode .story-chronicle {
   opacity: 1;
 }
 
-@keyframes mapPulseHalo {
-  0%, 100% { r: 12; opacity: 0.52; }
-  50% { r: 16; opacity: 0.16; }
-}
-
+/* Static halo: animating an SVG circle (r or CSS transform) repainted the whole
+   constellation SVG every frame and stole GPU time from the live stage. */
 .map-node-halo {
-  animation: mapPulseHalo 2.1s ease-in-out infinite;
+  opacity: 0.42;
 }
 
 .map-node-past {

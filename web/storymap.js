@@ -1,44 +1,62 @@
 /* Interactive Story Constellation Map & Clue Codex.
- * Game-style quest tree: medallion nodes with chapter numbers / ending stars, glowing
- * curved branch lines, collapsible straight chains, and an inline vertical star-chart panel. */
+ * Vertical star-chart: borderless, vertically scrollable, large glowing star nodes with
+ * readable labels, luminous past trails, stardust future paths, collapsible straight chains. */
 (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const OP_STRIP_RE = /\s*\((?:zoom_in|zoom_out|rotate180|rotate90|flip_v|luma_invert|color_invert|quad_swap|jigsaw|hybrid|inner_circle|concentric_rings|roll_x_half|rgb_cycle|transpose|transition|dual_portal_in|dual_portal_out)\)\s*$/i;
 
   const PALETTES = {
     current: {
-      ring: "#f5d98b",
-      glow: "rgba(253, 230, 138, 0.30)",
-      fill: "#2f2410",
-      inner: "#4a3817",
-      text: "#fff4cf",
-      sub: "#ecd7a4",
+      ring: "#f7d98f",
+      halo: "253, 224, 130",
+      haloOp: 0.6,
+      core1: "#6a4d18",
+      core2: "#2b1f08",
+      inner: "#7d5c22",
+      text: "#fff6da",
+      sub: "#ecd6a2",
+      tag: "#f7d98f",
+      ray: "#ffe6a3",
     },
     past: {
-      ring: "#38bdf8",
-      glow: "rgba(56, 189, 248, 0.22)",
-      fill: "#0b2233",
-      inner: "#12354f",
-      text: "#e6f6ff",
-      sub: "#a9dbf8",
+      ring: "#5fc8fb",
+      halo: "56, 189, 248",
+      haloOp: 0.48,
+      core1: "#17486b",
+      core2: "#0a2236",
+      inner: "#1c5a81",
+      text: "#eef9ff",
+      sub: "#9fd0ee",
+      tag: "#7dd3fc",
+      ray: "#9adcff",
     },
     pastEnding: {
-      ring: "#34d399",
-      glow: "rgba(52, 211, 153, 0.24)",
-      fill: "#082a22",
-      inner: "#0e4033",
-      text: "#e4fff5",
-      sub: "#a7efd4",
+      ring: "#4fe0aa",
+      halo: "52, 211, 153",
+      haloOp: 0.48,
+      core1: "#125442",
+      core2: "#072a22",
+      inner: "#176750",
+      text: "#effff8",
+      sub: "#9fe6cc",
+      tag: "#6ee7b7",
+      ray: "#8df0c8",
     },
     locked: {
-      ring: "rgba(148, 163, 184, 0.52)",
-      glow: "rgba(148, 163, 184, 0.07)",
-      fill: "#121623",
-      inner: "#1a2031",
-      text: "#9aa8bc",
-      sub: "#75859b",
+      ring: "#8b9ab3",
+      halo: "148, 163, 184",
+      haloOp: 0.16,
+      core1: "#1b2231",
+      core2: "#0f131e",
+      inner: "#232b3d",
+      text: "#b3c0d4",
+      sub: "#8090a7",
+      tag: "#8b9ab3",
+      ray: "#8b9ab3",
     },
   };
+
+  const STAR_COLORS = ["#f4dfb4", "#cfe8ff", "#d9c8ff", "#ffffff", "#a5e8ff"];
 
   function cleanNodeLabel(rawTitle, fallbackIdx) {
     let s = String(rawTitle || "")
@@ -52,6 +70,14 @@
     }
     if (!s) s = `第 ${fallbackIdx + 1} 幕`;
     return s;
+  }
+
+  /* Split "结局 IV · 枯萎玫瑰与新生花蕾" or "结局 B · 沙漠星井…" into { tag, main }. */
+  function splitEndingTitle(rawTitle) {
+    const s = String(rawTitle || "").trim();
+    const m = s.match(/^(隐藏真结局|隐藏结局|真结局|结局\s*[IVXLC0-9A-Za-z]+)\s*[·:：\-—]\s*(.+)$/);
+    if (m) return { tag: m[1].replace(/\s+/g, " "), main: m[2].trim() };
+    return { tag: "", main: s };
   }
 
   function charWidthFactor(ch) {
@@ -133,34 +159,50 @@
     return el;
   }
 
+  function fmt(n) {
+    return (Math.round(n * 10) / 10).toString();
+  }
+
   class DreamStoryMap {
     constructor(modalEl, onJumpNode) {
       this.modalEl = modalEl;
       this.onJumpNode = onJumpNode || (() => {});
       this.isOpen = false;
       this.expandedChains = new Set();
+      this._uid = 0;
       this._lastManifestId = null;
       this._lastContainer = null;
       this._lastManifest = null;
       this._lastNavState = null;
+      this._lastInlineActiveKey = null;
       this._modalManifest = null;
       this._modalNavState = null;
+      this._modalScrollEl = null;
+      this._justOpenedModal = false;
+      this._pendingFocus = null;
     }
 
     open(manifest, navState) {
       this.isOpen = true;
+      this._justOpenedModal = true;
+      this._pendingFocus = null;
+      if (this.modalEl) this.modalEl.classList.remove("hidden");
       this.render(manifest, navState);
-      this.modalEl.classList.remove("hidden");
     }
 
     close() {
       this.isOpen = false;
-      this.modalEl.classList.add("hidden");
+      if (this.modalEl) this.modalEl.classList.add("hidden");
     }
 
     toggle(manifest, navState) {
       if (this.isOpen) this.close();
       else this.open(manifest, navState);
+    }
+
+    _rerenderForMode(mode) {
+      if (mode === "modal") this._rerenderModal();
+      else this._rerenderInline();
     }
 
     _rerenderInline() {
@@ -170,7 +212,10 @@
     }
 
     _rerenderModal() {
-      if (this._modalManifest) this.render(this._modalManifest, this._modalNavState);
+      if (this._modalManifest) {
+        this._justOpenedModal = false;
+        this.render(this._modalManifest, this._modalNavState);
+      }
     }
 
     _buildDagTopology(dag) {
@@ -274,206 +319,74 @@
       return { nodes, displayLayers, chainMetaByHead, hiddenMemberToHead };
     }
 
-    _paletteFor(state, kind) {
-      if (state === "current") return PALETTES.current;
-      if (state === "past") return kind === "ending" ? PALETTES.pastEnding : PALETTES.past;
-      return PALETTES.locked;
+    _layoutCfg(mode, W) {
+      const big = mode === "modal" && W >= 620;
+      if (big) {
+        return {
+          mode,
+          big: true,
+          fsMain: 19,
+          fsTag: 13.5,
+          fsSub: 14,
+          fsCol: [19, 17.5, 16.5, 15.5],
+          railX: 92,
+          labelGap: 28,
+          belowGap: 18,
+          labelPad: 26,
+          rowSingle: 114,
+          rowCol: [0, 114, 176, 188, 180],
+          r: { current: 32, past: 28, locked: 24, ending: 31 },
+          multiR: { 2: 0.94, 3: 0.86, 4: 0.78 },
+          topPad: 68,
+          bottomPad: 88,
+          collapseW: 76,
+          collapseH: 28,
+          collapseFs: 13,
+        };
+      }
+      return {
+        mode,
+        big: false,
+        fsMain: 16.5,
+        fsTag: 12.5,
+        fsSub: 12.5,
+        fsCol: [16.5, 15, 14.5, 13.5],
+        railX: 52,
+        labelGap: 18,
+        belowGap: 14,
+        labelPad: 12,
+        rowSingle: 92,
+        rowCol: [0, 92, 142, 156, 148],
+        r: { current: 25, past: 22, locked: 19, ending: 24 },
+        multiR: { 2: 0.94, 3: 0.9, 4: 0.8 },
+        topPad: 42,
+        bottomPad: 58,
+        collapseW: 60,
+        collapseH: 24,
+        collapseFs: 11.5,
+      };
     }
 
-    /* Draw a game-style medallion node with optional label below (or to the right). */
-    _drawMedallion(svg, opts) {
-      const {
-        cx,
-        cy,
-        state,
-        kind,
-        badgeText,
-        countTag,
-        lines,
-        maxLabelPx,
-        labelSide = "below",
-        fontSize,
-        isCurrent,
-        tip,
-        onClick,
-      } = opts;
-      const pal = this._paletteFor(state, kind);
-      const g = svgEl("g", {
-        class: `map-node map-node-${state}${kind === "choice" ? " map-node-choice" : ""}${kind === "ending" ? " map-node-ending" : ""}${kind === "chain" ? " map-chain-pill" : ""}`,
-      });
-      if (tip) {
-        const t = svgEl("title");
-        t.textContent = tip;
-        g.appendChild(t);
-      }
-
-      const r = isCurrent ? 19 : 17;
-      // Soft outer glow (static — no SVG animation to avoid repainting the whole map).
-      g.appendChild(svgEl("circle", {
-        cx: cx.toFixed(1),
-        cy: cy.toFixed(1),
-        r: (r + (isCurrent ? 8 : 5.5)).toFixed(1),
-        fill: "none",
-        stroke: pal.glow,
-        "stroke-width": isCurrent ? 9 : 6,
-        class: "map-node-halo",
-      }));
-      // Main medallion disc
-      g.appendChild(svgEl("circle", {
-        cx: cx.toFixed(1),
-        cy: cy.toFixed(1),
-        r: r.toFixed(1),
-        fill: pal.fill,
-        stroke: pal.ring,
-        "stroke-width": isCurrent ? 2.6 : 1.9,
-        "stroke-dasharray": state === "locked" ? "3 3" : null,
-        class: "map-node-core",
-      }));
-      // Inner rim highlight
-      g.appendChild(svgEl("circle", {
-        cx: cx.toFixed(1),
-        cy: cy.toFixed(1),
-        r: (r - 4.4).toFixed(1),
-        fill: pal.inner,
-        "fill-opacity": state === "locked" ? 0.45 : 0.72,
-        stroke: pal.ring,
-        "stroke-width": 0.8,
-        "stroke-opacity": state === "locked" ? 0.35 : 0.55,
-      }));
-      // Badge glyph / chapter number
-      const badgeEl = svgEl("text", {
-        x: cx.toFixed(1),
-        y: (cy + 0.6).toFixed(1),
-        "text-anchor": "middle",
-        "dominant-baseline": "central",
-        "font-size": kind === "ending" ? (isCurrent ? 17 : 15) : (String(badgeText).length > 1 ? 12 : 13.5),
-        "font-weight": 800,
-        "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-        fill: pal.ring,
-      });
-      badgeEl.textContent = badgeText;
-      g.appendChild(badgeEl);
-
-      // Fork marker: small diamond on the top-right rim for choice nodes.
-      if (kind === "choice") {
-        const dx = cx + r * 0.74;
-        const dy = cy - r * 0.74;
-        const s = 4.6;
-        g.appendChild(svgEl("path", {
-          d: `M ${dx.toFixed(1)} ${(dy - s).toFixed(1)} L ${(dx + s).toFixed(1)} ${dy.toFixed(1)} L ${dx.toFixed(1)} ${(dy + s).toFixed(1)} L ${(dx - s).toFixed(1)} ${dy.toFixed(1)} Z`,
-          fill: pal.ring,
-          stroke: pal.fill,
-          "stroke-width": 1.4,
-        }));
-      }
-
-      // Collapsed chain count tag (×N)
-      if (countTag) {
-        const tagW = 28;
-        const tagH = 15;
-        const tx = cx + r - 6;
-        const ty = cy - r - 9;
-        g.appendChild(svgEl("rect", {
-          x: tx.toFixed(1),
-          y: ty.toFixed(1),
-          width: tagW,
-          height: tagH,
-          rx: 7.5,
-          fill: "#0b1320",
-          stroke: pal.ring,
-          "stroke-width": 1,
-        }));
-        const ct = svgEl("text", {
-          x: (tx + tagW / 2).toFixed(1),
-          y: (ty + tagH / 2 + 0.5).toFixed(1),
-          "text-anchor": "middle",
-          "dominant-baseline": "central",
-          "font-size": 9.5,
-          "font-weight": 700,
-          fill: pal.ring,
-        });
-        ct.textContent = countTag;
-        g.appendChild(ct);
-      }
-
-      // Label lines
-      const fs = fontSize || (labelSide === "right" ? 13 : (maxLabelPx >= 180 ? 12.5 : (maxLabelPx >= 120 ? 11.5 : 10.8)));
-      const lineH = fs + 2.6;
-      if (labelSide === "right") {
-        const tx = cx + r + 13;
-        const nLines = lines.length;
-        const startY = cy + 4.4 - ((nLines - 1) * lineH) / 2;
-        lines.forEach((ln, i) => {
-          const t = svgEl("text", {
-            x: tx.toFixed(1),
-            y: (startY + i * lineH).toFixed(1),
-            "text-anchor": "start",
-            "font-size": fs,
-            "font-weight": isCurrent ? 700 : 500,
-            fill: i === 0 ? pal.text : pal.sub,
-          });
-          t.textContent = ln;
-          g.appendChild(t);
-        });
-      } else {
-        const firstY = cy + r + (lines.length > 1 ? 14.5 : 17);
-        lines.forEach((ln, i) => {
-          const t = svgEl("text", {
-            x: cx.toFixed(1),
-            y: (firstY + i * lineH).toFixed(1),
-            "text-anchor": "middle",
-            "font-size": fs,
-            "font-weight": isCurrent ? 700 : 500,
-            fill: pal.text,
-          });
-          t.textContent = ln;
-          g.appendChild(t);
-        });
-      }
-
-      if (onClick) {
-        g.style.cursor = "pointer";
-        g.addEventListener("click", onClick);
-      }
-      svg.appendChild(g);
-      return g;
+    _radius(cfg, state, kind, n) {
+      let r;
+      if (state === "current") r = cfg.r.current;
+      else if (state === "past") r = cfg.r.past + (kind === "ending" ? 1.5 : 0);
+      else r = cfg.r.locked + (kind === "ending" ? 2 : 0);
+      if (n > 1) r *= cfg.multiR[Math.min(n, 4)] || 0.74;
+      return Math.round(r * 10) / 10;
     }
 
-    _drawEdgePath(svg, d, style) {
-      if (style === "past") {
-        svg.appendChild(svgEl("path", {
-          d,
-          fill: "none",
-          stroke: "rgba(56, 189, 248, 0.16)",
-          "stroke-width": 7,
-          "stroke-linecap": "round",
-        }));
-        svg.appendChild(svgEl("path", {
-          d,
-          fill: "none",
-          stroke: "#38bdf8",
-          "stroke-width": 2.2,
-          "stroke-linecap": "round",
-        }));
-      } else if (style === "clue") {
-        svg.appendChild(svgEl("path", {
-          d,
-          fill: "none",
-          stroke: "rgba(217, 181, 120, 0.5)",
-          "stroke-width": 1.5,
-          "stroke-dasharray": "3 5",
-          "stroke-linecap": "round",
-        }));
-      } else {
-        svg.appendChild(svgEl("path", {
-          d,
-          fill: "none",
-          stroke: "rgba(148, 163, 184, 0.30)",
-          "stroke-width": 1.4,
-          "stroke-dasharray": "4 5",
-          "stroke-linecap": "round",
-        }));
-      }
+    _multiColumns(n, W) {
+      if (n === 2) return [W * 0.25, W * 0.75];
+      if (n === 3) return [W * 0.17, W * 0.5, W * 0.83];
+      const m = W * 0.12;
+      return Array.from({ length: n }, (_, i) => m + (i * (W - 2 * m)) / (n - 1));
+    }
+
+    _belowMaxPx(xs, x, W) {
+      const gap = xs.length > 1 ? xs[1] - xs[0] : W;
+      const edge = 2 * Math.min(x, W - x) - 8;
+      return Math.max(76, Math.min(gap - 10, edge));
     }
 
     _edgeStyle(nd, nid, nextId, historyIdxMap, clues, reqClue) {
@@ -485,67 +398,453 @@
       return "future";
     }
 
-    _chainLabel(meta, nodes, historyIdxMap, curIdx, dagState) {
-      const containsCurrent = meta.members.includes(dagState.currentNodeId);
-      const anyVisited = meta.members.some((m) => historyIdxMap.has(m));
-      const len = meta.members.length;
-      if (containsCurrent) {
-        const curNd = nodes[dagState.currentNodeId];
-        const curTitle = cleanNodeLabel((curNd && curNd.title) || dagState.currentNodeId, (curNd && curNd.segment) || 0);
-        return { title: `${curTitle}（+${len} 幕）`, containsCurrent, anyVisited };
+    _drawEdgePath(group, uid, d, style) {
+      if (style === "past") {
+        group.appendChild(svgEl("path", {
+          d,
+          fill: "none",
+          stroke: `url(#${uid}-edge-past)`,
+          "stroke-width": 10,
+          "stroke-linecap": "round",
+          opacity: 0.16,
+        }));
+        group.appendChild(svgEl("path", {
+          d,
+          fill: "none",
+          stroke: `url(#${uid}-edge-past)`,
+          "stroke-width": 2.8,
+          "stroke-linecap": "round",
+        }));
+      } else if (style === "clue") {
+        group.appendChild(svgEl("path", {
+          d,
+          fill: "none",
+          stroke: `url(#${uid}-edge-clue)`,
+          "stroke-width": 2.6,
+          "stroke-dasharray": "1.5 8",
+          "stroke-linecap": "round",
+          opacity: 0.9,
+        }));
+      } else {
+        group.appendChild(svgEl("path", {
+          d,
+          fill: "none",
+          stroke: `url(#${uid}-edge-future)`,
+          "stroke-width": 2.6,
+          "stroke-dasharray": "0.1 8",
+          "stroke-linecap": "round",
+          opacity: 0.75,
+        }));
       }
-      return {
-        title: anyVisited ? `已探索 ${len} 幕 · 点击展开` : `未解锁 ${len} 幕 · 点击展开`,
-        containsCurrent,
-        anyVisited,
-      };
     }
 
-    renderInline(containerEl, manifest, navState) {
-      if (!containerEl) return;
-      if (manifest && manifest.id !== this._lastManifestId) {
-        this._lastManifestId = manifest.id;
-        this.expandedChains.clear();
+    _drawStar(svg, uid, cfg, spec) {
+      const {
+        cx, cy, r, state, kind, badgeText, countTag, isCurrent,
+        tag, lines, sub, labelSide, fs, tip, onClick,
+      } = spec;
+      const pal = PALETTES[state];
+      const g = svgEl("g", {
+        class: `map-node map-node-${state}${kind === "choice" ? " map-node-choice" : ""}${kind === "ending" ? " map-node-ending" : ""}${kind === "chain" ? " map-chain-pill" : ""}`,
+      });
+      if (tip) {
+        const t = svgEl("title");
+        t.textContent = tip;
+        g.appendChild(t);
       }
-      this._lastContainer = containerEl;
-      this._lastManifest = manifest;
-      this._lastNavState = navState;
 
-      containerEl.innerHTML = "";
-      if (!manifest || !Array.isArray(manifest.segments) || manifest.segments.length === 0) return;
+      // Soft radial halo (static gradient — no SVG/CSS animation, so the map never repaints per frame).
+      g.appendChild(svgEl("circle", {
+        cx: fmt(cx),
+        cy: fmt(cy),
+        r: fmt(r + (isCurrent ? 27 : 19)),
+        fill: `url(#${uid}-halo-${state})`,
+        class: "map-node-halo",
+      }));
+      if (isCurrent || state === "past") {
+        g.appendChild(svgEl("circle", {
+          cx: fmt(cx),
+          cy: fmt(cy),
+          r: fmt(r + (isCurrent ? 10 : 6.5)),
+          fill: "none",
+          stroke: pal.ring,
+          "stroke-opacity": isCurrent ? 0.4 : 0.2,
+          "stroke-width": isCurrent ? 1.4 : 1.1,
+        }));
+      } else {
+        g.appendChild(svgEl("circle", {
+          cx: fmt(cx),
+          cy: fmt(cy),
+          r: fmt(r + 6.5),
+          fill: "none",
+          stroke: pal.ring,
+          "stroke-opacity": 0.3,
+          "stroke-width": 1.2,
+          "stroke-dasharray": "2 6",
+          "stroke-linecap": "round",
+        }));
+      }
 
-      const svg = svgEl("svg", { xmlns: SVG_NS, class: "story-map-inline-svg" });
-      let activeEl = null;
+      // Four-point star rays behind the disc (current = large golden sparkle, past = small glint).
+      const rayLen = r + (isCurrent ? 22 : (state === "past" ? 11 : 0));
+      if (rayLen > r) {
+        const hw = isCurrent ? 4.4 : 2.6;
+        g.appendChild(svgEl("path", {
+          d: `M ${fmt(cx)} ${fmt(cy - rayLen)} L ${fmt(cx + hw)} ${fmt(cy - hw)} L ${fmt(cx + rayLen)} ${fmt(cy)} L ${fmt(cx + hw)} ${fmt(cy + hw)} L ${fmt(cx)} ${fmt(cy + rayLen)} L ${fmt(cx - hw)} ${fmt(cy + hw)} L ${fmt(cx - rayLen)} ${fmt(cy)} L ${fmt(cx - hw)} ${fmt(cy - hw)} Z`,
+          fill: pal.ray,
+          opacity: isCurrent ? 0.95 : 0.8,
+        }));
+        if (isCurrent) {
+          const d = rayLen * 0.6;
+          const w = 2.4;
+          g.appendChild(svgEl("path", {
+            d: `M ${fmt(cx)} ${fmt(cy - d)} L ${fmt(cx + w)} ${fmt(cy - w)} L ${fmt(cx + d)} ${fmt(cy)} L ${fmt(cx + w)} ${fmt(cy + w)} L ${fmt(cx)} ${fmt(cy + d)} L ${fmt(cx - w)} ${fmt(cy + w)} L ${fmt(cx - d)} ${fmt(cy)} L ${fmt(cx - w)} ${fmt(cy - w)} Z`,
+            fill: pal.ray,
+            opacity: 0.55,
+            transform: `rotate(45 ${fmt(cx)} ${fmt(cy)})`,
+          }));
+        }
+      }
 
-      if (manifest.dag && manifest.dag.nodes && navState && navState.dagState) {
-        const dagState = navState.dagState;
-        const { nodes, displayLayers, chainMetaByHead, hiddenMemberToHead } = this._buildCollapsedDagView(manifest.dag);
+      // Core disc
+      g.appendChild(svgEl("circle", {
+        cx: fmt(cx),
+        cy: fmt(cy),
+        r: fmt(r),
+        fill: `url(#${uid}-core-${state})`,
+        stroke: pal.ring,
+        "stroke-width": isCurrent ? 3 : (state === "locked" ? 1.8 : 2.3),
+        "stroke-dasharray": state === "locked" ? "2.5 4.5" : null,
+        "stroke-linecap": state === "locked" ? "round" : null,
+        class: "map-node-core",
+      }));
+      // Inner rim highlight
+      g.appendChild(svgEl("circle", {
+        cx: fmt(cx),
+        cy: fmt(cy),
+        r: fmt(r - 5.2),
+        fill: "none",
+        stroke: pal.ring,
+        "stroke-opacity": state === "locked" ? 0.22 : 0.42,
+        "stroke-width": 1,
+      }));
+
+      // Badge glyph / chapter number
+      let badgeFs;
+      if (kind === "ending") badgeFs = r * (state === "locked" ? 0.84 : 0.92);
+      else if (kind === "chain") badgeFs = r * 1.0;
+      else badgeFs = r * (String(badgeText).length > 1 ? 0.74 : 0.86);
+      const badge = svgEl("text", {
+        x: fmt(cx),
+        y: fmt(cy + 0.5),
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-size": fmt(badgeFs),
+        "font-weight": 800,
+        "font-family": 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Microsoft YaHei", monospace',
+        fill: state === "locked" ? pal.text : pal.ring,
+        class: "map-node-badge",
+      });
+      badge.textContent = badgeText;
+      g.appendChild(badge);
+
+      // Collapsed chain count tag (×N)
+      if (countTag) {
+        const tw = cfg.big ? 46 : 38;
+        const th = cfg.big ? 25 : 21;
+        const tx = cx + r * 0.52;
+        const ty = cy - r - (cfg.big ? 19 : 15);
+        g.appendChild(svgEl("rect", {
+          x: fmt(tx),
+          y: fmt(ty),
+          width: tw,
+          height: th,
+          rx: th / 2,
+          fill: "#0a1220",
+          "fill-opacity": 0.94,
+          stroke: pal.ring,
+          "stroke-width": 1.2,
+        }));
+        const ct = svgEl("text", {
+          x: fmt(tx + tw / 2),
+          y: fmt(ty + th / 2 + 0.5),
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          "font-size": cfg.big ? 14.5 : 12.5,
+          "font-weight": 700,
+          "font-family": 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace',
+          fill: pal.ring,
+        });
+        ct.textContent = countTag;
+        g.appendChild(ct);
+      }
+
+      // Fork marker: small diamond on the top-right rim for choice nodes.
+      if (kind === "choice") {
+        const dx = cx + r * 0.76;
+        const dy = cy - r * 0.76;
+        const s = cfg.big ? 7.5 : 6.2;
+        g.appendChild(svgEl("path", {
+          d: `M ${fmt(dx)} ${fmt(dy - s)} L ${fmt(dx + s)} ${fmt(dy)} L ${fmt(dx)} ${fmt(dy + s)} L ${fmt(dx - s)} ${fmt(dy)} Z`,
+          fill: pal.ring,
+          stroke: pal.core2,
+          "stroke-width": 1.6,
+        }));
+      }
+
+      // Labels — composed of optional tag, main title lines and optional hint line.
+      const strong = isCurrent || state === "past";
+      const items = [];
+      if (labelSide === "right") {
+        if (tag) items.push({ text: tag, fs: cfg.fsTag, weight: 700, fill: pal.tag, gap: 4 });
+        lines.forEach((ln) => items.push({ text: ln, fs, weight: strong ? 600 : 500, fill: pal.text, gap: 0 }));
+        if (sub) items.push({ text: sub, fs: cfg.fsSub, weight: 400, fill: pal.sub, gap: 4 });
+        const total = items.reduce((s, it, i) => s + it.fs * 1.32 + (i < items.length - 1 ? it.gap : 0), 0);
+        let yCur = cy - total / 2;
+        const tx = cx + r + cfg.labelGap;
+        items.forEach((it, i) => {
+          const lh = it.fs * 1.32;
+          const t = svgEl("text", {
+            x: fmt(tx),
+            y: fmt(yCur + lh / 2),
+            "text-anchor": "start",
+            "dominant-baseline": "central",
+            "font-size": fmt(it.fs),
+            "font-weight": it.weight,
+            fill: it.fill,
+            class: "map-label",
+          });
+          t.textContent = it.text;
+          g.appendChild(t);
+          yCur += lh + (i < items.length - 1 ? it.gap : 0);
+        });
+      } else {
+        lines.forEach((ln) => items.push({ text: ln, fs, weight: strong ? 600 : 500, fill: pal.text, gap: 0, main: true }));
+        if (tag) items.push({ text: tag, fs: cfg.fsTag, weight: 700, fill: pal.tag, gap: 0 });
+        if (sub) items.push({ text: sub, fs: cfg.fsSub, weight: 400, fill: pal.sub, gap: 0 });
+        let yCur = cy + r + cfg.belowGap;
+        const mainCount = lines.length;
+        items.forEach((it, i) => {
+          const lh = it.fs * 1.3;
+          const t = svgEl("text", {
+            x: fmt(cx),
+            y: fmt(yCur + lh / 2),
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            "font-size": fmt(it.fs),
+            "font-weight": it.weight,
+            fill: it.fill,
+            class: "map-label",
+          });
+          t.textContent = it.text;
+          g.appendChild(t);
+          yCur += lh + (i === mainCount - 1 && (tag || sub) ? 5 : 0);
+        });
+      }
+
+      if (onClick) {
+        g.style.cursor = "pointer";
+        g.addEventListener("click", onClick);
+      }
+      svg.appendChild(g);
+      return g;
+    }
+
+    _drawCollapsePill(svg, cfg, W, p) {
+      const pw = cfg.collapseW;
+      const ph = cfg.collapseH;
+      const x = W - pw - 2;
+      const y = p.y - p.r - 6 - ph;
+      const g = svgEl("g", { class: "map-chain-collapse-btn", role: "button", "aria-label": "收起展开的连续章节" });
+      g.appendChild(svgEl("rect", {
+        x: fmt(x),
+        y: fmt(y),
+        width: pw,
+        height: ph,
+        rx: ph / 2,
+        fill: "rgba(10, 20, 34, 0.72)",
+        stroke: "rgba(125, 211, 252, 0.45)",
+        "stroke-width": 1.2,
+      }));
+      const t = svgEl("text", {
+        x: fmt(x + pw / 2),
+        y: fmt(y + ph / 2 + 0.5),
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-size": cfg.collapseFs,
+        "font-weight": 600,
+        fill: "#9adcff",
+      });
+      t.textContent = "⌃ 收起";
+      g.appendChild(t);
+      g.style.cursor = "pointer";
+      g.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._pendingFocus = p.collapseChainId;
+        this.expandedChains.delete(p.collapseChainId);
+        this._rerenderForMode(cfg.mode);
+      });
+      svg.appendChild(g);
+    }
+
+    _centerOn(containerEl, el, smooth) {
+      if (!containerEl || !el) return;
+      const cRect = containerEl.getBoundingClientRect();
+      if (cRect.height < 10) return;
+      const eRect = el.getBoundingClientRect();
+      const delta = (eRect.top + eRect.height / 2) - (cRect.top + cRect.height * 0.44);
+      const max = Math.max(0, containerEl.scrollHeight - containerEl.clientHeight);
+      const top = Math.max(0, Math.min(max, containerEl.scrollTop + delta));
+      if (!smooth) {
+        containerEl.scrollTop = top;
+        return;
+      }
+      try {
+        containerEl.scrollTo({ top, behavior: "smooth" });
+      } catch (e) {
+        containerEl.scrollTop = top;
+      }
+    }
+
+    _activeKey(manifest, navState) {
+      if (manifest && manifest.dag && manifest.dag.nodes && navState && navState.dagState) {
+        return `dag:${navState.dagState.currentNodeId}`;
+      }
+      return `seg:${navState ? (navState.currentSeg || 0) : 0}`;
+    }
+
+    _buildChart(manifest, navState, W, mode) {
+      const cfg = this._layoutCfg(mode, W);
+      const uid = `sm${++this._uid}`;
+      const isModal = mode === "modal";
+      const svg = svgEl("svg", { xmlns: SVG_NS, class: "story-map-chart", "data-mode": mode });
+      const focusKey = this._pendingFocus;
+      const placed = [];
+      const pos = new Map();
+      const edgeList = [];
+      let activePlaced = null;
+      let focusPlaced = null;
+      let H = 0;
+      let total = 0;
+      let lit = 0;
+
+      const jump = (target) => {
+        if (isModal) {
+          this.close();
+          this.onJumpNode(target);
+        } else {
+          this.onJumpNode(target);
+        }
+      };
+
+      const allNodes = manifest.dag && manifest.dag.nodes;
+      const dagState = navState && navState.dagState;
+
+      if (allNodes && dagState) {
+        const { displayLayers, chainMetaByHead, hiddenMemberToHead } = this._buildCollapsedDagView(manifest.dag);
         const history = Array.isArray(dagState.history) ? dagState.history : [manifest.dag.start];
         const historyIdxMap = new Map();
         history.forEach((nid, i) => historyIdxMap.set(nid, i));
         const curIdx = history.length - 1;
         const clues = dagState.discoveredClues || new Map();
+        total = Object.keys(allNodes).length;
+        lit = new Set(history).size;
 
-        const W = 460;
-        const rows = displayLayers;
-        const rowStep = rows.length > 12 ? 70 : 76;
-        const topPad = 34;
-        const H = topPad + (rows.length - 1) * rowStep + 76;
-        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-        const pos = new Map();
-        const metaByKey = new Map();
-        rows.forEach((arr, d) => {
-          const y = topPad + d * rowStep;
+        let cursorY = cfg.topPad;
+        displayLayers.forEach((arr) => {
           const n = arr.length;
-          const margin = n === 1 ? 0 : (n === 2 ? 98 : 74);
-          const maxLabelPx = n === 1 ? 300 : (n === 2 ? 188 : (n === 3 ? 148 : 104));
-          const fs = maxLabelPx >= 180 ? 12.5 : (maxLabelPx >= 120 ? 11.5 : 10.8);
+          const step = n === 1 ? cfg.rowSingle : cfg.rowCol[Math.min(n, 4)];
+          const cy = cursorY + step / 2;
+          cursorY += step;
+          const xs = n === 1 ? [cfg.railX] : this._multiColumns(n, W);
           arr.forEach((item, colIdx) => {
-            const x = n === 1 ? W / 2 : margin + (colIdx / (n - 1)) * (W - 2 * margin);
-            pos.set(item.id, { x, y, n, maxLabelPx, fs, single: n === 1 });
+            const x = xs[colIdx];
+            if (item.type === "chain") {
+              const meta = item.meta;
+              const len = meta.members.length;
+              const containsCurrent = meta.members.includes(dagState.currentNodeId);
+              const anyVisited = meta.members.some((m) => historyIdxMap.has(m));
+              const state = containsCurrent ? "current" : (anyVisited ? "past" : "locked");
+              let main;
+              let tag = null;
+              if (containsCurrent) {
+                const curNd = allNodes[dagState.currentNodeId] || {};
+                main = cleanNodeLabel(curNd.title || dagState.currentNodeId, curNd.segment || 0);
+                tag = "当前章节";
+              } else {
+                main = `${anyVisited ? "已探索" : "未解锁"} ${len} 幕`;
+              }
+              const r = this._radius(cfg, state, "chain", n);
+              const fs = n === 1 ? cfg.fsMain : cfg.fsCol[Math.min(n, 4) - 1];
+              const maxLabelPx = n === 1 ? (W - (x + r + cfg.labelGap) - cfg.labelPad) : this._belowMaxPx(xs, x, W);
+              const p = {
+                key: item.id, x, y: cy, n, r, fs, maxLabelPx, state,
+                labelSide: n === 1 ? "right" : "below",
+                kind: "chain", badgeText: "⋯", countTag: `×${len}`, isCurrent: containsCurrent,
+                tag, sub: "点击展开", main,
+                tip: containsCurrent ? `当前所在折叠章节（共 ${len} 幕）· 点击展开` : `折叠的连续 ${len} 幕 · 点击展开`,
+                onClick: () => {
+                  this._pendingFocus = meta.members[0];
+                  this.expandedChains.add(meta.chainId);
+                  this._rerenderForMode(mode);
+                },
+                collapseChainId: null,
+              };
+              placed.push(p);
+              pos.set(item.id, p);
+              if (containsCurrent) activePlaced = p;
+              if (focusKey && item.id === focusKey) focusPlaced = p;
+              return;
+            }
+
+            const nid = item.id;
+            const nd = allNodes[nid] || {};
+            const hIdx = historyIdxMap.get(nid);
+            const isCurrent = dagState.currentNodeId === nid;
+            const isPast = hIdx !== undefined && hIdx < curIdx;
+            const isEnd = Boolean(nd.ending);
+            const isChoice = Array.isArray(nd.choices) && nd.choices.length > 0;
+            const clueLocked = Boolean(nd.requires_clue && !clues.has(nd.requires_clue));
+            const state = isCurrent ? "current" : (isPast ? "past" : "locked");
+            const rawTitle = isEnd
+              ? (nd.ending_title || nd.title || "结局")
+              : (nd.title || (manifest.segments[nd.segment] && manifest.segments[nd.segment].title) || nid);
+            let main;
+            let tag = null;
+            let endTag = "";
+            if (isEnd) {
+              const sp = splitEndingTitle(rawTitle);
+              main = cleanNodeLabel(sp.main, nd.segment || 0);
+              endTag = sp.tag || "结局";
+              tag = `✦ ${endTag}`;
+            } else {
+              main = cleanNodeLabel(rawTitle, nd.segment || 0);
+            }
+            if (isCurrent) tag = endTag ? `当前所在 · ${endTag}` : "当前所在";
+            else if (clueLocked && !isPast) tag = tag ? `${tag} · 需线索` : "线索未解锁";
+            const segIdx = typeof nd.segment === "number" ? nd.segment : 0;
+            const kind = isEnd ? "ending" : (isChoice ? "choice" : "normal");
+            const r = this._radius(cfg, state, kind, n);
+            const fs = n === 1 ? cfg.fsMain : cfg.fsCol[Math.min(n, 4) - 1];
+            const maxLabelPx = n === 1 ? (W - (x + r + cfg.labelGap) - cfg.labelPad) : this._belowMaxPx(xs, x, W);
+            const tip = isCurrent
+              ? `当前所在：${rawTitle}`
+              : (isPast ? `点击倒序逆变换回溯至：${rawTitle}` : (clueLocked ? `线索未解锁：${rawTitle}` : `未解锁节点：${rawTitle}`));
+            const p = {
+              key: nid, x, y: cy, n, r, fs, maxLabelPx, state,
+              labelSide: n === 1 ? "right" : "below",
+              kind, badgeText: isEnd ? "★" : String(segIdx + 1), countTag: null, isCurrent,
+              tag, sub: null, main, tip,
+              onClick: isPast ? () => jump({ type: "dag", nodeId: nid }) : null,
+              collapseChainId: item.collapseChainId || null,
+            };
+            placed.push(p);
+            pos.set(nid, p);
+            if (isCurrent) activePlaced = p;
+            if (focusKey && nid === focusKey) focusPlaced = p;
           });
         });
+        H = Math.max(240, cursorY + cfg.bottomPad);
 
         const resolvePosKey = (nid) => {
           if (pos.has(nid)) return nid;
@@ -563,128 +862,41 @@
           return null;
         };
 
-        // Edges (drawn first so they sit behind medallions)
         const drawnEdges = new Set();
-        for (const [nid, nd] of Object.entries(nodes)) {
+        Object.entries(allNodes).forEach(([nid, nd]) => {
           const k1 = resolvePosKey(nid);
-          if (!k1) continue;
+          if (!k1) return;
           const p1 = pos.get(k1);
           const outs = [];
           if (nd.next) outs.push({ next: nd.next, req: null });
           if (Array.isArray(nd.choices)) {
             nd.choices.forEach((c) => c.next && outs.push({ next: c.next, req: c.requires_clue || null }));
           }
-          for (const o of outs) {
+          outs.forEach((o) => {
             const k2 = resolvePosKey(o.next);
-            if (!k2 || k1 === k2) continue;
+            if (!k2 || k1 === k2) return;
             const eKey = `${k1}->${k2}`;
-            if (drawnEdges.has(eKey)) continue;
+            if (drawnEdges.has(eKey)) return;
             drawnEdges.add(eKey);
             const p2 = pos.get(k2);
             const style = this._edgeStyle(nd, nid, o.next, historyIdxMap, clues, o.req);
-            const y1 = p1.y + 20;
-            const y2 = p2.y - 20;
-            const midY = (y1 + y2) * 0.5;
-            const dPath = `M ${p1.x.toFixed(1)} ${y1.toFixed(1)} C ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p2.x.toFixed(1)} ${midY.toFixed(1)}, ${p2.x.toFixed(1)} ${y2.toFixed(1)}`;
-            this._drawEdgePath(svg, dPath, style);
-          }
-        }
-
-        // Nodes & collapsed straight-chain medallions
-        rows.forEach((arr) => {
-          arr.forEach((item) => {
-            const p = pos.get(item.id);
-            if (!p) return;
-
-            if (item.type === "chain") {
-              const meta = item.meta;
-              const { title, containsCurrent, anyVisited } = this._chainLabel(meta, nodes, historyIdxMap, curIdx, dagState);
-              const state = containsCurrent ? "current" : (anyVisited ? "past" : "locked");
-              const lines = wrapTextLines(title, p.maxLabelPx, p.fs, 2);
-              const tipText = containsCurrent
-                ? `当前所在折叠章节（共 ${meta.members.length} 幕）· 点击展开`
-                : `折叠的连续 ${meta.members.length} 幕 · 点击展开`;
-              const g = this._drawMedallion(svg, {
-                cx: p.x,
-                cy: p.y,
-                state,
-                kind: "chain",
-                badgeText: "⋯",
-                countTag: `×${meta.members.length}`,
-                lines,
-                maxLabelPx: p.maxLabelPx,
-                fontSize: p.fs,
-                isCurrent: containsCurrent,
-                tip: tipText,
-                onClick: () => {
-                  this.expandedChains.add(meta.chainId);
-                  this._rerenderInline();
-                },
-              });
-              if (containsCurrent) activeEl = g;
-              return;
-            }
-
-            const nid = item.id;
-            const nd = nodes[nid];
-            const hIdx = historyIdxMap.get(nid);
-            const isCurrent = dagState.currentNodeId === nid;
-            const isPast = hIdx !== undefined && hIdx < curIdx;
-            const isEnd = Boolean(nd.ending);
-            const isChoice = Array.isArray(nd.choices) && nd.choices.length > 0;
-            const clueLocked = Boolean(nd.requires_clue && !clues.has(nd.requires_clue));
-            const state = isCurrent ? "current" : (isPast ? "past" : "locked");
-            const rawTitle = isEnd
-              ? (nd.ending_title || nd.title || "结局")
-              : (nd.title || (manifest.segments[nd.segment] && manifest.segments[nd.segment].title) || nid);
-            const concise = cleanNodeLabel(rawTitle, nd.segment || 0);
-            const lines = wrapTextLines(concise, p.maxLabelPx, p.fs, 2);
-            const segIdx = typeof nd.segment === "number" ? nd.segment : 0;
-            const badgeText = isEnd ? "★" : String(segIdx + 1);
-            const tipText = isCurrent
-              ? `当前所在：${rawTitle}`
-              : (isPast ? `点击倒序逆变换回溯至：${rawTitle}` : (clueLocked ? `线索未解锁：${rawTitle}` : `未解锁节点：${rawTitle}`));
-
-            const g = this._drawMedallion(svg, {
-              cx: p.x,
-              cy: p.y,
-              state,
-              kind: isEnd ? "ending" : (isChoice ? "choice" : "normal"),
-              badgeText,
-              lines,
-              maxLabelPx: p.maxLabelPx,
-              fontSize: p.fs,
-              isCurrent,
-              tip: tipText,
-              onClick: isPast ? () => this.onJumpNode({ type: "dag", nodeId: nid }) : null,
+            edgeList.push({
+              x1: p1.x, y1: p1.y + p1.r + 7,
+              x2: p2.x, y2: p2.y - p2.r - 7,
+              style,
             });
-            if (isCurrent) activeEl = g;
-
-            if (item.collapseChainId) {
-              const colBtn = svgEl("text", {
-                x: String(W - 12),
-                y: (p.y - 20).toFixed(1),
-                "text-anchor": "end",
-                "font-size": 10.5,
-                fill: "#7dd3fc",
-                class: "map-chain-collapse-btn",
-              });
-              colBtn.textContent = "⌃ 收起";
-              colBtn.addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                this.expandedChains.delete(item.collapseChainId);
-                this._rerenderInline();
-              });
-              svg.appendChild(colBtn);
-            }
           });
         });
       } else {
-        // Linear story: vertical quest timeline with collapsible straight ranges.
-        const segs = manifest.segments;
+        // Linear story: vertical star rail with collapsible straight ranges.
+        const segs = Array.isArray(manifest.segments) ? manifest.segments : [];
         const currentSeg = navState ? Math.max(0, Math.min(segs.length - 1, navState.currentSeg || 0)) : 0;
-        const rows = [];
+        total = segs.length;
+        lit = navState && typeof navState.maxReachedSeg === "number"
+          ? Math.min(segs.length, Math.max(currentSeg, navState.maxReachedSeg) + 1)
+          : currentSeg + 1;
 
+        const rows = [];
         const pushRange = (startIdx, endIdx, chainId, isPastGroup) => {
           if (startIdx > endIdx) return;
           const count = endIdx - startIdx + 1;
@@ -700,114 +912,253 @@
             }
           }
         };
-
         rows.push({ type: "seg", idx: 0 });
         if (currentSeg > 1) pushRange(1, currentSeg - 1, "lin_past", true);
         if (currentSeg > 0 && currentSeg < segs.length - 1) rows.push({ type: "seg", idx: currentSeg });
-        if (segs.length - 2 >= currentSeg + 1) pushRange(currentSeg + 1, segs.length - 2, "lin_future", false);
-        if (segs.length > 1 && currentSeg < segs.length - 1) rows.push({ type: "seg", idx: segs.length - 1 });
+        if (currentSeg + 1 <= segs.length - 2) pushRange(currentSeg + 1, segs.length - 2, "lin_future", false);
+        if (segs.length > 1) rows.push({ type: "seg", idx: segs.length - 1 });
 
-        const W = 460;
-        const railX = 64;
-        const rowStep = 64;
-        const topPad = 36;
-        const H = Math.max(180, topPad + (rows.length - 1) * rowStep + 62);
-        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-        // Timeline rail segments
-        for (let r = 0; r < rows.length - 1; r++) {
-          const y1 = topPad + r * rowStep + 21;
-          const y2 = topPad + (r + 1) * rowStep - 21;
-          const curItem = rows[r];
-          const isPastEdge = curItem.type === "chain" ? curItem.isPastGroup : (curItem.idx < currentSeg);
-          if (isPastEdge) {
-            svg.appendChild(svgEl("line", { x1: railX, y1, x2: railX, y2, stroke: "rgba(56,189,248,0.16)", "stroke-width": 7, "stroke-linecap": "round" }));
-            svg.appendChild(svgEl("line", { x1: railX, y1, x2: railX, y2, stroke: "#38bdf8", "stroke-width": 2.2, "stroke-linecap": "round" }));
-          } else {
-            svg.appendChild(svgEl("line", { x1: railX, y1, x2: railX, y2, stroke: "rgba(148,163,184,0.30)", "stroke-width": 1.5, "stroke-dasharray": "4 5", "stroke-linecap": "round" }));
-          }
-        }
-
-        const labelMaxPx = W - (railX + 44) - 18;
-        rows.forEach((row, r) => {
-          const cy = topPad + r * rowStep;
+        let cursorY = cfg.topPad;
+        rows.forEach((row) => {
+          const cy = cursorY + cfg.rowSingle / 2;
+          cursorY += cfg.rowSingle;
+          const x = cfg.railX;
           if (row.type === "chain") {
-            const title = row.isPastGroup
-              ? `已走过 ${row.count} 幕 · 点击展开`
-              : `后续 ${row.count} 幕 · 点击展开`;
             const state = row.isPastGroup ? "past" : "locked";
-            const lines = wrapTextLines(title, labelMaxPx, 12.5, 2);
-            const g = this._drawMedallion(svg, {
-              cx: railX,
-              cy,
-              state,
-              kind: "chain",
-              badgeText: "⋯",
-              countTag: `×${row.count}`,
-              lines,
-              maxLabelPx: labelMaxPx,
-              labelSide: "right",
-              fontSize: 12.5,
-              isCurrent: false,
+            const r = this._radius(cfg, state, "chain", 1);
+            const p = {
+              key: row.chainId, x, y: cy, n: 1, r, fs: cfg.fsMain,
+              maxLabelPx: W - (x + r + cfg.labelGap) - cfg.labelPad,
+              state, labelSide: "right",
+              kind: "chain", badgeText: "⋯", countTag: `×${row.count}`, isCurrent: false,
+              tag: null, sub: "点击展开",
+              main: row.isPastGroup ? `已走过 ${row.count} 幕` : `后续 ${row.count} 幕`,
               tip: `折叠的连续 ${row.count} 幕 · 点击展开`,
               onClick: () => {
+                this._pendingFocus = `seg_${row.startIdx}`;
                 this.expandedChains.add(row.chainId);
-                this._rerenderInline();
+                this._rerenderForMode(mode);
               },
-            });
+              collapseChainId: null,
+              linPast: row.isPastGroup,
+            };
+            placed.push(p);
+            pos.set(row.chainId, p);
+            if (focusKey && row.chainId === focusKey) focusPlaced = p;
             return;
           }
 
           const i = row.idx;
-          const seg = segs[i];
+          const seg = segs[i] || {};
           const isCurrent = i === currentSeg;
           const isPast = i < currentSeg;
           const state = isCurrent ? "current" : (isPast ? "past" : "locked");
-          const rawTitle = seg.action_beat || seg.title || `第 ${i + 1} 幕`;
-          const concise = cleanNodeLabel(rawTitle, i);
-          const lines = wrapTextLines(concise, labelMaxPx, 12.5, 2);
-          const tipText = isCurrent
-            ? `当前所在：${rawTitle}`
-            : (isPast ? `点击倒序逆变换回溯至：${rawTitle}` : `未解锁幕：${rawTitle}`);
-          const g = this._drawMedallion(svg, {
-            cx: railX,
-            cy,
-            state,
-            kind: "normal",
-            badgeText: String(i + 1),
-            lines,
-            maxLabelPx: labelMaxPx,
-            labelSide: "right",
-            fontSize: 12.5,
-            isCurrent,
-            tip: tipText,
-            onClick: isPast ? () => this.onJumpNode({ type: "linear", segIdx: i }) : null,
-          });
-          if (isCurrent) activeEl = g;
-
-          if (row.collapseChainId) {
-            const colBtn = svgEl("text", {
-              x: String(W - 12),
-              y: (cy - 22).toFixed(1),
-              "text-anchor": "end",
-              "font-size": 10.5,
-              fill: "#7dd3fc",
-              class: "map-chain-collapse-btn",
-            });
-            colBtn.textContent = "⌃ 收起";
-            colBtn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              this.expandedChains.delete(row.collapseChainId);
-              this._rerenderInline();
-            });
-            svg.appendChild(colBtn);
-          }
+          const rawTitle = seg.subtitle || seg.action_beat || seg.title || `第 ${i + 1} 幕`;
+          const main = cleanNodeLabel(rawTitle, i);
+          const kind = seg.choices || seg.branch ? "choice" : "normal";
+          const r = this._radius(cfg, state, kind, 1);
+          const p = {
+            key: `seg_${i}`, x, y: cy, n: 1, r, fs: cfg.fsMain,
+            maxLabelPx: W - (x + r + cfg.labelGap) - cfg.labelPad,
+            state, labelSide: "right",
+            kind, badgeText: String(i + 1), countTag: null, isCurrent,
+            tag: isCurrent ? "当前所在" : null, sub: null, main,
+            tip: isCurrent
+              ? `当前所在：${rawTitle}`
+              : (isPast ? `点击倒序逆变换回溯至：${rawTitle}` : `未解锁幕：${rawTitle}`),
+            onClick: isPast ? () => jump({ type: "linear", segIdx: i }) : null,
+            collapseChainId: row.collapseChainId || null,
+            linPast: isPast,
+          };
+          placed.push(p);
+          pos.set(p.key, p);
+          if (isCurrent) activePlaced = p;
+          if (focusKey && p.key === focusKey) focusPlaced = p;
         });
+        H = Math.max(240, cursorY + cfg.bottomPad);
+
+        for (let k = 0; k < placed.length - 1; k++) {
+          const a = placed[k];
+          const b = placed[k + 1];
+          edgeList.push({
+            x1: a.x, y1: a.y + a.r + 7,
+            x2: b.x, y2: b.y - b.r - 7,
+            style: a.linPast ? "past" : "future",
+          });
+        }
       }
 
-      containerEl.appendChild(svg);
-      if (activeEl && typeof activeEl.scrollIntoView === "function") {
-        activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      // ---- defs (unique ids per rendered chart so inline + modal never collide) ----
+      const defs = svgEl("defs");
+      Object.entries(PALETTES).forEach(([k, p]) => {
+        const core = svgEl("radialGradient", { id: `${uid}-core-${k}`, cx: "40%", cy: "36%", r: "76%" });
+        core.appendChild(svgEl("stop", { offset: "0%", "stop-color": p.core1 }));
+        core.appendChild(svgEl("stop", { offset: "100%", "stop-color": p.core2 }));
+        defs.appendChild(core);
+        const halo = svgEl("radialGradient", { id: `${uid}-halo-${k}` });
+        halo.appendChild(svgEl("stop", { offset: "0%", "stop-color": `rgb(${p.halo})`, "stop-opacity": p.haloOp }));
+        halo.appendChild(svgEl("stop", { offset: "42%", "stop-color": `rgb(${p.halo})`, "stop-opacity": (p.haloOp * 0.42).toFixed(3) }));
+        halo.appendChild(svgEl("stop", { offset: "100%", "stop-color": `rgb(${p.halo})`, "stop-opacity": 0 }));
+        defs.appendChild(halo);
+      });
+      // Nebula blobs stay fully inside the chart width so their soft edges never get clipped
+      // into a visible rectangle against the page background.
+      const nebulas = [
+        [0.32, 0.04, "96, 165, 250", 0.15, 0.28, 0.1],
+        [0.68, 0.24, "167, 139, 250", 0.14, 0.27, 0.09],
+        [0.3, 0.52, "217, 181, 120", 0.1, 0.27, 0.09],
+        [0.7, 0.8, "56, 189, 248", 0.11, 0.27, 0.1],
+      ];
+      nebulas.forEach((nb, i) => {
+        const rg = svgEl("radialGradient", { id: `${uid}-neb-${i}` });
+        rg.appendChild(svgEl("stop", { offset: "0%", "stop-color": `rgb(${nb[2]})`, "stop-opacity": nb[3] }));
+        rg.appendChild(svgEl("stop", { offset: "52%", "stop-color": `rgb(${nb[2]})`, "stop-opacity": (nb[3] * 0.38).toFixed(3) }));
+        rg.appendChild(svgEl("stop", { offset: "100%", "stop-color": `rgb(${nb[2]})`, "stop-opacity": 0 }));
+        defs.appendChild(rg);
+      });
+      [["past", "#38bdf8", "#8b9df9"], ["clue", "#f0cd8e", "#b98a4e"], ["future", "#b6c4da", "#7d8ca6"]].forEach(([k, a, b]) => {
+        const lg = svgEl("linearGradient", {
+          id: `${uid}-edge-${k}`,
+          gradientUnits: "userSpaceOnUse",
+          x1: 0, y1: 0, x2: 0, y2: fmt(H),
+        });
+        lg.appendChild(svgEl("stop", { offset: "0%", "stop-color": a }));
+        lg.appendChild(svgEl("stop", { offset: "100%", "stop-color": b }));
+        defs.appendChild(lg);
+      });
+      svg.appendChild(defs);
+      svg.setAttribute("viewBox", `0 0 ${W} ${fmt(H)}`);
+
+      // ---- starfield + nebula backdrop (static) ----
+      const bg = svgEl("g", { class: "map-bg", "aria-hidden": "true" });
+      nebulas.forEach((nb, i) => {
+        bg.appendChild(svgEl("ellipse", {
+          cx: fmt(W * nb[0]),
+          cy: fmt(H * nb[1]),
+          rx: fmt(W * nb[4]),
+          ry: fmt(Math.min(H * nb[5], 620)),
+          fill: `url(#${uid}-neb-${i})`,
+        }));
+      });
+      let seed = 2166136261;
+      for (const ch of String(manifest.id || "story")) {
+        seed ^= ch.charCodeAt(0);
+        seed = Math.imul(seed, 16777619);
+      }
+      const rnd = () => {
+        seed = Math.imul(seed ^ (seed >>> 15), 2246822519);
+        seed = Math.imul(seed ^ (seed >>> 13), 3266489917);
+        seed ^= seed >>> 16;
+        return (seed >>> 0) / 4294967296;
+      };
+      const starCount = Math.min(190, Math.max(30, Math.round((W * H) / 11000)));
+      for (let i = 0; i < starCount; i++) {
+        bg.appendChild(svgEl("circle", {
+          cx: fmt(rnd() * W),
+          cy: fmt(rnd() * H),
+          r: fmt(0.5 + rnd() * 1.15),
+          fill: STAR_COLORS[Math.floor(rnd() * STAR_COLORS.length)],
+          opacity: fmt(0.14 + rnd() * 0.4),
+        }));
+      }
+      const sparkCount = Math.min(14, Math.max(4, Math.round(starCount / 16)));
+      for (let i = 0; i < sparkCount; i++) {
+        const sx = rnd() * W;
+        const sy = rnd() * H;
+        const s = 3 + rnd() * 4.5;
+        const w = 1 + s * 0.16;
+        bg.appendChild(svgEl("path", {
+          d: `M ${fmt(sx)} ${fmt(sy - s)} L ${fmt(sx + w)} ${fmt(sy - w)} L ${fmt(sx + s)} ${fmt(sy)} L ${fmt(sx + w)} ${fmt(sy + w)} L ${fmt(sx)} ${fmt(sy + s)} L ${fmt(sx - w)} ${fmt(sy + w)} L ${fmt(sx - s)} ${fmt(sy)} L ${fmt(sx - w)} ${fmt(sy - w)} Z`,
+          fill: i % 3 === 0 ? "#f4dfb4" : "#bfe3ff",
+          opacity: fmt(0.26 + rnd() * 0.28),
+        }));
+      }
+      svg.appendChild(bg);
+
+      // ---- edges ----
+      const edgeGroup = svgEl("g", { class: "map-edges", "aria-hidden": "true" });
+      let edgeSeq = 0;
+      edgeList.forEach((e) => {
+        edgeSeq++;
+        const dy = Math.max(10, e.y2 - e.y1);
+        let d;
+        if (Math.abs(e.x1 - e.x2) < 1) {
+          const sway = Math.sin(edgeSeq * 1.87) * (cfg.big ? 9 : 6);
+          d = `M ${fmt(e.x1)} ${fmt(e.y1)} C ${fmt(e.x1 + sway)} ${fmt(e.y1 + dy * 0.38)}, ${fmt(e.x2 - sway)} ${fmt(e.y2 - dy * 0.38)}, ${fmt(e.x2)} ${fmt(e.y2)}`;
+        } else {
+          d = `M ${fmt(e.x1)} ${fmt(e.y1)} C ${fmt(e.x1)} ${fmt(e.y1 + dy * 0.42)}, ${fmt(e.x2)} ${fmt(e.y2 - dy * 0.42)}, ${fmt(e.x2)} ${fmt(e.y2)}`;
+        }
+        this._drawEdgePath(edgeGroup, uid, d, e.style);
+      });
+      svg.appendChild(edgeGroup);
+
+      // ---- stars + labels ----
+      let activeEl = null;
+      let focusEl = null;
+      placed.forEach((p) => {
+        const lines = wrapTextLines(p.main, p.maxLabelPx, p.fs, 2);
+        const g = this._drawStar(svg, uid, cfg, {
+          cx: p.x,
+          cy: p.y,
+          r: p.r,
+          state: p.state,
+          kind: p.kind,
+          badgeText: p.badgeText,
+          countTag: p.countTag,
+          isCurrent: p.isCurrent,
+          tag: p.tag,
+          lines,
+          sub: p.sub,
+          labelSide: p.labelSide,
+          fs: p.fs,
+          tip: p.tip,
+          onClick: p.onClick,
+        });
+        if (p === activePlaced) activeEl = g;
+        if (p === focusPlaced) focusEl = g;
+        if (p.collapseChainId) this._drawCollapsePill(svg, cfg, W, p);
+      });
+
+      return { svg, activeEl, focusEl, lit, total };
+    }
+
+    renderInline(containerEl, manifest, navState) {
+      if (!containerEl) return;
+      const prevManifestId = this._lastManifestId;
+      if (manifest && manifest.id !== this._lastManifestId) {
+        this._lastManifestId = manifest.id;
+        this.expandedChains.clear();
+      }
+      this._lastContainer = containerEl;
+      this._lastManifest = manifest;
+      this._lastNavState = navState;
+
+      if (!manifest || !Array.isArray(manifest.segments) || manifest.segments.length === 0) {
+        containerEl.innerHTML = "";
+        return;
+      }
+
+      const sameStory = manifest.id === prevManifestId;
+      const prevScroll = containerEl.scrollTop;
+      const prevActiveKey = this._lastInlineActiveKey;
+      const W = Math.max(280, Math.round(containerEl.clientWidth || 452));
+      const chart = this._buildChart(manifest, navState, W, "inline");
+      containerEl.innerHTML = "";
+      containerEl.appendChild(chart.svg);
+
+      const activeKey = this._activeKey(manifest, navState);
+      this._lastInlineActiveKey = activeKey;
+      const pendingFocus = this._pendingFocus;
+      this._pendingFocus = null;
+
+      if (pendingFocus && chart.focusEl) {
+        this._centerOn(containerEl, chart.focusEl, true);
+      } else if (sameStory && activeKey === prevActiveKey) {
+        containerEl.scrollTop = prevScroll;
+      } else if (chart.activeEl) {
+        this._centerOn(containerEl, chart.activeEl, sameStory);
+      } else {
+        containerEl.scrollTop = 0;
       }
     }
 
@@ -815,198 +1166,76 @@
       if (!this.modalEl) return;
       this._modalManifest = manifest;
       this._modalNavState = navState;
+      const prevScrollEl = this._modalScrollEl;
+      const prevScroll = prevScrollEl ? prevScrollEl.scrollTop : 0;
       this.modalEl.innerHTML = "";
+      this._modalScrollEl = null;
+
       const card = document.createElement("div");
       card.className = "story-map-card";
 
       const header = document.createElement("div");
       header.className = "story-map-header";
+      const headMain = document.createElement("div");
+      headMain.className = "story-map-head-main";
       const title = document.createElement("div");
       title.className = "story-map-title";
-      title.textContent = `🗺 剧情星图与线索手账 · ${manifest ? manifest.title : ""}`;
+      title.textContent = `🗺 剧情星图 · ${manifest ? manifest.title : ""}`;
+      const sub = document.createElement("div");
+      sub.className = "story-map-sub";
+      headMain.appendChild(title);
+      headMain.appendChild(sub);
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
-      closeBtn.className = "btn secondary";
+      closeBtn.className = "story-map-close";
+      closeBtn.setAttribute("aria-label", "关闭剧情星图");
       closeBtn.textContent = "✕ 关闭";
       closeBtn.onclick = () => this.close();
-      header.appendChild(title);
+      header.appendChild(headMain);
       header.appendChild(closeBtn);
       card.appendChild(header);
 
-      const dagState = navState && navState.dagState ? navState.dagState : null;
-      if (!manifest || !manifest.dag || !manifest.dag.nodes || !dagState) {
-        const empty = document.createElement("div");
-        empty.className = "story-map-empty";
-        empty.textContent = "当前作品为线性故事，请在右侧星图直接点击已探索节点倒序回溯。";
-        card.appendChild(empty);
-        this.modalEl.appendChild(card);
-        return;
-      }
-
-      const { nodes, displayLayers, chainMetaByHead, hiddenMemberToHead } = this._buildCollapsedDagView(manifest.dag);
-      const history = Array.isArray(dagState.history) ? dagState.history : [manifest.dag.start];
-      const historyIdxMap = new Map();
-      history.forEach((nid, i) => historyIdxMap.set(nid, i));
-      const curIdx = history.length - 1;
-      const clues = dagState.discoveredClues || new Map();
-
-      const cols = displayLayers.length;
-      const maxRows = displayLayers.reduce((m, arr) => Math.max(m, arr.length), 1);
-      const colStep = 128;
-      const rowStep = 112;
-      const padX = 84;
-      const W = Math.max(840, padX * 2 + Math.max(0, cols - 1) * colStep);
-      const H = Math.max(320, 92 + Math.max(0, maxRows - 1) * rowStep);
-      const svg = svgEl("svg", { xmlns: SVG_NS, viewBox: `0 0 ${W} ${H}`, class: "story-map-svg" });
-
-      const pos = new Map();
-      displayLayers.forEach((arr, d) => {
-        const x = cols === 1 ? W / 2 : padX + d * ((W - padX * 2) / Math.max(1, cols - 1));
-        const span = (arr.length - 1) * rowStep;
-        arr.forEach((item, rowIdx) => {
-          const y = H / 2 - span / 2 + rowIdx * rowStep;
-          pos.set(item.id, { x, y, maxLabelPx: 112, fs: 11 });
-        });
-      });
-
-      const resolvePosKey = (nid) => {
-        if (pos.has(nid)) return nid;
-        const headMeta = chainMetaByHead.get(nid);
-        if (headMeta && !this.expandedChains.has(headMeta.chainId) && pos.has(headMeta.chainId)) {
-          return headMeta.chainId;
-        }
-        const headId = hiddenMemberToHead.get(nid);
-        if (headId) {
-          const meta = chainMetaByHead.get(headId);
-          if (meta && !this.expandedChains.has(meta.chainId) && pos.has(meta.chainId)) {
-            return meta.chainId;
-          }
-        }
-        return null;
-      };
-
-      // Edges (left -> right horizontal curves)
-      const drawnEdges = new Set();
-      for (const [nid, nd] of Object.entries(nodes)) {
-        const k1 = resolvePosKey(nid);
-        if (!k1) continue;
-        const p1 = pos.get(k1);
-        const outs = [];
-        if (nd.next) outs.push({ next: nd.next, req: null });
-        if (Array.isArray(nd.choices)) {
-          nd.choices.forEach((c) => c.next && outs.push({ next: c.next, req: c.requires_clue || null }));
-        }
-        for (const o of outs) {
-          const k2 = resolvePosKey(o.next);
-          if (!k2 || k1 === k2) continue;
-          const eKey = `${k1}->${k2}`;
-          if (drawnEdges.has(eKey)) continue;
-          drawnEdges.add(eKey);
-          const p2 = pos.get(k2);
-          const style = this._edgeStyle(nd, nid, o.next, historyIdxMap, clues, o.req);
-          const x1 = p1.x + 21;
-          const x2 = p2.x - 21;
-          const midX = (x1 + x2) * 0.5;
-          const dPath = `M ${x1.toFixed(1)} ${p1.y.toFixed(1)} C ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${midX.toFixed(1)} ${p2.y.toFixed(1)}, ${x2.toFixed(1)} ${p2.y.toFixed(1)}`;
-          this._drawEdgePath(svg, dPath, style);
-        }
-      }
-
-      // Nodes
-      displayLayers.forEach((arr) => {
-        arr.forEach((item) => {
-          const p = pos.get(item.id);
-          if (!p) return;
-          if (item.type === "chain") {
-            const meta = item.meta;
-            const { title, containsCurrent, anyVisited } = this._chainLabel(meta, nodes, historyIdxMap, curIdx, dagState);
-            const state = containsCurrent ? "current" : (anyVisited ? "past" : "locked");
-            this._drawMedallion(svg, {
-              cx: p.x,
-              cy: p.y,
-              state,
-              kind: "chain",
-              badgeText: "⋯",
-              countTag: `×${meta.members.length}`,
-              lines: wrapTextLines(title, p.maxLabelPx, p.fs, 2),
-              maxLabelPx: p.maxLabelPx,
-              fontSize: p.fs,
-              isCurrent: containsCurrent,
-              tip: `折叠的连续 ${meta.members.length} 幕 · 点击展开`,
-              onClick: () => {
-                this.expandedChains.add(meta.chainId);
-                this._rerenderModal();
-              },
-            });
-            return;
-          }
-          const nid = item.id;
-          const nd = nodes[nid];
-          const hIdx = historyIdxMap.get(nid);
-          const isCurrent = dagState.currentNodeId === nid;
-          const isPast = hIdx !== undefined && hIdx < curIdx;
-          const isEnd = Boolean(nd.ending);
-          const isChoice = Array.isArray(nd.choices) && nd.choices.length > 0;
-          const clueLocked = Boolean(nd.requires_clue && !clues.has(nd.requires_clue));
-          const state = isCurrent ? "current" : (isPast ? "past" : "locked");
-          const rawTitle = isEnd
-            ? (nd.ending_title || nd.title || "结局")
-            : (nd.title || (manifest.segments[nd.segment] && manifest.segments[nd.segment].title) || nid);
-          const segIdx = typeof nd.segment === "number" ? nd.segment : 0;
-          const concise = cleanNodeLabel(rawTitle, segIdx);
-          const tipText = isCurrent
-            ? `当前所在：${rawTitle}`
-            : (isPast ? `点击倒序逆变换回溯至：${rawTitle}` : (clueLocked ? `线索未解锁：${rawTitle}` : `未解锁节点：${rawTitle}`));
-          this._drawMedallion(svg, {
-            cx: p.x,
-            cy: p.y,
-            state,
-            kind: isEnd ? "ending" : (isChoice ? "choice" : "normal"),
-            badgeText: isEnd ? "★" : String(segIdx + 1),
-            lines: wrapTextLines(concise, p.maxLabelPx, p.fs, 2),
-            maxLabelPx: p.maxLabelPx,
-            fontSize: p.fs,
-            isCurrent,
-            tip: tipText,
-            onClick: isPast ? () => {
-              this.close();
-              this.onJumpNode({ type: "dag", nodeId: nid });
-            } : null,
-          });
-          if (item.collapseChainId) {
-            const colBtn = svgEl("text", {
-              x: (p.x + 58).toFixed(1),
-              y: (p.y - 24).toFixed(1),
-              "text-anchor": "end",
-              "font-size": 10.5,
-              fill: "#7dd3fc",
-              class: "map-chain-collapse-btn",
-            });
-            colBtn.textContent = "⌃ 收起";
-            colBtn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              this.expandedChains.delete(item.collapseChainId);
-              this._rerenderModal();
-            });
-            svg.appendChild(colBtn);
-          }
-        });
-      });
+      const codex = document.createElement("div");
+      codex.className = "story-map-codex";
+      card.appendChild(codex);
 
       const scrollWrap = document.createElement("div");
       scrollWrap.className = "story-map-scroll";
-      scrollWrap.appendChild(svg);
       card.appendChild(scrollWrap);
-
-      const codex = document.createElement("div");
-      codex.className = "story-map-codex";
-      const clueItems = Array.from(clues.values());
-      codex.textContent = clueItems.length > 0
-        ? `已收集线索 (${clueItems.length})：${clueItems.map((c) => `🔑 ${c}`).join(" · ")}  |  点击蓝色已探索节点可倒序逆变换回溯 · 点击 ⋯ 展开折叠章节`
-        : "点击蓝色已探索节点可倒序逆变换回溯到分叉口 · 未触发或需线索解锁的节点不可直接跳转 · 点击 ⋯ 展开折叠章节";
-      card.appendChild(codex);
-
       this.modalEl.appendChild(card);
+
+      if (!manifest || !Array.isArray(manifest.segments) || manifest.segments.length === 0) {
+        codex.textContent = "尚未载入故事。";
+        return;
+      }
+
+      const W = Math.max(300, Math.round(scrollWrap.clientWidth || 820));
+      const chart = this._buildChart(manifest, navState, W, "modal");
+      scrollWrap.appendChild(chart.svg);
+      this._modalScrollEl = scrollWrap;
+
+      const clues = navState && navState.dagState && navState.dagState.discoveredClues
+        ? Array.from(navState.dagState.discoveredClues.values())
+        : [];
+      sub.textContent = `已点亮 ${chart.lit} / ${chart.total} 幕 · 上下滚动浏览 · 点击蓝色星辰倒序回溯 · 点击 ⋯ 展开折叠章节`;
+      if (clues.length > 0) {
+        codex.textContent = `已收集线索 (${clues.length})：${clues.map((c) => `🔑 ${c}`).join(" · ")}`;
+        codex.classList.add("has-clues");
+      } else {
+        codex.textContent = "蓝色光轨＝已走过的路 · 金色虚线＝需要线索解锁的分支 · 绿色星辰＝已抵达的结局";
+      }
+
+      const pendingFocus = this._pendingFocus;
+      this._pendingFocus = null;
+      if (pendingFocus && chart.focusEl) {
+        this._centerOn(scrollWrap, chart.focusEl, true);
+      } else if (this._justOpenedModal) {
+        this._justOpenedModal = false;
+        scrollWrap.scrollTop = 0;
+        if (chart.activeEl) this._centerOn(scrollWrap, chart.activeEl, false);
+      } else {
+        scrollWrap.scrollTop = prevScroll;
+      }
     }
   }
 

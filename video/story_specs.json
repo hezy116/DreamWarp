@@ -1,0 +1,75 @@
+[
+  {
+    "id": "dream_whale_library",
+    "title_hint": "鲸腹星图图书馆",
+    "seed_text": "雨停后的旧码头，一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中——鲸鱼的肚子里，竟是一座漂浮在潮汐上的星图图书馆。",
+    "style_preset": "watercolor_storybook",
+    "target_stages": 4,
+    "aspect_ratio": "16:9",
+    "tone": "治愈童话",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  },
+  {
+    "id": "dream_inverted_sundial",
+    "title_hint": "倒悬日晷钟楼",
+    "seed_text": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。当最后一格台阶被影子吞没，整座钟楼缓缓翻转，白昼的石阶变成午夜星盘上的悬空回廊，十二座星座门依次亮起。",
+    "style_preset": "monument_valley",
+    "target_stages": 7,
+    "aspect_ratio": "1:1",
+    "tone": "史诗奇幻",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  },
+  {
+    "id": "dream_candle_fleet",
+    "title_hint": "雪夜烛火船队",
+    "seed_text": "暴风雪夜，雪山修道院的守夜人把熄灭的铜油灯放回壁画前。烛芯复燃的瞬间，镜面回廊里的倒影化成一支支挂着白帆的木船，顺着油画里的金色河流驶向黎明。",
+    "style_preset": "oil_painting",
+    "target_stages": 13,
+    "aspect_ratio": "4:3",
+    "tone": "古典诗意",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  {
+    "id": "dream_lantern_bridge",
+    "title_hint": "梅雨金鱼灯笼桥",
+    "seed_text": "梅雨夜的东海道驿站，卖伞少女在纸伞上画了一尾朱红金鱼。雨滴落下，金鱼竟游出伞面，在屋檐间汇成一座横跨富士山的灯笼长桥，桥下是倒流的星河。",
+    "style_preset": "ukiyo_e_woodblock",
+    "target_stages": 13,
+    "aspect_ratio": "16:9",
+    "tone": "悬疑梦境",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  {
+    "id": "dream_bronze_furnace",
+    "title_hint": "青绿长卷青铜药炉",
+    "seed_text": "青绿山水长卷里，采药童子背着竹篓沿溪涧寻找传说中会开花的青铜药炉。他穿过十二重云雾楼阁，在月下瀑布的倒影中看见药炉缓缓绽放成一朵照亮群山的青莲。",
+    "style_preset": "ink_wash_scroll",
+    "target_stages": 22,
+    "aspect_ratio": "3:4",
+    "tone": "古典诗意",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  {
+    "id": "dream_dunhuang_deer",
+    "title_hint": "敦煌九色鹿藻井",
+    "seed_text": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。",
+    "style_preset": "custom",
+    "custom_style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
+    "target_stages": 7,
+    "aspect_ratio": "4:3",
+    "tone": "史诗奇幻",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.8
+  }
+]

@@ -1107,7 +1107,7 @@ class StoryDirector:
             f"User story:\n{text}"
         )
         p2_timeout = max(90, 45 + resolved_stages * 8)
-        p2_max_tokens = 8192 if resolved_stages >= 13 else 4096
+        p2_max_tokens = 8192 if resolved_stages >= 7 else 4096
         t2_start = time.time()
         last_err: Optional[Exception] = None
         attempt_errors: List[str] = []

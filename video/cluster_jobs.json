@@ -1,0 +1,14 @@
+{
+  "dream_whale_library": {
+    "job_id": "1179499",
+    "state": "SUBMITTED",
+    "pulled": false,
+    "stages": 4
+  },
+  "dream_candle_fleet": {
+    "job_id": "1179509",
+    "state": "SUBMITTED",
+    "pulled": false,
+    "stages": 13
+  }
+}

@@ -18,3 +18,9 @@ Thumbs.db
 # Local environment & auto-generated Slurm wrappers
 .env
 scripts/_slurm_*.sh
+
+# Video pipeline (deps, raw recordings, rendered output, generated data)
+video/node_modules/
+video/public/recordings/
+video/out/
+video/remotion/src/generatedData.ts

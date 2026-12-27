@@ -73,20 +73,33 @@ def register_story_in_index(story_id: str) -> None:
 
 def pull_story(story_id: str) -> None:
     """Pull compiled story directory from cluster and register it in outputs/index.json."""
+    import shutil
+    import tempfile
+
     local_stories = ROOT / "outputs" / "stories"
     local_stories.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "scp",
-        "-o",
-        "BatchMode=yes",
-        "-P",
-        SSH_PORT,
-        "-r",
-        f"{SSH_HOST}:{REMOTE_ROOT}/outputs/stories/{story_id}",
-        str(local_stories),
-    ]
-    _run(cmd)
-    print(f"[Pull] Downloaded {story_id} to {local_stories / story_id}")
+    dst_dir = local_stories / story_id
+    # scp -r into an existing target dir can nest/duplicate files; pull into a clean temp
+    # directory first and then merge into outputs/stories/<story_id> (preserving local
+    # storyboard.json / dream_story metadata).
+    with tempfile.TemporaryDirectory(prefix="dw_pull_") as tmp:
+        cmd = [
+            "scp",
+            "-o",
+            "BatchMode=yes",
+            "-P",
+            SSH_PORT,
+            "-r",
+            f"{SSH_HOST}:{REMOTE_ROOT}/outputs/stories/{story_id}",
+            tmp,
+        ]
+        _run(cmd)
+        src_dir = Path(tmp) / story_id
+        if not src_dir.exists():
+            raise FileNotFoundError(f"Pulled directory missing on cluster: {story_id}")
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+    print(f"[Pull] Downloaded {story_id} to {dst_dir}")
     register_story_in_index(story_id)
 
 
@@ -94,6 +107,20 @@ def check_slurm_state(job_id: str) -> str:
     """Query Slurm job state cleanly."""
     out = _ssh(f"sacct -j {job_id} --format=State -n | head -n 1")
     return out.strip().split()[0] if out.strip() else "UNKNOWN"
+
+
+def _slurm_time_for_stages(n_stages: int) -> str:
+    """Wall-clock limit sized by storyboard length (22-stage epics need > 1h)."""
+    override = (os.environ.get("DREAMWARP_SLURM_TIME") or "").strip()
+    if override:
+        return override
+    if n_stages >= 19:
+        return "02:00:00"
+    if n_stages >= 12:
+        return "01:30:00"
+    if n_stages >= 9:
+        return "01:00:00"
+    return "00:45:00"
 
 
 def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:
@@ -108,6 +135,8 @@ def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:
     n_seeds = max(1, min(len(DEFAULT_SEEDS), int(seeds)))
     seeds_str = " ".join(str(s) for s in DEFAULT_SEEDS[:n_seeds])
 
+    n_stages = len(sb.get("stages") or [])
+    time_limit = _slurm_time_for_stages(n_stages)
     exclude_line = f"#SBATCH --exclude={SLURM_EXCLUDE}\n" if SLURM_EXCLUDE else ""
     slurm_script = ROOT / "scripts" / f"_slurm_story_{sid}.sh"
     slurm_body = (
@@ -118,7 +147,7 @@ def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:
         "#SBATCH --cpus-per-task=6\n"
         "#SBATCH --mem=36G\n"
         "#SBATCH --gres=gpu:1\n"
-        "#SBATCH --time=00:45:00\n"
+        f"#SBATCH --time={time_limit}\n"
         f"#SBATCH --output=logs/slurm-{sid}-%j.out\n"
         f"#SBATCH --error=logs/slurm-{sid}-%j.err\n\n"
         "set -euo pipefail\n"
@@ -135,7 +164,7 @@ def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:
     with slurm_script.open("w", encoding="utf-8", newline="\n") as f:
         f.write(slurm_body)
 
-    _ssh(f"mkdir -p {REMOTE_ROOT}/outputs/stories/{sid} {REMOTE_ROOT}/logs")
+    _ssh(f"mkdir -p {REMOTE_ROOT}/outputs/stories/{sid} {REMOTE_ROOT}/logs {REMOTE_ROOT}/scripts {REMOTE_ROOT}/dreamwarp")
     _scp_to_remote(
         [
             ROOT / "dreamwarp" / "director.py",

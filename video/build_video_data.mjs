@@ -1,0 +1,137 @@
+/**
+ * Collects recording timelines + storyboard metadata into a typed TS module consumed by
+ * the Remotion composition. Run after `node recorder.mjs ...`:
+ *   node build_video_data.mjs [--home-story dream_candle_fleet]
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const REC_DIR = path.join(__dirname, "public", "recordings");
+const OUT_TS = path.join(__dirname, "remotion", "src", "generatedData.ts");
+
+const args = process.argv.slice(2);
+function argValue(name, fallback = "") {
+  const i = args.indexOf(name);
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+}
+
+const STYLE_LABELS = {
+  watercolor_storybook: "治愈水彩绘本",
+  monument_valley: "纪念碑谷",
+  oil_painting: "古典油画",
+  ukiyo_e_woodblock: "浮世绘",
+  ink_wash_scroll: "东方水墨",
+  custom: "自定义画风",
+};
+const STYLE_ICONS = {
+  watercolor_storybook: "📖",
+  monument_valley: "🏛",
+  oil_painting: "🎨",
+  ukiyo_e_woodblock: "🌊",
+  ink_wash_scroll: "🖌",
+  custom: "✨",
+};
+
+const specs = JSON.parse(fs.readFileSync(path.join(__dirname, "story_specs.json"), "utf-8"));
+const readJson = (p) => {
+  try { return JSON.parse(fs.readFileSync(p, "utf-8")); } catch (_) { return null; }
+};
+const fileExists = (p) => fs.existsSync(p);
+
+const stories = [];
+for (const spec of specs) {
+  const clip = `recordings/story_${spec.id}.webm`;
+  const clipPath = path.join(__dirname, "public", clip);
+  if (!fileExists(clipPath)) continue;
+  const timeline = readJson(path.join(REC_DIR, `story_${spec.id}.timeline.json`));
+  const sb = readJson(path.join(ROOT, "outputs", "stories", spec.id, "storyboard.json"));
+  const manifest = readJson(path.join(ROOT, "outputs", "stories", spec.id, "manifest.json"));
+  const dream = (sb && sb.dream_story) || {};
+  const stages = (sb && sb.stages) || [];
+  const transitions = (sb && sb.transitions) || [];
+  const ops = transitions.map((t) => t && t.type).filter(Boolean);
+  const events = (timeline && timeline.events) || [];
+  const lastT = events.length ? events[events.length - 1].t : 16;
+  const beats = [];
+  stages.slice(0, 3).forEach((st) => {
+    if (Array.isArray(st.narration_beats) && st.narration_beats.length) {
+      beats.push(String(st.narration_beats[0]));
+    } else if (st.subtitle) {
+      beats.push(String(st.subtitle));
+    }
+  });
+  stories.push({
+    id: spec.id,
+    title: dream.title || (sb && sb.title) || spec.title_hint || spec.id,
+    logline: dream.logline || "",
+    styleId: (sb && sb.style) || spec.style_preset,
+    styleLabel: STYLE_LABELS[(sb && sb.style) || spec.style_preset] || spec.style_preset,
+    styleIcon: STYLE_ICONS[(sb && sb.style) || spec.style_preset] || "✨",
+    customStyle: spec.custom_style || "",
+    stages: stages.length || spec.target_stages,
+    aspect: (sb && sb.aspect_ratio) || spec.aspect_ratio,
+    tone: spec.tone,
+    ops,
+    beats,
+    hasAnimation: Boolean(manifest),
+    clip,
+    clipDuration: Math.max(8, lastT + 1.0),
+    events,
+  });
+}
+
+const homeStoryId = argValue("--home-story", "");
+let homeClip = null;
+const homeCandidates = fs.existsSync(REC_DIR)
+  ? fs.readdirSync(REC_DIR).filter((f) => /^home_.*\.timeline\.json$/.test(f))
+  : [];
+let chosenHome = homeStoryId ? `home_${homeStoryId}.timeline.json` : "";
+if (!chosenHome && homeCandidates.length) {
+  homeCandidates.sort();
+  chosenHome = homeCandidates[homeCandidates.length - 1];
+}
+if (chosenHome && homeCandidates.includes(chosenHome)) {
+  const sid = chosenHome.replace(/^home_/, "").replace(/\.timeline\.json$/, "");
+  const timeline = readJson(path.join(REC_DIR, chosenHome));
+  const resp = readJson(path.join(REC_DIR, `home_${sid}.response.json`));
+  const sb = (resp && resp.storyboard) || readJson(path.join(ROOT, "outputs", "stories", sid, "storyboard.json"));
+  const dream = (resp && resp.story) || (sb && sb.dream_story) || {};
+  const stages = (sb && sb.stages) || [];
+  const transitions = (sb && sb.transitions) || [];
+  const events = (timeline && timeline.events) || [];
+  const lastT = events.length ? events[events.length - 1].t : 20;
+  homeClip = {
+    storyId: sid,
+    clip: `recordings/home_${sid}.webm`,
+    clipDuration: Math.max(10, lastT + 1.0),
+    events,
+    seedText: (dream.seed_text || ""),
+    title: dream.title || (sb && sb.title) || sid,
+    logline: dream.logline || "",
+    storyText: dream.story || "",
+    styleId: (sb && sb.style) || "",
+    styleLabel: STYLE_LABELS[(sb && sb.style) || ""] || (sb && sb.style) || "",
+    stages: stages.length,
+    aspect: (sb && sb.aspect_ratio) || "",
+    ops: transitions.map((t) => t && t.type).filter(Boolean),
+    stageCards: stages.slice(0, 8).map((st) => ({
+      label: st.label || "",
+      subtitle: st.subtitle || "",
+      action: st.action_beat || "",
+    })),
+  };
+}
+
+const banner = `// AUTO-GENERATED by video/build_video_data.mjs — do not edit by hand.\n`;
+const content =
+  banner +
+  `export type TimelineEvent = { name: string; t: number };\n` +
+  `export type StoryClip = {\n  id: string; title: string; logline: string; styleId: string; styleLabel: string; styleIcon: string;\n  customStyle: string; stages: number; aspect: string; tone: string; ops: string[]; beats: string[];\n  hasAnimation: boolean; clip: string; clipDuration: number; events: TimelineEvent[];\n};\n` +
+  `export type HomeClip = {\n  storyId: string; clip: string; clipDuration: number; events: TimelineEvent[]; seedText: string; title: string;\n  logline: string; storyText: string; styleId: string; styleLabel: string; stages: number; aspect: string; ops: string[];\n  stageCards: { label: string; subtitle: string; action: string }[];\n};\n\n` +
+  `export const stories: StoryClip[] = ${JSON.stringify(stories, null, 2)};\n\n` +
+  `export const homeClip: HomeClip | null = ${JSON.stringify(homeClip, null, 2)};\n`;
+fs.writeFileSync(OUT_TS, content);
+console.log(`[build_video_data] stories=${stories.length} home=${homeClip ? homeClip.storyId : "none"} -> ${OUT_TS}`);

@@ -73,38 +73,32 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   if (u_hasDepth == 0 || u_parallaxOn == 0) {
     return uv;
   }
-  // Always apply the identical overscan framing whenever POM is enabled, even when the
-  // parallax offset is momentarily zero (auto-sway zero crossing, zoom mid-point where
-  // parallaxScale -> 0, or playback start). The old early return skipped overscan at tiny
-  // parallax, popping the whole frame between 1.0x and 1.044x for a frame mid-zoom.
-  const float OVERSCAN = 0.022;
-  vec2 baseUV = (uv - 0.5) * (1.0 - 2.0 * OVERSCAN) + 0.5;
+  // No static overscan crop: when parallax is zero (2.5D off, or during transitions where
+  // app.js gates the weight to 0) we return uv untouched, so toggling 2.5D never changes
+  // framing and transitions are bit-identical with the feature on or off.
   if (dot(u_parallax, u_parallax) < 1e-8) {
-    return baseUV;
+    return uv;
   }
-  // Optional 2.5D showcase enhancement: depth-edge guard. Soft 512->1024 upsampled depth
-  // maps make silhouettes smear/ghost when POM shifts them. Measure the local depth
-  // gradient and fade displacement to zero right at silhouettes so objects keep crisp
-  // edges while flat depth regions still sway gently.
-  float dC = texture(dTex, baseUV).r;
+  // Depth-edge guard: fade displacement to zero at silhouettes where soft depth maps smear.
+  float dC = texture(dTex, uv).r;
   vec2 eps = vec2(0.004, 0.0);
-  float dL = texture(dTex, clamp(baseUV - eps, 0.002, 0.998)).r;
-  float dR = texture(dTex, clamp(baseUV + eps, 0.002, 0.998)).r;
-  float dU = texture(dTex, clamp(baseUV - eps.yx, 0.002, 0.998)).r;
-  float dD = texture(dTex, clamp(baseUV + eps.yx, 0.002, 0.998)).r;
+  float dL = texture(dTex, clamp(uv - eps, 0.002, 0.998)).r;
+  float dR = texture(dTex, clamp(uv + eps, 0.002, 0.998)).r;
+  float dU = texture(dTex, clamp(uv - eps.yx, 0.002, 0.998)).r;
+  float dD = texture(dTex, clamp(uv + eps.yx, 0.002, 0.998)).r;
   float depthGrad = abs(dL - dR) + abs(dU - dD);
   float edgeGuard = 1.0 - smoothstep(0.045, 0.18, depthGrad);
-  // Static-hold 2.5D showcase: POM only runs while the picture is truly still (gated in
-  // app.js), so the scripted sweep uses a clear displacement (edgeGuard still protects
-  // silhouettes from smearing).
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.014, vec2(-0.014), vec2(0.014)) * edgeGuard;
+  // Border guard: fade shift to zero near the frame edges so no sampling ever leaves [0,1].
+  vec2 edgeDist = min(uv, 1.0 - uv);
+  float borderGuard = smoothstep(0.0, 0.05, edgeDist.x) * smoothstep(0.0, 0.05, edgeDist.y);
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.014, vec2(-0.014), vec2(0.014)) * edgeGuard * borderGuard;
   if (dot(maxShift, maxShift) < 1e-12) {
-    return baseUV;
+    return uv;
   }
   const int STEPS = 8;
   float layerStep = 1.0 / float(STEPS);
   vec2 uvStep = maxShift * layerStep;
-  vec2 curUV = baseUV;
+  vec2 curUV = uv;
   float curLayer = 1.0;
   float sampledD = dC;
   vec2 prevUV = curUV;
@@ -163,19 +157,15 @@ vec4 sampleOut(sampler2D tex, sampler2D dTex, vec2 uv) {
 // but skips POM / monument relief; avoiding 10+ duplicated POM loops inside mode 3 keeps
 // the monolithic shader ~3x faster to compile on ANGLE/D3D11 (blocks first paint).
 vec4 samplePlain(sampler2D tex, sampler2D dTex, vec2 uv) {
-  vec2 fUV = uv;
-  if (u_hasDepth == 1 && u_parallaxOn == 1) {
-    fUV = (uv - 0.5) * (1.0 - 2.0 * 0.022) + 0.5;
-  }
   if (u_depthPreview == 1 && u_hasDepth == 1) {
-    return vec4(turboDepthColor(texture(dTex, fUV).r), 1.0);
+    return vec4(turboDepthColor(texture(dTex, uv).r), 1.0);
   }
-  return texture(tex, fUV);
+  return texture(tex, uv);
 }
 
 // Kept as a pass-through wrapper: the lock-to-target crossfade is applied ONCE in main()
 // with POM-aware target sampling, so the end of a warp / quad_swap / transition blends into
-// exactly the same view (overscan + 2.5D parallax) that the next segment starts with.
+// exactly the same view (2.5D parallax) that the next segment starts with.
 vec4 lockToTarget(vec4 col) {
   return col;
 }
@@ -256,8 +246,8 @@ vec2 applyWarp(vec2 dst, int warpType, float alpha, float strength) {
 // Core modes: 0 = optical warps, 1 = multi-scale zoom, 2 = jigsaw tiles.
 const FRAGMENT_CORE_BODY = `vec4 computeScene() {
   if (u_mode == 2) {
-    // Jigsaw / quad_swap tiles: use the same POM + overscan sampling as neighbouring
-    // zoom / warp segments so the 2.5D viewpoint does not jump at segment boundaries.
+    // Jigsaw / quad_swap tiles: use the same POM sampling as neighbouring zoom / warp
+    // segments so the 2.5D viewpoint does not jump at segment boundaries.
     vec2 qUV = clamp(v_uv, 0.0, 1.0);
     return sampleOut(u_tex0, u_depthTex0, qUV);
   }

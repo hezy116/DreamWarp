@@ -71,18 +71,24 @@
     return { program: prog, ready: false, failed: false, posLoc: -1, uvLoc: -1, uniforms: null };
   }
 
-  let coreBundle = null;
+  // Specialized programs: zoom (mode 1, ~0.6s) is needed first for most stories and links
+  // almost immediately; warp (mode 0, ~2-3s) and tile (mode 2, ~0.2s) link in parallel and
+  // are painted as soon as they are ready. Cinema transitions (mode 3) are linked lazily.
+  let zoomBundle = null;
+  let warpBundle = null;
+  let tileBundle = null;
+  let transBundle = null;
+  let transCompileStarted = false;
   try {
-    coreBundle = createProgramBundle(window.DreamWarpShaders.FRAGMENT_SHADER_SRC);
+    zoomBundle = createProgramBundle(window.DreamWarpShaders.FRAGMENT_ZOOM_SHADER_SRC);
+    warpBundle = createProgramBundle(window.DreamWarpShaders.FRAGMENT_WARP_SHADER_SRC);
+    tileBundle = createProgramBundle(window.DreamWarpShaders.FRAGMENT_TILE_SHADER_SRC);
   } catch (err) {
     console.error("WebGL2 Shader Error:", err);
     const st = document.getElementById("stageTitle");
     if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
     return;
   }
-  // Cinema transitions live in a second, lazily linked program (started only after the
-  // core program is live, so they never delay the first frame).
-  let transBundle = null;
 
   let shaderReady = false;
   let activeBundle = null;
@@ -173,7 +179,7 @@
     } catch (err) {
       bundle.failed = true;
       console.error("WebGL2 Shader Error:", err);
-      if (bundle === coreBundle) {
+      if (bundle === zoomBundle) {
         const st = document.getElementById("stageTitle");
         if (st) st.textContent = `WebGL2 Error: ${err.message || err}`;
       }
@@ -191,25 +197,34 @@
   }
 
   function pollShaderBundles() {
-    if (coreBundle.failed) return;
-    if (!coreBundle.ready) {
-      if (!bundleLinkComplete(coreBundle)) {
-        setTimeout(pollShaderBundles, 24);
-        return;
+    let pendingWork = false;
+    let newlyReady = false;
+    for (const b of [zoomBundle, warpBundle, tileBundle]) {
+      if (!b || b.ready || b.failed) continue;
+      if (bundleLinkComplete(b)) {
+        finalizeBundle(b);
+        if (b.ready) newlyReady = true;
+      } else {
+        pendingWork = true;
       }
-      finalizeBundle(coreBundle);
     }
-    if (coreBundle.ready && !shaderReady) {
-      particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
-      featureTransitions = window.DreamFeatureTransitions ? new window.DreamFeatureTransitions(gl) : null;
-      activateBundle(coreBundle);
-      shaderReady = true;
-      // Paint the first frame as soon as the core shader is linked (manifest may already be loaded).
-      if (currentManifest) render();
-      ensurePlayerSky();
+    if (!shaderReady) {
+      if (zoomBundle && zoomBundle.failed) return;
+      if (zoomBundle && zoomBundle.ready) {
+        particleMorph = window.DreamParticleMorph ? new window.DreamParticleMorph(gl) : null;
+        featureTransitions = window.DreamFeatureTransitions ? new window.DreamFeatureTransitions(gl) : null;
+        shaderReady = true;
+        activateBundle(zoomBundle);
+        if (currentManifest) render();
+        ensurePlayerSky();
+        newlyReady = false;
+      } else {
+        pendingWork = true;
+      }
     }
-    if (shaderReady && !coreBundle.failed) {
-      if (!transBundle && window.DreamWarpShaders.TRANSITION_FRAGMENT_SHADER_SRC) {
+    if (shaderReady) {
+      if (!transCompileStarted && window.DreamWarpShaders.TRANSITION_FRAGMENT_SHADER_SRC) {
+        transCompileStarted = true;
         try {
           transBundle = createProgramBundle(window.DreamWarpShaders.TRANSITION_FRAGMENT_SHADER_SRC);
         } catch (err) {
@@ -220,13 +235,14 @@
       if (transBundle && !transBundle.ready && !transBundle.failed) {
         if (bundleLinkComplete(transBundle)) {
           finalizeBundle(transBundle);
-          // Repaint if a transition frame was drawn through the plain-still fallback.
-          if (transBundle.ready && currentManifest) render();
+          if (transBundle.ready) newlyReady = true;
         } else {
-          setTimeout(pollShaderBundles, 24);
+          pendingWork = true;
         }
       }
+      if (newlyReady && currentManifest) render();
     }
+    if (pendingWork) setTimeout(pollShaderBundles, 24);
   }
   setTimeout(pollShaderBundles, 0);
 
@@ -351,7 +367,6 @@
   const speedSlider = document.getElementById("speedSlider");
   const speedValue = document.getElementById("speedValue");
   const segmentPills = document.getElementById("segmentPills");
-  const playerThemeSelect = document.getElementById("playerThemeSelect");
   const galleryHomeLink = document.getElementById("galleryHomeLink");
   const aspectRatioSelect = document.getElementById("aspectRatioSelect");
   const aspectBadge = document.getElementById("aspectBadge");
@@ -365,7 +380,6 @@
   const endingRestartBtn = document.getElementById("endingRestartBtn");
   const dwellProgressBar = document.getElementById("dwellProgressBar");
   const lensHintBadge = document.getElementById("lensHintBadge");
-  const mapFirefliesCanvas = document.getElementById("mapFirefliesCanvas");
   const playerSkyBg = document.getElementById("playerSkyBg");
   const playerFirefliesFg = document.getElementById("playerFirefliesFg");
 
@@ -565,6 +579,50 @@
   }
 
   const MAX_CACHED_TEXTURES = 96;
+  const SEGMENT_TEXTURE_KEYS = [
+    "texture",
+    "target_texture",
+    "outer_texture",
+    "inner_texture",
+    "left_texture",
+    "right_texture",
+    "depth_texture",
+    "target_depth_texture",
+    "outer_depth_texture",
+    "inner_depth_texture",
+    "left_depth_texture",
+    "right_depth_texture",
+  ];
+  const pendingTextureLoads = new Map();
+  let pendingRenderAfterLoad = false;
+  let manifestLoadToken = 0;
+
+  function segmentTextureKeys(seg) {
+    const keys = [];
+    if (!seg) return keys;
+    for (const k of SEGMENT_TEXTURE_KEYS) {
+      if (seg[k]) keys.push(seg[k]);
+    }
+    return keys;
+  }
+
+  function isSegmentLoaded(idx) {
+    const seg = currentManifest && currentManifest.segments && currentManifest.segments[idx];
+    if (!seg) return true;
+    for (const k of segmentTextureKeys(seg)) {
+      if (!textureCache.has(k)) return false;
+    }
+    return true;
+  }
+
+  function ensureSegmentTextures(idx) {
+    if (!currentManifest || !currentManifest.segments) return;
+    const seg = currentManifest.segments[idx];
+    if (!seg) return;
+    for (const k of segmentTextureKeys(seg)) {
+      if (!textureCache.has(k) && !pendingTextureLoads.has(k)) loadTexture(k).catch(() => {});
+    }
+  }
 
   function pruneTextureCache(activePaths) {
     if (textureCache.size <= MAX_CACHED_TEXTURES) return;
@@ -583,13 +641,15 @@
       textureCache.set(relPath, hit);
       return Promise.resolve(hit);
     }
-    return new Promise((resolve, reject) => {
+    if (pendingTextureLoads.has(relPath)) return pendingTextureLoads.get(relPath);
+    const p = new Promise((resolve, reject) => {
       const img = new Image();
       const src = resolveAssetUrl(relPath, true);
       if (!src.startsWith("data:")) {
         img.crossOrigin = "anonymous";
       }
       img.onload = () => {
+        pendingTextureLoads.delete(relPath);
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -600,11 +660,20 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         const entry = { tex, src: img.src, img };
         textureCache.set(relPath, entry);
+        if (pendingRenderAfterLoad && shaderReady && currentManifest) {
+          pendingRenderAfterLoad = false;
+          render();
+        }
         resolve(entry);
       };
-      img.onerror = () => reject(new Error(`Failed to load texture: ${relPath}`));
+      img.onerror = () => {
+        pendingTextureLoads.delete(relPath);
+        reject(new Error(`Failed to load texture: ${relPath}`));
+      };
       img.src = src;
     });
+    pendingTextureLoads.set(relPath, p);
+    return p;
   }
 
   function smoothstep(x) {
@@ -1181,13 +1250,31 @@
       return;
     }
     const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
+    if (!isSegmentLoaded(idx)) {
+      pendingRenderAfterLoad = true;
+      ensureSegmentTextures(idx);
+      return;
+    }
     const easedAlpha = smoothstep(localU);
     const resolvedTrName = getResolvedTransition(seg);
     const isParticleTr = Boolean(resolvedTrName && PARTICLE_TRANSITIONS[resolvedTrName] !== undefined && particleMorph);
     const isFeatureTr = Boolean(resolvedTrName && FEATURE_TRANSITIONS[resolvedTrName] && featureTransitions);
     const isCinemaTr = Boolean(resolvedTrName && !isParticleTr && !isFeatureTr && TRANSITION_TYPE_MAP[resolvedTrName] !== undefined);
     const useTransProgram = Boolean(isCinemaTr && transBundle && transBundle.ready);
-    activateBundle(useTransProgram ? transBundle : coreBundle);
+    let renderBundle = null;
+    if (useTransProgram) {
+      renderBundle = transBundle;
+    } else if (isCinemaTr || isParticleTr || isFeatureTr) {
+      renderBundle = (warpBundle && warpBundle.ready) ? warpBundle : ((zoomBundle && zoomBundle.ready) ? zoomBundle : null);
+    } else if (seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out") {
+      renderBundle = (zoomBundle && zoomBundle.ready) ? zoomBundle : null;
+    } else if (seg.type === "jigsaw" || seg.type === "quad_swap") {
+      renderBundle = (tileBundle && tileBundle.ready) ? tileBundle : null;
+    } else {
+      renderBundle = (warpBundle && warpBundle.ready) ? warpBundle : null;
+    }
+    if (!renderBundle) return;
+    activateBundle(renderBundle);
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.02, 0.03, 0.07, 1.0);
@@ -1384,6 +1471,7 @@
   }
 
   async function selectManifest(manifestPath) {
+    const loadToken = ++manifestLoadToken;
     let manifest;
     if (BUNDLE && BUNDLE.manifests && BUNDLE.manifests[manifestPath]) {
       manifest = BUNDLE.manifests[manifestPath];
@@ -1391,30 +1479,43 @@
       const resp = await fetch(`../outputs/${manifestPath}?v=${Date.now()}`);
       manifest = await resp.json();
     }
+    if (loadToken !== manifestLoadToken) return;
 
-    const toLoad = new Set();
-    for (const seg of manifest.segments) {
-      for (const k of [
-        "texture",
-        "target_texture",
-        "outer_texture",
-        "inner_texture",
-        "left_texture",
-        "right_texture",
-        "depth_texture",
-        "target_depth_texture",
-        "outer_depth_texture",
-        "inner_depth_texture",
-        "left_depth_texture",
-        "right_depth_texture",
-      ]) {
-        if (seg[k]) toLoad.add(seg[k]);
+    // 渐进加载：只先加载起始幕与下一幕（首帧立即可见），其余贴图按播放顺序后台分批加载，
+    // 避免 56 幕长片（124 张贴图 / 75 MB）阻塞选择展品与首帧显示。
+    const startNode0 = (manifest.dag && manifest.dag.nodes) ? manifest.dag.nodes[manifest.dag.start] : null;
+    const startSegIdx = (startNode0 && typeof startNode0.segment === "number") ? startNode0.segment : 0;
+    const segOrder = [];
+    for (let i = startSegIdx; i < manifest.segments.length; i++) segOrder.push(i);
+    for (let i = 0; i < startSegIdx; i++) segOrder.push(i);
+    const orderedPaths = [];
+    const activePaths = new Set();
+    for (const i of segOrder) {
+      for (const k of segmentTextureKeys(manifest.segments[i])) {
+        if (!activePaths.has(k)) {
+          activePaths.add(k);
+          orderedPaths.push(k);
+        }
       }
     }
-    await Promise.all([...toLoad].map(loadTexture));
-    pruneTextureCache(toLoad);
+    const initialPaths = [];
+    const initialSet = new Set();
+    for (const idx of [startSegIdx, startSegIdx + 1, 0]) {
+      const seg = manifest.segments[idx];
+      if (!seg) continue;
+      for (const k of segmentTextureKeys(seg)) {
+        if (!initialSet.has(k)) {
+          initialSet.add(k);
+          initialPaths.push(k);
+        }
+      }
+    }
+    await Promise.all(initialPaths.map((k) => loadTexture(k).catch(() => null)));
+    if (loadToken !== manifestLoadToken) return;
+    pruneTextureCache(activePaths);
+    pendingRenderAfterLoad = false;
 
-    const firstSeg = (manifest.segments && manifest.segments[0]) || {};
+    const firstSeg = manifest.segments.find((_, i) => i === startSegIdx) || (manifest.segments && manifest.segments[0]) || {};
     const probeKey = firstSeg.texture || firstSeg.outer_texture || firstSeg.inner_texture || firstSeg.left_texture;
     const probeEntry = probeKey ? textureCache.get(probeKey) : null;
     const natW = Number(manifest.width) || (probeEntry && probeEntry.img && probeEntry.img.naturalWidth) || 1024;
@@ -1505,6 +1606,18 @@
     playBtn.textContent = "▶ 自动穿行";
     render();
     showStartOverlay(manifest);
+
+    // 后台按播放顺序分批加载剩余贴图（切换展品时旧队列自动作废）
+    const remaining = orderedPaths.filter((k) => !textureCache.has(k));
+    if (remaining.length) {
+      (async () => {
+        const CHUNK = 4;
+        for (let i = 0; i < remaining.length; i += CHUNK) {
+          if (loadToken !== manifestLoadToken) return;
+          await Promise.all(remaining.slice(i, i + CHUNK).map((k) => loadTexture(k).catch(() => null)));
+        }
+      })();
+    }
   }
 
   let apiBackendAvailable = false;
@@ -3313,41 +3426,18 @@
     selectManifest(e.target.value).catch(console.error);
   });
 
-  function applyPlayerTheme(themeId) {
-    const valid = [
-      "obsidian-louvre", "ivory-atelier", "song-scroll", "pastel-pavilion",
-      "velvet-cinema", "celestial-atlas", "moma-whitecube", "emerald-salon",
-    ];
-    const resolved = valid.includes(themeId) ? themeId : "obsidian-louvre";
-    document.body.setAttribute("data-theme", resolved);
-    if (playerThemeSelect) playerThemeSelect.value = resolved;
-    if (galleryHomeLink) galleryHomeLink.href = `cinema_gallery.html?theme=${encodeURIComponent(resolved)}`;
-    try { localStorage.setItem("dreamwarp_theme", resolved); } catch (_) {}
+  // 全站统一使用「造梦工坊」主题（obsidian-louvre），不再提供手动风格切换
+  function applyPlayerTheme() {
+    document.body.setAttribute("data-theme", "obsidian-louvre");
     if (playerSkyCtrl) playerSkyCtrl.syncThemeColors();
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.set("theme", resolved);
-      window.history.replaceState({}, "", u.toString());
-    } catch (_) {}
-  }
-
-  if (playerThemeSelect) {
-    playerThemeSelect.addEventListener("change", () => applyPlayerTheme(playerThemeSelect.value));
   }
 
   async function init() {
     loadApiPrefs();
     await detectBackendApi();
     const qs = new URLSearchParams(window.location.search || "");
-    let initTheme = qs.get("theme");
-    if (!initTheme) {
-      try { initTheme = localStorage.getItem("dreamwarp_theme"); } catch (_) {}
-    }
     ensurePlayerSky();
-    if (mapFirefliesCanvas && window.DreamStoryMap && typeof window.DreamStoryMap.initFireflies === "function") {
-      window.DreamStoryMap.initFireflies(mapFirefliesCanvas);
-    }
-    applyPlayerTheme(initTheme || "obsidian-louvre");
+    applyPlayerTheme();
     const storyParam = qs.get("story");
     let demoParam = qs.get("demo");
     if (!demoParam && storyParam) {

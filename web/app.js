@@ -377,7 +377,10 @@
   let speed = 0.30;
   let lastFrameTime = performance.now();
   let compareOpen = false;
-  let parallaxEnabled = true;
+  // 2.5D POM auto-parallax disabled by default in the player: paired inner/outer & warp
+  // depth maps are estimated independently, so POM sway caused silhouette ghosting and
+  // slight subject drift on story images. Can still be enabled from 展厅设置.
+  let parallaxEnabled = false;
   let depthLightEnabled = false;
   let cinemaSubEnabled = true;
   let interactiveMode = true;

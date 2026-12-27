@@ -641,26 +641,6 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; trim
         title={`作品画廊 · ${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
         sub="AI 造梦工坊生成的真实故事 · 学校集群 GPU 编译成片"
       />
-      <div
-        style={{
-          position: "absolute",
-          right: 64,
-          top: 46,
-          display: "flex",
-          gap: 10,
-          zIndex: 30,
-          flexWrap: "wrap",
-          justifyContent: "flex-end",
-          maxWidth: 920,
-        }}
-      >
-        <Chip tone="gold">{clip.styleIcon} {clip.styleLabel}{clip.customStyle ? ` · ${clip.customStyle}` : ""}</Chip>
-        <Chip tone="cyan">{clip.stages} 幕 · {aspectLabel}</Chip>
-        <Chip tone="dark">{clip.tone}</Chip>
-        <Chip tone="dark" style={{ fontFamily: FONT_MONO, fontSize: 14 }}>
-          {clip.ops.map((o) => (o === "zoom_in" ? "推近" : o === "zoom_out" ? "拉远" : o)).join(" → ")}
-        </Chip>
-      </div>
       <ScreenCard
         url={`hezy116.github.io/DreamWarp/web/index.html?story=story_${clip.id}`}
         innerTransform={`translateX(${panX}%) scale(${zoom})`}
@@ -692,6 +672,23 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; trim
             maxWidth: 1180,
           }}
         >
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+            <Chip tone="gold" style={{ fontSize: 15, padding: "4px 12px" }}>
+              {clip.styleIcon} {clip.styleLabel}{clip.customStyle ? ` · ${clip.customStyle}` : ""}
+            </Chip>
+            <Chip tone="cyan" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.stages} 幕 · {aspectLabel}</Chip>
+            <Chip tone="dark" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.tone}</Chip>
+            <Chip tone="dark" style={{ fontFamily: FONT_MONO, fontSize: 13, padding: "4px 12px" }}>
+              {clip.ops
+                .map((o) =>
+                  o === "zoom_in" ? "推近" : o === "zoom_out" ? "拉远" : o === "rotate180" ? "翻转180" :
+                  o === "luma_invert" ? "明暗反相" : o === "dual_portal_out" ? "双门拉远" : o === "dual_portal_in" ? "双门推近" :
+                  o === "inner_circle" ? "内圆" : o === "flip_v" ? "上下镜像" : o === "flip_h" ? "左右镜像" :
+                  o === "rotate90" ? "旋转90" : o === "color_invert" ? "色彩反相" : o
+                )
+                .join(" → ")}
+            </Chip>
+          </div>
           <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", letterSpacing: 1 }}>
             {clip.title}
           </div>

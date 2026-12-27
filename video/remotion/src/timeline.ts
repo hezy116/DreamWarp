@@ -18,10 +18,12 @@ export function eventTime(events: TimelineEvent[], name: string, fallback = 0): 
   return ev ? ev.t : fallback;
 }
 
+type DistributiveOmit<T, K extends keyof any> = T extends any ? Omit<T, K> : never;
+
 export function buildSegments(): Segment[] {
   const segs: Segment[] = [];
   let cursor = 0;
-  const push = (seg: Omit<Segment, "from">) => {
+  const push = (seg: DistributiveOmit<Segment, "from">) => {
     const s = { ...seg, from: cursor } as Segment;
     cursor += s.duration;
     segs.push(s);

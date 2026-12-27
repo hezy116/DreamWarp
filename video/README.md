@@ -11,6 +11,7 @@ video/
 ├── recorder.mjs              # Playwright 自动录制：home 真实调用流程 + 各故事放映厅片段
 ├── build_video_data.mjs      # 汇总 timeline / storyboard → Remotion generatedData.ts
 ├── cluster_jobs.py           # 提交 / 轮询 / 拉回学校集群 Slurm 任务
+├── auto_pipeline.py          # 无人值守：轮询集群 → 拉回 → 录放映厅 → 生成数据 → 渲染成片
 ├── remotion/                 # Remotion 合成工程（1920×1080 @ 60fps）
 │   ├── src/index.ts · Root.tsx · timeline.ts · Demo.tsx
 │   └── src/generatedData.ts  # 自动生成（gitignored）
@@ -53,8 +54,14 @@ cd video
 node recorder.mjs stories
 
 # 5) 生成 Remotion 数据并渲染成片
-node build_video_data.mjs --home-story dream_lantern_bridge
+node build_video_data.mjs --home-story dream_dunhuang_deer
 npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16
+```
+
+也可以在第 3 步之后直接一键跑完剩余流程（等待集群期间保持后台运行即可）：
+
+```powershell
+python video/auto_pipeline.py --interval 60 --timeout-hours 24 --home-story dream_dunhuang_deer
 ```
 
 ## 环境要求

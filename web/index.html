@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v51" />
+  <link rel="stylesheet" href="style.css?v=v52" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
@@ -26,7 +26,7 @@
         <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
         <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
-        <button id="gallerySettingsBtn" class="btn secondary" title="展开视觉基调、视图模式、音效、魔镜与 2.5D 视差设置">⚙ 展厅设置</button>
+        <button id="gallerySettingsBtn" class="btn secondary" title="展开视觉基调、视图模式、音效、魔镜与画质设置">⚙ 展厅设置</button>
       </div>
 
       <div class="gallery-popover hidden" id="galleryPopover">
@@ -57,7 +57,6 @@
           <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
           <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
           <button id="magicLensBtn" class="btn secondary" title="仅在剧情分叉路口按住鼠标右键（或 Shift）唤出波动魔镜预览分支走向">🔦 魔镜透视: 分叉口右键</button>
-          <button id="parallaxBtn" class="btn secondary" title="切换 2.5D POM 自动立体视差演映（默认关闭，开启后可能有轻微轮廓虚影）">2.5D 视差: 关</button>
           <button id="depthLightBtn" class="btn secondary" title="切换纪念碑谷画风的 2.5D 法线浮雕打光（默认关闭）">✨ 2.5D 光影: 关</button>
           <button id="devModeBtn" class="btn secondary" title="开启开发模式：显示底部时间轴、倍速与单幕调试控制栏">🛠 开发模式: 关</button>
         </div>
@@ -232,6 +231,7 @@
           <div class="utility-hint-strip">
             <div class="interact-cue hidden" id="interactCue"></div>
             <div class="lens-hint-badge" id="lensHintBadge">🔦 右键魔镜：透视下一幕</div>
+            <button id="parallaxBtn" class="btn secondary showcase-25d-btn" type="button" title="可选增强：开启后只在画面定格时自动展示 2.5D 景深视差（含深度边缘保护），镜头推拉时自动关闭">✨ 2.5D 定格展演: 关</button>
           </div>
         </div>
 
@@ -291,7 +291,7 @@
   </div>
 
   <script src="cinema_reel.js?v=v51"></script>
-  <script src="shader.js?v=v53"></script>
+  <script src="shader.js?v=v54"></script>
   <script src="particles.js?v=v28"></script>
   <script src="transitions.js?v=v28"></script>
   <script src="mechanisms.js?v=v47"></script>
@@ -299,6 +299,6 @@
   <script src="freeform.js?v=v29"></script>
   <script src="storymap.js?v=v50"></script>
   <script src="director_studio.js?v=v28"></script>
-  <script src="app.js?v=v54"></script>
+  <script src="app.js?v=v55"></script>
 </body>
 </html>

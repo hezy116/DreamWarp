@@ -974,7 +974,7 @@
       } else if (isGeomDial) {
         setCueText("🌀 可拖拽旋转画面机关", false, false, idx);
       } else {
-        setCueText(parallaxEnabled ? "🎥 2.5D 自动立体运镜演映中" : "✨ 沉浸观赏中", false, false, idx);
+        setCueText(parallaxEnabled ? "✨ 2.5D 定格展演中（镜头运动时自动收起）" : "✨ 沉浸观赏中", false, false, idx);
       }
     }
 
@@ -2264,9 +2264,10 @@
       targetParallax[0] = curParallax[0];
       targetParallax[1] = curParallax[1];
     } else if (parallaxEnabled) {
+      // 2.5D 定格展演：更慢、更柔的 Lissajous 漂浮，只在停留/定格帧（computePomWeight=1）生效
       const tSec = now * 0.001;
-      targetParallax[0] = Math.sin(tSec * 0.55) * 0.58;
-      targetParallax[1] = Math.sin(tSec * 0.85) * 0.34;
+      targetParallax[0] = Math.sin(tSec * 0.42) * 0.52;
+      targetParallax[1] = Math.sin(tSec * 0.64) * 0.28;
     } else {
       targetParallax[0] = 0.0;
       targetParallax[1] = 0.0;
@@ -2922,7 +2923,9 @@
 
   parallaxBtn.addEventListener("click", () => {
     parallaxEnabled = !parallaxEnabled;
-    parallaxBtn.textContent = parallaxEnabled ? "2.5D 视差: 开" : "2.5D 视差: 关";
+    parallaxBtn.textContent = parallaxEnabled ? "✨ 2.5D 定格展演: 开" : "✨ 2.5D 定格展演: 关";
+    parallaxBtn.classList.toggle("primary", parallaxEnabled);
+    parallaxBtn.classList.toggle("secondary", !parallaxEnabled);
     if (!parallaxEnabled) {
       curParallax = [0.0, 0.0];
       targetParallax = [0.0, 0.0];

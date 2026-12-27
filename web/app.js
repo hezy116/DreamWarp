@@ -185,7 +185,7 @@
   function ensurePlayerSky() {
     if (!shaderReady) return;
     if (playerSkyBg && playerFirefliesFg && window.DreamCinemaReel && !playerSkyCtrl) {
-      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg);
+      playerSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(playerSkyBg, playerFirefliesFg, undefined, { scale: 0.75, minFrameMs: 50 });
       playerSkyCtrl.syncThemeColors();
     }
   }
@@ -392,6 +392,7 @@
   let dwellTotal = 0;
   let dagSubtreeDepths = new Map();
   let lastMapRenderKey = "";
+  let lastPillsKey = "";
   let autoEndingHold = false;
   let lastPointerUV = [0.5, 0.5];
   let lensUV = [0.5, 0.5];
@@ -821,20 +822,6 @@
     tValue.textContent = timelineT.toFixed(2);
     timelineSlider.value = String(timelineT);
 
-    // Sync active scene backdrop image for adaptive high-contrast interactive overlays
-    const bgTexKey = seg.type === "zoom_out"
-      ? (seg.inner_texture || seg.outer_texture || seg.texture)
-      : (seg.outer_texture || seg.texture || seg.inner_texture);
-    const bgEntry = bgTexKey ? textureCache.get(bgTexKey) : null;
-    if (bgEntry && bgEntry.img) {
-      if (onCanvasMech && typeof onCanvasMech.setBackdropImage === "function") {
-        onCanvasMech.setBackdropImage(bgEntry.img);
-      }
-      if (freeformInteract && typeof freeformInteract.setBackdropImage === "function") {
-        freeformInteract.setBackdropImage(bgEntry.img);
-      }
-    }
-
     const isGeomDial = ["rotate180", "rotate90", "flip_v", "transpose", "inner_circle", "concentric_rings", "quad_swap", "jigsaw"].includes(seg.warp || seg.type);
     const isDagOpen = !dagOverlay.classList.contains("hidden") || (interactCanvas && !interactCanvas.classList.contains("hidden"));
     const isInteractableMechSeg = !seg.no_interact && seg.warp !== "identity" && (
@@ -844,6 +831,28 @@
       !isDagOpen && !completedInteractSegs.has(idx) && (
         isInteractableMechSeg || (waitingForInteract && waitingForInteract.segIdx === idx)
       );
+    const activeNode = (dagState && currentManifest && currentManifest.dag && currentManifest.dag.nodes)
+      ? currentManifest.dag.nodes[dagState.currentNodeId]
+      : null;
+
+    // Sample the scene backdrop (32x32 GPU readback) ONLY when an interactive mechanism or
+    // choice overlay is about to be shown; doing it on every segment change in cinema
+    // playback caused a ~15-30ms main-thread hitch at each cut.
+    if (interactiveMode && (showMech || (activeNode && Array.isArray(activeNode.choices) && !playing))) {
+      const bgTexKey = seg.type === "zoom_out"
+        ? (seg.inner_texture || seg.outer_texture || seg.texture)
+        : (seg.outer_texture || seg.texture || seg.inner_texture);
+      const bgEntry = bgTexKey ? textureCache.get(bgTexKey) : null;
+      if (bgEntry && bgEntry.img) {
+        if (onCanvasMech && typeof onCanvasMech.setBackdropImage === "function") {
+          onCanvasMech.setBackdropImage(bgEntry.img);
+        }
+        if (freeformInteract && typeof freeformInteract.setBackdropImage === "function") {
+          freeformInteract.setBackdropImage(bgEntry.img);
+        }
+      }
+    }
+
     if (onCanvasMech) {
       onCanvasMech.sync(seg, localU, showMech);
     }
@@ -851,9 +860,6 @@
     hudOverlay.classList.toggle("hidden", cinemaSubEnabled);
     topHudPill.classList.toggle("hidden", !cinemaSubEnabled);
     cinemaBar.classList.toggle("hidden", !cinemaSubEnabled);
-    const activeNode = (dagState && currentManifest && currentManifest.dag && currentManifest.dag.nodes)
-      ? currentManifest.dag.nodes[dagState.currentNodeId]
-      : null;
     updateFlashbackCard(seg, activeNode);
 
     if (cinemaSubEnabled) {
@@ -982,18 +988,22 @@
       }
     }
 
-    const pills = segmentPills.querySelectorAll(".seg-pill");
-    pills.forEach((p, i) => {
-      const wasActive = p.classList.contains("active");
-      const isCur = i === idx;
-      const isLocked = pastDagSegs ? (!isCur && !pastDagSegs.has(i)) : (i > idx);
-      p.classList.toggle("active", isCur);
-      p.classList.toggle("locked", isLocked);
-      p.disabled = isLocked;
-      if (i === idx && !wasActive) {
-        p.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
-    });
+    const pillsKey = `${currentManifest.id}|${idx}|${dagState ? dagState.currentNodeId : ""}|${dagState && dagState.history ? dagState.history.length : 0}|${pastDagSegs ? pastDagSegs.size : ""}|${playing ? 1 : 0}`;
+    if (pillsKey !== lastPillsKey) {
+      lastPillsKey = pillsKey;
+      const pills = segmentPills.querySelectorAll(".seg-pill");
+      pills.forEach((p, i) => {
+        const wasActive = p.classList.contains("active");
+        const isCur = i === idx;
+        const isLocked = pastDagSegs ? (!isCur && !pastDagSegs.has(i)) : (i > idx);
+        p.classList.toggle("active", isCur);
+        p.classList.toggle("locked", isLocked);
+        p.disabled = isLocked;
+        if (i === idx && !wasActive) {
+          p.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      });
+    }
 
     refreshStoryMapUI();
 
@@ -1304,8 +1314,10 @@
       gl.uniform2f(uniforms.zoomCenter, ctr[0], ctr[1]);
       gl.drawArrays(gl.TRIANGLES, 0, vertCount);
     } else if (seg.type === "jigsaw" || seg.type === "quad_swap") {
-      bindDepthPair(null, seg.target_depth_texture);
-      gl.uniform1i(uniforms.parallaxOn, 0);
+      // Bind the target depth as BOTH depth slots so the lock-to-target crossfade
+      // (shader main()) samples the target with the same POM parallax as the next segment.
+      const hasQuadD = bindDepthPair(seg.target_depth_texture, seg.target_depth_texture);
+      gl.uniform1i(uniforms.parallaxOn, parallaxEnabled && hasQuadD ? 1 : 0);
       const e0 = textureCache.get(seg.texture);
       if (!e0) return;
 
@@ -1409,6 +1421,7 @@
     pendingDagAdvanceNodeId = null;
     maxReachedSeg = 0;
     lastMapRenderKey = "";
+    lastPillsKey = "";
     waitingForInteract = null;
     completedInteractSegs.clear();
     springSnapTarget = null;
@@ -2449,7 +2462,9 @@
           updateDwellBar();
         } else {
           timelineT += dt * effSpeed;
-          if (timelineT >= segEnd - 0.015) {
+          // Clamp smoothly at the very end of the segment. Snapping from 0.985 to 0.999
+          // produced a visible one-frame "kick" at the end of every zoom/warp.
+          if (timelineT >= segEnd - 0.001) {
             timelineT = segEnd - 0.001;
             dirty = true;
             if (!interactiveMode) {
@@ -2508,8 +2523,7 @@
           updateDwellBar();
         } else {
           timelineT += dt * effSpeed;
-          const nextSeg = Math.floor(timelineT);
-          if (nextSeg > curSeg && curSeg !== lastEndDwellSeg) {
+          if (timelineT >= curSeg + 0.998 && curSeg !== lastEndDwellSeg) {
             lastEndDwellSeg = curSeg;
             timelineT = Math.min(maxT, curSeg + 0.998);
             dwellRemaining = pacing.endDwell;

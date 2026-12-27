@@ -721,7 +721,10 @@
    * Minimalist 2,500 ultra-fine pinpoint starfield slowly orbiting the planet center (bgCanvas) +
    * 48 flowing luminous dream fireflies with bokeh glow & trails (fgCanvas).
    */
-  function createDreamSkyAndFireflies(bgCanvas, fgCanvas, getOrbitCenterFn) {
+  function createDreamSkyAndFireflies(bgCanvas, fgCanvas, getOrbitCenterFn, opts) {
+    const options = opts || {};
+    const resScale = typeof options.scale === "number" ? options.scale : 1;
+    const minFrameMs = typeof options.minFrameMs === "number" ? options.minFrameMs : 30;
     const bgCtx = bgCanvas.getContext("2d");
     const fgCtx = fgCanvas.getContext("2d");
     let W = 0;
@@ -794,8 +797,9 @@
     function resize() {
       // Soft star/glow layers do not need retina density: two full-screen translucent
       // canvases at DPR 2 were the main compositor bottleneck on integrated GPUs
-      // (gallery measured 33 fps at DPR 2 -> 56 fps when capped to 1x).
-      const dpr = Math.min(window.devicePixelRatio || 1, 1);
+      // (gallery measured 33 fps at DPR 2 -> 56 fps when capped to 1x). Callers can pass
+      // a lower `scale` (player uses 0.75x) to leave headroom for the POM shader.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1) * resScale;
       W = bgCanvas.clientWidth || window.innerWidth;
       H = bgCanvas.clientHeight || window.innerHeight;
       [bgCanvas, fgCanvas].forEach((c) => {
@@ -858,9 +862,9 @@
     let t0 = 0;
     let lastDrawTs = -1e9;
     function draw(ts) {
-      // Ambient star/firefly layer: 30 fps is visually indistinguishable for slow glows and
-      // halves 2D raster + full-screen compositing cost while the WebGL stage is animating.
-      if (ts - lastDrawTs < 30) return;
+      // Ambient star/firefly layer: ~20-30 fps is visually indistinguishable for slow glows
+      // and halves 2D raster + full-screen compositing cost while the WebGL stage animates.
+      if (ts - lastDrawTs < minFrameMs) return;
       lastDrawTs = ts;
       if (!t0) t0 = ts;
       const t = (ts - t0) / 1000;

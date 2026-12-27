@@ -144,12 +144,10 @@ vec4 samplePlain(sampler2D tex, sampler2D dTex, vec2 uv) {
   return texture(tex, uv);
 }
 
+// Kept as a pass-through wrapper: the lock-to-target crossfade is applied ONCE in main()
+// with POM-aware target sampling, so the end of a warp / quad_swap / transition blends into
+// exactly the same view (overscan + 2.5D parallax) that the next segment starts with.
 vec4 lockToTarget(vec4 col) {
-  if (u_hasTarget == 1 && u_alpha > 0.88) {
-    float lockW = smoothstep(0.88, 1.0, clamp(u_alpha, 0.0, 1.0));
-    vec4 tgt = texture(u_tex1, v_screenUV);
-    return mix(col, tgt, lockW);
-  }
   return col;
 }
 
@@ -511,6 +509,13 @@ const FRAGMENT_TRANSITION_BODY = `vec4 computeScene() {
 
 const FRAGMENT_MAIN_SRC = `void main() {
   vec4 baseCol = computeScene();
+  // Lock-to-target crossfade (single exit): sample the target through the same POM /
+  // overscan path the next segment starts with, avoiding a visible pop at cut points.
+  if (u_mode != 1 && u_hasTarget == 1 && u_alpha > 0.88) {
+    float lockW = smoothstep(0.88, 1.0, clamp(u_alpha, 0.0, 1.0));
+    vec4 tgtCol = sampleOut(u_tex1, u_depthTex1, v_screenUV);
+    baseCol = mix(baseCol, tgtCol, lockW);
+  }
   outColor = applyMagicLens(baseCol);
 }
 `;

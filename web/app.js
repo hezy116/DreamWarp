@@ -461,6 +461,21 @@
     return null;
   }
 
+  // 2.5D POM sway weight. Full while a single texture is held still (start/end dwell or
+  // identity segment), eased to zero whenever two textures crossfade or a warp / slide /
+  // lock fade is in progress. Paired images come from separate Depth-Anything passes whose
+  // depth scales differ, so running POM during a crossfade shifted one layer against the
+  // other (double-edge ghost + apparent subject slide). At segment boundaries the weight is
+  // 1 on both sides, and neighbouring segments share the same texture+depth map, so
+  // boundaries stay pixel-continuous.
+  function computePomWeight(seg, localU, easedAlpha) {
+    if (!seg) return 0;
+    if (seg.type === "warp" && seg.warp === "identity") return 1;
+    const holdIn = 1 - smoothstep(localU / 0.06);
+    const holdOut = smoothstep((localU - 0.94) / 0.055);
+    return Math.max(holdIn, holdOut);
+  }
+
   function triggerTextReveal(el) {
     if (!el) return;
     el.classList.remove("dream-text-reveal");
@@ -1168,9 +1183,7 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.02, 0.03, 0.07, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const isGeomWarp = seg.type !== "zoom" && seg.type !== "zoom_in" && seg.type !== "zoom_out" && seg.type !== "jigsaw" && seg.type !== "quad_swap" && seg.warp !== "hybrid" && seg.warp !== "color_invert" && seg.warp !== "luma_invert" && seg.warp !== "rgb_cycle";
-    const isZoom = seg.type === "zoom" || seg.type === "zoom_in" || seg.type === "zoom_out";
-    const parallaxScale = (isGeomWarp || isZoom) ? (1.0 - Math.sin(easedAlpha * Math.PI)) : 1.0;
+    const pomWeight = computePomWeight(seg, localU, easedAlpha);
     const lensAllowed = canUseMagicLens();
     if (!lensAllowed && (magicLensMode || rightMouseLens || shiftLens)) {
       magicLensMode = false;
@@ -1181,8 +1194,8 @@
     }
     const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && lensAllowed;
     const timeSec = performance.now() * 0.001;
-    const px = curParallax[0] * parallaxScale;
-    const py = curParallax[1] * parallaxScale;
+    const px = curParallax[0] * pomWeight;
+    const py = curParallax[1] * pomWeight;
     gl.uniform2f(uniforms.parallax, px, py);
     gl.uniform1f(uniforms.time, timeSec);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);

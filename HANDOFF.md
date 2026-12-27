@@ -38,8 +38,9 @@
 # 1. 启动本地 WebGL2 展厅 + Story Director API 服务（默认端口 8000）
 python scripts/serve_web.py --port 8000
 # 访问：
-# - 艺术画廊主页：http://127.0.0.1:8000/web/cinema_gallery.html
-# - 交互放映厅：  http://127.0.0.1:8000/web/index.html
+# - AI 造梦工坊主页：http://127.0.0.1:8000/web/home.html
+# - 项目介绍（互动展台）：http://127.0.0.1:8000/web/cinema_gallery.html
+# - 交互放映厅：      http://127.0.0.1:8000/web/index.html
 
 # 2. 前端改动后必跑：全量 10 个 JS 语法检查 + Phase 2 契约验收
 Get-ChildItem web\*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
@@ -70,10 +71,12 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 - `director.py` & `compiler.py`：Pass 1 故事圣经 + Pass 2 分镜双阶段 LLM 架构师、语义路由、因果信物审计与多核/分叉编译；《小王子》旗舰长片 `outputs/stories/little_prince_grand_odyssey_56` 为 **66 段连续变换 · 66 节点 · 6 结局 · 0 处硬切**。
 
 ### 4.2 前端画廊与放映厅（`web/`）
-- **画廊主页（`web/cinema_gallery.html` + `web/cinema_reel.js`）**：
-  - 开屏 `36,000` 颗 WebGL2 星尘粒子 + 同步 3D 半透明底图构成 B612 星球，可变形为 8 重梦境场景（已隔离 `quadVao` / `particleVao`、使用 `premultipliedAlpha: true` 并带有 3D 微漂浮效果）。
-  - 8 套视觉基调一键切换、手绘童话感按钮、4 大代表性算子展台（`luma_invert`、`quad_swap`、`rgb_cycle`、`rotate180`）、6 结局 SVG 剧情星图、4 组大场景 2.5D 自动运镜展品、5 重画风帷幕。
-  - 注：第三章 2.5D 展品的浮雕打光由 `DEPTH25D_DATA.*.isMonument` 控制，画廊页不存在 `#depthLightBtn`。
+- **项目介绍页 / 互动展台（`web/cinema_gallery.html` + `web/cinema_reel.js`）**：
+  - 顶部为全站统一的 `.site-nav`（造梦工坊 / 项目介绍 / 交互放映厅 / 架构画册），与主页、放映厅一致；默认背景采用主页同款星云渐变 + 固定全屏星空/萤火虫（`#dreamSkyBg` / `#dreamFirefliesFg` 为 `position: fixed`），仍保留 8 套视觉基调切换（主题切换条）。
+  - 开屏 `36,000` 颗 WebGL2 星尘粒子 + 同步 3D 半透明底图构成 B612 星球，可变形为 **12 重**梦境场景（已隔离 `quadVao` / `particleVao`、使用 `premultipliedAlpha: true` 并带有 3D 微漂浮效果）。
+  - 内容定位为「设计思路、亮点与互动细节」：CHAPTER I 4 大算子展台、CHAPTER II 空间剧情树、CHAPTER III 2.5D 展台、CHAPTER IV 五重画风帷幕、CHAPTER V AI 造梦工坊入口、CHAPTER VI 典藏片库（不重复主页/架构画册的冗长文字介绍）。
+  - 注意：`.container { position: relative }` 使 `offsetTop` 相对容器而非文档，滚动定位/标尺高亮必须用 `getBoundingClientRect().top + scrollY`。
+  - 注：第三章 2.5D 展品的浮雕打光由 `DEPTH25D_DATA.*.isMonument` 控制，项目介绍页不存在 `#depthLightBtn`。
 - **交互放映厅（`web/index.html` + `app.js` + `style.css` + `shader.js` + `storymap.js` + `mechanisms.js` + `freeform.js` + `particles.js` + `transitions.js` + `monument.js` + `director_studio.js`）**：
   - **开场模式选择遮罩（`#startOverlay`）**：载入作品后先由用户选择「互动探索开始」或「影院连播开始」。
   - **波动魔镜（`canUseMagicLens()`）**：严格限定仅在**剧情分叉路口**可用，按指针距离预览不同分支结局；非分叉片段与结局隐藏提示灯，魔镜通过 `u_aspect` 保持正圆。
@@ -91,8 +94,8 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v51`。
-   - 新增 `web/home.html` 引用 `home.css?v=2`、`home.js?v=4`、`cinema_reel.js?v=v51`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
-   - `web/index.html` 当前为混合版本号：`style.css` 为 `v52`，`cinema_reel.js` 为 `v51`，`shader.js` 为 `v54`，`app.js` 为 `v55`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v51`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
+   - `web/index.html` 当前为混合版本号：`style.css` 为 `v53`，`cinema_reel.js` 为 `v51`，`shader.js` 为 `v54`，`app.js` 为 `v56`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。
@@ -105,10 +108,10 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 ## 6. 交班状态、已知小项与后续待办
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
-- **项目介绍页（原艺术画廊 `web/cinema_gallery.html`，首页导航「📖 项目介绍」）**：保留并升级全部互动展台，新增 CHAPTER 0 项目总览（6 统计卡 + 10 亮点卡 + 五步造梦管线），第五章补充 AI 工坊 / 故事导演与质量护栏 / 放映厅亮点 / 8 项实测指标；首页圆形粒子彩蛋由 8 重扩展到 12 重场景（新增影之书店、雨夜京都、浮空花房、山海长卷）；顶部导航与右缘标尺同步为 8 个定位点；移动端导航精简为品牌 + 两个主按钮并让首屏自动下移。
+- **项目介绍页（`web/cinema_gallery.html`，导航「📖 项目介绍」）**：定位为设计思路 + 互动展台（算子 / 2.5D / 剧情树 / 五重画风 / 工坊入口 / 典藏片库），冗长的项目总览与说明已删除；粒子彩蛋 12 重场景；顶部为统一 `.site-nav`、背景与主页一致（星空固定全屏）。
 - **AI 造梦工坊（主页）**：
   - 入口：`web/home.html`（本地 `http://127.0.0.1:8000/web/home.html`；gh-pages 根 `index.html` 已重定向到它）。
-  - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头 →「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；点示例「灵感胶囊」且选项未改时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。
+  - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头（输入框 placeholder 每 3.8 秒随机轮换小故事，也可点「🎲 换个灵感」随机填入）→「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；输入内容命中预设且选项一致时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。
   - 密钥安全：API Key 只写在被 `.gitignore` 忽略的本机 `.env` 中，**绝不要提交 `.env` 或把 Key 写进前端/文档**（GitHub Pages 为纯静态站不携带后端 Key）。
   - 验证/重建：`python scripts/build_dream_presets.py` 重建预设；`python scripts/verify_phase2.py` 与全部 JS `node --check`；gh-pages 由 `scripts/build_gh_pages.py` 构建（已复制 `dream_presets.json`、根重定向至 `web/home.html`）。
 - **已知非阻塞小项**：

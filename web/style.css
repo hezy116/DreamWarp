@@ -21,6 +21,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--wall-glow, radial-gradient(ellipse 68% 58% at 50% 45%, rgba(217, 181, 120, 0.085) 0%, #151319 44%, #09080b 90%));
   background-color: var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   display: flex;
@@ -56,16 +57,92 @@ body {
   position: relative;
   z-index: 30;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 14px;
-  flex-wrap: nowrap;
+  gap: 8px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 8px 16px;
+  padding: 8px 14px 9px;
   backdrop-filter: blur(14px);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* 统一站点导航（与造梦工坊主页 / 项目介绍一致） */
+.top-bar .site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+.site-nav .brand-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f4dfb4, #b98f4b);
+  color: #1a1409;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 18px rgba(230, 198, 126, 0.25);
+}
+.site-nav .brand-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.06rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.site-nav .brand-en {
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  color: #e6c67e;
+  margin-left: 6px;
+  font-weight: 500;
+}
+.site-nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.site-nav .nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.site-nav .nav-links a:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
+.site-nav .nav-links a.active {
+  color: #1a1409;
+  background: linear-gradient(135deg, #f4dfb4, #e2bd72);
+  font-weight: 700;
+}
+.player-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .brand {
@@ -1417,7 +1494,7 @@ select#presetSelect {
 }
 
 @media (max-width: 960px) {
-  .top-bar {
+  .player-toolbar {
     flex-wrap: wrap;
   }
   .exhibition-select-wrap {
@@ -1426,13 +1503,22 @@ select#presetSelect {
     flex-basis: 100%;
   }
 }
+@media (max-width: 560px) {
+  .site-nav .brand-en {
+    display: none;
+  }
+}
 
 /* ==========================================================================
    8-Theme Visual Tone Parity + Starfield + Side Story Chronicle + Multi-Res
    ========================================================================== */
 body[data-theme="obsidian-louvre"] {
-  --bg: #09080c;
-  --wall-glow: radial-gradient(ellipse 68% 54% at 50% 24%, rgba(217, 181, 120, 0.13) 0%, #141218 46%, #08070a 92%);
+  --bg: #0b0910;
+  --wall-glow:
+    radial-gradient(1100px 620px at 78% -6%, rgba(110, 70, 160, 0.32), transparent 62%),
+    radial-gradient(900px 560px at 8% 4%, rgba(40, 80, 130, 0.30), transparent 64%),
+    radial-gradient(1200px 800px at 50% 110%, rgba(120, 78, 40, 0.22), transparent 66%),
+    linear-gradient(180deg, #0b0910 0%, #0e0c15 55%, #0a080e 100%);
   --panel: rgba(18, 16, 22, 0.84);
   --panel-solid: #131117;
   --border: rgba(217, 181, 120, 0.28);
@@ -1635,8 +1721,8 @@ select#presetSelect,
 }
 
 .cinema-stage-unit .viewport-card {
-  width: min(calc(100vw - 440px), calc((100vh - 148px) * var(--stage-aspect, 1)), 1080px);
-  max-height: calc(100vh - 148px);
+  width: min(calc(100vw - 440px), calc((100vh - 200px) * var(--stage-aspect, 1)), 1080px);
+  max-height: calc(100vh - 200px);
   aspect-ratio: var(--stage-aspect, 1);
   border-radius: 0;
   border: none;
@@ -1644,8 +1730,8 @@ select#presetSelect,
 }
 
 body.dev-mode .cinema-stage-unit .viewport-card {
-  width: min(calc(100vw - 440px), calc((100vh - 224px) * var(--stage-aspect, 1)), 1040px);
-  max-height: calc(100vh - 224px);
+  width: min(calc(100vw - 440px), calc((100vh - 276px) * var(--stage-aspect, 1)), 1040px);
+  max-height: calc(100vh - 276px);
 }
 
 .cinema-stage-unit .canvas-grid.compare-mode .viewport-card {

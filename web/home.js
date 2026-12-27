@@ -39,17 +39,18 @@
   const SPATIAL_OPS = new Set(["zoom_in", "zoom_out", "dual_portal_out", "dual_portal_in"]);
   const EST_MINUTES = { 4: 10, 5: 10, 7: 15, 10: 25, 13: 40, 16: 55, 22: 85 };
 
+  // 输入框会随机轮换的小故事 / 印象 / 开头（也是「换个灵感」按钮的抽取池）
   const PLACEHOLDERS = [
     "我推开一扇吱呀作响的木门，门后是……",
-    "雨夜 · 旧书店 · 一本会发光的蓝皮笔记本",
+    "雨夜里，我在一条地图上找不到的窄巷尽头推开了一家旧书店的门……",
+    "盛夏午后，我推开悬崖木屋的雕花铁门，云海飘着一座向日葵玻璃花房……",
+    "雨夜京都的石板街上，水洼里的灯笼倒影倒转成驶向云端的电车……",
+    "粉彩云海之上，四块几何露台突然滑移重组，拼成通往灯塔的浮空阶梯……",
+    "画师执青玉毛笔立在山水长卷前，墨迹化作千里青绿山河……",
     "小王子在沙漠里遇见一口会倒映星空的井。",
     "钟楼的钟声敲响第十三下，我才发现镜子里的人早已转过身去。",
-  ];
-
-  const WILD_CHIPS = [
-    { text: "🕰 只有结尾：钟楼的钟声敲响第十三下，我才发现镜子里的人早已转过身去。", seed: "钟楼的钟声敲响第十三下，我才发现镜子里的人早已转过身去。" },
-    { text: "🪞 几个模糊意象：雪夜、旧车站、一盏不肯熄灭的绿灯、口袋里发烫的钥匙。", seed: "雪夜、旧车站、一盏不肯熄灭的绿灯、口袋里发烫的钥匙。" },
-    { text: "🌊 一句离奇故事：山的那边住着一条会写信的鲸鱼，它把信折成纸船寄给月亮。", seed: "山的那边住着一条会写信的鲸鱼，它把信折成纸船寄给月亮。" },
+    "雪夜、旧车站、一盏不肯熄灭的绿灯、口袋里发烫的钥匙。",
+    "山的那边住着一条会写信的鲸鱼，它把信折成纸船寄给月亮。",
   ];
 
   const SAMPLES = [
@@ -267,7 +268,7 @@
         } catch (probeErr) {
           state.hasServerKey = false;
           const reason = String((probeErr && probeErr.message) || probeErr).slice(0, 60);
-          hint.textContent = `⚠ 已连接本地 serve_web.py，但本机检测到的 LLM Key 无法连通（${reason}）：请在下方填写有效 API Key 实时续梦；不填则点击「灵感胶囊」走示例缓存流程。`;
+          hint.textContent = `⚠ 已连接本地 serve_web.py，但本机检测到的 LLM Key 无法连通（${reason}）：请在下方填写有效 API Key 实时续梦；不填则输入输入框里随机提示的小故事，走示例缓存流程。`;
         }
       } else {
         state.hasServerKey = false;
@@ -278,39 +279,16 @@
     } catch (_) {
       state.backend = false;
       state.hasServerKey = false;
-      hint.textContent = "📦 当前为纯静态展示模式（GitHub Pages）：实时续梦不可用，点击「灵感胶囊」可体验完整的示例缓存流程；本地运行 python scripts/serve_web.py 并配置 LLM Key 后即可实时续写任意故事。";
+      hint.textContent = "📦 当前为纯静态展示模式（GitHub Pages）：实时续梦不可用，输入框会随机变换小故事，填一个即可体验示例缓存流程；本地运行 python scripts/serve_web.py 并配置 LLM Key 后即可实时续写任意故事。";
     }
   }
 
-  // ---------- presets / chips ----------
+  // ---------- presets ----------
   function updatePresetBadge(text, isPreset) {
     const b = $("presetBadge");
+    if (!b) return;
     b.textContent = text;
     b.classList.toggle("preset", Boolean(isPreset));
-  }
-
-  function renderInspChips() {
-    const wrap = $("inspChips");
-    wrap.innerHTML = "";
-    state.presets.forEach((preset) => {
-      const btn = el("button", "insp-chip", preset.chip || preset.label || preset.id);
-      btn.type = "button";
-      btn.title = "示例预设：" + (preset.label || preset.id);
-      btn.addEventListener("click", () => applyPreset(preset));
-      wrap.appendChild(btn);
-    });
-    WILD_CHIPS.forEach((chip) => {
-      const btn = el("button", "insp-chip wild", chip.text);
-      btn.type = "button";
-      btn.title = "自由创作：点击填入一段任意输入";
-      btn.addEventListener("click", () => {
-        $("dreamSeedInput").value = chip.seed;
-        state.activePresetId = null;
-        updatePresetBadge("自由创作", false);
-        setStatus("");
-      });
-      wrap.appendChild(btn);
-    });
   }
 
   function applyPreset(preset) {
@@ -392,7 +370,7 @@
     if (state.loading) return;
     const seed = $("dreamSeedInput").value.trim();
     if (!seed) {
-      setStatus("先在输入框写下一个开头、一个印象或一段故事吧；也可以点上面的「灵感胶囊」。", true);
+      setStatus("先在输入框写下一个开头、一个印象或一段故事；也可以点「🎲 换个灵感」。", true);
       $("dreamSeedInput").focus();
       return;
     }
@@ -467,8 +445,8 @@
       }
       throw new Error(
         state.backend
-          ? "未检测到 LLM API Key：请展开「🔑 API 设置」填写 Key，或点击上方「灵感胶囊」体验示例流程。"
-          : "当前是纯静态展示模式，无法实时续写任意故事。请点击上方「灵感胶囊」体验示例流程；或本地运行 python scripts/serve_web.py 并配置 LLM Key。"
+          ? "未检测到 LLM API Key：请展开「🔑 API 设置」填写 Key；或直接输入输入框中提示的小故事体验示例流程。"
+          : "当前是纯静态展示模式，无法实时续写任意故事。可以输入输入框中提示的小故事体验示例缓存；或本地运行 python scripts/serve_web.py 并配置 LLM Key。"
       );
     } catch (err) {
       setStatus((err && err.message) || String(err), true);
@@ -854,15 +832,17 @@
   function bindEvents() {
     $("dreamGenerateBtn").addEventListener("click", onGenerateClick);
     $("dreamRandomBtn").addEventListener("click", () => {
-      const pool = state.presets.length ? state.presets : [];
-      if (!pool.length) {
-        const chip = WILD_CHIPS[Math.floor(Math.random() * WILD_CHIPS.length)];
-        $("dreamSeedInput").value = chip.seed;
-        return;
+      const cur = $("dreamSeedInput").value.trim();
+      let pick = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)];
+      if (PLACEHOLDERS.length > 1 && pick === cur) {
+        pick = PLACEHOLDERS[(PLACEHOLDERS.indexOf(pick) + 1) % PLACEHOLDERS.length];
       }
-      let pick = pool[Math.floor(Math.random() * pool.length)];
-      if (pool.length > 1 && pick.id === state.activePresetId) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
-      applyPreset(pick);
+      $("dreamSeedInput").value = pick;
+      state.activePresetId = null;
+      updatePresetBadge("自由创作", false);
+      state.placeholderIdx = PLACEHOLDERS.indexOf(pick);
+      setStatus("");
+      $("dreamSeedInput").focus();
     });
     $("regenStoryBtn").addEventListener("click", () => { if (!state.loading) onGenerateClick(true); });
     $("replanStoryBtn").addEventListener("click", onReplanClick);
@@ -921,7 +901,7 @@
     setupPillGroup("aspectOptions", "1:1", updateMeta);
     setupPillGroup("toneOptions", "治愈童话", null);
     $("dreamSeedInput").placeholder = PLACEHOLDERS[0];
-    setInterval(rotatePlaceholder, 4500);
+    setInterval(rotatePlaceholder, 3800);
     bindEvents();
     renderSamples();
     detectBackend();
@@ -935,8 +915,6 @@
     } catch (_) {
       state.presets = [];
     }
-    renderInspChips();
-
     const qs = new URLSearchParams(window.location.search || "");
     const presetId = qs.get("preset");
     if (presetId) {

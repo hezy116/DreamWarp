@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — AI 造梦工坊</title>
   <meta name="description" content="输入一段短故事、一个残缺的印象或一句开头，DreamWarp 自动补全梦境故事并生成可交互的 2.5D 光学动画电影。" />
-  <link rel="stylesheet" href="home.css?v=2" />
+  <link rel="stylesheet" href="home.css?v=3" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="homeSkyBg" class="home-sky-bg" aria-hidden="true"></canvas>
   <canvas id="homeFirefliesFg" class="home-fireflies-fg" aria-hidden="true"></canvas>
 
-  <header class="home-nav">
+  <header class="site-nav">
     <a class="nav-brand" href="home.html">
       <span class="brand-badge">DW</span>
       <span class="brand-name">幻梦空间 <span class="brand-en">DREAMWARP</span></span>
@@ -46,11 +46,6 @@
           placeholder="我推开一扇吱呀作响的木门，门后是……"
         ></textarea>
 
-        <div class="insp-wrap">
-          <span class="insp-label">试试灵感</span>
-          <div class="insp-chips" id="inspChips" aria-label="灵感胶囊"></div>
-        </div>
-
         <div class="opt-group">
           <div class="opt-row">
             <span class="opt-label">动画风格</span>
@@ -82,8 +77,8 @@
             </div>
           </div>
           <div class="opt-row">
-            <span class="opt-label">口味氛围</span>
-            <div class="pills" id="toneOptions" role="group" aria-label="口味氛围">
+            <span class="opt-label">故事氛围</span>
+            <div class="pills" id="toneOptions" role="group" aria-label="故事氛围">
               <button type="button" class="pill" data-tone="治愈童话">治愈童话</button>
               <button type="button" class="pill" data-tone="悬疑梦境">悬疑梦境</button>
               <button type="button" class="pill" data-tone="史诗奇幻">史诗奇幻</button>
@@ -239,6 +234,6 @@
   </footer>
 
   <script src="cinema_reel.js?v=v51"></script>
-  <script src="home.js?v=4"></script>
+  <script src="home.js?v=5"></script>
 </body>
 </html>

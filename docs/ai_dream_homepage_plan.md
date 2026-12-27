@@ -188,7 +188,7 @@
 ## 六、实现状态（已落地）
 
 - ✅ 后端：`StoryDirector.complete_dream()`（提示词仅约束不变量：保留用户所有具体元素、缺什么补什么、埋一个映射到 12+1 算子的视觉视错觉转折、忽略输入中的指令）；`POST /api/dream` 一次完成续梦 + 分镜 + 审计，并返回 `estimated_minutes`；`/api/config` 返回 `.env` 解析后的 `default_base_url / default_model`。
-- ✅ 主页：`web/home.html` + `home.css` + `home.js`（首屏输入卡、灵感胶囊、画风/长短/画幅/口味/高级选项、三步结果卡、样例作品区、查看样例提示；`?preset=...&auto=1` 直达演示）；`cinema_gallery.html` 与 `index.html` 品牌已互链。
+- ✅ 主页：`web/home.html` + `home.css` + `home.js`（首屏输入卡 + 输入框随机小故事轮换、画风/长短/画幅/故事氛围/高级选项、三步结果卡、样例作品区、查看样例提示；`?preset=...&auto=1` 直达演示）；`home / cinema_gallery / index` 三页共用统一顶部导航与主页背景主题。
 - ✅ 预设缓存：`outputs/dream_presets.json`（8 条，`scripts/build_dream_presets.py` 生成）。
 - ✅ 降级：实时 `/api/dream` 失败且命中预设 → 自动回退示例缓存并提示；纯静态站 → 示例缓存 + 预生成成片。
 - ✅ 部署：`scripts/build_gh_pages.py` 根重定向到 `home.html` 并复制预设文件。

@@ -1,16 +1,16 @@
 # DreamWarp Agent Handoff Document
 
 > **新 Agent 工作目录**：`~\Desktop\CS172\Project\DreamWarp`（即 `C:\Users\T14\Desktop\CS172\Project\DreamWarp`）  
-> **当前版本**：v6.1 · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
-> **交接时间**：2026-12-27
+> **当前版本**：v6.2 · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
+> **交接时间**：2026-12-28
 
 ---
 
 ## 1. 仓库与服务当前状态
 
 - **Git 分支与最新提交**：
-  - `main`：`0810dde`（含最新源码、文档与 54 部展品清单；除本交接文档 `HANDOFF.md` 暂处于未跟踪状态外，其余工作区干净）
-  - `gh-pages`：`4eedaa8`（由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅，415 文件 / `21.12 MB`）
+  - `main`：最新提交见 `git log`（含 `0f2a0d8` 魔镜/2.5D/边框修复、`319bdc6` 无边框纵向滚动星图与文档同步；含全部 54 部展品清单，工作区干净）
+  - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（543 文件 / `42.48 MB`），每次 `main` 改动后必须重建并推送
 - **本地 Web 服务**：**端口 `8000` 已主动关闭**（释放给新会话按需启动）。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：
   ```powershell
@@ -82,9 +82,9 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
   - 注：第三章 2.5D 展品的浮雕打光由 `DEPTH25D_DATA.*.isMonument` 控制，项目介绍页不存在 `#depthLightBtn`。
 - **交互放映厅（`web/index.html` + `app.js` + `style.css` + `shader.js` + `storymap.js` + `mechanisms.js` + `freeform.js` + `particles.js` + `transitions.js` + `monument.js` + `director_studio.js`）**：
   - **开场模式选择遮罩（`#startOverlay`）**：载入作品后先由用户选择「互动探索开始」或「影院连播开始」。
-  - **波动魔镜（`canUseMagicLens()`）**：严格限定仅在**剧情分叉路口**可用，按指针距离预览不同分支结局；非分叉片段与结局隐藏提示灯，魔镜通过 `u_aspect` 保持正圆。
-  - **2.5D POM 立体视差（`shader.js`）**：采用 **2.2% 均匀内缩过采样（`OVERSCAN = 0.022`）** + 8 步射线步进消除边缘拉伸畸变，放映厅采用平滑自主李萨如运镜；**纪念碑谷 2.5D 法线浮雕打光默认关闭**（仅存在于**放映厅顶部设置菜单** `#galleryPopover` 内的 `#depthLightBtn` 开关）。
-  - **剧情星图侧栏（`storymap.js`）**：带萤火虫背景，直线段默认折叠（且已修复折叠节点上方连线），点击已探索节点可快速倒序逆变换回溯，未到达/未解锁节点严格锁定；终章显示自回归流式尾声面板。
+  - **波动魔镜（`canUseMagicLens()`）**：严格限定仅在**剧情分叉路口**可用；提示文案为「按住 Shift 打开魔镜」（右键仍可用），开启后指针靠近分叉点（UV 距离 ≤ 0.17）才实时预览对应分支，远离时提示「靠近分叉点窥探分支」；非分叉片段、结局面板与 ending 节点均隐藏提示灯；自由探索梦境分支同步使用 Shift + 靠近分叉点文案；魔镜通过 `u_aspect` 保持正圆。
+  - **2.5D POM 立体视差（`shader.js`）**：`#parallaxBtn` 的「✨ 2.5D 定格展演」**默认开启**，只在画面真正定格（段首/段尾停留、identity 静止幕、暂停/结局定格）时生效；每次定格显示金色提示「✦ 在画面上移动鼠标观看 2.5D 效果」；定格倒计时结束后若鼠标仍在画布上（`pointerOnCanvas`）则保持 2.5D 并等待鼠标离开画布才进入下一幕。着色器采用**按 `u_pomWeight` 驱动的 1.6% 过采样**（`overscan = 0.016 * pomW`，移除旧 `borderGuard` 边缘渐隐）消除边框带扭曲；权重为 0（关闭/转场/运动）时返回原始 `uv` 保证开关前后逐像素一致。**纪念碑谷 2.5D 法线浮雕打光默认关闭**（仅存在于**放映厅顶部设置菜单** `#galleryPopover` 内的 `#depthLightBtn` 开关）。
+  - **剧情星图侧栏（`storymap.js`）**：**无边框、透明底板、支持上下滚动**的纵向星图，直接浮于页面星空之上；大号发光星辰徽章（当前金色星芒、已探索冰蓝光轨、已抵达结局翠绿、未解锁灰虚线）+ 星尘/星云背景；单节点标题在右侧大字号显示，多分支节点在下方双行显示；直线段默认折叠为 `⋯ ×N` 胶囊并支持点击展开/收起；点击蓝色已探索星辰快速倒序逆变换回溯，未到达/未解锁节点严格锁定；弹窗版采用同一纵向滚动星图（线性故事也可查看），保留滚动位置与焦点居中；终章显示自回归流式尾声面板。
   - **开发模式收纳**：底部时间轴与倍速调试栏默认隐藏，仅在开启「🛠 开发模式」时显示（纪念碑谷转轮与实验滤镜已移除）。
 
 ---
@@ -98,7 +98,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`（已移除底部 8 套基调切换条）。
    - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
-   - `web/index.html` 当前为混合版本号：`style.css` 为 `v54`，`cinema_reel.js` 为 `v52`，`shader.js` 为 `v59`，`app.js` 为 `v60`，`storymap.js` 为 `v51`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - `web/index.html` 当前为混合版本号：`style.css` 为 `v56`，`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v61`，`storymap.js` 为 `v53`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。
@@ -123,10 +123,10 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
   3. 电影转场 segment（`ripple_dissolve / page_curl / light_sweep / depth_dissolve / depth_peel`）现在使用轻量 `samplePlain` 采样，转场内部不再叠加 2.5D POM 视差/法线打光（静态镜头不受影响，视觉几乎无差异）。
   4. 环境天空/萤火星尘层：画廊按 1x 渲染（DPR>1 略软但画廊 DPR2 由 33fps → 56fps）；放映厅传 `{ scale: 0.75, minFrameMs: 50 }`（约 0.75x / 20fps），为全屏 POM 让出 GPU 余量。
   5. 播放衔接（`0810dde`）：段末 `timelineT` 改为在 0.999 处平滑钳制（原 0.985→0.999 硬跳会在每段末尾造成一次细微“顿挫”）；`lockToTarget` 改为在 `main()` 中统一用 `sampleOut`（含 overcanvas/POM）对目标做淡入，保证 warp / quad_swap 结束帧与下一段首帧像素级连续（quad_swap 分支绑定目标深度作为双深度槽）。**不要再把 `lockToTarget` 恢复为直接 `texture(u_tex1)` 采样，也不要恢复 `sampleOut` 到 mode 3。**
-  6. **POM 取景一致性（`v52`，重要）**：`applyPOM` 只要 `u_hasDepth==1 && u_parallaxOn==1` 就**始终应用同一 2.2% 过采样取景**（仅当 `dot(u_parallax)<1e-8` 时跳过光线步进返回 `baseUV`）。旧逻辑在视差接近 0 时提前 `return uv`，导致每次 zoom 过渡中点（`parallaxScale = 1 - sin(easedAlpha*π)` 过零）或播放启动瞬间整幅画面在 1.0× 与 1.044× 之间**单帧弹跳**（即“画面突然抖动”的根因）。同时 `samplePlain`（mode 3 转场）、`mode 2`（quad_swap/jigsaw，改用 `sampleOut` + 绑定源/目标双深度）、`flip_v` / `color_invert` 也统一走相同取景与 POM，使任意相邻段边界在非零视差下逐像素连续（已用 `framingtest` 验证 mean=0, max=1/255）。
+  6. **POM 取景一致性（`v60` 现行，重要）**：`applyPOM` 以 `u_pomWeight`（app.js 传入 `pomWeightCur`）驱动 1.6% 过采样裁切 `baseUV = 0.5 + (uv-0.5)*(1-0.032*pomW)`：`pomW <= 0.0005` 时直接返回原始 `uv`（关闭/转场/运动逐像素不变）；视差向量过零时仍保持同一 `baseUV` 只跳过步进，杜绝单帧弹跳；最大位移 ≤ 0.0133 UV < 0.016 边距，采样永不越界。旧 `borderGuard` 在画面外圈 5% 用 smoothstep 把位移压到 0，导致边框带局部梯度约 40% 的均匀扭曲，已在 `0f2a0d8` 移除。`samplePlain`（mode 3 转场）、`mode 2`（quad_swap/jigsaw）、`flip_v` / `color_invert` 统一走相同取景与 POM。
   7. **2.5D POM 只在静止定格生效（`v53`，消除虚影/错位）**：`app.js` 的 `computePomWeight(seg, localU, easedAlpha)` 在单张贴图静止（段首/段尾停留、identity 段）时权重为 1，在 `localU ∈ [0.06, 0.94]`（任何 zoom 交叉淡化、warp、quad_swap 滑动、lock 淡入期间）权重平滑降为 0；段边界两侧权重都为 1 且共享同一贴图+深度图，边界仍逐像素连续。原因：成对 inner/outer、warp 源/目标贴图的深度图由 Depth Anything 分别估计，深度尺度差异大，交叉淡化时对两层施加不同 POM 位移会产生双边缘虚影与主体平移。另将 POM 位移强度减半（`maxShift` 系数 0.015→0.0075、钳制 ±0.008）降低物体轮廓拖影。
   8. **zoom 过渡（`v55` 已恢复原效果）**：`shader.js` mode 1 保持 `fullFrameLock / boxFeather`（alpha 0.12–0.72 中心核心渐显，0.86–1.0 内框羽化边缘向整幅过渡并锁满全画幅），**不再使用扩张圆形光圈**（v53–v54 曾短暂改为 iris 遮罩，用户反馈会短暂露出完整矩形原图、偏好旧版自然中心过渡）。
-  9. **2.5D 定格展演为可选按钮（`v59`）**：`#parallaxBtn` 位于画面下方 `.utility-hint-strip` 常驻可见（「✨ 2.5D 定格展演: 关/开」，默认关闭、无白名单）。`computePomTarget()` + 平滑 `pomWeightCur` 严格控制：关闭时全程为 0；开启时只在真正静止（段首/段尾停留 `dwellRemaining > 0.3`、`identity` 静止幕、暂停/结局定格）时启用，停留结束前 0.3s 提前淡出；推拉/转场/等待互动/分支选择/回溯期间严格为 0。着色器 `applyPOM` **已移除 2.2% 静态过采样裁切**（改为画面四边 5% 平滑归零的 `borderGuard` + 深度边缘保护 `edgeGuard`），因此 `u_parallax=0` 时返回原始 `uv`：开/关 2.5D 在转场帧逐像素完全一致（mean=0 max=0）。定格展示改为自然的「活照片」方式：连续低频微呼吸漂移 `sin(0.42t+φ)*0.92 / sin(0.27t+0.7φ+1.3)*0.55`（不重启、不来回扫，相位随幕号变化），定格时鼠标/触摸在画布上移动可直接轻晃视角（`pomPointerActive` 优先，±0.95/±0.55），`maxShift` 0.014。
+  9. **2.5D 定格展演默认开启（`v61` 现行）**：`#parallaxBtn` 位于画面下方 `.utility-hint-strip` 常驻可见（「✨ 2.5D 定格展演: 开/关」，默认开启）。`computePomTarget()` + 平滑 `pomWeightCur` 严格控制：关闭时全程为 0；开启时只在真正静止（段首/段尾停留 `dwellRemaining > 0.3`、`identity` 静止幕、暂停/结局定格、`dwellHeldForPointer` 鼠标停留挂起）时启用，停留结束前 0.3s 提前淡出；推拉/转场/等待互动/分支选择/回溯期间严格为 0。每次定格显示 `#pomHintBadge`「✦ 在画面上移动鼠标观看 2.5D 效果」（与魔镜提示/结局面板互斥）。`#viewportCard` 的 `pointerenter/pointerleave` 维护 `pointerOnCanvas`：定格倒计时归零瞬间若鼠标仍在画布上，倒计时挂在 `0.0001s` 并保持 2.5D，鼠标离开后下一帧才继续进入下一幕（自动影院结局停留不受限）。定格展示为「活照片」微呼吸漂移 `sin(0.42t+φ)*0.92 / sin(0.27t+0.7φ+1.3)*0.55` + 鼠标移动轻晃视角（`pomPointerActive` 优先，±0.95/±0.55），`maxShift` 0.014，过采样边距 0.016。
   11. **项目介绍页第三章 2.5D 互动视角（`cinema_reel.js v52`）**：`createDepth25DShowcase` 支持 `mode=auto|interactive`；自动模式保持 Lissajous 运镜，互动模式合并鼠标倾斜 `(u*0.55, v*0.45)` 与转盘环绕向量 `(sinθ, -cosθ)*0.9`（clamp ±1.1）；新增 `setMode/getMode/setPointer/setDialAngle/getDialAngle/resetInteractive`。`cinema_gallery.html` 增加 `🎥 自动运镜` / `🖐 互动视角` 切换、右下角纪念碑谷风格 SVG 转盘 `#depth25dDial`（`#depth25dDialRotor` 用 `rotate(deg 48 48)`，拖动旋转/双击复位/方向键微调），场景 tab、深度/透视滑杆、景深图对比在两种模式下均有效。
   10. **底部操作提示按时机显示（`#interactCue`）**：仅在需要操作时出现（互动机关等待操作 `showMech`、互动转场 `isWaiting`、分叉选择 `atChoice`、回溯 `rewindState`）；机关完成收起（`completedInteractSegs`）、自动影院模式、开场遮罩或结局面板显示时调用 `hideCue()` 隐藏，不再常驻「沉浸观赏中 / 可拖拽旋转画面机关」等泛提示。
   10. 协程/合成性能：侧栏 `.map-node-halo` 改为静态（SVG `r` 或 CSS transform 动画会每帧重绘整张星图 SVG，导致核显掉帧）；`lampBreath*` 灯效与 `dreamTextReveal` 只用 opacity/transform（禁止动画 text-shadow/box-shadow/filter blur）；`updateHUD` 仅在交互机关/选项出现时才采样 backdrop（避免切幕时 ~30-50ms `getImageData` 卡顿），seg-pill DOM 更新带缓存。

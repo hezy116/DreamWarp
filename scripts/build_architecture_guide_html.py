@@ -528,7 +528,7 @@ def build_html(imgs: Dict[str, str]) -> str:
         <div class="dept-card">
           <span class="dept-tag">部门 5 · 画廊与影院</span>
           <h4>WebGL2 艺术画廊 &amp; 在线展厅</h4>
-          <p>36,000 星尘粒子画廊、60fps 2.5D 放映厅、波动魔镜，以及 19.3 MB WebP 在线展厅自动打包。</p>
+          <p>36,000 星尘粒子画廊、60fps 2.5D 放映厅、Shift 波动魔镜与无边框纵向滚动星图，以及 42.48 MB WebP 在线展厅自动打包。</p>
           <div class="dept-file">cinema_gallery.html · app.js · build_gh_pages.py</div>
         </div>
       </div>
@@ -629,9 +629,9 @@ def build_html(imgs: Dict[str, str]) -> str:
 
       <h3 id="ch3-5">3.5 浏览器里的 60fps 2.5D 交互影院（<code>web/</code>）</h3>
       <ul>
-        <li><strong>2.5D POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图，WebGL2 片元着色器以<strong>均匀内缩过采样（Overscan = 2.2%）+ 8 步射线步进</strong>稳跑 60fps 并彻底消除边缘拉伸畸变；<code>align_zoom_depth_maps</code> 保证缩放边界深度连续不裂边，默认采用平滑自主运镜演示（法线浮雕打光默认关闭，可按需开启）。</li>
+        <li><strong>2.5D 定格展演与 POM 立体视差</strong>：<code>depth.py</code> 用 Depth Anything V2 给每张图算出黑白景深图，WebGL2 片元着色器以<strong>权重驱动的 1.6% 过采样 + 8 步射线步进</strong>稳跑 60fps，彻底消除旧 <code>borderGuard</code> 造成的边框带扭曲（权重为 0 时返回原始 <code>uv</code>，关闭/转场取景逐像素一致）。放映厅「✨ 2.5D 定格展演」默认开启，只在静止定格时生效并提示「在画面上移动鼠标观看 2.5D 效果」；倒计时归零后若鼠标仍在画布上会等待鼠标离开才进入下一幕；<code>align_zoom_depth_maps</code> 保证缩放边界深度连续不裂边（法线浮雕打光默认关闭，可按需开启）。</li>
         <li><strong><code>target_texture</code> 终态零跳变融合</strong>：核心段在 $\alpha \in [0.88, 1.0]$ 平滑锁定融合到精确的 <code>stage_{{i+1}}.png</code>，消除实时近似算子切换时的微小跳变。</li>
-        <li><strong>艺术画廊与多画幅放映厅</strong>：<code>cinema_gallery.html</code> 以 <strong>36,000 颗星尘粒子</strong>呈现 B612 星球与 8 重梦境变形；放映厅支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 自适应画幅、入场模式选择遮罩、分叉口圆形水波魔镜、可折叠萤火虫剧情星图（支持快速倒序逆变换回溯与终章自回归流式尾声），以及开发模式收纳与 LRU 96 纹理显存回收。</li>
+        <li><strong>艺术画廊与多画幅放映厅</strong>：<code>cinema_gallery.html</code> 以 <strong>36,000 颗星尘粒子</strong>呈现 B612 星球与 8 重梦境变形；放映厅支持 <code>1:1 / 16:9 / 4:3 / 3:4</code> 自适应画幅、入场模式选择遮罩；分叉口圆形水波魔镜仅在剧情分叉处可用，提示「按住 Shift 打开魔镜」，指针靠近分叉点才实时预览对应分支（结局处不提示）；右侧<strong>无边框纵向滚动剧情星图</strong>采用大号发光星辰徽章、清晰大字号标题与星尘/星云背景，支持折叠章节展开、点击蓝色已探索星辰快速倒序回溯与终章自回归流式尾声；另有开发模式收纳与 LRU 96 纹理显存回收。</li>
       </ul>
     </section>
 
@@ -687,7 +687,8 @@ def build_html(imgs: Dict[str, str]) -> str:
         <div class="tl-item"><strong>阶段 7（v5.0）</strong>：回归纯净光学核心，推出 <code>2.6×–2.8×</code> 偏心多传送门空间树、<code>K=3</code> 三视角核心与零退化 SDXL 域对齐，实现主流程零 PPT 切屏。</div>
         <div class="tl-item"><strong>阶段 8（v5.2）</strong>：升级电影艺术画廊主页（36,000 粒子 B612 星球、8 基调、4 算子原生展台、5 重画风帷幕）并重构放映厅「故事发展心流」侧栏。</div>
         <div class="tl-item"><strong>阶段 9（v6.0）</strong>：全链路支持 <code>16:9 / 4:3 / 3:4</code> 多分辨率、合成 13 星域 6 结局《小王子》史诗编年史，并发布 <code>gh-pages</code> 在线展厅。</div>
-        <div class="tl-item"><strong>阶段 10（v6.1 现行版）</strong>：实现《小王子》<strong>66 段 · 0 硬切</strong>闭环；2.5D POM 升级均匀过采样防边缘畸变与自主运镜；放映厅上线入场模式遮罩、分叉口圆形水波魔镜与可折叠萤火虫剧情星图，<code>gh-pages</code> 扩充至 17 部精选作品。</div>
+        <div class="tl-item"><strong>阶段 10（v6.1）</strong>：实现《小王子》<strong>66 段 · 0 硬切</strong>闭环；2.5D POM 升级均匀过采样防边缘畸变与自主运镜；放映厅上线入场模式遮罩、分叉口圆形水波魔镜与可折叠剧情星图，<code>gh-pages</code> 扩充至 17 部精选作品。</div>
+        <div class="tl-item"><strong>阶段 11（v6.2 现行版）</strong>：AI 造梦工坊主页与 DeepSeek 续梦上线；着色器拆分 + 渐进贴图加载将首帧降至约 1.6s；2.5D 定格展演默认开启、按权重 1.6% 过采样修复边框扭曲并加入鼠标离开画布门控；魔镜改为「按住 Shift 打开魔镜 · 靠近分叉点预览」；剧情星图重构为无边框纵向滚动大号星辰星图。</div>
       </div>
     </section>
 
@@ -720,8 +721,8 @@ python DreamWarp/scripts/build_gh_pages.py --out dist_gh_pages</pre>
             <tr><td><code>dreamwarp/sdxl_zoom.py</code> · <code>color_transfer.py</code></td><td>偏心无边框外绘、多传送门空间树、6 层金字塔融合与局部 Lab 对齐</td></tr>
             <tr><td><code>dreamwarp/compiler.py</code> · <code>depth.py</code></td><td>多核/分叉流水线、SDXL 零退化精修、2.5D 深度生成与缩放对齐</td></tr>
             <tr><td><code>web/cinema_gallery.html</code> · <code>cinema_reel.js</code></td><td>艺术画廊主页、36k 星尘星球变形、8 基调与原生算子展台</td></tr>
-            <tr><td><code>web/index.html</code> · <code>app.js</code> · <code>shader.js</code></td><td>60fps WebGL2 放映厅、多画幅自适应、8 步 POM 与故事心流侧栏</td></tr>
-            <tr><td><code>web/storymap.js</code> · <code>mechanisms.js</code> · <code>freeform.js</code></td><td>交互式剧情星图手账、通用画布物理机关、右键波动魔镜与拟音</td></tr>
+            <tr><td><code>web/index.html</code> · <code>app.js</code> · <code>shader.js</code></td><td>60fps WebGL2 放映厅、多画幅自适应、默认开启的 2.5D 定格展演与 Shift 魔镜</td></tr>
+            <tr><td><code>web/storymap.js</code> · <code>mechanisms.js</code> · <code>freeform.js</code></td><td>无边框纵向滚动大字号剧情星图、通用画布物理机关、Shift/右键波动魔镜与拟音</td></tr>
             <tr><td><code>scripts/build_gh_pages.py</code> · <code>verify_phase2.py</code></td><td>WebP 轻量静态展厅打包器与全链路验收脚本</td></tr>
           </tbody>
         </table>

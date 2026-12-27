@@ -464,19 +464,27 @@
     return null;
   }
 
-  // 2.5D POM sway weight. Full while a single texture is held still (start/end dwell or
-  // identity segment), eased to zero whenever two textures crossfade or a warp / slide /
-  // lock fade is in progress. Paired images come from separate Depth-Anything passes whose
-  // depth scales differ, so running POM during a crossfade shifted one layer against the
-  // other (double-edge ghost + apparent subject slide). At segment boundaries the weight is
-  // 1 on both sides, and neighbouring segments share the same texture+depth map, so
-  // boundaries stay pixel-continuous.
-  function computePomWeight(seg, localU, easedAlpha) {
+  let pomWeightCur = 0.0;
+
+  // 2.5D 定格展演目标权重：仅当画面真正静止（start/end 停留、identity 静止幕、暂停在定格
+  // 帧）时才为 1；任何镜头运动（zoom 推拉、warp、quad_swap、转场、弹簧吸附、星图回溯、
+  // 等待互动 / 选择分支）期间严格为 0，避免过渡中错位/虚影。平滑值 pomWeightCur 在
+  // animate() 中缓慢趋近目标值，保证进出定格时柔和过渡、不在运动中启用。
+  function computePomTarget(overlayUp) {
+    if (!parallaxEnabled || !currentManifest || overlayUp) return 0;
+    if (rewindState || springSnapTarget !== null) return 0;
+    if (magicLensMode || rightMouseLens || shiftLens) return 0;
+    const st = getSegmentAndLocalAlpha(timelineT);
+    const seg = st.seg;
     if (!seg) return 0;
     if (seg.type === "warp" && seg.warp === "identity") return 1;
-    const holdIn = 1 - smoothstep(localU / 0.06);
-    const holdOut = smoothstep((localU - 0.94) / 0.055);
-    return Math.max(holdIn, holdOut);
+    const atRest = st.localU <= 0.002 || st.localU >= 0.997;
+    if (!atRest) return 0;
+    if (waitingForInteract) return 0;
+    // 停留倒计时快结束前 0.3 秒就淡出，确保真正开始运动时权重已经归零。
+    if (dwellRemaining > 0.3) return 1;
+    if (!playing && dwellRemaining <= 0) return 1; // 用户暂停 / 结局停留的静止画面
+    return 0;
   }
 
   function triggerTextReveal(el) {
@@ -517,6 +525,13 @@
       if (isBeat) triggerTextReveal(interactCue);
     }
   }
+  function hideCue() {
+    if (!interactCue) return;
+    if (!interactCue.classList.contains("hidden")) interactCue.classList.add("hidden");
+    interactCue.classList.remove("active-beat", "glow-active");
+    interactCue.dataset.cueKey = "";
+  }
+
   let springSnapTarget = null;
   let lastTickStep = -1;
   const transitionOverride = "auto";
@@ -941,40 +956,28 @@
     );
 
     if (interactCue) {
-      if (rewindState) {
+      const overlayVisible = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
+      const endingShown = Boolean(endingStoryPanel && !endingStoryPanel.classList.contains("hidden"));
+      const isAutoCinema = !interactiveMode;
+      if (overlayVisible || endingShown || isAutoCinema) {
+        // 自动影院 / 开场遮罩 / 结局面板：无需操作提示
+        hideCue();
+      } else if (rewindState) {
         setCueText(`⏪ 正在倒序逆变换穿越回「${rewindState.targetLabel || "上一节点"}」`, true, false, idx);
-      } else if (atChoice && interactiveMode) {
+      } else if (atChoice) {
         setCueText("🔀 请选择梦境分支（点击光点 / 画圈或按 1·2·3）", true, false, idx);
       } else if (activeTr === "mosaic_flip") {
-        setCueText(
-          isWaiting ? "🪟 点击画面任意处敲碎彩砖" : "🪟 可点击画面切换敲碎中心",
-          true,
-          isWaiting,
-          idx
-        );
+        if (isWaiting) setCueText("🪟 点击画面任意处敲碎彩砖", true, true, idx); else hideCue();
       } else if (PARTICLE_TRANSITIONS[activeTr] !== undefined) {
-        setCueText(
-          isWaiting ? "✨ 按住左键划过画面吸聚并释放微尘" : "✨ 移动/按住左键吸聚发光微尘",
-          true,
-          isWaiting,
-          idx
-        );
+        if (isWaiting) setCueText("✨ 按住左键划过画面吸聚并释放微尘", true, true, idx); else hideCue();
       } else if (activeTr === "depth_peel") {
-        setCueText(
-          isWaiting ? "🧱 按住左键左右拖拽剥离 2.5D 景深层" : "🧱 左右晃动鼠标观察 2.5D 景深",
-          true,
-          isWaiting,
-          idx
-        );
-      } else if (!interactiveMode) {
-        setCueText("🎬 自动影院连播中", false, false, idx);
-      } else if (isWarpSeg && !completedInteractSegs.has(idx)) {
+        if (isWaiting) setCueText("🧱 按住左键左右拖拽剥离 2.5D 景深层", true, true, idx); else hideCue();
+      } else if (isWarpSeg && !completedInteractSegs.has(idx) && showMech) {
+        // 仅当画面机关真正处于待操作状态时才显示提示；机关完成/收起后隐藏。
         const hint = (onCanvasMech && onCanvasMech.getPromptHint(seg)) || "⚙️ 拖拽画面机关完成变身";
         setCueText(hint, isWaiting || showMech, isWaiting, idx);
-      } else if (isGeomDial) {
-        setCueText("🌀 可拖拽旋转画面机关", false, false, idx);
       } else {
-        setCueText(parallaxEnabled ? "✨ 2.5D 定格展演中（镜头运动时自动收起）" : "✨ 沉浸观赏中", false, false, idx);
+        hideCue();
       }
     }
 
@@ -1186,7 +1189,6 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0.02, 0.03, 0.07, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const pomWeight = computePomWeight(seg, localU, easedAlpha);
     const lensAllowed = canUseMagicLens();
     if (!lensAllowed && (magicLensMode || rightMouseLens || shiftLens)) {
       magicLensMode = false;
@@ -1197,8 +1199,8 @@
     }
     const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && lensAllowed;
     const timeSec = performance.now() * 0.001;
-    const px = curParallax[0] * pomWeight;
-    const py = curParallax[1] * pomWeight;
+    const px = curParallax[0] * pomWeightCur;
+    const py = curParallax[1] * pomWeightCur;
     gl.uniform2f(uniforms.parallax, px, py);
     gl.uniform1f(uniforms.time, timeSec);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
@@ -2264,10 +2266,10 @@
       targetParallax[0] = curParallax[0];
       targetParallax[1] = curParallax[1];
     } else if (parallaxEnabled) {
-      // 2.5D 定格展演：更慢、更柔的 Lissajous 漂浮，只在停留/定格帧（computePomWeight=1）生效
+      // 2.5D 定格展演：只在真正静止的定格帧摆动；幅度清晰可辨（配合着色器边缘保护）
       const tSec = now * 0.001;
-      targetParallax[0] = Math.sin(tSec * 0.42) * 0.52;
-      targetParallax[1] = Math.sin(tSec * 0.64) * 0.28;
+      targetParallax[0] = Math.sin(tSec * 0.55) * 0.78;
+      targetParallax[1] = Math.sin(tSec * 0.82) * 0.44;
     } else {
       targetParallax[0] = 0.0;
       targetParallax[1] = 0.0;
@@ -2277,6 +2279,16 @@
     if (Math.abs(dx) > 1e-4 || Math.abs(dy) > 1e-4) {
       curParallax[0] += dx * 0.14;
       curParallax[1] += dy * 0.14;
+      dirty = true;
+    }
+    const pomTarget = computePomTarget(overlayUp);
+    const pdx = pomTarget - pomWeightCur;
+    if (Math.abs(pdx) > 0.0005) {
+      pomWeightCur += pdx * Math.min(1, dt * (pomTarget > pomWeightCur ? 9 : 14));
+      if (Math.abs(pomTarget - pomWeightCur) < 0.002) pomWeightCur = pomTarget;
+      dirty = true;
+    } else if (pomWeightCur !== pomTarget) {
+      pomWeightCur = pomTarget;
       dirty = true;
     }
 
@@ -2929,6 +2941,7 @@
     if (!parallaxEnabled) {
       curParallax = [0.0, 0.0];
       targetParallax = [0.0, 0.0];
+      pomWeightCur = 0.0;
     }
     render();
   });

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>幻梦空间 DreamWarp — 交互式多幕梦境影院</title>
+  <title>幻梦空间 DreamWarp — 项目介绍 · 交互式光学梦境影院</title>
+  <meta name="description" content="DreamWarp（幻梦空间）：把一行文字变成可交互的 2.5D 视错觉电影——像素空间多视角扩散、自研正交亮度反相、SigLIP-384 赛马与护栏、无边框多传送门外绘、Swin2SR 超分与 WebGL2 放映厅。项目全景介绍、互动展台与典藏片库。" />
   <style>
     :root {
       --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
@@ -380,7 +381,7 @@
     .op-footnote {
       margin-top: 14px;
       padding-top: 10px;
-      border-top: 1px dashed var(--border-soft);
+      border-top: 1px dashed var(--frame-border);
       font-size: 0.77rem;
       line-height: 1.6;
       color: var(--muted);
@@ -660,12 +661,101 @@
     .theme-btn.active { background: #f4dfb4; color: #151109; border-color: #f4dfb4; font-weight: 700; }
     .swatch-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
 
+    /* ===== Project Introduction (overview / pipeline / metrics) ===== */
+    a.brand { text-decoration: none; color: inherit; }
+    .opening-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 1.75vw, 1.42rem);
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .opening-stats { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
+    .opening-stat {
+      display: inline-flex; align-items: baseline; gap: 5px;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--frame-border); background: var(--surface);
+      font-size: 0.76rem; color: var(--muted); white-space: nowrap;
+    }
+    .opening-stat b { font-family: var(--font-serif); font-size: 0.98rem; color: var(--accent-2); }
+
+    .overview-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 30px;
+    }
+    .stat-card {
+      position: relative; overflow: hidden; text-align: left;
+      background: var(--surface); border: 1px solid var(--frame-border); border-radius: 16px;
+      padding: 18px 18px 16px; backdrop-filter: blur(8px);
+    }
+    .stat-card::after {
+      content: ""; position: absolute; right: -26px; top: -26px; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, var(--badge-bg), transparent 70%); pointer-events: none;
+    }
+    .stat-num { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 700; color: var(--accent-2); line-height: 1.15; letter-spacing: 0.02em; }
+    .stat-label { font-size: 0.84rem; font-weight: 700; color: var(--ink); margin: 5px 0 3px; }
+    .stat-sub { font-size: 0.74rem; color: var(--muted); line-height: 1.55; }
+
+    .section-subhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 0 0 16px; }
+    .section-subhead h2 { font-family: var(--font-serif); font-size: clamp(1.32rem, 2.05vw, 1.66rem); letter-spacing: 0.05em; margin: 2px 0 0; }
+    .section-subhead p { font-size: 0.82rem; line-height: 1.65; color: var(--muted); max-width: 500px; margin: 0; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-bottom: 38px; }
+    .feature-card {
+      display: flex; flex-direction: column; gap: 7px;
+      background: var(--surface); border: 1px solid var(--frame-border); border-radius: 16px;
+      padding: 18px 18px 16px; backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .feature-icon { font-size: 1.35rem; line-height: 1; }
+    .feature-card h3 { font-family: var(--font-serif); font-size: 1.02rem; letter-spacing: 0.03em; color: var(--ink); }
+    .feature-card p { font-size: 0.82rem; line-height: 1.68; color: var(--muted); flex: 1; }
+    .feature-card p strong { color: var(--accent-2); }
+    .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .feature-tag { font-size: 0.68rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--frame-border); color: var(--accent-2); background: var(--badge-bg); }
+
+    .pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 4px 0 38px; }
+    .pipe-step { position: relative; background: var(--surface); border: 1px solid var(--frame-border); border-radius: 14px; padding: 16px 14px 14px; backdrop-filter: blur(8px); }
+    .pipe-step:not(:last-child)::after {
+      content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+      color: var(--accent); font-size: 0.95rem; font-weight: 700; z-index: 2;
+    }
+    .pipe-num { font-size: 0.66rem; letter-spacing: 0.16em; color: var(--accent); font-weight: 700; }
+    .pipe-step h3 { font-family: var(--font-serif); font-size: 0.96rem; margin: 4px 0 6px; color: var(--ink); letter-spacing: 0.02em; }
+    .pipe-step p { font-size: 0.76rem; line-height: 1.65; color: var(--muted); }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; margin: 4px 0 38px; }
+    .metric-card { background: var(--surface); border: 1px solid var(--frame-border); border-radius: 13px; padding: 13px 15px; }
+    .metric-name { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.1em; font-weight: 700; margin-bottom: 4px; }
+    .metric-val { font-family: var(--font-serif); font-size: 1.01rem; color: var(--ink); line-height: 1.48; }
+    .metric-val strong { color: var(--accent-2); }
+    .metric-note { font-size: 0.74rem; color: var(--muted); line-height: 1.55; margin-top: 3px; }
+
+    @media (max-width: 1180px) {
+      .nav-links { gap: 11px; font-size: 0.77rem; }
+    }
+    @media (max-width: 920px) {
+      .nav-bar { padding: 10px 16px; gap: 8px; }
+      /* 移动端保留品牌 + 两个主按钮，避免导航栏占三行遮住首屏 */
+      .nav-links a:not(.btn-ghost):not(.btn-cta) { display: none; }
+      .nav-links { flex-wrap: nowrap; gap: 8px; }
+      .nav-links .btn-ghost, .nav-links .btn-cta { padding: 7px 12px; font-size: 0.78rem; }
+      .pipeline { grid-template-columns: 1fr; }
+      .pipe-step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); }
+    }
+    @media (max-width: 560px) {
+      .brand-en { display: none; }
+    }
+
     @media (max-width: 1024px) {
+      .cinema-opening { height: auto; min-height: 100vh; padding-top: 76px; padding-bottom: 40px; }
       .opening-stage, .split-showcase, .chapter-banner, .chapter-banner.alt { grid-template-columns: 1fr; text-align: center; }
       .chapter-lead { margin: 0 auto 14px; }
       .chapter-art { height: 200px; }
       .opening-rule { margin: 0 auto 18px; }
       .opening-poem { margin: 0 auto 24px; }
+      .opening-stats { justify-content: center; }
       .opening-actions { justify-content: center; }
       .b612-particle-canvas { width: min(340px, 76vw); height: min(340px, 76vw); }
       .curtains { flex-direction: column; height: auto; }
@@ -676,29 +766,33 @@
 </head>
 <body data-theme="obsidian-louvre">
   <header class="nav-bar">
-    <div class="brand">
+    <a class="brand" href="home.html" title="返回 AI 造梦工坊主页">
       <span class="brand-title">幻梦空间</span>
-      <span class="brand-en">DREAMWARP CINEMA</span>
-    </div>
+      <span class="brand-en">DREAMWARP · 项目介绍</span>
+    </a>
     <nav class="nav-links">
-      <a href="#act-opening">B612 星河</a>
+      <a href="#act-opening">星河</a>
+      <a href="#chapter-overview">总览</a>
       <a href="#chapter-operators">魔术算子</a>
       <a href="#chapter-spatial">空间剧情树</a>
       <a href="#chapter-25d">2.5D 景深</a>
       <a href="#chapter-aesthetics">五重画风</a>
+      <a href="#chapter-workshop">造梦工坊</a>
       <a href="#chapter-catalog">典藏片库</a>
-      <a class="btn-ghost" href="home.html">✨ 造梦工坊</a>
+      <a class="btn-ghost" href="home.html">✨ AI 造梦</a>
       <a class="btn-cta" href="index.html">进入放映厅 →</a>
     </nav>
   </header>
 
   <aside class="depth-ruler" aria-label="入梦深度标尺">
     <a class="ruler-dot active" href="#act-opening">00 星河</a>
-    <a class="ruler-dot" href="#chapter-operators">01 算子</a>
-    <a class="ruler-dot" href="#chapter-spatial">02 剧情树</a>
-    <a class="ruler-dot" href="#chapter-25d">03 2.5D</a>
-    <a class="ruler-dot" href="#chapter-aesthetics">04 美学</a>
-    <a class="ruler-dot" href="#chapter-catalog">05 片库</a>
+    <a class="ruler-dot" href="#chapter-overview">01 总览</a>
+    <a class="ruler-dot" href="#chapter-operators">02 算子</a>
+    <a class="ruler-dot" href="#chapter-spatial">03 剧情树</a>
+    <a class="ruler-dot" href="#chapter-25d">04 2.5D</a>
+    <a class="ruler-dot" href="#chapter-aesthetics">05 美学</a>
+    <a class="ruler-dot" href="#chapter-workshop">06 工坊</a>
+    <a class="ruler-dot" href="#chapter-catalog">07 片库</a>
   </aside>
 
   <!-- ACT 0: Storybook B612 Planet + Dense Starfield & Flowing Fireflies -->
@@ -709,18 +803,27 @@
 
     <div class="opening-stage">
       <div>
-        <div class="opening-credit">A CS172 INTERACTIVE OPTICAL DREAM CINEMA</div>
+        <div class="opening-credit">A CS172 INTERACTIVE OPTICAL DREAM CINEMA · 项目全景介绍</div>
         <div class="opening-rule"></div>
         <h1 class="opening-title">幻梦空间</h1>
         <div class="opening-en">D R E A M W A R P</div>
+        <p class="opening-subtitle">把一行文字，变成一部可以走进去的视错觉电影</p>
         <p class="opening-poem gradient-flow">
-          “无需切屏的像素级视错觉 · 在漂浮的 B612 星球里坠入三重梦境”
+          “像素空间多视角扩散 × 自研正交亮度反相 × 无边框多传送门外绘 × WebGL2 2.5D 放映厅”
         </p>
-        <div class="opening-actions">
-          <a class="btn-cta" href="index.html">▶ 步入全屏放映厅</a>
-          <a class="btn-ghost" href="#chapter-operators">↓ 启幕漫游展馆</a>
+        <div class="opening-stats" aria-label="项目关键数字">
+          <span class="opening-stat"><b>54</b> 部展品</span>
+          <span class="opening-stat"><b>13+1</b> 可逆视错觉算子</span>
+          <span class="opening-stat"><b>6</b> 重画风 · <b>4</b> 种画幅</span>
+          <span class="opening-stat"><b>66</b> 段连续镜头 · <b>0</b> 硬切</span>
+          <span class="opening-stat"><b>60fps</b> 零依赖 WebGL2</span>
         </div>
-        <div class="opening-hint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
+        <div class="opening-actions">
+          <a class="btn-cta" href="home.html">✨ 去造梦工坊写下开头</a>
+          <a class="btn-ghost" href="index.html">▶ 步入全屏放映厅</a>
+          <a class="btn-ghost" href="#chapter-overview">↓ 项目亮点总览</a>
+        </div>
+        <div class="opening-hint" id="openingHint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
       </div>
 
       <div class="b612-float-wrap">
@@ -734,6 +837,192 @@
   </section>
 
   <main class="container">
+    <!-- CHAPTER 0: PROJECT OVERVIEW & HIGHLIGHTS -->
+    <section class="chapter-sec" id="chapter-overview">
+      <div class="chapter-banner">
+        <div class="chapter-banner-copy">
+          <span class="chapter-num">CHAPTER 0 · PROJECT OVERVIEW</span>
+          <h2>一眼看懂 DreamWarp：从一行文字到一部 2.5D 视错觉电影</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">
+            DreamWarp 把只能静态观看的视错觉图，变成可以连续探索、有分支和结局的 2.5D 故事电影。
+            整条链路从「故事输入 → AI 续梦与双阶段故事导演 → 像素空间多视角扩散 → SigLIP-384 赛马与护栏 →
+            超分 / 无边框外绘 / 景深估计 → WebGL2 交互放映厅」全自动贯通，并配有零门槛的 AI 造梦工坊。
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="btn-cta" href="home.html">✨ 前往 AI 造梦工坊</a>
+            <a class="btn-ghost" href="index.html">▶ 进入交互放映厅</a>
+            <a class="btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">📖 阅读交互式架构画册</a>
+          </div>
+        </div>
+        <div class="chapter-art" aria-hidden="true">
+          <svg viewBox="0 0 440 320" fill="none">
+            <!-- Twin-worlds optical disc: day sun (left) / night moon (right) + central eye -->
+            <circle cx="220" cy="160" r="112" stroke="var(--illus-stroke)" stroke-width="1.6" />
+            <circle cx="220" cy="160" r="96" stroke="var(--illus-stroke-2)" stroke-width="1" stroke-dasharray="3 5" />
+            <path d="M220 48 A112 112 0 0 1 220 272 Z" fill="var(--illus-fill-d)" opacity="0.22" />
+            <path d="M220 48 A112 112 0 0 0 220 272 Z" fill="var(--illus-fill-b)" opacity="0.22" />
+            <line x1="220" y1="36" x2="220" y2="284" stroke="var(--illus-stroke-2)" stroke-width="1.1" stroke-dasharray="5 4" />
+            <!-- Sun icon -->
+            <circle cx="152" cy="120" r="24" stroke="var(--illus-stroke-2)" stroke-width="1.4" fill="var(--illus-stroke)" fill-opacity="0.16" />
+            <path d="M152 84 V72 M152 156 V168 M116 120 H104 M188 120 H200 M127 95 L118 86 M177 145 L186 154 M177 95 L186 86 M127 145 L118 154" stroke="var(--illus-stroke-2)" stroke-width="1.3" stroke-linecap="round" />
+            <!-- Moon crescent -->
+            <path d="M296 146 A30 30 0 1 0 314 196 A24 24 0 1 1 296 146 Z" stroke="var(--illus-stroke-2)" stroke-width="1.4" fill="var(--illus-stroke)" fill-opacity="0.14" />
+            <!-- Central optical eye -->
+            <path d="M172 164 Q220 128 268 164 Q220 200 172 164 Z" stroke="var(--illus-stroke)" stroke-width="1.6" fill="var(--illus-stroke)" fill-opacity="0.12" />
+            <circle cx="220" cy="164" r="15" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
+            <circle cx="220" cy="164" r="6" fill="var(--illus-stroke-2)" />
+            <!-- Story-to-film orbit arc -->
+            <path d="M58 262 Q120 302 220 294 Q320 286 384 252" stroke="var(--illus-stroke)" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.8" />
+            <path d="M374 246 L386 252 L376 262" stroke="var(--illus-stroke-2)" stroke-width="1.3" stroke-linecap="round" />
+            <!-- Stars & corner scrollwork -->
+            <path d="M346 74 L349 82 L357 85 L349 88 L346 96 L343 88 L335 85 L343 82 Z" fill="var(--illus-stroke-2)" />
+            <path d="M92 212 L94 218 L100 220 L94 222 L92 228 L90 222 L84 220 L90 218 Z" fill="var(--illus-stroke)" />
+            <path d="M40 278 Q62 278 70 258 Q74 278 96 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
+            <path d="M400 278 Q378 278 370 258 Q366 278 344 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="overview-stats">
+        <div class="stat-card">
+          <div class="stat-num">54 部</div>
+          <div class="stat-label">已生成的视觉错觉电影</div>
+          <div class="stat-sub">涵盖短片、多结局互动树、三视角复合与 22–66 幕长篇；线上一键直开 17 部精选（约 21 MB WebP）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">13+1 种</div>
+          <div class="stat-label">精确可逆视错觉算子</div>
+          <div class="stat-sub">含自研 Householder 正交亮度反相 luma_invert 与 K=3 三视角复合 rot180_luma</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">66 段 · 0 硬切</div>
+          <div class="stat-label">旗舰长片《小王子》</div>
+          <div class="stat-sub">13 星域 · 66 节点 · 6 重命运结局，一镜到底无剪切转场</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">6 画风 × 4 画幅</div>
+          <div class="stat-label">全链路多分辨率风格引擎</div>
+          <div class="stat-sub">水彩 / 纪念碑谷 / 油画 / 浮世绘 / 水墨 / 自定义；1:1、16:9、4:3、3:4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">C=0.901 · Δ=+4.95</div>
+          <div class="stat-label">核心双视角筛选指标</div>
+          <div class="stat-sub">SigLIP-384 赛马 + 负 Margin 强惩罚 + 防荧光 / 残缺人体四层护栏</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">60 fps</div>
+          <div class="stat-label">零依赖 WebGL2 放映厅</div>
+          <div class="stat-sub">集成显卡实测流畅；8 套视觉基调、魔镜、剧情星图、2.5D 定格展演</div>
+        </div>
+      </div>
+
+      <div class="section-subhead">
+        <div>
+          <span class="chapter-num">WHY IT IS DIFFERENT · 项目亮点</span>
+          <h2>十个亮点，读懂整套系统</h2>
+        </div>
+        <p>从底层扩散算法、筛选护栏、空间外绘到前端交互体验，每一层都有对应实测与可视化展台（可继续向下逐章体验）。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🌌</div>
+          <h3>像素空间多视角扩散</h3>
+          <p>DeepFloyd IF Stage I/II 直接在<strong>像素空间同步去噪</strong> K 个视角，避免潜空间 VAE 非等变造成的副视角模糊；原生 SDPA + 自适应 Batch，Stage I 提速 <strong>2.19×</strong>。</p>
+          <div class="feature-tags"><span class="feature-tag">DeepFloyd IF</span><span class="feature-tag">K=2 / K=3</span><span class="feature-tag">SDPA 真 Batch</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌗</div>
+          <h3>自研正交亮度反相 luma_invert</h3>
+          <p>Householder 正交反射只翻转画面明暗、完整保留物体色相。传统反相荧光伪影占比 <strong>59.32% → 0.02%</strong>，CLIP 相似度 <strong>23.15 → 28.49</strong>。</p>
+          <div class="feature-tags"><span class="feature-tag">Householder</span><span class="feature-tag">色相保持</span><span class="feature-tag">防荧光</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏇</div>
+          <h3>SigLIP-384 多算子赛马 + 四层护栏</h3>
+          <p>K×K 混淆矩阵、隐藏度 C、双向 Margin 与负 Margin <strong>3.5×</strong> 强惩罚，叠加 HSV 防荧光、残缺人体护栏与同故事算子防重，把「挑一张能用的图」变成可量化筛选。</p>
+          <div class="feature-tags"><span class="feature-tag">SigLIP-384</span><span class="feature-tag">Concealment C</span><span class="feature-tag">负 Margin 3.5×</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👁</div>
+          <h3>K=3 单图三视角复合算子</h3>
+          <p>rot180_luma 让同一张画布拥有三重语义：白昼日晷 ↔ 倒转碧海帆船 ↔ 亮度反相午夜星海，三视角 CLIP 达 <strong>[19.64, 22.15, 21.52]</strong>。</p>
+          <div class="feature-tags"><span class="feature-tag">rot180_luma</span><span class="feature-tag">三视角交集投影</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔬</div>
+          <h3>Swin2SR 对称超分 + 零退化 SDXL 精修</h3>
+          <p>Swin2SR 4× 对称融合超分与 K 向投影；零退化对称 SDXL 域对齐（strength=0.16）仅在 C 与 Margin 双提升时采纳，核心隐藏度 <strong>0.866 → 0.901</strong>。</p>
+          <div class="feature-tags"><span class="feature-tag">Swin2SR 4×</span><span class="feature-tag">对称精修</span><span class="feature-tag">MAE 0.0042</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🪟</div>
+          <h3>2.6–2.8× 无边框偏心外绘 · 多传送门空间树</h3>
+          <p>6 层拉普拉斯金字塔 + 局部径向 CIE Lab 边界对齐，方框接缝跳变 MAE <strong>20.65 → 0.22</strong>；同一全景内嵌入 2–3 个传送门，选分支即一镜拉近钻入，主流程零切屏。</p>
+          <div class="feature-tags"><span class="feature-tag">Laplacian Pyramid</span><span class="feature-tag">multi_portal</span><span class="feature-tag">CIE Lab 对齐</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏔</div>
+          <h3>2.5D 景深视差（Depth Anything V2）</h3>
+          <p>深度估计 + WebGL2 8 步视差遮挡（POM）与 2.2% 均匀过采样；放映厅提供可选「2.5D 定格展演」——仅静止定格时自动摆动并带深度边缘保护，镜头推拉时自动收起。</p>
+          <div class="feature-tags"><span class="feature-tag">Depth Anything V2</span><span class="feature-tag">8 步 POM</span><span class="feature-tag">边缘保护</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h3>AI 造梦工坊：任意开头 → 完整梦境动画</h3>
+          <p>无论是短故事、残缺的几个意象、经典故事还是只有开头/结尾，LLM 都会自动补全梦境故事并埋入视觉视错觉转折，再编排故事圣经与分镜；固定选项调控画风 / 长短 / 画幅 / 结局结构。</p>
+          <div class="feature-tags"><span class="feature-tag">自动续梦</span><span class="feature-tag">双阶段导演</span><span class="feature-tag">分镜审计</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎬</div>
+          <h3>交互式 2.5D 放映厅</h3>
+          <p>互动探索 / 影院连播双模式入场；分叉口圆形水波魔镜实时预览结局；可折叠剧情星图支持已探索节点倒序逆变换回溯；终章自回归流式尾声；8 套视觉基调一键切换。</p>
+          <div class="feature-tags"><span class="feature-tag">魔镜透视</span><span class="feature-tag">剧情星图</span><span class="feature-tag">8 套基调</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>零依赖工程与一键在线部署</h3>
+          <p>前端纯原生 JS + WebGL2、无任何外部 CDN，可离线或 GitHub Pages 独立运行；集成显卡 60fps、着色器拆程序异步编译首帧 ~4 秒；一键构建 WebP 精选展厅。</p>
+          <div class="feature-tags"><span class="feature-tag">零外部依赖</span><span class="feature-tag">60fps</span><span class="feature-tag">gh-pages</span></div>
+        </div>
+      </div>
+
+      <div class="section-subhead">
+        <div>
+          <span class="chapter-num">PIPELINE AT A GLANCE · 五步造梦管线</span>
+          <h2>从一行文字到一部电影</h2>
+        </div>
+        <p>下面每一章都会用可交互的真实展台，带你逐层走进这条管线。</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-num">STEP 01 · STORY</div>
+          <h3>📝 任意故事输入</h3>
+          <p>一句开头、几个模糊意象、短故事或经典故事均可；也可直接选择灵感胶囊或已有样例。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">STEP 02 · DIRECTOR</div>
+          <h3>🧠 AI 续梦 × 故事导演</h3>
+          <p>LLM 补全完整梦境并埋下视错觉伏笔；双阶段故事圣经 + 分镜表 + 语义路由 + 审计修复，支持逐项人工微调。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">STEP 03 · DIFFUSION</div>
+          <h3>🌌 像素空间多视角扩散</h3>
+          <p>DeepFloyd IF 同步生成同一画布的多重视角；SigLIP-384 赛马 + 四层护栏筛选最佳种子。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">STEP 04 · REFINE</div>
+          <h3>🖌 超分 · 外绘 · 景深</h3>
+          <p>Swin2SR 对称超分 → 零退化 SDXL 精修 → 2.6–2.8× 无边框外绘 / 多传送门 → Depth Anything V2 深度对齐。</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">STEP 05 · CINEMA</div>
+          <h3>🎞 WebGL2 交互放映厅</h3>
+          <p>连续变焦、圆形光圈过渡、剧情星图、圆形水波魔镜与终章流式尾声，零外部依赖 60fps 运行。</p>
+        </div>
+      </div>
+    </section>
+
     <!-- CHAPTER I: Rich Style A Copperplate Astrolabe + Operator Playground -->
     <section class="chapter-sec" id="chapter-operators">
       <div class="chapter-banner">
@@ -996,6 +1285,9 @@
             <button class="btn-cta" id="depth25dCompareBtn">👁 切换景深图对比</button>
             <a class="btn-ghost" id="depth25dLink" href="index.html?story=story_monument_cloud_archipelago_16x9">进入 2.5D 放映厅体验 →</a>
           </div>
+          <div class="op-footnote">
+            放映厅可选增强：点击画面下方「✨ 2.5D 定格展演」按钮，仅在镜头静止定格时自动展示 2.5D 景深摆动（附深度边缘保护），推拉与转场时自动收起，避免轮廓虚影。
+          </div>
         </div>
       </div>
     </section>
@@ -1095,8 +1387,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER V: Rich Style B Observatory & Telescope + Creator Studio & Catalog -->
-    <section class="chapter-sec" id="chapter-catalog">
+    <!-- CHAPTER V: AI Dream Workshop · Full Pipeline · Player Highlights · Metrics -->
+    <section class="chapter-sec" id="chapter-workshop">
       <div class="chapter-banner alt">
         <div class="chapter-art" aria-hidden="true">
           <svg viewBox="0 0 440 320" fill="none">
@@ -1132,37 +1424,170 @@
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER V · CREATOR STUDIO & ARCHIVE</span>
-          <h2>造梦工坊 × <span id="catalogCountHeading">54</span> 部典藏片库</h2>
+          <span class="chapter-num">CHAPTER V · CREATOR STUDIO &amp; PIPELINE</span>
+          <h2>AI 造梦工坊 × <span id="catalogCountHeading">54</span> 部典藏片库</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">写下你的梦境剧本，由全透明 AI 导演编排镜头与算子，或漫游已入藏的 <span id="catalogCountLead">54</span> 部交互电影。</p>
+          <p class="chapter-lead">写下任意开头、一个印象或一段经典故事，AI 自动补全梦境并编排镜头与算子，或漫游已入藏的 <span id="catalogCountLead">54</span> 部交互电影。</p>
           <span class="illus-tag">插画风 B · 观星台与望远镜露台</span>
         </div>
       </div>
 
       <div class="creator-banner">
         <div>
-          <span class="chapter-num">BECOME THE DREAM ARCHITECT · 插画风 B 观星台</span>
-          <h2 style="font-family:var(--font-serif);font-size:1.58rem;margin-bottom:6px;">写下你的故事，由全透明 AI 导演编排入画</h2>
-          <p style="color:var(--muted);font-size:0.86rem;">支持 6 种画风、故事圣经修改、Prompt 与转场参数逐幕微调，并可查看完整推理过程。</p>
+          <span class="chapter-num">BECOME THE DREAM ARCHITECT · AI 造梦工坊</span>
+          <h2 style="font-family:var(--font-serif);font-size:1.58rem;margin-bottom:6px;">写下任意开头，让 AI 补全梦境并生成动画</h2>
+          <p style="color:var(--muted);font-size:0.86rem;line-height:1.65;">支持固定画风 / 长短 / 画幅 / 口味选项来调控剧本与动画风格；也可进入全透明故事导演，逐幕修改故事圣经、Prompt 与转场参数，并查看完整推理与审计过程。</p>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <a class="btn-cta" href="index.html?open=director">🎬 打开全透明 AI 故事导演</a>
+          <a class="btn-cta" href="home.html">✨ 前往 AI 造梦工坊</a>
+          <a class="btn-ghost" href="index.html?open=director">🎬 打开全透明故事导演</a>
           <a class="btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">📖 阅读技术架构画册</a>
         </div>
       </div>
 
-      <div style="margin-top:24px;margin-bottom:24px;">
+      <div class="section-subhead">
+        <div>
+          <span class="chapter-num">DIRECTOR &amp; VALIDATION · 编排与质量控制</span>
+          <h2>故事导演与可验收的质量护栏</h2>
+        </div>
+        <p>让「写故事」与「拍电影」都可控：选项作为硬约束，分镜输出必须通过程序校验。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3>通用续梦提示词（不分类输入）</h3>
+          <p>只约束<strong>输出不变量</strong>：保留用户所有具体元素、缺什么补什么、埋一个映射到 12+1 算子的视觉视错觉转折；对超长、离奇、残缺输入一视同仁，并防提示注入。</p>
+          <div class="feature-tags"><span class="feature-tag">任意输入</span><span class="feature-tag">视觉伏笔</span><span class="feature-tag">防注入</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📜</div>
+          <h3>双阶段故事圣经</h3>
+          <p>Pass 1 生成主角设定、统一视觉圣经、三幕情感弧线、因果信物与视错觉隐喻链；Pass 2 在骨架内逐幕填写画面 Prompt、叙事节拍与字幕，支持人工审阅重排。</p>
+          <div class="feature-tags"><span class="feature-tag">Story Bible</span><span class="feature-tag">语义路由</span><span class="feature-tag">可编辑</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡</div>
+          <h3>规则导演层 + 自动校验修复</h3>
+          <p>幕数、拓扑（4 / 7 / 13 / 22 幕模板）、分支 DAG、画幅与算子白名单由代码硬性拼装；分镜不合法时把具体错误回喂 LLM 修复（最多 2 轮），仍失败走确定性兜底。</p>
+          <div class="feature-tags"><span class="feature-tag">硬约束选项</span><span class="feature-tag">validate / audit</span><span class="feature-tag">自动修复</span></div>
+        </div>
+      </div>
+
+      <div class="section-subhead">
+        <div>
+          <span class="chapter-num">PLAYER EXPERIENCE · 放映厅亮点</span>
+          <h2>一部可以走进去的电影</h2>
+        </div>
+        <p>放映厅不只是播放器：分支、回溯、魔镜与互动机关都围绕同一张画布展开。</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎭</div>
+          <h3>双模式入场</h3>
+          <p>互动探索：亲手解开旋转 / 翻折 / 滑块 / 脉冲机关，并在分叉路口抉择命运；影院连播：免操作自动一镜到底连续演映。</p>
+          <div class="feature-tags"><span class="feature-tag">互动探索</span><span class="feature-tag">影院连播</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔦</div>
+          <h3>分叉口圆形水波魔镜</h3>
+          <p>仅在剧情分叉路口开放；按住右键（或 Shift）唤出，按指针离不同分支锚点的距离实时预览各结局走向，非分叉处自动隐藏。</p>
+          <div class="feature-tags"><span class="feature-tag">分支预览</span><span class="feature-tag">线索解锁</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🗺</div>
+          <h3>可折叠剧情星图 &amp; 逆变换回溯</h3>
+          <p>直线段落默认折叠为星链，点击已探索节点即可倒序逆变换快速回溯；未到达 / 未解锁节点严格锁定；线索手账跨支线生效。</p>
+          <div class="feature-tags"><span class="feature-tag">星图</span><span class="feature-tag">倒序回溯</span><span class="feature-tag">线索手账</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📖</div>
+          <h3>终章自回归流式尾声</h3>
+          <p>抵达结局后，侧栏以逐字流式面板回顾你的选择与收集的线索；电影字幕采用底端透明渐隐 + 叙事节拍点 + 程序化 Web Audio 木琴拟音。</p>
+          <div class="feature-tags"><span class="feature-tag">流式尾声</span><span class="feature-tag">电影字幕</span><span class="feature-tag">Web Audio</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h3>可选 2.5D 定格展演</h3>
+          <p>放映厅画面下方常驻按钮：开启后只在静止定格时自动做慢速 2.5D 视差摆动（带深度边缘保护），镜头推拉与转场时平滑收起，画面干净不虚影。</p>
+          <div class="feature-tags"><span class="feature-tag">定格生效</span><span class="feature-tag">边缘保护</span></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>8 套视觉基调 × 专业视图</h3>
+          <p>「⚙ 展厅设置」一键切换 8 套全局基调；支持双屏对比、深度缓冲预览、X-Ray 透视透视算子公式、2.5D 法线浮雕打光与开发模式时间轴。</p>
+          <div class="feature-tags"><span class="feature-tag">8 套基调</span><span class="feature-tag">X-Ray</span><span class="feature-tag">深度视图</span></div>
+        </div>
+      </div>
+
+      <div class="section-subhead">
+        <div>
+          <span class="chapter-num">MEASURED RESULTS · 实测指标</span>
+          <h2>关键数字与代表作品</h2>
+        </div>
+        <p>所有指标均来自仓库中的真实生成结果、消融实验与验收脚本。</p>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-name">FLAGSHIP · 小王子 十三星域与六重归途</div>
+          <div class="metric-val"><strong>66 段</strong>连续变换 · 66 节点 · <strong>6 结局</strong> · 0 处硬切</div>
+          <div class="metric-note">跨越 B612、六颗小行星、地球麦田雪峰与三重玫瑰归宿</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">CORE TWO-VIEW · v5.0 空间树</div>
+          <div class="metric-val">C = <strong>0.901</strong> · Δ = <strong>+4.95</strong> · 三传送门 CLIP 23.71</div>
+          <div class="metric-note">SDXL 对称精修后 C 0.866→0.901，回切 MAE 0.0042/255</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">TRIPLE VIEW · K=3 单图三视角</div>
+          <div class="metric-val">三视角 CLIP <strong>[19.64, 22.15, 21.52]</strong></div>
+          <div class="metric-note">rotate180 + luma_invert 单图三变，MAE 0.1467 / 0.4106</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">HYBRID · 瀑布骷髅</div>
+          <div class="metric-val">C = <strong>0.967</strong> · Margin = <strong>+10.97</strong></div>
+          <div class="metric-note">近看瀑布森林，退远虚焦浮现发光骷髅</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">LUMA_INVERT · 枕中记终版</div>
+          <div class="metric-val">荧光占比 <strong>59.32% → 0.02%</strong> · CLIP 23.15 → 28.49</div>
+          <div class="metric-note">Householder 正交亮度反相保留朱红与暖木色调</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">FRAMELESS OUTPAINT · 无边框外绘</div>
+          <div class="metric-val">边界跳变 MAE <strong>20.65 → 0.22</strong></div>
+          <div class="metric-note">6 层拉普拉斯金字塔 + 局部径向 CIE Lab 对齐</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">MULTI-RESOLUTION · 多画幅四重奏</div>
+          <div class="metric-val">最高 CLIP <strong>32.2</strong>（京都电车 16:9）</div>
+          <div class="metric-note">1:1 / 16:9 / 4:3 / 3:4 全链路生成与自适应放映</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">EFFICIENCY · 吞吐与体验</div>
+          <div class="metric-val">Stage I 提速 <strong>2.19×</strong> · 集成显卡 <strong>60fps</strong></div>
+          <div class="metric-note">SDPA 真 Batch 并行、着色器双程序异步编译、离屏动画自动暂停</div>
+        </div>
+      </div>
+      <p class="plain-note" style="margin-top:-16px;">
+        <strong>关于项目：</strong>CS172 Computer Vision I Final Project · 灵感来源：Visual Anagrams（CVPR 2024）、Factorized Diffusion（CVPR 2024）与 LookingGlass（CVPR 2025）。
+        我们将其多视角扩散思想推进到「自研正交亮度反相 + 多算子赛马护栏 + 无边框多传送门外绘 + 2.5D 交互放映厅 + 任意故事 AI 续梦」的完整闭环。
+      </p>
+    </section>
+
+    <!-- CHAPTER VI: Full Archive Catalog -->
+    <section class="chapter-sec" id="chapter-catalog">
+      <div class="section-subhead" style="margin-bottom:16px;">
         <div>
           <span class="chapter-num">FULL ARCHIVE · <span id="catalogCountBadge">54</span> EXHIBITS</span>
-          <h2 style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:12px;">全部馆藏片库</h2>
+          <h2 style="font-family:var(--font-serif);font-size:clamp(1.65rem,2.5vw,2.25rem);">全部馆藏片库</h2>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="catalogFilters">
-          <button class="act-pill active" data-filter="v5">精选代表作</button>
-          <button class="act-pill" data-filter="tree">多结局互动树</button>
-          <button class="act-pill" data-filter="monument">纪念碑谷系列</button>
-          <button class="act-pill" data-filter="all">全部典藏</button>
-        </div>
+        <p>54 部已生成作品：涵盖视错觉短片、多结局互动树、K=3 三视角复合与 22–66 幕长篇史诗。点击任意展品即可进入放映厅观看。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;" id="catalogFilters">
+        <button class="act-pill active" data-filter="v5">精选代表作</button>
+        <button class="act-pill" data-filter="tree">多结局互动树</button>
+        <button class="act-pill" data-filter="monument">纪念碑谷系列</button>
+        <button class="act-pill" data-filter="all">全部典藏</button>
       </div>
       <div class="catalog-grid" id="catalogGrid"></div>
     </section>
@@ -1210,7 +1635,13 @@
         { id: "dunhuang", title: "敦煌月牙泉 · 鸣沙绿洲", img: "../outputs/stories/dunhuang_desert_oasis/stage_0.webp", mask: "circle", scale: 0.86 },
         { id: "airship", title: "云端天文台 · 蒸汽飞艇", img: "../outputs/stories/ghibli_sky_observatory/stage_0.webp", mask: "circle", scale: 0.86 },
         { id: "hourglass", title: "星砂沙漏 · 银河蝶群", img: "../outputs/stories/starlight_hourglass/stage_0.webp", mask: "circle", scale: 0.86 },
+        { id: "bookshop", title: "影之书店 · 雨夜几何书巷", img: "../outputs/stories/shadow_bookstore_monument/stage_0.webp", mask: "circle", scale: 0.86 },
+        { id: "kyoto", title: "雨夜京都 · 云端电车", img: "../outputs/stories/cyber_kyoto_rain_4x3/stage_0.webp", mask: "circle", scale: 0.86 },
+        { id: "garden", title: "浮空花房 · 向日葵水彩", img: "../outputs/stories/watercolor_floating_garden_16x9/stage_0.webp", mask: "circle", scale: 0.86 },
+        { id: "ink", title: "山海长卷 · 青绿云海", img: "../outputs/stories/ink_scroll_nine_realms_22/stage_0.webp", mask: "circle", scale: 0.86 },
       ];
+      const openingHintEl = document.getElementById("openingHint");
+      if (openingHintEl) openingHintEl.textContent = `✦ 漫游星海 · 轻触星球唤醒 ${PLANET_STATES.length} 重隐藏梦境`;
 
       const particlePlanet = Reel.createMorphingParticlePlanet({
         canvas: planetCanvas,
@@ -1525,7 +1956,7 @@
 
       // 5. Right-Edge Depth Ruler Scroll Sync
       const rulerDots = Array.from(document.querySelectorAll(".ruler-dot"));
-      const sections = ["#act-opening", "#chapter-operators", "#chapter-spatial", "#chapter-25d", "#chapter-aesthetics", "#chapter-catalog"].map((s) => document.querySelector(s));
+      const sections = ["#act-opening", "#chapter-overview", "#chapter-operators", "#chapter-spatial", "#chapter-25d", "#chapter-aesthetics", "#chapter-workshop", "#chapter-catalog"].map((s) => document.querySelector(s));
       window.addEventListener("scroll", () => {
         const mid = window.scrollY + window.innerHeight * 0.42;
         let idx = 0;

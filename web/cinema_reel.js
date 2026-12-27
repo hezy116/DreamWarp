@@ -1661,7 +1661,11 @@
 
     let targetCamX = 0, targetCamY = 0;
     let camX = 0, camY = 0;
-    let hovering = false;
+    let mode = opts.mode === "interactive" ? "interactive" : "auto";
+    let pointerActive = false;
+    let pointerX = 0, pointerY = 0; // normalized [-1, 1], +x right / +y down
+    let dialAngle = 0; // radians, 0 = dial pointer at top (12 o'clock), clockwise positive
+    let dialTouched = false;
     let strength = typeof opts.strength === "number" ? opts.strength : 0.022;
     let relief = typeof opts.relief === "number" ? opts.relief : (opts.isMonument ? 0.30 : 0.0);
     let split = typeof opts.split === "number" ? opts.split : 0.0;
@@ -1820,10 +1824,22 @@
 
     function draw(nowMs) {
       const t = nowMs * 0.001;
-      targetCamX = Math.sin(t * 0.65) * 0.68;
-      targetCamY = Math.sin(t * 1.05) * 0.42;
-      camX += (targetCamX - camX) * 0.11;
-      camY += (targetCamY - camY) * 0.11;
+      if (mode === "interactive") {
+        // 互动视角：鼠标移动倾斜视角 + 转盘旋转绕场景转动视角（两者可叠加）
+        let tx = pointerActive ? Math.max(-1, Math.min(1, pointerX)) * 0.55 : 0;
+        let ty = pointerActive ? Math.max(-1, Math.min(1, pointerY)) * 0.45 : 0;
+        if (dialTouched) {
+          tx += Math.sin(dialAngle) * 0.9;
+          ty += -Math.cos(dialAngle) * 0.9;
+        }
+        targetCamX = Math.max(-1.1, Math.min(1.15, tx));
+        targetCamY = Math.max(-1.1, Math.min(1.15, ty));
+      } else {
+        targetCamX = Math.sin(t * 0.65) * 0.68;
+        targetCamY = Math.sin(t * 1.05) * 0.42;
+      }
+      camX += (targetCamX - camX) * 0.14;
+      camY += (targetCamY - camY) * 0.14;
 
       if (gl && readyColor && readyDepth) {
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1859,6 +1875,30 @@
       setRelief(v) { relief = Math.max(0.0, Math.min(1.0, Number(v) || 0.28)); },
       setSplit(v) { split = Math.max(0.0, Math.min(1.0, Number(v) || 0.0)); },
       getSplit() { return split; },
+      setMode(next) {
+        mode = next === "interactive" ? "interactive" : "auto";
+        if (mode !== "interactive") pointerActive = false;
+      },
+      getMode() { return mode; },
+      setPointer(u, v, inside) {
+        pointerActive = Boolean(inside);
+        if (pointerActive) {
+          pointerX = Math.max(-1, Math.min(1, Number(u) || 0));
+          pointerY = Math.max(-1, Math.min(1, Number(v) || 0));
+        }
+      },
+      setDialAngle(rad) {
+        dialAngle = Number(rad) || 0;
+        dialTouched = true;
+      },
+      getDialAngle() { return dialAngle; },
+      resetInteractive() {
+        pointerActive = false;
+        pointerX = 0;
+        pointerY = 0;
+        dialAngle = 0;
+        dialTouched = false;
+      },
     };
   }
 

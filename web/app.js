@@ -465,6 +465,27 @@
   }
 
   let pomWeightCur = 0.0;
+  let pomHoldStartMs = 0;
+
+  // 2.5D 定格展演脚本化扫视：定格后自动做一轮「中心 → 左 → 右（微上弧）→ 回正」的
+  // 视差运镜，让 2.5D 景深与浮雕打光清晰可见。s ∈ [0,1]；输出归一化相机偏移。
+  function easeSweep(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+  function sweepCamera(s) {
+    const t = Math.max(0, Math.min(1, s));
+    if (t <= 0.12) {
+      const k = easeSweep(t / 0.12);
+      return [-k, 0];
+    }
+    if (t <= 0.80) {
+      const k = easeSweep((t - 0.12) / 0.68);
+      return [-1 + 2 * k, 0.30 * Math.sin(Math.PI * k)];
+    }
+    const k = easeSweep((t - 0.80) / 0.20);
+    return [1 - k, 0];
+  }
 
   // 2.5D 定格展演目标权重：仅当画面真正静止（start/end 停留、identity 静止幕、暂停在定格
   // 帧）时才为 1；任何镜头运动（zoom 推拉、warp、quad_swap、转场、弹簧吸附、星图回溯、
@@ -2260,19 +2281,46 @@
     let dirty = false;
 
     const overlayUp = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
-    if (overlayUp && !playing) {
-      // Keep the first frame static behind the start menu to avoid continuous full-screen
-      // POM redraws while the user is deciding a mode.
-      targetParallax[0] = curParallax[0];
-      targetParallax[1] = curParallax[1];
-    } else if (parallaxEnabled) {
-      // 2.5D 定格展演：只在真正静止的定格帧摆动；幅度清晰可辨（配合着色器边缘保护）
-      const tSec = now * 0.001;
-      targetParallax[0] = Math.sin(tSec * 0.55) * 0.78;
-      targetParallax[1] = Math.sin(tSec * 0.82) * 0.44;
-    } else {
+    const pomTarget = computePomTarget(overlayUp);
+    if (pomTarget === 0) {
+      pomHoldStartMs = 0;
+    } else if (!pomHoldStartMs) {
+      pomHoldStartMs = now;
+    }
+    if (!parallaxEnabled || pomTarget === 0) {
+      // 变化过程（推拉 / 转场 / 回溯 / 等待互动等）严格关闭 2.5D：目标归零由平滑器收拢
       targetParallax[0] = 0.0;
       targetParallax[1] = 0.0;
+    } else {
+      // 固定场景定格：脚本化视差扫视（转场期间不会执行）
+      const stNow = getSegmentAndLocalAlpha(timelineT);
+      const isIdentityStill = stNow.seg && stNow.seg.type === "warp" && stNow.seg.warp === "identity";
+      const isTimedHold = !isIdentityStill && dwellTotal > 0;
+      const elapsed = Math.max(0, (now - pomHoldStartMs) / 1000);
+      if (isTimedHold && dwellTotal < 0.9) {
+        // 极短的段首停留：小幅轻瞥，不硬塞完整扫视
+        const dur = Math.max(0.25, dwellTotal - 0.25);
+        const k = Math.min(1, elapsed / dur);
+        const arc = Math.sin(Math.PI * k);
+        targetParallax[0] = -0.32 * arc;
+        targetParallax[1] = 0.10 * arc;
+      } else {
+        const win = isTimedHold ? Math.min(2.8, Math.max(0.6, dwellTotal - 0.45)) : 2.8;
+        const cycle = isTimedHold ? win : 4.4;
+        const local = elapsed % cycle;
+        if (local <= win) {
+          const cam = sweepCamera(local / win);
+          targetParallax[0] = cam[0];
+          targetParallax[1] = cam[1];
+        } else {
+          targetParallax[0] = 0.0;
+          targetParallax[1] = 0.0;
+        }
+      }
+      if (overlayUp && !playing) {
+        targetParallax[0] = 0.0;
+        targetParallax[1] = 0.0;
+      }
     }
     const dx = targetParallax[0] - curParallax[0];
     const dy = targetParallax[1] - curParallax[1];
@@ -2281,7 +2329,6 @@
       curParallax[1] += dy * 0.14;
       dirty = true;
     }
-    const pomTarget = computePomTarget(overlayUp);
     const pdx = pomTarget - pomWeightCur;
     if (Math.abs(pdx) > 0.0005) {
       pomWeightCur += pdx * Math.min(1, dt * (pomTarget > pomWeightCur ? 9 : 14));
@@ -2942,6 +2989,7 @@
       curParallax = [0.0, 0.0];
       targetParallax = [0.0, 0.0];
       pomWeightCur = 0.0;
+      pomHoldStartMs = 0;
     }
     render();
   });

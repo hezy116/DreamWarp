@@ -95,8 +95,9 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   float depthGrad = abs(dL - dR) + abs(dU - dD);
   float edgeGuard = 1.0 - smoothstep(0.045, 0.18, depthGrad);
   // Static-hold 2.5D showcase: POM only runs while the picture is truly still (gated in
-  // app.js), so a clear displacement is used (edgeGuard still protects silhouettes).
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.011, vec2(-0.011), vec2(0.011)) * edgeGuard;
+  // app.js), so the scripted sweep uses a clear displacement (edgeGuard still protects
+  // silhouettes from smearing).
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.014, vec2(-0.014), vec2(0.014)) * edgeGuard;
   if (dot(maxShift, maxShift) < 1e-12) {
     return baseUV;
   }

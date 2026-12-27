@@ -698,6 +698,35 @@
     .section-subhead h2 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.3vw, 2rem); letter-spacing: 0.05em; margin: 2px 0 0; }
     .section-subhead p { font-size: 0.84rem; line-height: 1.65; color: var(--muted); max-width: 460px; margin: 0; }
 
+    /* ===== 第三章 2.5D 互动视角：模式切换 + 纪念碑谷风格转盘 ===== */
+    .depth25d-mode-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .depth25d-mode-lbl { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.08em; }
+    .depth25d-mode-hint { font-size: 0.78rem; color: var(--accent-2); margin: -2px 0 12px; line-height: 1.55; }
+    .mv-dial {
+      position: absolute; right: 18px; bottom: 18px; z-index: 8;
+      width: 92px; height: 92px; padding: 0; border-radius: 50%;
+      border: 1px solid var(--frame-border);
+      background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.17), rgba(12, 10, 16, 0.78) 72%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 0 0 3px rgba(255, 255, 255, 0.04);
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      transition: opacity 0.25s ease, box-shadow 0.2s ease;
+    }
+    .mv-dial:hover { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--accent); }
+    .mv-dial:active { cursor: grabbing; }
+    .mv-dial:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .mv-dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .mv-dial .dial-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.85; }
+    .mv-dial .dial-ring-inner { fill: none; stroke: var(--frame-border); stroke-width: 1.4; stroke-dasharray: 3 4; }
+    .mv-dial .dial-ticks line { stroke: var(--accent-2); stroke-width: 1.7; stroke-linecap: round; opacity: 0.72; }
+    .mv-dial .dial-stem { stroke: var(--accent-2); stroke-width: 3; stroke-linecap: round; }
+    .mv-dial .dial-pointer { fill: var(--accent-2); opacity: 0.9; }
+    .mv-dial .dial-knob { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+    .mv-dial .dial-hub { fill: var(--frame-bg); stroke: var(--accent); stroke-width: 1.6; }
+    .mv-dial .dial-pin { fill: var(--accent-2); }
+    @media (max-width: 720px) {
+      .mv-dial { width: 70px; height: 70px; right: 12px; bottom: 12px; }
+    }
+
     @media (max-width: 720px) {
       .site-nav { padding: 10px 14px; gap: 6px; }
       .nav-links a { padding: 6px 10px; font-size: 0.8rem; }
@@ -1013,6 +1042,33 @@
         <div class="stage-frame">
           <canvas id="depth25dCanvas" width="768" height="461"></canvas>
           <div class="stage-cue" id="depth25dCue">🎥 自动运镜演示 · 纪念碑谷大场景 2.5D 立体视差 + 动态浮雕打光</div>
+          <button type="button" class="mv-dial hidden" id="depth25dDial" aria-label="拖动转盘旋转 2.5D 视角，双击复位" title="拖动旋转视角 · 双击复位（方向键微调）">
+            <svg viewBox="0 0 96 96" aria-hidden="true">
+              <circle cx="48" cy="48" r="43" class="dial-ring" />
+              <circle cx="48" cy="48" r="34" class="dial-ring-inner" />
+              <g class="dial-ticks">
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(0 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(30 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(60 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(90 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(120 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(150 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(180 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(210 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(240 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(270 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(300 48 48)" />
+                <line x1="48" y1="5" x2="48" y2="10" transform="rotate(330 48 48)" />
+              </g>
+              <g id="depth25dDialRotor" class="dial-rotor">
+                <line x1="48" y1="48" x2="48" y2="18" class="dial-stem" />
+                <circle cx="48" cy="14" r="5.6" class="dial-knob" />
+                <path d="M48 25 L53.5 32 L48 29.5 L42.5 32 Z" class="dial-pointer" />
+              </g>
+              <circle cx="48" cy="48" r="7" class="dial-hub" />
+              <circle cx="48" cy="48" r="2.6" class="dial-pin" />
+            </svg>
+          </button>
         </div>
 
         <div>
@@ -1031,6 +1087,13 @@
             <strong>纪念碑谷专属打光：</strong>近景岩峰、中景灯塔与远景云海分成多层，法线浮雕让等轴测建筑更有棱角。
           </p>
 
+          <div class="depth25d-mode-row" role="group" aria-label="2.5D 视角模式">
+            <span class="depth25d-mode-lbl">视角模式</span>
+            <button type="button" class="act-pill active" id="depth25dAutoBtn">🎥 自动运镜</button>
+            <button type="button" class="act-pill" id="depth25dManualBtn">🖐 互动视角</button>
+          </div>
+          <div class="depth25d-mode-hint hidden" id="depth25dModeHint">移动鼠标倾斜视角 · 拖动右下角转盘旋转视角（方向键可微调，双击转盘复位）</div>
+
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:0.84rem;color:var(--muted);">
             <label style="display:inline-flex;align-items:center;gap:8px;">
               立体深度
@@ -1047,7 +1110,7 @@
             <a class="btn-ghost" id="depth25dLink" href="index.html?story=story_monument_cloud_archipelago_16x9">进入 2.5D 放映厅体验 →</a>
           </div>
           <div class="op-footnote">
-            放映厅里点「✨ 2.5D 定格展演」，画面静止定格时自动轻摆（带边缘保护），镜头推拉时自动收起。
+            切到「🖐 互动视角」：移动鼠标倾斜画面、拖动右下角转盘旋转视角；放映厅里的「✨ 2.5D 定格展演」会在镜头停稳后自动扫视展示景深，推拉/转场时自动关闭。
           </div>
         </div>
       </div>
@@ -1235,7 +1298,7 @@
     <button class="theme-btn" data-theme="emerald-salon"><span class="swatch-dot" style="background:linear-gradient(135deg,#091613,#6ce0b3)"></span>08 祖母绿沙龙</button>
   </nav>
 
-  <script src="cinema_reel.js?v=v51"></script>
+  <script src="cinema_reel.js?v=v52"></script>
   <script>
     (function () {
       const Reel = window.DreamCinemaReel;
@@ -1545,17 +1608,105 @@
       const depth25dSplit = document.getElementById("depth25dSplit");
       const depth25dCompareBtn = document.getElementById("depth25dCompareBtn");
       const depth25dTabs = Array.from(document.querySelectorAll("#depth25dTabs .op-tab"));
+      const depth25dCanvas = document.getElementById("depth25dCanvas");
+      const depth25dAutoBtn = document.getElementById("depth25dAutoBtn");
+      const depth25dManualBtn = document.getElementById("depth25dManualBtn");
+      const depth25dModeHint = document.getElementById("depth25dModeHint");
+      const depth25dDial = document.getElementById("depth25dDial");
+      const depth25dDialRotor = document.getElementById("depth25dDialRotor");
+      let depth25dMode = "auto";
+      let depth25dSceneKey = "archipelago";
+      let depthDialAngle = 0;
+      let depthDialDragging = false;
 
+      function updateDepth25dModeUi() {
+        const isManual = depth25dMode === "interactive";
+        depth25dAutoBtn.classList.toggle("active", !isManual);
+        depth25dManualBtn.classList.toggle("active", isManual);
+        if (depth25dModeHint) depth25dModeHint.classList.toggle("hidden", !isManual);
+        if (depth25dDial) depth25dDial.classList.toggle("hidden", !isManual);
+        if (depth25dCue) {
+          depth25dCue.textContent = isManual
+            ? "🖐 互动视角 · 移动鼠标倾斜画面，拖动右下角转盘旋转视角"
+            : DEPTH25D_DATA[depth25dSceneKey].cue;
+        }
+      }
+      function setDepth25dMode(next) {
+        depth25dMode = next === "interactive" ? "interactive" : "auto";
+        depth25dCtrl.setMode(depth25dMode);
+        if (depth25dMode !== "interactive") depth25dCtrl.setPointer(0, 0, false);
+        updateDepth25dModeUi();
+      }
+      function applyDialAngle() {
+        depth25dDialRotor.setAttribute("transform", `rotate(${(depthDialAngle * 180 / Math.PI).toFixed(2)} 48 48)`);
+        depth25dCtrl.setDialAngle(depthDialAngle);
+      }
+      function dialAngleFromEvent(e) {
+        const r = depth25dDial.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        if (Math.hypot(dx, dy) < 2) return;
+        depthDialAngle = Math.atan2(dx, -dy); // 0 = 拨杆朝上，顺时针为正
+      }
+      depth25dAutoBtn.addEventListener("click", () => setDepth25dMode("auto"));
+      depth25dManualBtn.addEventListener("click", () => setDepth25dMode("interactive"));
       depth25dTabs.forEach((tab) => tab.addEventListener("click", () => {
         depth25dTabs.forEach((t) => t.classList.toggle("active", t === tab));
-        const d = DEPTH25D_DATA[tab.dataset.key];
+        depth25dSceneKey = tab.dataset.key;
+        const d = DEPTH25D_DATA[depth25dSceneKey];
         depth25dCtrl.setScene(d);
-        if (depth25dCue) depth25dCue.textContent = d.cue;
+        updateDepth25dModeUi();
         depth25dTitle.textContent = d.title;
         depth25dPoem.textContent = d.poem;
         depth25dPlain.innerHTML = d.plain;
         depth25dLink.href = d.link;
       }));
+      depth25dCanvas.addEventListener("pointermove", (e) => {
+        if (depth25dMode !== "interactive") return;
+        const r = depth25dCanvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        depth25dCtrl.setPointer(nx, ny, true);
+      });
+      depth25dCanvas.addEventListener("pointerleave", () => {
+        depth25dCtrl.setPointer(0, 0, false);
+      });
+      depth25dDial.addEventListener("pointerdown", (e) => {
+        if (depth25dMode !== "interactive") return;
+        e.preventDefault();
+        depthDialDragging = true;
+        try { depth25dDial.setPointerCapture(e.pointerId); } catch (_) {}
+        dialAngleFromEvent(e);
+        applyDialAngle();
+      });
+      depth25dDial.addEventListener("pointermove", (e) => {
+        if (!depthDialDragging) return;
+        dialAngleFromEvent(e);
+        applyDialAngle();
+      });
+      const endDialDrag = (e) => {
+        if (!depthDialDragging) return;
+        depthDialDragging = false;
+        try { depth25dDial.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      depth25dDial.addEventListener("pointerup", endDialDrag);
+      depth25dDial.addEventListener("pointercancel", endDialDrag);
+      depth25dDial.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        depthDialAngle = 0;
+        depth25dCtrl.resetInteractive();
+        applyDialAngle();
+        if (depth25dMode !== "interactive") depth25dCtrl.setPointer(0, 0, false);
+      });
+      depth25dDial.addEventListener("keydown", (e) => {
+        if (depth25dMode !== "interactive") return;
+        const dir = (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : ((e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : 0);
+        if (!dir) return;
+        e.preventDefault();
+        depthDialAngle = Math.atan2(Math.sin(depthDialAngle) + dir * 0, Math.cos(depthDialAngle)) + dir * (Math.PI / 12);
+        applyDialAngle();
+      });
       depth25dStrength.addEventListener("input", () => depth25dCtrl.setStrength(parseFloat(depth25dStrength.value)));
       depth25dSplit.addEventListener("input", () => depth25dCtrl.setSplit(parseFloat(depth25dSplit.value)));
       depth25dCompareBtn.addEventListener("click", () => {
@@ -1563,6 +1714,7 @@
         depth25dSplit.value = String(next);
         depth25dCtrl.setSplit(next);
       });
+      updateDepth25dModeUi();
 
       // 5. CHAPTER IV: 5-Style Accordion Curtains
       const curtains = Array.from(document.querySelectorAll("#curtainsRow .curtain"));

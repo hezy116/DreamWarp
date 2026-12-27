@@ -1717,6 +1717,14 @@ body.dev-mode .cinema-stage-unit .viewport-card {
 }
 
 /* Slim single-row utility strip beneath the artwork — borderless breathing glow-lamps */
+.utility-hint-strip .showcase-25d-btn {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .utility-hint-strip {
   min-height: 40px;
   background: var(--panel);

@@ -82,15 +82,30 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   if (dot(u_parallax, u_parallax) < 1e-8) {
     return baseUV;
   }
-  // Gentler displacement (was 0.015 / +-0.016): halves silhouette smear and edge ghosting
+  // Optional 2.5D showcase enhancement: depth-edge guard. Soft 512->1024 upsampled depth
+  // maps make silhouettes smear/ghost when POM shifts them. Measure the local depth
+  // gradient and fade displacement to zero right at silhouettes so objects keep crisp
+  // edges while flat depth regions still sway gently.
+  float dC = texture(dTex, baseUV).r;
+  vec2 eps = vec2(0.004, 0.0);
+  float dL = texture(dTex, clamp(baseUV - eps, 0.002, 0.998)).r;
+  float dR = texture(dTex, clamp(baseUV + eps, 0.002, 0.998)).r;
+  float dU = texture(dTex, clamp(baseUV - eps.yx, 0.002, 0.998)).r;
+  float dD = texture(dTex, clamp(baseUV + eps.yx, 0.002, 0.998)).r;
+  float depthGrad = abs(dL - dR) + abs(dU - dD);
+  float edgeGuard = 1.0 - smoothstep(0.045, 0.18, depthGrad);
+  // Gentler displacement (was 0.015 / +-0.016): reduces silhouette smear and edge ghosting
   // while keeping a clearly visible 2.5D sway.
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.0075, vec2(-0.008), vec2(0.008));
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.0075, vec2(-0.008), vec2(0.008)) * edgeGuard;
+  if (dot(maxShift, maxShift) < 1e-12) {
+    return baseUV;
+  }
   const int STEPS = 8;
   float layerStep = 1.0 / float(STEPS);
   vec2 uvStep = maxShift * layerStep;
   vec2 curUV = baseUV;
   float curLayer = 1.0;
-  float sampledD = texture(dTex, curUV).r;
+  float sampledD = dC;
   vec2 prevUV = curUV;
   float prevD = sampledD;
   float prevLayer = curLayer;

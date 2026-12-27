@@ -346,4 +346,4 @@ flowchart LR
      - 以 `u_pomWeight` 驱动的 1.6% 过采样（`overscan = 0.016 * pomW`）替代旧 `borderGuard` 边缘渐隐，彻底消除边框带扭曲；权重为 0 时返回原始 `uv`，开关/转场取景逐像素一致。
   3. **魔镜交互修正（`web/app.js`、`index.html`）**：提示改为「按住 Shift 打开魔镜」；指针进入分叉点 0.17 UV 范围才实时预览该分支，否则提示「靠近分叉点窥探分支」；结局处不提示；自由探索梦境分支同步更新文案与交互。
   4. **无边框纵向滚动剧情星图（`web/storymap.js`、`style.css`）**：侧栏加宽至 480px 并改为无边框透明底板，直接浮于页面星空之上，支持上下滚动；大号发光星辰徽章（当前金色星芒、已探索冰蓝光轨、已抵达结局翠绿、未解锁灰虚线）+ 星尘/星云背景，单节点右侧大字号标题、多分支下方双行标签；直线段折叠为 `⋯ ×N` 胶囊，点击展开/收起；弹窗版同步改为纵向滚动星图并支持线性故事；`style.css?v=v56`、`storymap.js?v=v53`、`app.js?v=v61`、`shader.js?v=v60`。
-- **在线部署**：`main` 提交后执行 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（543 文件 / 42.48 MB）并推送 `gh-pages`。
+- **在线部署**：`main` 提交后执行 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（551 文件 / 42.57 MB）并推送 `gh-pages`。

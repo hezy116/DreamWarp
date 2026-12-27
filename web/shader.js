@@ -82,7 +82,9 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   if (dot(u_parallax, u_parallax) < 1e-8) {
     return baseUV;
   }
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.015, vec2(-0.016), vec2(0.016));
+  // Gentler displacement (was 0.015 / +-0.016): halves silhouette smear and edge ghosting
+  // while keeping a clearly visible 2.5D sway.
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.0075, vec2(-0.008), vec2(0.008));
   const int STEPS = 8;
   float layerStep = 1.0 / float(STEPS);
   vec2 uvStep = maxShift * layerStep;
@@ -418,11 +420,15 @@ const FRAGMENT_CORE_BODY = `vec4 computeScene() {
   if (inBox > 0.5 && u_alpha > 0.005) {
     vec2 uvInnerC = clamp(uvInner, 0.001, 0.999);
     vec4 colInner = sampleOut(u_tex1, u_depthTex1, uvInnerC);
-    float fullFrameLock = smoothstep(0.86, 1.0, u_alpha);
-    float edgeDist = min(min(uvInner.x, 1.0 - uvInner.x), min(uvInner.y, 1.0 - uvInner.y));
-    float boxFeather = mix(smoothstep(0.0, 0.20, edgeDist), 1.0, smoothstep(0.94, 1.0, u_alpha));
+    // Inner layer mask: fade in through the small core circle (alpha 0.12..0.72), then the
+    // circle itself expands until it covers the whole frame (alpha 0.72..1.0). Replaces the
+    // old full-frame periphery dissolve (boxFeather) which showed broad double-exposure
+    // ghosts wherever the outpainted outer surroundings differ from the inner artwork.
     float coreReveal = smoothstep(0.12, 0.72, u_alpha);
-    float wInner = mix(coreMask * coreReveal, boxFeather, fullFrameLock);
+    float expand = smoothstep(0.72, 1.0, u_alpha);
+    float expandR = mix(0.24, 0.72, expand);
+    float expandMask = 1.0 - smoothstep(expandR, expandR + 0.12, rInner);
+    float wInner = (u_alpha < 0.72) ? (coreMask * coreReveal) : expandMask;
     return mix(colOuter, colInner, clamp(wInner, 0.0, 1.0));
   }
   return colOuter;

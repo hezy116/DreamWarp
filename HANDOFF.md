@@ -9,7 +9,7 @@
 ## 1. 仓库与服务当前状态
 
 - **Git 分支与最新提交**：
-  - `main`：`cbb46fb`（含最新源码、文档与 54 部展品清单；除本交接文档 `HANDOFF.md` 暂处于未跟踪状态外，其余工作区干净）
+  - `main`：`0810dde`（含最新源码、文档与 54 部展品清单；除本交接文档 `HANDOFF.md` 暂处于未跟踪状态外，其余工作区干净）
   - `gh-pages`：`4eedaa8`（由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅，415 文件 / `21.12 MB`）
 - **本地 Web 服务**：**端口 `8000` 已主动关闭**（释放给新会话按需启动）。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：
@@ -88,8 +88,8 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 3. **DOM 与 Shader 契约**：`verify_phase2.py` 会校验 `web/app.js` 中所有 `document.getElementById(...)` 在 `web/index.html` 中均存在、无 TDZ、所有 54 部 `manifest` 及 12 个 DAG 资产完整，且 `web/shader.js` 中 `applyMagicLens(` 出现次数 `<= 2`。
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
-   - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v50`。
-   - `web/index.html` 当前为混合版本号：`style.css` / `cinema_reel.js` / `shader.js` / `storymap.js` / `app.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v51`。
+   - `web/index.html` 当前为混合版本号：`style.css` / `cinema_reel.js` / `shader.js` / `app.js` 为 `v51`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。
@@ -101,9 +101,11 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 
 ## 6. 交班状态、已知小项与后续待办
 
-- **上次交班进度**：截至 `main@cbb46fb` / `gh-pages@4eedaa8`。Antigravity 阶段的所有需求（答辩展示、开场遮罩、分叉口圆形魔镜、2.5D 防畸变自主运镜、折叠星图上方连线、主页粒子星球修复、文档同步）均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）与整站性能优化（`cbb46fb`：播放器首帧 9.6s→3.6–5s、待机/连播 41–45fps→54–56fps、画廊 DPR2 33→56fps），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
+- **上次交班进度**：截至 `main@0810dde`（`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
 - **已知非阻塞小项**：
   1. ~~`build_gh_pages.py` docstring 写 15 部~~ → 已修正为 17 部；`build_site()` 重建输出目录时会**保留 `.git`**（不再整目录 `rmtree`），重复发布保留 gh-pages 历史；`.gitignore` 已加入 `dist_gh_pages/`。
   2. `HANDOFF.md` 当前为未跟踪文件（`?? HANDOFF.md`），仅用于本次交接时可保持未跟踪，如需长期留存再由用户决定提交或写入 `.gitignore`。
   3. 电影转场 segment（`ripple_dissolve / page_curl / light_sweep / depth_dissolve / depth_peel`）现在使用轻量 `samplePlain` 采样，转场内部不再叠加 2.5D POM 视差/法线打光（静态镜头不受影响，视觉几乎无差异）。
-  4. 环境天空/萤火星尘层在 DPR>1 屏幕上按 1x 分辨率渲染后由 CSS 拉伸，略软但性能显著提升（画廊 DPR2 由 33fps → 56fps）。
+  4. 环境天空/萤火星尘层：画廊按 1x 渲染（DPR>1 略软但画廊 DPR2 由 33fps → 56fps）；放映厅传 `{ scale: 0.75, minFrameMs: 50 }`（约 0.75x / 20fps），为全屏 POM 让出 GPU 余量。
+  5. 播放衔接（`0810dde`）：段末 `timelineT` 改为在 0.999 处平滑钳制（原 0.985→0.999 硬跳会在每段末尾造成一次细微“顿挫”）；`lockToTarget` 改为在 `main()` 中统一用 `sampleOut`（含 overcanvas/POM）对目标做淡入，保证 warp / quad_swap 结束帧与下一段首帧像素级连续（quad_swap 分支绑定目标深度作为双深度槽）。**不要再把 `lockToTarget` 恢复为直接 `texture(u_tex1)` 采样，也不要恢复 `sampleOut` 到 mode 3。**
+  6. 协程/合成性能：侧栏 `.map-node-halo` 改为静态（SVG `r` 或 CSS transform 动画会每帧重绘整张星图 SVG，导致核显掉帧）；`lampBreath*` 灯效与 `dreamTextReveal` 只用 opacity/transform（禁止动画 text-shadow/box-shadow/filter blur）；`updateHUD` 仅在交互机关/选项出现时才采样 backdrop（避免切幕时 ~30-50ms `getImageData` 卡顿），seg-pill DOM 更新带缓存。

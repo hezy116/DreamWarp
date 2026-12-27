@@ -1,0 +1,498 @@
+{
+  "id": "dream_bronze_furnace",
+  "title": "青铜炉开青莲花",
+  "story_input": "青绿山水长卷徐徐展开，采药童子背着竹篓，沿溪涧寻找传说中会开花的青铜药炉。他穿过十二重云雾楼阁，朱檐在雾里一隐一现，像被谁翻动的旧梦。溪水越走越窄，药香却越来越浓。月下瀑布垂落，水声如磬，他俯身去照，倒影里没有自己，只有一座青铜药炉沉在水底。炉身锈绿，炉盖紧合，像一枚未开的莲子。童子伸手去够，指尖触到水面，倒影忽然翻转——炉盖化作莲瓣，炉腹化作花心，整座药炉在月光里缓缓绽放成一朵照亮群山的青莲。莲光漫过十二重楼阁，云雾退成留白，溪涧倒流回长卷的起点。童子回头，竹篓里不知何时多了一枚青莲籽，还带着水汽。他忽然明白，药炉从来不在山里，而在自己俯身看水的那一眼。",
+  "style": "ink_wash_scroll",
+  "causal_props": [
+    "bamboo basket with a cyan lotus seed",
+    "bronze medicine furnace with rust-green patina",
+    "moonlit waterfall surface"
+  ],
+  "design_notes": [
+    "22 stages = 7 cores (K=7) with 3*K+1 structure: zoom_in -> CORE_1 -> dual_portal_out -> dual_portal_in -> CORE_2 -> ... -> CORE_7 -> zoom_out.",
+    "Operators chosen per metaphor_chain: rotate180, luma_invert, transpose, quad_swap, roll_x_half, rgb_cycle, inner_circle.",
+    "All core stages use DeepFloyd IF 64x64 constrained prompts (10-22 words, one bold centered subject, no human figures in slicing/dial/fold/scroll ops).",
+    "SDXL 1024p stages (S0, dual_portal bridges, S_last) include character action and causal props.",
+    "Palette physics respected: spatial permutation cores share unified palette; luma_invert flips brightness while preserving hue; rgb_cycle shifts warm/cool.",
+    "Disjointness rule: each core's View 0 and View 1 use disjoint core nouns."
+  ],
+  "stages": [
+    {
+      "label": "S0",
+      "subtitle": "长卷初展，童子负篓沿溪而行",
+      "narrative_role": "setup_action",
+      "action_beat": "采药童子背着竹篓，沿溪涧出发寻找会开花的青铜药炉。",
+      "narration_beats": [
+        "青绿长卷徐徐展开，溪声引路。",
+        "竹篓在背，药香在风里。",
+        "传说中，山深处有座会开花的青铜药炉。"
+      ],
+      "prompt": "a traditional Chinese ink-wash and mineral blue-green landscape painting of a young herb-gathering boy in a simple blue robe carrying a bamboo basket on his back, walking along a misty stream, with a small vermilion seal mark on his sleeve, flowing sumi brushwork, rice-paper negative space, malachite green and azurite blue, soft diffused moonlight"
+    },
+    {
+      "label": "S1",
+      "subtitle": "倒影翻转，炉盖化莲瓣",
+      "narrative_role": "core_trigger",
+      "action_beat": "童子指尖触水，倒影翻转，炉盖与莲瓣互换。",
+      "narration_beats": [
+        "指尖触水，倒影忽然翻转。",
+        "紧闭的炉盖，竟化作莲瓣。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a closed bronze medicine furnace with rust-green patina resting in a moonlit stream, centered, malachite green and azurite blue palette, misty rice-paper background"
+    },
+    {
+      "label": "S2",
+      "subtitle": "炉腹化花心，青莲初绽",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "翻转后炉腹化作花心，青莲在月光中缓缓绽放。",
+      "narration_beats": [
+        "炉腹化作花心，青莲缓缓绽放。",
+        "月光里，整座药炉开始开花。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a giant cyan lotus blossom opening above a moonlit waterfall, centered, malachite green and azurite blue palette, misty rice-paper background"
+    },
+    {
+      "label": "S3",
+      "subtitle": "双镜映照，炉与莲隔水相望",
+      "narrative_role": "causal_bridge",
+      "action_beat": "水面如双镜，左映沉水药炉，右映初绽青莲。",
+      "narration_beats": [
+        "水面如镜，一边是炉，一边是莲。",
+        "他俯身，看见两个世界。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket kneeling beside a moonlit waterfall, the water surface split into two mirror-like reflections: on the left a closed bronze medicine furnace with rust-green patina, on the right a blooming cyan lotus, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue"
+    },
+    {
+      "label": "S4",
+      "subtitle": "炉身锈绿，沉于水底",
+      "narrative_role": "core_trigger",
+      "action_beat": "炉身锈绿沉在水底，等待光明的翻转。",
+      "narration_beats": [
+        "炉身锈绿，沉在水底。",
+        "像一枚未开的莲子，藏着光。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a rust-green bronze medicine furnace submerged in dark water, centered, deep malachite green and azurite blue palette, misty rice-paper background"
+    },
+    {
+      "label": "S5",
+      "subtitle": "莲光破暗，照亮群山",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "锈绿暗色翻转为明亮青色，莲光照亮群山。",
+      "narration_beats": [
+        "暗色翻转，莲光破水而出。",
+        "群山被一朵青莲照亮。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a luminous cyan lotus blossom radiating bright light over dark mountains, centered, bright azurite blue and malachite green palette, misty rice-paper background"
+    },
+    {
+      "label": "S6",
+      "subtitle": "双门洞开，楼阁与溪流交错",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双门洞开，左现十二重楼阁，右现倒流溪涧。",
+      "narration_beats": [
+        "双门洞开，楼阁与溪流交错。",
+        "他穿过光，走向更深的梦。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket standing before two swirling portals: the left portal reveals twelve misty pavilions with vermilion eaves, the right portal reveals a reversed stream flowing upward, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue"
+    },
+    {
+      "label": "S7",
+      "subtitle": "十二重楼阁，朱檐隐现",
+      "narrative_role": "core_trigger",
+      "action_beat": "十二重楼阁在雾中隐现，如被翻动的旧梦。",
+      "narration_beats": [
+        "十二重楼阁，朱檐在雾里一隐一现。",
+        "像被谁翻动的旧梦。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of twelve misty pavilions with vermilion eaves emerging from fog, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S8",
+      "subtitle": "溪涧倒流，路径转置",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "楼阁与溪涧在倒影中转置，外部旅程与内心觉悟互为镜像。",
+      "narration_beats": [
+        "溪涧倒流，路径在倒影中转置。",
+        "外求与内省，原是同一幅画。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a reversed stream flowing upward through misty mountains, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S9",
+      "subtitle": "双镜再启，四象待换",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双镜再启，左映楼阁迷雾，右映莲光溪流。",
+      "narration_beats": [
+        "双镜再启，迷雾与莲光各占一边。",
+        "他伸手，要换一换这天地。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket standing between two mirror-like portals: the left portal shows misty pavilions, the right portal shows a luminous cyan lotus over a stream, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue"
+    },
+    {
+      "label": "S10",
+      "subtitle": "四象定位，楼阁迷雾",
+      "narrative_role": "core_trigger",
+      "action_beat": "四象定位，楼阁与迷雾各守一方。",
+      "narration_beats": [
+        "四象定位，楼阁与迷雾各守一方。",
+        "只待一换，天地清明。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of four quadrants showing misty pavilions and swirling fog, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S11",
+      "subtitle": "四象互换，迷雾退为留白",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "四象限互换，迷雾退成留白，莲光与溪流各归其位。",
+      "narration_beats": [
+        "四象互换，迷雾退成留白。",
+        "莲光与溪流，各归其位。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of four quadrants showing a luminous cyan lotus and a clear stream, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S12",
+      "subtitle": "双门再开，长卷待卷",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双门再开，左现长卷起点，右现倒流溪涧。",
+      "narration_beats": [
+        "双门再开，长卷的起点在望。",
+        "溪涧倒流，要带他回去。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket standing before two portals: the left portal shows the beginning of an ink scroll, the right portal shows a stream flowing backward, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue"
+    },
+    {
+      "label": "S13",
+      "subtitle": "长卷起点，溪涧初源",
+      "narrative_role": "core_trigger",
+      "action_beat": "长卷起点处，溪涧初源静静流淌。",
+      "narration_beats": [
+        "长卷起点，溪涧初源静静流淌。",
+        "一切仿佛从未开始。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of the source of a stream at the beginning of an ink scroll, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S14",
+      "subtitle": "溪涧倒流，回卷首",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "长卷横轴滚转半程，溪涧倒流回起点。",
+      "narration_beats": [
+        "长卷滚转，溪涧倒流回起点。",
+        "循环往复，他带着新的领悟归来。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a stream flowing backward across a horizontal scroll, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S15",
+      "subtitle": "双镜映色，青绿待朱",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双镜映色，左现青绿山水，右现朱砂莲光。",
+      "narration_beats": [
+        "双镜映色，青绿与朱砂相对。",
+        "心念一转，颜色也要变了。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket standing between two portals: the left portal shows malachite green and azurite blue mountains, the right portal shows vermilion lotus light, flowing sumi brushwork, misty rice-paper negative space"
+    },
+    {
+      "label": "S16",
+      "subtitle": "青绿山水，静默如初",
+      "narrative_role": "core_trigger",
+      "action_beat": "青绿山水静默如初，等待色彩轮转。",
+      "narration_beats": [
+        "青绿山水，静默如初。",
+        "只等一次轮转，便见朱砂。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of serene malachite green and azurite blue mountains, centered, rice-paper negative space"
+    },
+    {
+      "label": "S17",
+      "subtitle": "朱砂点染，莲光炽盛",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "色彩轮转，青绿转为朱砂，莲光炽盛。",
+      "narration_beats": [
+        "色彩轮转，朱砂点染群山。",
+        "莲光炽盛，如心花怒放。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a vermilion lotus blossom glowing over mountains, centered, vermilion and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S18",
+      "subtitle": "双环相扣，莲心待放",
+      "narrative_role": "causal_bridge",
+      "action_beat": "双环相扣，左现莲心，右现群山。",
+      "narration_beats": [
+        "双环相扣，莲心与群山相连。",
+        "光从中心，漫向四方。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a young boy in a blue robe with a bamboo basket standing between two concentric rings: the left ring shows a lotus heart, the right ring shows distant mountains, flowing sumi brushwork, misty rice-paper negative space, malachite green and azurite blue"
+    },
+    {
+      "label": "S19",
+      "subtitle": "莲心一点，光聚其中",
+      "narrative_role": "core_trigger",
+      "action_beat": "莲心一点，光聚其中，等待扩散。",
+      "narration_beats": [
+        "莲心一点，光聚其中。",
+        "那是他俯身看水的那一眼。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of a glowing lotus heart at the center of concentric rings, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S20",
+      "subtitle": "光环扩散，雾散山明",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "同心光环扩散，迷雾消散，群山清明。",
+      "narration_beats": [
+        "光环扩散，迷雾消散。",
+        "群山清明，他忽然明白。"
+      ],
+      "prompt": "a traditional Chinese ink-wash painting of expanding concentric rings of light dissolving mist over mountains, centered, malachite green and azurite blue palette, rice-paper negative space"
+    },
+    {
+      "label": "S21",
+      "subtitle": "童子回首，篓中莲籽带露",
+      "narrative_role": "resolution_action",
+      "action_beat": "童子回首，竹篓里多了一枚带水汽的青莲籽，悟得药炉在俯身看水的那一眼。",
+      "narration_beats": [
+        "童子回头，竹篓里多了一枚青莲籽。",
+        "还带着水汽，像刚从梦里摘来。",
+        "他忽然明白：药炉不在山里，而在俯身看水的那一眼。"
+      ],
+      "prompt": "a traditional Chinese ink-wash and mineral blue-green landscape painting of a young herb-gathering boy in a simple blue robe with a small vermilion seal mark on his sleeve, turning back with his bamboo basket, inside which rests a single cyan lotus seed glistening with water droplets, mist receding into rice-paper negative space, flowing sumi brushwork, malachite green and azurite blue, soft diffused moonlight"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "luma_invert"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rotate180"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "quad_swap"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "roll_x_half"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "rgb_cycle"
+    },
+    {
+      "type": "dual_portal_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ]
+    },
+    {
+      "type": "dual_portal_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ]
+    },
+    {
+      "type": "inner_circle"
+    },
+    {
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.38,
+        0.52
+      ]
+    }
+  ],
+  "story_bible": {
+    "protagonist": "A young herb-gathering boy in a simple blue robe, carrying a bamboo basket on his back, with a small vermilion seal mark on his sleeve.",
+    "visual_bible": "Chinese ink wash scroll style with flowing sumi brushwork, misty rice-paper negative space, malachite green, azurite blue, and subtle vermilion seal accents; soft diffused moonlight and mist.",
+    "emotional_arc": {
+      "act1_setup": "The boy sets out along the stream, curious and hopeful, seeking the legendary bronze medicine furnace that blooms.",
+      "act2_conflict": "He traverses twelve misty pavilions and narrows his path, the scent of medicine growing stronger, until at the moonlit waterfall he sees only the furnace in his reflection, not himself.",
+      "act3_resolution": "Touching the water, the reflection flips and the furnace blooms into a cyan lotus illuminating the mountains; mist recedes, the stream reverses, and he finds a lotus seed in his basket, realizing the furnace was in his act of looking."
+    },
+    "causal_props": [
+      "bamboo basket with a cyan lotus seed",
+      "bronze medicine furnace with rust-green patina",
+      "moonlit waterfall surface"
+    ],
+    "metaphor_chain": [
+      {
+        "core_index": 1,
+        "operator": "rotate180",
+        "causal_meaning": "When the boy touches the water, the reflection flips, turning the closed furnace lid into lotus petals and the furnace body into the flower's heart, symbolizing the inversion of his perception from seeking outside to finding within."
+      },
+      {
+        "core_index": 2,
+        "operator": "luma_invert",
+        "causal_meaning": "The furnace's rust-green darkness inverts to luminous cyan as it blooms, representing the transformation of hidden potential into radiant enlightenment that lights the mountains."
+      },
+      {
+        "core_index": 3,
+        "operator": "transpose",
+        "causal_meaning": "The twelve misty pavilions and the stream's path transpose in the reflection, showing that the external journey and internal realization are mirror images, as the stream reverses to the scroll's beginning."
+      },
+      {
+        "core_index": 4,
+        "operator": "quad_swap",
+        "causal_meaning": "The four quadrants of the scene—pavilions, mist, stream, and lotus light—swap positions as the mist recedes into negative space, emphasizing the shift from confusion to clarity."
+      },
+      {
+        "core_index": 5,
+        "operator": "roll_x_half",
+        "causal_meaning": "The scroll's horizontal axis rolls halfway, reversing the stream's flow back to the start, symbolizing the cyclical nature of the quest and the return to origins with new understanding."
+      },
+      {
+        "core_index": 6,
+        "operator": "rgb_cycle",
+        "causal_meaning": "The color palette cycles from malachite green and azurite blue to vermilion accents as the lotus blooms, reflecting the emotional shift from serene search to vibrant revelation."
+      },
+      {
+        "core_index": 7,
+        "operator": "inner_circle",
+        "causal_meaning": "Concentric rings emanate from the lotus, representing the spreading light that dissolves the mist and the boy's realization that the furnace was always within his own gaze."
+      }
+    ]
+  },
+  "visual_bible": "Chinese ink wash scroll style with flowing sumi brushwork, misty rice-paper negative space, malachite green, azurite blue, and subtle vermilion seal accents; soft diffused moonlight and mist.",
+  "theme": "default",
+  "skip_palette_anchor": false,
+  "aspect_ratio": "3:4",
+  "dream_story": {
+    "title": "青铜炉开青莲花",
+    "story": "青绿山水长卷徐徐展开，采药童子背着竹篓，沿溪涧寻找传说中会开花的青铜药炉。他穿过十二重云雾楼阁，朱檐在雾里一隐一现，像被谁翻动的旧梦。溪水越走越窄，药香却越来越浓。月下瀑布垂落，水声如磬，他俯身去照，倒影里没有自己，只有一座青铜药炉沉在水底。炉身锈绿，炉盖紧合，像一枚未开的莲子。童子伸手去够，指尖触到水面，倒影忽然翻转——炉盖化作莲瓣，炉腹化作花心，整座药炉在月光里缓缓绽放成一朵照亮群山的青莲。莲光漫过十二重楼阁，云雾退成留白，溪涧倒流回长卷的起点。童子回头，竹篓里不知何时多了一枚青莲籽，还带着水汽。他忽然明白，药炉从来不在山里，而在自己俯身看水的那一眼。",
+    "logline": "采药童子在月下瀑布的倒影中，看见青铜药炉翻转成一朵照亮群山的青莲。",
+    "beats": [
+      "青绿长卷展开，童子负篓沿溪寻访会开花的青铜药炉。",
+      "他穿过十二重云雾楼阁，药香渐浓，月光落上瀑布。",
+      "俯身照水，倒影中的青铜炉翻转绽放，化作照亮群山的青莲。",
+      "莲光退雾，童子回望，竹篓里多了一枚带水汽的青莲籽。"
+    ],
+    "motifs": [
+      "青绿山水长卷",
+      "背着竹篓的采药童子",
+      "十二重云雾楼阁",
+      "月下瀑布倒影",
+      "青铜药炉与青莲"
+    ],
+    "twist_op_hint": "flip_v",
+    "seed_text": "青绿山水长卷里，采药童子背着竹篓沿溪涧寻找传说中会开花的青铜药炉。他穿过十二重云雾楼阁，在月下瀑布的倒影中看见药炉缓缓绽放成一朵照亮群山的青莲。",
+    "style_preset": "ink_wash_scroll",
+    "custom_style": "",
+    "target_stages": 22,
+    "tone": "古典诗意",
+    "preferred_op": "auto"
+  },
+  "video_spec": {
+    "id": "dream_bronze_furnace",
+    "title_hint": "青绿长卷青铜药炉",
+    "seed_text": "青绿山水长卷里，采药童子背着竹篓沿溪涧寻找传说中会开花的青铜药炉。他穿过十二重云雾楼阁，在月下瀑布的倒影中看见药炉缓缓绽放成一朵照亮群山的青莲。",
+    "style_preset": "ink_wash_scroll",
+    "target_stages": 22,
+    "aspect_ratio": "3:4",
+    "tone": "古典诗意",
+    "preferred_op": "auto",
+    "core_mode": "k2",
+    "outpaint_scale": 2.6
+  },
+  "generation_meta": {
+    "source": "live /api/dream",
+    "llm_model": "deepseek-chat",
+    "estimated_minutes": 85,
+    "audit_valid": true
+  }
+}

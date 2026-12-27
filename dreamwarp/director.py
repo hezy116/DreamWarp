@@ -242,6 +242,10 @@ class StoryDirector:
             "watercolor", "storybook", "hand", "painted", "delicate", "traditional", "japanese",
             "ukiyo", "woodblock", "print", "poetic", "chinese", "ink", "wash", "mineral", "landscape",
             "atmospheric",
+            # style/palette/rendering filler that must not count as shared subject nouns
+            "flowing", "sumi", "brushwork", "malachite", "azurite", "misty", "rice", "paper",
+            "background", "centered", "negative", "subtle", "vermilion", "seal", "accents",
+            "texture", "pigment", "pigments", "brush", "strokes", "impasto", "canvas", "linen",
         }
         w0 = {w for w in re.findall(r"[a-z]+", (p0 or "").lower()) if len(w) > 2 and w not in stopwords}
         w1 = {w for w in re.findall(r"[a-z]+", (p1 or "").lower()) if len(w) > 2 and w not in stopwords}
@@ -1033,7 +1037,10 @@ class StoryDirector:
             "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
             f"  - Every stage.prompt MUST be pure English ('{prefix_rule}'{alt_prefix_rule}), NEVER include Chinese characters in prompt.\n"
             "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
-            "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns.\n"
+            "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns. "
+            "Never name the same main object in both prompts (BAD: S_a 'bronze furnace in moonlight' + S_{a+1} 'upside-down bronze furnace reflection'; "
+            "GOOD: S_a 'bronze medicine furnace in misty stream' + S_{a+1} 'giant green lotus blossom opening above a waterfall'). "
+            "For rotate180/flip_v cores, depict two DIFFERENT subjects (not the same object flipped or reflected); keep style/palette words minimal.\n"
             "  - PALETTE PHYSICS RULE: Spatial permutation operators (quad_swap, roll_x_half, transpose, rotate180, flip_v, inner_circle, concentric_rings) preserve pixel RGB histograms — View 0 and View 1 MUST share a harmonious unified color palette! Only color operators change palettes (luma_invert flips bright <-> dark while preserving hue; rgb_cycle shifts warm red/gold <-> green/blue; color_invert flips negative).\n"
             "  - NEVER mention twin portals, mirrors framing two views, or circular borders inside CORE_k prompts (S_a / S_{a+1}).\n"
             "  - HYBRID RULE: When CORE_k is 'hybrid', View 0 (high-freq near) MUST be uniform fine-grained texture (e.g. tiny wildflowers, dense moss, pebbles, leaves) with NO giant single foreground silhouette; View 1 (low-freq far) MUST be a bold iconic silhouette on a dark background.\n"
@@ -1113,9 +1120,17 @@ class StoryDirector:
         attempt_errors: List[str] = []
         for attempt in range(4):
             try:
+                extra_hint = ""
+                if "share too many subject nouns" in str(last_err):
+                    extra_hint = (
+                        " For the failing CORE pair, rewrite the two prompts so View 0 and View 1 use completely "
+                        "different nouns (e.g. View 0 = one architecture/object, View 1 = one plant/animal/celestial "
+                        "object) and share at most two content words total; keep only the required style prefix."
+                    )
                 prompt_to_send = user_prompt if attempt == 0 else (
                     f"{user_prompt}\n\nPrevious JSON failed validation with error: {last_err}. "
                     "Fix it strictly (depict ONLY objects/architecture in core stages, OR add 'centered bust portrait'/'full-body distant silhouette' if a human appears!) and return valid JSON only."
+                    f"{extra_hint}"
                 )
                 parsed = StoryDirector._call_llm_json(
                     sys_prompt, prompt_to_send, cfg, timeout=p2_timeout, max_tokens=p2_max_tokens

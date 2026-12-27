@@ -28,5 +28,11 @@
     "state": "SUBMITTED",
     "pulled": false,
     "stages": 13
+  },
+  "dream_bronze_furnace": {
+    "job_id": "1179550",
+    "state": "SUBMITTED",
+    "pulled": false,
+    "stages": 22
   }
 }

@@ -21,14 +21,17 @@ video/
 
 ## 故事清单（`story_specs.json`）
 
-| ID | 风格 | 幕数 | 画幅 | 氛围 |
-| --- | --- | --- | --- | --- |
-| `dream_whale_library` | 治愈水彩绘本 | 4（短） | 16:9 | 治愈童话 |
-| `dream_inverted_sundial` | 纪念碑谷 | 7（短） | 1:1 | 史诗奇幻 |
-| `dream_candle_fleet` | 古典写实油画 | 13（长） | 4:3 | 古典诗意 |
-| `dream_lantern_bridge` | 浮世绘木刻版画 | 13（长） | 16:9 | 悬疑梦境 |
-| `dream_bronze_furnace` | 东方水墨青绿长卷 | 22（史诗） | 3:4 | 古典诗意 |
-| `dream_dunhuang_deer` | 自定义（敦煌壁画 · 鎏金青绿 · 飞天藻井） | 7（短） | 4:3 | 史诗奇幻 |
+| ID | 生成标题 | 风格 | 幕数 | 画幅 | 氛围 |
+| --- | --- | --- | --- | --- | --- |
+| `dream_whale_library` | 鲸腹里的星图图书馆 | 治愈水彩绘本 | 4（短） | 16:9 | 治愈童话 |
+| `dream_inverted_sundial` | 日晷钟楼翻转时 | 纪念碑谷 | 7（短） | 1:1 | 史诗奇幻 |
+| `dream_candle_fleet` | 雪山守夜人的铜灯 | 古典写实油画 | 13（长） | 4:3 | 古典诗意 |
+| `dream_lantern_bridge` | 纸伞上的鲤鱼旗 | 浮世绘木刻版画 | 13（长） | 16:9 | 悬疑梦境 |
+| `dream_bronze_furnace` | 青铜炉开青莲花 | 东方水墨青绿长卷 | 22（史诗） | 3:4 | 古典诗意 |
+| `dream_dunhuang_deer` | 月牙泉下莲花铃 | 自定义（敦煌壁画 · 鎏金青绿 · 飞天藻井） | 7（短） | 4:3 | 史诗奇幻 |
+
+> `dream_dunhuang_deer` 的分镜由 `recorder.mjs home` 在录制造梦工坊真实调用时直接捕获，视频里展示的故事与提交集群编译的 `storyboard.json` 为同一份。
+> 22 幕长故事若使用 `deepseek-flash` 容易返回空/截断，可临时用 `LLM_MODEL=deepseek-chat python scripts/serve_web.py --port 8004` 生成；`director.py` 的 prompt 重叠校验已排除画风/笔触填充词，并强化了核心双视图主体互斥要求。
 
 ## 完整流程
 

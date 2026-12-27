@@ -63,14 +63,16 @@ for (const spec of specs) {
       beats.push(String(st.subtitle));
     }
   });
+  const rawStyle = (sb && sb.style) || spec.style_preset;
+  const knownStyle = Boolean(STYLE_LABELS[rawStyle]);
   stories.push({
     id: spec.id,
     title: dream.title || (sb && sb.title) || spec.title_hint || spec.id,
     logline: dream.logline || "",
-    styleId: (sb && sb.style) || spec.style_preset,
-    styleLabel: STYLE_LABELS[(sb && sb.style) || spec.style_preset] || spec.style_preset,
-    styleIcon: STYLE_ICONS[(sb && sb.style) || spec.style_preset] || "✨",
-    customStyle: spec.custom_style || "",
+    styleId: rawStyle,
+    styleLabel: knownStyle ? STYLE_LABELS[rawStyle] : "自定义画风",
+    styleIcon: STYLE_ICONS[rawStyle] || "✨",
+    customStyle: knownStyle ? "" : (spec.custom_style || rawStyle),
     stages: stages.length || spec.target_stages,
     aspect: (sb && sb.aspect_ratio) || spec.aspect_ratio,
     tone: spec.tone,

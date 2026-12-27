@@ -435,15 +435,14 @@ const FRAGMENT_CORE_BODY = `vec4 computeScene() {
   if (inBox > 0.5 && u_alpha > 0.005) {
     vec2 uvInnerC = clamp(uvInner, 0.001, 0.999);
     vec4 colInner = sampleOut(u_tex1, u_depthTex1, uvInnerC);
-    // Inner layer mask: fade in through the small core circle (alpha 0.12..0.72), then the
-    // circle itself expands until it covers the whole frame (alpha 0.72..1.0). Replaces the
-    // old full-frame periphery dissolve (boxFeather) which showed broad double-exposure
-    // ghosts wherever the outpainted outer surroundings differ from the inner artwork.
+    // Natural zoom transition: the center core picture fades in first, then the inner
+    // frame's feathered box dissolves in from the edges until it locks full-frame at 1.0
+    // (original effect requested by the user — do not replace with an iris mask).
+    float fullFrameLock = smoothstep(0.86, 1.0, u_alpha);
+    float edgeDist = min(min(uvInner.x, 1.0 - uvInner.x), min(uvInner.y, 1.0 - uvInner.y));
+    float boxFeather = mix(smoothstep(0.0, 0.20, edgeDist), 1.0, smoothstep(0.94, 1.0, u_alpha));
     float coreReveal = smoothstep(0.12, 0.72, u_alpha);
-    float expand = smoothstep(0.72, 1.0, u_alpha);
-    float expandR = mix(0.24, 0.72, expand);
-    float expandMask = 1.0 - smoothstep(expandR, expandR + 0.12, rInner);
-    float wInner = (u_alpha < 0.72) ? (coreMask * coreReveal) : expandMask;
+    float wInner = mix(coreMask * coreReveal, boxFeather, fullFrameLock);
     return mix(colOuter, colInner, clamp(wInner, 0.0, 1.0));
   }
   return colOuter;

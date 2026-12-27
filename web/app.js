@@ -1314,9 +1314,9 @@
       gl.uniform2f(uniforms.zoomCenter, ctr[0], ctr[1]);
       gl.drawArrays(gl.TRIANGLES, 0, vertCount);
     } else if (seg.type === "jigsaw" || seg.type === "quad_swap") {
-      // Bind the target depth as BOTH depth slots so the lock-to-target crossfade
-      // (shader main()) samples the target with the same POM parallax as the next segment.
-      const hasQuadD = bindDepthPair(seg.target_depth_texture, seg.target_depth_texture);
+      // depthTex0 = source depth (POM inside the moving tiles), depthTex1 = target depth
+      // (used by the lock-to-target crossfade in shader main()).
+      const hasQuadD = bindDepthPair(seg.depth_texture, seg.target_depth_texture);
       gl.uniform1i(uniforms.parallaxOn, parallaxEnabled && hasQuadD ? 1 : 0);
       const e0 = textureCache.get(seg.texture);
       if (!e0) return;

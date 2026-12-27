@@ -4,36 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v52" />
+  <link rel="stylesheet" href="style.css?v=v53" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
   <canvas id="playerFirefliesFg" class="player-fireflies-fg" aria-hidden="true"></canvas>
   <div class="app-shell">
     <header class="top-bar">
-      <a class="brand" href="home.html" style="text-decoration:none;color:inherit" title="返回 AI 造梦工坊主页">
-        <span class="brand-badge">DW</span>
-        <h1>幻梦空间 <span class="brand-en">DREAMWARP</span></h1>
-      </a>
-
+      <div class="site-nav">
+        <a class="nav-brand" href="home.html" title="返回 AI 造梦工坊主页">
+          <span class="brand-badge">DW</span>
+          <span class="brand-name">幻梦空间 <span class="brand-en">DREAMWARP</span></span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a href="home.html">✨ 造梦工坊</a>
+          <a id="galleryHomeLink" href="cinema_gallery.html" title="查看项目介绍与互动展台">📖 项目介绍</a>
+          <a class="active" href="index.html">🎬 交互放映厅</a>
+          <a href="../docs/DreamWarp_Architecture_Guide.html">🧭 架构画册</a>
+        </nav>
+      </div>
+      <div class="player-toolbar">
       <label class="exhibition-select-wrap">
         <span class="exhibition-lbl">展品</span>
         <select id="presetSelect"></select>
       </label>
 
       <div class="top-controls">
-        <a id="galleryHomeLink" class="btn secondary" href="cinema_gallery.html" title="返回电影感艺术画廊主页">🏛 画廊主页</a>
         <button id="playModeBtn" class="btn primary" title="切换互动解谜模式与纯影院自动连播">🎮 互动模式</button>
         <button id="storyMapBtn" class="btn secondary" title="打开剧情星图与线索手账，点击已探索节点可快速回溯">🗺 剧情星图</button>
         <button id="directorBtn" class="btn secondary">🎬 故事导演</button>
         <button id="gallerySettingsBtn" class="btn secondary" title="展开视觉基调、视图模式、音效、魔镜与画质设置">⚙ 展厅设置</button>
+      </div>
       </div>
 
       <div class="gallery-popover hidden" id="galleryPopover">
         <div class="popover-title">展厅画质与机关设置</div>
         <label class="control-group popover-row">
           <span>视觉基调</span>
-          <select id="playerThemeSelect" title="与画廊主页同步的 8 套视觉基调">
+          <select id="playerThemeSelect" title="与项目介绍页同步的 8 套视觉基调">
             <option value="obsidian-louvre">01 暗夜卢浮宫</option>
             <option value="ivory-atelier">02 素白画册</option>
             <option value="song-scroll">03 东方宣纸</option>
@@ -299,6 +307,6 @@
   <script src="freeform.js?v=v29"></script>
   <script src="storymap.js?v=v50"></script>
   <script src="director_studio.js?v=v28"></script>
-  <script src="app.js?v=v55"></script>
+  <script src="app.js?v=v56"></script>
 </body>
 </html>

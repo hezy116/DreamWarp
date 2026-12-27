@@ -46,7 +46,7 @@ body {
 .home-fireflies-fg { z-index: 0; opacity: 0.9; }
 
 /* ---------- nav ---------- */
-.home-nav {
+.site-nav {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -183,24 +183,6 @@ body {
 }
 #dreamSeedInput::placeholder { color: #8d8274; opacity: 0.85; }
 #dreamSeedInput:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(230, 198, 126, 0.14); }
-
-.insp-wrap { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 4px; flex-wrap: wrap; }
-.insp-label { font-size: 0.8rem; color: var(--dim); padding-top: 6px; white-space: nowrap; }
-.insp-chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-.insp-chip {
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: rgba(230, 198, 126, 0.07);
-  color: var(--gold-soft);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.8rem;
-  font-family: var(--font-sans);
-  transition: background 0.2s, transform 0.15s, border-color 0.2s;
-}
-.insp-chip:hover { background: rgba(230, 198, 126, 0.16); transform: translateY(-1px); }
-.insp-chip.wild { color: var(--muted); border-color: var(--line-soft); background: rgba(255, 255, 255, 0.03); }
-.insp-chip.wild:hover { color: var(--ink); border-color: var(--line); }
 
 .opt-group { display: grid; gap: 10px; margin-top: 18px; }
 .opt-row { display: flex; gap: 12px; align-items: flex-start; }
@@ -608,5 +590,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sample-card, .btn, .insp-chip { transition: none; }
+  .sample-card, .btn { transition: none; }
 }

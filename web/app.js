@@ -163,6 +163,7 @@
         lensTex: gl.getUniformLocation(p, "u_lensTex"),
         hasLensTex: gl.getUniformLocation(p, "u_hasLensTex"),
         parallax: gl.getUniformLocation(p, "u_parallax"),
+        pomWeight: gl.getUniformLocation(p, "u_pomWeight"),
         tex0: gl.getUniformLocation(p, "u_tex0"),
         tex1: gl.getUniformLocation(p, "u_tex1"),
         depthTex0: gl.getUniformLocation(p, "u_depthTex0"),
@@ -380,6 +381,7 @@
   const endingRestartBtn = document.getElementById("endingRestartBtn");
   const dwellProgressBar = document.getElementById("dwellProgressBar");
   const lensHintBadge = document.getElementById("lensHintBadge");
+  const pomHintBadge = document.getElementById("pomHintBadge");
   const playerSkyBg = document.getElementById("playerSkyBg");
   const playerFirefliesFg = document.getElementById("playerFirefliesFg");
 
@@ -391,10 +393,8 @@
   let speed = 0.30;
   let lastFrameTime = performance.now();
   let compareOpen = false;
-  // 2.5D POM auto-parallax disabled by default in the player: paired inner/outer & warp
-  // depth maps are estimated independently, so POM sway caused silhouette ghosting and
-  // slight subject drift on story images. Can still be enabled from 展厅设置.
-  let parallaxEnabled = false;
+  // 2.5D 定格展演默认开启：只在画面真正定格时展示景深视差，推拉/转场/互动等待时自动关闭。
+  let parallaxEnabled = true;
   let depthLightEnabled = false;
   let cinemaSubEnabled = true;
   let interactiveMode = true;
@@ -412,6 +412,7 @@
   let lastPillsKey = "";
   let autoEndingHold = false;
   let lastPointerUV = [0.5, 0.5];
+  let lastLensTargetUV = [0.5, 0.5];
   let lensUV = [0.5, 0.5];
   let lockedLensTexKey = null;
   let lockedLensLabel = "";
@@ -498,6 +499,8 @@
     const atRest = st.localU <= 0.002 || st.localU >= 0.997;
     if (!atRest) return 0;
     if (waitingForInteract) return 0;
+    // 计时结束但鼠标仍停在画布上：保持 2.5D 开启，直到鼠标离开画布才进入下一幕。
+    if (dwellHeldForPointer) return 1;
     // 停留倒计时快结束前 0.3 秒就淡出，确保真正开始运动时权重已经归零。
     if (dwellRemaining > 0.3) return 1;
     if (!playing && dwellRemaining <= 0) return 1; // 用户暂停 / 结局停留的静止画面
@@ -555,6 +558,8 @@
   let manualBeatState = { segIdx: -1, beatIdx: -1 };
   let lastDotsKey = "";
   let dwellRemaining = 0;
+  let dwellHeldForPointer = false;
+  let pointerOnCanvas = false;
   let lastDwellSeg = -1;
   let lastEndDwellSeg = -1;
   let dagState = null;
@@ -793,12 +798,15 @@
     lockedLensLabel = "";
   }
 
-  function lockMagicLensPreview(u, v) {
+  // 魔镜靠近判定半径（UV 空间）：与自由探索光点悬停半径一致。只有指针靠近分叉点时才
+  // 锁定对应分支预览；否则返回空标签，界面提示“靠近分叉点”。
+  const MAGIC_LENS_NEAR_FORK = 0.17;
+
+  function computeMagicLensTarget(u, v) {
     if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0 || !canUseMagicLens()) {
       clearMagicLensPreview();
       return;
     }
-    lensUV = [u, v];
     const { idx, seg, localU } = getSegmentAndLocalAlpha(timelineT);
     const currentVisibleKey = getSegDestTexKey(seg);
 
@@ -816,11 +824,14 @@
           bestChoice = ch;
         }
       });
-      if (bestChoice && bestChoice.next) {
+      if (bestChoice && bestChoice.next && bestDist <= MAGIC_LENS_NEAR_FORK) {
         lockedLensTexKey = getBranchDestTexKey(bestChoice.next, currentVisibleKey);
         lockedLensLabel = bestChoice.label || "";
         return;
       }
+      // 未靠近任何分叉点：不展示分支预览，等待玩家靠近。
+      clearMagicLensPreview();
+      return;
     }
 
     // Default: show the next scene
@@ -849,6 +860,21 @@
     }
     lockedLensTexKey = null;
     lockedLensLabel = "";
+  }
+
+  function lockMagicLensPreview(u, v) {
+    if (!currentManifest || !currentManifest.segments || currentManifest.segments.length === 0 || !canUseMagicLens()) {
+      clearMagicLensPreview();
+      return;
+    }
+    lensUV = [u, v];
+    computeMagicLensTarget(u, v);
+  }
+
+  // 魔镜开启期间指针移动时实时刷新“靠近哪个分叉点”的预览目标。
+  function refreshMagicLensPreview(u, v) {
+    if (!canUseMagicLens()) return;
+    computeMagicLensTarget(u, v);
   }
 
   function hideEndingInSidebar() {
@@ -1055,7 +1081,11 @@
 
     if (lensHintBadge) {
       const transitioning = isSceneTransitioning();
-      const isEndingNow = Boolean((endingStoryPanel && !endingStoryPanel.classList.contains("hidden")) || (activeNode && activeNode.ending));
+      const isEndingNow = Boolean(
+        (endingStoryPanel && !endingStoryPanel.classList.contains("hidden")) ||
+        (activeNode && activeNode.ending) ||
+        autoEndingHold
+      );
       const isOverlayOpen = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
       const showLensHint = atChoice && !isEndingNow && !transitioning && !isOverlayOpen;
       if (!showLensHint) {
@@ -1065,10 +1095,22 @@
         const isLensOn = magicLensMode || rightMouseLens || shiftLens;
         lensHintBadge.classList.remove("hidden");
         lensHintBadge.textContent = isLensOn
-          ? (lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 魔镜透视：靠近分叉点窥探结局")
-          : "🔦 按住右键魔镜：靠近分叉点窥探结局";
+          ? (lockedLensLabel ? `✨ 魔镜透视：${lockedLensLabel}` : "✨ 靠近分叉点窥探分支")
+          : "🔦 按住 Shift 打开魔镜";
         lensHintBadge.classList.add("glow-active");
       }
+    }
+
+    if (pomHintBadge) {
+      const overlayOpen = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
+      const endingOpen = Boolean(endingStoryPanel && !endingStoryPanel.classList.contains("hidden"));
+      const lensHintShown = Boolean(lensHintBadge && !lensHintBadge.classList.contains("hidden"));
+      const pomHoldActive = Boolean(
+        parallaxEnabled && !overlayOpen && !endingOpen && !lensHintShown && !atChoice &&
+        computePomTarget(overlayOpen) > 0.5
+      );
+      pomHintBadge.classList.toggle("hidden", !pomHoldActive);
+      pomHintBadge.classList.toggle("glow-active", pomHoldActive);
     }
 
     let pastDagSegs = null;
@@ -1285,13 +1327,14 @@
       rightMouseLens = false;
       shiftLens = false;
       clearMagicLensPreview();
-      if (magicLensBtn) magicLensBtn.textContent = "🔦 魔镜透视: 分叉口右键";
+      if (magicLensBtn) magicLensBtn.textContent = "🔦 魔镜透视: 按住 Shift";
     }
     const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && lensAllowed;
     const timeSec = performance.now() * 0.001;
     const px = curParallax[0] * pomWeightCur;
     const py = curParallax[1] * pomWeightCur;
     gl.uniform2f(uniforms.parallax, px, py);
+    gl.uniform1f(uniforms.pomWeight, pomWeightCur);
     gl.uniform1f(uniforms.time, timeSec);
     gl.uniform1i(uniforms.xrayGrid, xrayEnabled ? 1 : 0);
     gl.uniform1i(uniforms.monumentLight, (depthLightEnabled && isMonumentStyleStory()) ? 1 : 0);
@@ -1537,6 +1580,7 @@
     timelineT = 0;
     dwellRemaining = 0;
     dwellTotal = 0;
+    dwellHeldForPointer = false;
     autoEndingHold = false;
     rewindState = null;
     pendingSnapComplete = false;
@@ -2296,10 +2340,10 @@
       const locked = node.choices.filter((c) => !isChoiceUnlocked(c));
       cinemaBeat.textContent = node.prompt_title || "🔦 自由探索分叉口";
       cinemaText.textContent = locked.length > 0
-        ? `按住右键用魔镜探索 · ${locked[0].locked_hint || "还有隐藏暗门待其他支线线索解锁"}`
-        : "按住右键用魔镜自由探索 · 松开魔镜悬停光点 1.2s 或左键画圈进入分支（也可按 1/2/3 键）";
+        ? `按住 Shift 打开魔镜 · 靠近分叉点探索 · ${locked[0].locked_hint || "还有隐藏暗门待其他支线线索解锁"}`
+        : "按住 Shift 打开魔镜 · 靠近分叉点窥探分支，松开魔镜悬停光点 1.2s 或左键画圈进入分支（也可按 1/2/3 键）";
       cinemaBar.classList.remove("cinema-mid");
-      setCueText("🔦 分支抉择 · 右键魔镜探索（不计时），松开悬停 1.2s 或左键画圈开传送门！", true, false, -1);
+      setCueText("🔦 分支抉择 · 按住 Shift 打开魔镜靠近分叉点（松开悬停 1.2s 或左键画圈开传送门）", true, false, -1);
       freeformInteract.setChoices(unlocked, (ch) => chooseDagBranch(ch.next));
       render();
       return;
@@ -2375,6 +2419,7 @@
     lastFrameTime = now;
     let dirty = false;
 
+    if (!parallaxEnabled) dwellHeldForPointer = false;
     const overlayUp = Boolean(startOverlay && !startOverlay.classList.contains("hidden"));
     const pomTarget = computePomTarget(overlayUp);
     if (!parallaxEnabled || pomTarget === 0) {
@@ -2550,7 +2595,17 @@
       const effSpeed = speed * pacing.speedMult;
 
       if (dwellRemaining > 0) {
-        dwellRemaining = Math.max(0, dwellRemaining - dt);
+        // 每次新定格（倒计时 > 0.01s）都清空“鼠标停留挂起”状态；只有在倒计时归零的瞬间
+        // 鼠标仍停在画布上时，才把倒计时挂在 0.0001s 等待鼠标离开画布再进入下一幕。
+        if (dwellRemaining > 0.01) dwellHeldForPointer = false;
+        const nextRemain = dwellRemaining - dt;
+        if (nextRemain <= 0 && parallaxEnabled && pointerOnCanvas && !autoEndingHold) {
+          dwellRemaining = 0.0001;
+          dwellHeldForPointer = true;
+        } else {
+          dwellRemaining = Math.max(0, nextRemain);
+          if (dwellRemaining === 0) dwellHeldForPointer = false;
+        }
         updateDwellBar();
         if (dwellRemaining === 0) {
           dwellTotal = 0;
@@ -2710,6 +2765,14 @@
         lensUV[0] += ldx * 0.48;
         lensUV[1] += ldy * 0.48;
       }
+      // 魔镜开启时随指针移动实时更新“靠近的分叉点”预览与提示文字。
+      if (
+        Math.abs(lastPointerUV[0] - lastLensTargetUV[0]) > 0.002 ||
+        Math.abs(lastPointerUV[1] - lastLensTargetUV[1]) > 0.002
+      ) {
+        lastLensTargetUV = [lastPointerUV[0], lastPointerUV[1]];
+        refreshMagicLensPreview(lastPointerUV[0], lastPointerUV[1]);
+      }
       dirty = true;
     }
     if (dirty && currentManifest) {
@@ -2747,6 +2810,13 @@
   const clearPomPointer = () => { pomPointerActive = false; };
   canvas.addEventListener("pointerleave", clearPomPointer, { passive: true });
   canvas.addEventListener("pointercancel", clearPomPointer, { passive: true });
+
+  // 跟踪鼠标是否停留在画布（含画布上的叠加层）区域：定格倒计时结束后需鼠标离开画布才进入下一幕。
+  if (viewportCard) {
+    viewportCard.addEventListener("pointerenter", () => { pointerOnCanvas = true; });
+    viewportCard.addEventListener("pointerleave", () => { pointerOnCanvas = false; });
+  }
+  window.addEventListener("blur", () => { pointerOnCanvas = false; });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!currentManifest) return;
@@ -2924,7 +2994,7 @@
     if (!canUseMagicLens()) {
       magicLensMode = false;
       clearMagicLensPreview();
-      magicLensBtn.textContent = "🔦 魔镜透视: 分叉口右键";
+      magicLensBtn.textContent = "🔦 魔镜透视: 按住 Shift";
       return;
     }
     magicLensMode = !magicLensMode;
@@ -2933,7 +3003,7 @@
     } else if (!rightMouseLens && !shiftLens) {
       clearMagicLensPreview();
     }
-    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 分叉口右键";
+    magicLensBtn.textContent = magicLensMode ? "🔦 魔镜透视: 锁定开" : "🔦 魔镜透视: 按住 Shift";
     render();
   });
 
@@ -3079,6 +3149,7 @@
       targetParallax = [0.0, 0.0];
       pomWeightCur = 0.0;
       pomPointerActive = false;
+      dwellHeldForPointer = false;
     }
     render();
   });
@@ -3153,6 +3224,7 @@
     rewindState = null;
     dwellRemaining = 0;
     dwellTotal = 0;
+    dwellHeldForPointer = false;
     autoEndingHold = false;
     pendingSnapComplete = false;
     pendingDagAdvanceNodeId = null;

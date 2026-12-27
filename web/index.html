@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — 7-Operator Story-Driven Optical Cinema</title>
-  <link rel="stylesheet" href="style.css?v=v54" />
+  <link rel="stylesheet" href="style.css?v=v55" />
 </head>
 <body data-theme="obsidian-louvre">
   <canvas id="playerSkyBg" class="player-sky-bg" aria-hidden="true"></canvas>
@@ -51,7 +51,7 @@
         <div class="popover-toggles">
           <button id="soundBtn" class="btn secondary" title="切换 Web Audio 机关与转场音效">🔊 音效: 开</button>
           <button id="cinemaSubBtn" class="btn secondary" title="切换电影宽银幕底部字幕与节奏停顿">🎞 电影字幕: 开</button>
-          <button id="magicLensBtn" class="btn secondary" title="仅在剧情分叉路口按住鼠标右键（或 Shift）唤出波动魔镜预览分支走向">🔦 魔镜透视: 分叉口右键</button>
+          <button id="magicLensBtn" class="btn secondary" title="仅在剧情分叉路口按住 Shift（或鼠标右键）打开魔镜，靠近分叉点预览分支走向">🔦 魔镜透视: 按住 Shift</button>
           <button id="depthLightBtn" class="btn secondary" title="切换纪念碑谷画风的 2.5D 法线浮雕打光（默认关闭）">✨ 2.5D 光影: 关</button>
           <button id="devModeBtn" class="btn secondary" title="开启开发模式：显示底部时间轴、倍速与单幕调试控制栏">🛠 开发模式: 关</button>
         </div>
@@ -225,8 +225,9 @@
 
           <div class="utility-hint-strip">
             <div class="interact-cue hidden" id="interactCue"></div>
-            <div class="lens-hint-badge" id="lensHintBadge">🔦 右键魔镜：透视下一幕</div>
-            <button id="parallaxBtn" class="btn secondary showcase-25d-btn" type="button" title="可选增强：开启后只在画面定格时展示 2.5D 景深（转场/推拉时自动关闭；定格时可移动鼠标或拖动屏幕轻晃视角）">✨ 2.5D 定格展演: 关</button>
+            <div class="lens-hint-badge" id="lensHintBadge">🔦 按住 Shift 打开魔镜</div>
+            <div class="lens-hint-badge pom-hint-badge hidden" id="pomHintBadge">✦ 在画面上移动鼠标观看 2.5D 效果</div>
+            <button id="parallaxBtn" class="btn primary showcase-25d-btn" type="button" title="默认开启：只在画面定格时展示 2.5D 景深（转场/推拉时自动关闭；定格时移动鼠标轻晃视角观看景深，倒计时结束后需鼠标离开画布才会进入下一幕）">✨ 2.5D 定格展演: 开</button>
           </div>
         </div>
 
@@ -235,7 +236,7 @@
             <span class="chronicle-map-heading">🗺 剧情星图</span>
             <span class="aspect-badge" id="aspectBadge">方框画卷</span>
           </div>
-          <div class="map-legend" id="mapLegend">点击已探索星点可倒序逆变换回溯 · 直线剧情默认折叠</div>
+          <div class="map-legend" id="mapLegend">点击蓝色已探索节点可倒序回溯 · 点击 ⋯ 展开折叠章节</div>
           <div class="clue-tray hidden" id="clueTray"></div>
 
           <div class="flashback-card hidden" id="flashbackCard">
@@ -285,14 +286,14 @@
   </div>
 
   <script src="cinema_reel.js?v=v52"></script>
-  <script src="shader.js?v=v59"></script>
+  <script src="shader.js?v=v60"></script>
   <script src="particles.js?v=v28"></script>
   <script src="transitions.js?v=v28"></script>
   <script src="mechanisms.js?v=v47"></script>
   <script src="monument.js?v=v28"></script>
   <script src="freeform.js?v=v29"></script>
-  <script src="storymap.js?v=v51"></script>
+  <script src="storymap.js?v=v52"></script>
   <script src="director_studio.js?v=v28"></script>
-  <script src="app.js?v=v60"></script>
+  <script src="app.js?v=v61"></script>
 </body>
 </html>

@@ -1109,7 +1109,7 @@ select#presetSelect {
 }
 
 .story-map-card {
-  width: min(980px, 95vw);
+  width: min(1120px, 96vw);
   background: #131117;
   border: 1px solid rgba(217, 181, 120, 0.35);
   border-radius: 16px;
@@ -1136,15 +1136,21 @@ select#presetSelect {
 
 .story-map-scroll {
   overflow-x: auto;
-  border-radius: 12px;
-  background: rgba(10, 9, 12, 0.7);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(244, 223, 180, 0.14) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 68% 30%, rgba(125, 211, 252, 0.13) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 38% 72%, rgba(167, 139, 250, 0.12) 0 1px, transparent 1.7px),
+    radial-gradient(120% 60% at 50% 0%, rgba(217, 181, 120, 0.08), transparent 62%),
+    linear-gradient(180deg, rgba(15, 13, 24, 0.86), rgba(8, 8, 15, 0.78));
   border: 1px solid var(--border-soft);
 }
 
 .story-map-svg {
   display: block;
-  min-width: 760px;
-  height: 300px;
+  width: 100%;
+  min-width: 840px;
+  height: auto;
 }
 
 .story-map-codex,
@@ -1697,6 +1703,8 @@ select#presetSelect,
 
 .cinema-stage-unit {
   flex: 0 0 auto;
+  width: min(calc(100vw - 540px), calc((100vh - 200px) * var(--stage-aspect, 1)), 1080px);
+  max-width: 100%;
   min-width: 0;
   margin: 0;
   display: flex;
@@ -1721,7 +1729,7 @@ select#presetSelect,
 }
 
 .cinema-stage-unit .viewport-card {
-  width: min(calc(100vw - 440px), calc((100vh - 200px) * var(--stage-aspect, 1)), 1080px);
+  width: 100%;
   max-height: calc(100vh - 200px);
   aspect-ratio: var(--stage-aspect, 1);
   border-radius: 0;
@@ -1729,8 +1737,12 @@ select#presetSelect,
   box-shadow: none;
 }
 
+body.dev-mode .cinema-stage-unit {
+  width: min(calc(100vw - 540px), calc((100vh - 276px) * var(--stage-aspect, 1)), 1040px);
+}
+
 body.dev-mode .cinema-stage-unit .viewport-card {
-  width: min(calc(100vw - 440px), calc((100vh - 276px) * var(--stage-aspect, 1)), 1040px);
+  width: 100%;
   max-height: calc(100vh - 276px);
 }
 
@@ -1812,16 +1824,29 @@ body.dev-mode .cinema-stage-unit .viewport-card {
 }
 
 .utility-hint-strip {
+  width: 100%;
+  min-width: 0;
   min-height: 40px;
   background: var(--panel);
   border-top: 1px solid var(--border-soft);
-  padding: 7px 18px;
+  padding: 6px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 5px 18px;
   flex-wrap: wrap;
   backdrop-filter: blur(14px);
+}
+
+.utility-hint-strip .interact-cue {
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+}
+
+.utility-hint-strip .showcase-25d-btn,
+.utility-hint-strip .lens-hint-badge {
+  flex-shrink: 0;
 }
 
 .utility-hint-strip .interact-cue,
@@ -1897,6 +1922,19 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   animation: lampDotCyan 1.15s ease-in-out infinite;
 }
 
+/* 2.5D 定格提示：暖金色，与魔镜提示（冰蓝）区分 */
+.utility-hint-strip .lens-hint-badge.pom-hint-badge.glow-active {
+  color: #fff7cc;
+  text-shadow: 0 0 10px rgba(253, 230, 138, 0.78), 0 0 22px rgba(245, 158, 11, 0.46);
+  animation: lampBreathGold 1.15s ease-in-out infinite;
+}
+
+.utility-hint-strip .lens-hint-badge.pom-hint-badge.glow-active::before {
+  background: #fde68a;
+  box-shadow: 0 0 10px #fde68a, 0 0 20px rgba(245, 158, 11, 0.85);
+  animation: lampDotGold 1.15s ease-in-out infinite;
+}
+
 /* Compositor-only keyframes (opacity / transform): animating text-shadow / box-shadow
    forced a repaint every frame over the live WebGL stage and dropped frames. */
 @keyframes lampBreathGold {
@@ -1923,7 +1961,7 @@ body.dev-mode .cinema-stage-unit .viewport-card {
 .story-chronicle {
   position: relative;
   flex: 0 0 auto;
-  width: 390px;
+  width: 480px;
   height: min(calc(100vh - 140px), 840px);
   background: transparent;
   border: none;
@@ -1938,11 +1976,11 @@ body.dev-mode .cinema-stage-unit .viewport-card {
 }
 
 .theater-layout[data-layout="wide"] .story-chronicle {
-  width: 340px;
+  width: 450px;
 }
 
 .theater-layout[data-layout="portrait"] .story-chronicle {
-  width: 370px;
+  width: 460px;
 }
 
 body.dev-mode .story-chronicle {
@@ -2096,23 +2134,41 @@ body.dev-mode .story-chronicle {
 .live-story-map {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  padding: 12px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 181, 120, 0.32) transparent;
+  padding: 10px 4px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(217, 181, 120, 0.16);
+  background:
+    radial-gradient(circle at 16% 14%, rgba(244, 223, 180, 0.16) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 78% 24%, rgba(125, 211, 252, 0.14) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 34% 46%, rgba(244, 223, 180, 0.10) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 86% 62%, rgba(167, 139, 250, 0.12) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 22% 78%, rgba(125, 211, 252, 0.10) 0 1px, transparent 1.6px),
+    radial-gradient(120% 55% at 50% 0%, rgba(217, 181, 120, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(15, 13, 24, 0.78), rgba(8, 8, 15, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 36px rgba(0, 0, 0, 0.35);
 }
 
 .live-story-map::-webkit-scrollbar {
-  display: none;
+  width: 5px;
+}
+
+.live-story-map::-webkit-scrollbar-thumb {
+  background: rgba(217, 181, 120, 0.32);
+  border-radius: 999px;
 }
 
 .live-story-map svg {
   width: 100%;
   height: auto;
   display: block;
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 .map-chain-pill {
@@ -2148,19 +2204,35 @@ body.dev-mode .story-chronicle {
 
 .map-node-locked {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: 0.55;
+}
+
+.map-node-past text,
+.map-node-current text {
+  user-select: none;
+}
+
+.map-node-choice .map-node-core,
+.map-node-ending .map-node-core {
+  stroke-width: 2.1;
 }
 
 @media (max-width: 1120px) {
   .theater-layout {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    gap: 14px;
   }
   .story-chronicle {
+    width: 100%;
+    max-width: 560px;
     height: auto;
     max-height: 420px;
   }
-  .cinema-stage-unit .viewport-card {
+  .cinema-stage-unit {
     width: min(100%, 88vw, 760px);
+  }
+  .cinema-stage-unit .viewport-card {
+    width: 100%;
     max-height: none;
   }
 }

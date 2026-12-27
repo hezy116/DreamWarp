@@ -55,6 +55,7 @@ uniform vec2 u_lensCenter;
 uniform float u_lensRadius;
 uniform float u_aspect;
 uniform vec2 u_parallax;
+uniform float u_pomWeight;
 uniform float u_alpha;
 uniform float u_time;
 uniform float u_strength;
@@ -73,32 +74,41 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
   if (u_hasDepth == 0 || u_parallaxOn == 0) {
     return uv;
   }
-  // No static overscan crop: when parallax is zero (2.5D off, or during transitions where
-  // app.js gates the weight to 0) we return uv untouched, so toggling 2.5D never changes
-  // framing and transitions are bit-identical with the feature on or off.
-  if (dot(u_parallax, u_parallax) < 1e-8) {
+  // Weight-driven overscan (instead of the old screen-space borderGuard fade):
+  // the previous borderGuard attenuated the parallax shift to zero across the outer 5% of
+  // the frame, which compressed/stretched that border band (up to ~40% local gradient) and
+  // made the whole frame edge look uniformly warped while the interior swayed.
+  // Here we zoom the sampling frame inward by a margin equal to the maximum possible shift
+  // (0.016 UV at full weight) so every ray-march sample stays inside [0,1] with no
+  // spatially-varying attenuation. The margin is driven by the smoothed pom weight, so:
+  //  - weight 0 (2.5D off, transitions, motion) returns uv untouched -> bit-identical framing;
+  //  - weight 1 keeps a constant crop even when the parallax vector crosses zero (no bounce).
+  float pomW = clamp(u_pomWeight, 0.0, 1.0);
+  if (pomW <= 0.0005) {
     return uv;
   }
+  float overscan = 0.016 * pomW;
+  vec2 baseUV = vec2(0.5) + (uv - vec2(0.5)) * (1.0 - 2.0 * overscan);
+  if (dot(u_parallax, u_parallax) < 1e-8) {
+    return baseUV;
+  }
   // Depth-edge guard: fade displacement to zero at silhouettes where soft depth maps smear.
-  float dC = texture(dTex, uv).r;
+  float dC = texture(dTex, baseUV).r;
   vec2 eps = vec2(0.004, 0.0);
-  float dL = texture(dTex, clamp(uv - eps, 0.002, 0.998)).r;
-  float dR = texture(dTex, clamp(uv + eps, 0.002, 0.998)).r;
-  float dU = texture(dTex, clamp(uv - eps.yx, 0.002, 0.998)).r;
-  float dD = texture(dTex, clamp(uv + eps.yx, 0.002, 0.998)).r;
+  float dL = texture(dTex, clamp(baseUV - eps, 0.0, 1.0)).r;
+  float dR = texture(dTex, clamp(baseUV + eps, 0.0, 1.0)).r;
+  float dU = texture(dTex, clamp(baseUV - eps.yx, 0.0, 1.0)).r;
+  float dD = texture(dTex, clamp(baseUV + eps.yx, 0.0, 1.0)).r;
   float depthGrad = abs(dL - dR) + abs(dU - dD);
   float edgeGuard = 1.0 - smoothstep(0.045, 0.18, depthGrad);
-  // Border guard: fade shift to zero near the frame edges so no sampling ever leaves [0,1].
-  vec2 edgeDist = min(uv, 1.0 - uv);
-  float borderGuard = smoothstep(0.0, 0.05, edgeDist.x) * smoothstep(0.0, 0.05, edgeDist.y);
-  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.014, vec2(-0.014), vec2(0.014)) * edgeGuard * borderGuard;
+  vec2 maxShift = clamp(vec2(-u_parallax.x, u_parallax.y) * 0.014, vec2(-0.014), vec2(0.014)) * edgeGuard;
   if (dot(maxShift, maxShift) < 1e-12) {
-    return uv;
+    return baseUV;
   }
   const int STEPS = 8;
   float layerStep = 1.0 / float(STEPS);
   vec2 uvStep = maxShift * layerStep;
-  vec2 curUV = uv;
+  vec2 curUV = baseUV;
   float curLayer = 1.0;
   float sampledD = dC;
   vec2 prevUV = curUV;
@@ -113,12 +123,12 @@ vec2 applyPOM(vec2 uv, sampler2D dTex) {
     prevLayer = curLayer;
     curUV += uvStep;
     curLayer -= layerStep;
-    sampledD = texture(dTex, clamp(curUV, 0.002, 0.998)).r;
+    sampledD = texture(dTex, clamp(curUV, 0.0, 1.0)).r;
   }
   float afterD = sampledD - curLayer;
   float beforeD = prevD - prevLayer;
   float w = afterD / (afterD - beforeD + 1e-5);
-  return clamp(mix(curUV, prevUV, clamp(w, 0.0, 1.0)), 0.002, 0.998);
+  return clamp(mix(curUV, prevUV, clamp(w, 0.0, 1.0)), 0.0, 1.0);
 }
 
 vec3 overlayXrayGrid(vec3 baseCol, vec2 warpedUV, vec2 origUV) {

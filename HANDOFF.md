@@ -28,6 +28,7 @@
 5. `docs/long_story_audit_and_improvements.md`：长故事叙事审计与改进报告。
 6. `docs/5min_showcase_plan.md`：5 分钟项目展示脚本（网页为主战场 · 时间轴/选片/操作卡/问答预案）。
 7. `docs/ai_dream_homepage_plan.md`：AI 续梦主页与创作过程展示方案（输入补全故事、固定风格/长短选项、主页信息架构、答辩创作过程脚本、分期实施）。
+8. `web/home.html` + `home.css` + `home.js`：**AI 造梦工坊主页（已实现 P0，gh-pages 根入口）**；预设缓存 `outputs/dream_presets.json` 由 `scripts/build_dream_presets.py` 生成；后端新增 `StoryDirector.complete_dream()` 与 `/api/dream`；`dreamwarp/__init__.py` 自动加载本机 gitignored `.env`（`LLM_API_KEY / LLM_BASE_URL / LLM_MODEL=deepseek-flash`）。
 
 ---
 
@@ -90,6 +91,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v51`。
+   - 新增 `web/home.html` 引用 `home.css?v=2`、`home.js?v=4`、`cinema_reel.js?v=v51`。
    - `web/index.html` 当前为混合版本号：`style.css` 为 `v52`，`cinema_reel.js` 为 `v51`，`shader.js` 为 `v54`，`app.js` 为 `v55`，`storymap.js` 为 `v50`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
@@ -103,6 +105,11 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 ## 6. 交班状态、已知小项与后续待办
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
+- **AI 造梦工坊（主页）**：
+  - 入口：`web/home.html`（本地 `http://127.0.0.1:8000/web/home.html`；gh-pages 根 `index.html` 已重定向到它）。
+  - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头 →「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；点示例「灵感胶囊」且选项未改时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。
+  - 密钥安全：API Key 只写在被 `.gitignore` 忽略的本机 `.env` 中，**绝不要提交 `.env` 或把 Key 写进前端/文档**（GitHub Pages 为纯静态站不携带后端 Key）。
+  - 验证/重建：`python scripts/build_dream_presets.py` 重建预设；`python scripts/verify_phase2.py` 与全部 JS `node --check`；gh-pages 由 `scripts/build_gh_pages.py` 构建（已复制 `dream_presets.json`、根重定向至 `web/home.html`）。
 - **已知非阻塞小项**：
   1. ~~`build_gh_pages.py` docstring 写 15 部~~ → 已修正为 17 部；`build_site()` 重建输出目录时会**保留 `.git`**（不再整目录 `rmtree`），重复发布保留 gh-pages 历史；`.gitignore` 已加入 `dist_gh_pages/`。
   2. `HANDOFF.md` 当前为未跟踪文件（`?? HANDOFF.md`），仅用于本次交接时可保持未跟踪，如需长期留存再由用户决定提交或写入 `.gitignore`。

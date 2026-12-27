@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幻梦空间 DreamWarp — AI 造梦工坊</title>
+  <meta name="description" content="输入一段短故事、一个残缺的印象或一句开头，DreamWarp 自动补全梦境故事并生成可交互的 2.5D 光学动画电影。" />
+  <link rel="stylesheet" href="home.css?v=2" />
+</head>
+<body data-theme="obsidian-louvre">
+  <canvas id="homeSkyBg" class="home-sky-bg" aria-hidden="true"></canvas>
+  <canvas id="homeFirefliesFg" class="home-fireflies-fg" aria-hidden="true"></canvas>
+
+  <header class="home-nav">
+    <a class="nav-brand" href="home.html">
+      <span class="brand-badge">DW</span>
+      <span class="brand-name">幻梦空间 <span class="brand-en">DREAMWARP</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a class="active" href="home.html">✨ 造梦工坊</a>
+      <a href="cinema_gallery.html">🖼 作品画廊</a>
+      <a href="index.html">🎬 交互放映厅</a>
+      <a href="../docs/DreamWarp_Architecture_Guide.html">🧭 架构画册</a>
+    </nav>
+  </header>
+
+  <main class="home-main">
+    <section class="hero" aria-label="AI 造梦工坊">
+      <div class="hero-eyebrow">✦ DREAMWARP · AI 造梦工坊</div>
+      <h1>写下开头，<span class="gold-grad">让梦境自己长完</span></h1>
+      <p class="hero-sub">
+        输入一个简短的故事、一个残缺的印象，或仅仅一句开头——DreamWarp 会自动补全完整梦境故事，
+        并用像素空间视错觉把它变成一部可交互的 2.5D 光学动画电影。
+      </p>
+
+      <div class="composer" id="composer">
+        <div class="composer-top">
+          <span class="composer-label">✍ 你的梦境原料</span>
+          <span class="composer-badge" id="presetBadge">自由创作</span>
+        </div>
+        <textarea
+          id="dreamSeedInput"
+          rows="3"
+          maxlength="2000"
+          spellcheck="false"
+          placeholder="我推开一扇吱呀作响的木门，门后是……"
+        ></textarea>
+
+        <div class="insp-wrap">
+          <span class="insp-label">试试灵感</span>
+          <div class="insp-chips" id="inspChips" aria-label="灵感胶囊"></div>
+        </div>
+
+        <div class="opt-group">
+          <div class="opt-row">
+            <span class="opt-label">动画风格</span>
+            <div class="pills" id="styleOptions" role="group" aria-label="动画风格">
+              <button type="button" class="pill" data-style="watercolor_storybook">📖 治愈水彩绘本</button>
+              <button type="button" class="pill" data-style="monument_valley">🏛 纪念碑谷</button>
+              <button type="button" class="pill" data-style="oil_painting">🎨 古典油画</button>
+              <button type="button" class="pill" data-style="ukiyo_e_woodblock">🌊 浮世绘</button>
+              <button type="button" class="pill" data-style="ink_wash_scroll">🖌 东方水墨</button>
+              <button type="button" class="pill" data-style="custom">✨ 自定义</button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">故事长短</span>
+            <div class="pills" id="lengthOptions" role="group" aria-label="故事长短">
+              <button type="button" class="pill" data-stages="4">微梦 · 4 幕 <em>≈1–2 分钟成片</em></button>
+              <button type="button" class="pill" data-stages="7">短梦 · 7 幕 <em>≈3–4 分钟成片</em></button>
+              <button type="button" class="pill" data-stages="13">长梦 · 13 幕 <em>多分支</em></button>
+              <button type="button" class="pill" data-stages="22">史诗 · 22 幕 <em>多结局长片</em></button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">画幅比例</span>
+            <div class="pills" id="aspectOptions" role="group" aria-label="画幅比例">
+              <button type="button" class="pill" data-aspect="1:1">1:1 方框画卷</button>
+              <button type="button" class="pill" data-aspect="16:9">16:9 宽银幕</button>
+              <button type="button" class="pill" data-aspect="4:3">4:3 古典画框</button>
+              <button type="button" class="pill" data-aspect="3:4">3:4 竖版长卷</button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label">口味氛围</span>
+            <div class="pills" id="toneOptions" role="group" aria-label="口味氛围">
+              <button type="button" class="pill" data-tone="治愈童话">治愈童话</button>
+              <button type="button" class="pill" data-tone="悬疑梦境">悬疑梦境</button>
+              <button type="button" class="pill" data-tone="史诗奇幻">史诗奇幻</button>
+              <button type="button" class="pill" data-tone="幽默诙谐">幽默诙谐</button>
+              <button type="button" class="pill" data-tone="古典诗意">古典诗意</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="adv-box">
+          <summary>⚙ 高级选项（自定义画风 / 首选视错觉算子 / 视角数 / 外绘倍数）</summary>
+          <div class="adv-grid">
+            <label>自定义画风关键词<input id="customStyleInput" type="text" placeholder="例如：敦煌壁画、蒸汽朋克、剪纸皮影…" /></label>
+            <label>首选视错觉算子
+              <select id="opSelect">
+                <option value="auto">自动选择（推荐）</option>
+                <option value="luma_invert">亮度反相 · 白昼↔午夜</option>
+                <option value="rotate180">倒转 180° · 正看↔倒看</option>
+                <option value="quad_swap">四象限重组 · 布局变身</option>
+                <option value="flip_v">上下镜像 · 倒影翻转</option>
+                <option value="transpose">对角翻折 · 互补剪影</option>
+                <option value="rgb_cycle">三原色轮换 · 换季换情绪</option>
+                <option value="hybrid">高频/低频 · 近看↔远看</option>
+                <option value="inner_circle">内圆旋转 · 中心↔外圈</option>
+                <option value="concentric_rings">同心圆环 · 分层揭示</option>
+                <option value="roll_x_half">横向卷轴 · 平移重组</option>
+                <option value="color_invert">负片反色 · 明暗对调</option>
+              </select>
+            </label>
+            <label>核心视角数
+              <select id="coreModeSelect">
+                <option value="k2">K=2 双视角（默认）</option>
+                <option value="k3">K=3 三视角（5 幕三变）</option>
+              </select>
+            </label>
+            <label>外绘拉远倍数
+              <select id="outpaintScaleSelect">
+                <option value="2.6">2.6×</option>
+                <option value="2.8" selected>2.8×</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <details class="adv-box api-box" id="apiDetails">
+          <summary>🔑 API 设置（可选 · 本地服务未检测到 Key 时填写；不填则使用示例缓存）</summary>
+          <div class="adv-grid">
+            <label>Base URL<input id="apiBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" /></label>
+            <label>模型<input id="apiModel" type="text" placeholder="deepseek-chat" /></label>
+            <label class="wide">API Key<input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-…（仅保存在本机浏览器）" /></label>
+          </div>
+          <div class="api-hint" id="apiHint">正在检测本地服务…</div>
+        </details>
+
+        <div class="composer-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="dreamGenerateBtn">✨ 自动补全并生成梦境动画</button>
+          <button type="button" class="btn btn-ghost" id="dreamRandomBtn" title="随机换一个梦境灵感">🎲 换个灵感</button>
+          <span class="gen-meta" id="genMeta">AI 续梦约 20 秒 · GPU 渲染约 15 分钟</span>
+        </div>
+        <div class="composer-status hidden" id="dreamStatus" role="status"></div>
+
+        <div class="sample-hint">
+          <a href="#samples" id="viewSamplesHint">👀 第一次来？查看样例 → 直接进入播放页观看已生成的梦境作品</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section hidden" id="dreamResult" aria-live="polite">
+      <div class="result-head">
+        <div>
+          <span class="step-tag">造梦结果</span>
+          <h2 id="resultHeading">你的梦境已成形</h2>
+          <p class="result-meta" id="resultMeta"></p>
+        </div>
+        <div class="result-head-actions">
+          <span class="source-badge" id="resultSource"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="backToEditBtn">← 回到输入框修改</button>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <article class="res-card">
+          <div class="res-card-head">
+            <span class="res-step">①</span>
+            <h3>补全的梦境故事</h3>
+          </div>
+          <div class="story-title" id="resultTitle"></div>
+          <p class="story-logline" id="resultLogline"></p>
+          <textarea id="resultStory" rows="7" spellcheck="false" aria-label="补全后的梦境故事（可编辑）"></textarea>
+          <div class="story-beats" id="resultBeats"></div>
+          <div class="res-card-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="regenStoryBtn">↻ 换个版本</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="replanStoryBtn" title="用上方「动画风格 / 长短 / 画幅」重新编排分镜">🔄 按当前故事与选项重排分镜</button>
+          </div>
+        </article>
+
+        <article class="res-card">
+          <div class="res-card-head">
+            <span class="res-step">②</span>
+            <h3>故事圣经 · 分镜剧本</h3>
+            <span class="res-mini" id="auditBadge"></span>
+          </div>
+          <div class="bible-box" id="storyBibleBox"></div>
+          <div class="storyboard-timeline" id="storyboardTimeline"></div>
+        </article>
+      </div>
+
+      <article class="res-card gen-card">
+        <div class="res-card-head">
+          <span class="res-step">③</span>
+          <h3>生成与观看</h3>
+        </div>
+        <p class="gen-desc" id="genDesc"></p>
+        <div class="gen-actions" id="genActions">
+          <button type="button" class="btn btn-primary" id="compileDreamBtn">🚀 提交集群 GPU 生成</button>
+          <a class="btn btn-primary hidden" id="watchPrebuiltBtn" href="#">🎬 观看预生成成片</a>
+          <a class="btn btn-primary hidden" id="watchLiveBtn" href="#" target="_blank" rel="noopener">▶ 观看生成成片</a>
+          <button type="button" class="btn btn-ghost" id="exportStoryboardBtn">⬇ 导出 storyboard.json</button>
+        </div>
+        <div class="compile-progress hidden" id="compileProgress"></div>
+      </article>
+    </section>
+
+    <section class="samples-section" id="samples" aria-label="样例作品">
+      <div class="section-head">
+        <div>
+          <span class="step-tag">查看样例</span>
+          <h2>已生成的梦境作品</h2>
+          <p>先看看 DreamWarp 能把一行故事变成什么样的电影，再回来写下属于你的开头。</p>
+        </div>
+        <a class="btn btn-ghost" href="cinema_gallery.html">进入完整艺术画廊 · 54 部展品 →</a>
+      </div>
+      <div class="samples-grid" id="samplesGrid"></div>
+    </section>
+
+    <section class="pipeline-section" aria-label="技术管线">
+      <span class="step-tag">从一行文字到一部电影</span>
+      <h2>DreamWarp 的五步造梦管线</h2>
+      <div class="pipe-grid">
+        <div class="pipe-step"><strong>① 梦见故事</strong><span>LLM 把任意开头 / 意象 / 片段补全为带视错觉转折的梦境故事</span></div>
+        <div class="pipe-step"><strong>② 编排分镜</strong><span>故事圣经 + 分镜表：每幕画面 Prompt、转场算子与字幕节拍</span></div>
+        <div class="pipe-step"><strong>③ 像素空间多视角扩散</strong><span>DeepFloyd IF 同步生成同一画布的双重语义，SigLIP-384 赛马筛选</span></div>
+        <div class="pipe-step"><strong>④ 超分 · 外绘 · 景深</strong><span>Swin2SR 对称超分、SDXL 无边框外绘多传送门、Depth Anything V2</span></div>
+        <div class="pipe-step"><strong>⑤ 2.5D 放映厅</strong><span>WebGL2 60fps 连续变焦、圆形光圈过渡、可交互剧情星图</span></div>
+      </div>
+      <a class="btn btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">阅读交互式架构画册 →</a>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <span>幻梦空间 DreamWarp · CS172 Computer Vision I Final Project</span>
+    <span>在线展厅：hezy116.github.io/DreamWarp</span>
+  </footer>
+
+  <script src="cinema_reel.js?v=v51"></script>
+  <script src="home.js?v=4"></script>
+</body>
+</html>

@@ -155,8 +155,11 @@ cp .env.example .env
 python scripts/serve_web.py
 ```
 启动后在浏览器打开：
-- 艺术画廊主页：`http://localhost:8000/web/cinema_gallery.html`
-- 放映厅控制台：`http://localhost:8000/web/index.html`
+- ✨ AI 造梦工坊主页（新）：`http://localhost:8000/web/home.html`（输入任意开头/意象，AI 补全梦境故事并编排分镜；`.env` 配置 `LLM_API_KEY` / `LLM_MODEL=deepseek-flash` 后实时续梦）
+- 交互放映厅：`http://localhost:8000/web/index.html`
+- 艺术画廊：`http://localhost:8000/web/cinema_gallery.html`
+
+> 造梦预设缓存：`python scripts/build_dream_presets.py` 生成 `outputs/dream_presets.json`（主页示例胶囊与纯静态站兜底）。
 
 ### 3. 运行测试与更新在线展厅
 ```bash

@@ -57,8 +57,10 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     "ok": True,
                     "has_local_key": bool(cfg["api_key"]),
                     "source": cfg["source"],
-                    "default_base_url": "https://api.deepseek.com/v1",
-                    "default_model": "deepseek-chat",
+                    # Report the actually resolved base URL / model (.env or env vars), so the UI
+                    # prefills the real model (e.g. deepseek-flash) instead of a hardcoded default.
+                    "default_base_url": cfg.get("base_url") or "https://api.deepseek.com/v1",
+                    "default_model": cfg.get("model") or "deepseek-chat",
                 },
             )
             return
@@ -171,6 +173,71 @@ class DreamWarpHandler(SimpleHTTPRequestHandler):
                     return_trace=True,
                 )
                 self._send_json(200, {"ok": True, **(res or {})})
+            except Exception as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+
+        if parsed.path == "/api/dream":
+            try:
+                raw_stages = body.get("target_stages")
+                t_stages = int(raw_stages) if raw_stages not in (None, "", "auto") else 7
+                style_preset = body.get("style_preset") or "watercolor_storybook"
+                custom_style = body.get("custom_style") or ""
+                tone = body.get("tone") or "治愈童话"
+                preferred_op = body.get("preferred_op") or "auto"
+                cfg = StoryDirector.resolve_llm_config(
+                    api_key=body.get("api_key") or None,
+                    base_url=body.get("base_url") or None,
+                    model=body.get("model") or None,
+                    use_local_key=bool(body.get("use_local_key", True)),
+                )
+                if not cfg.get("api_key"):
+                    raise ValueError("未配置 LLM API Key：请在本机 serve_web.py 的 .env / 页面 API 设置中填写，或直接点击「灵感胶囊」体验示例缓存流程。")
+                story = StoryDirector.complete_dream(
+                    seed_text=body.get("seed_text") or body.get("story") or "",
+                    cfg=cfg,
+                    style_preset=style_preset,
+                    target_stages=t_stages,
+                    tone=tone,
+                    preferred_op=preferred_op,
+                    custom_style=custom_style,
+                )
+                res = StoryDirector.choreograph(
+                    story_text=story["story"],
+                    story_id=body.get("story_id") or None,
+                    preferred_op=preferred_op,
+                    api_key=body.get("api_key") or None,
+                    base_url=body.get("base_url") or None,
+                    model=body.get("model") or None,
+                    use_local_key=bool(body.get("use_local_key", True)),
+                    target_stages=t_stages,
+                    style_preset=style_preset,
+                    custom_style=custom_style,
+                    core_mode=body.get("core_mode") or "k2",
+                    outpaint_scale=float(body.get("outpaint_scale") or 2.8),
+                    skip_palette_anchor=body.get("skip_palette_anchor"),
+                    return_trace=True,
+                    aspect_ratio=body.get("aspect_ratio") or "1:1",
+                )
+                sb = res.get("storyboard") or {}
+                if story.get("title"):
+                    sb["title"] = story["title"]
+                sb["dream_story"] = story
+                n_stages = len(sb.get("stages") or [])
+                est_map = {4: 10, 5: 10, 7: 15, 10: 25, 13: 40, 16: 55, 22: 85}
+                estimated = est_map.get(n_stages, max(8, int(round(n_stages * 2.4))))
+                audit = res.get("audit") or StoryDirector.audit_storyboard_report(sb)
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "story": story,
+                        "storyboard": sb,
+                        "trace": res.get("trace"),
+                        "audit": audit,
+                        "estimated_minutes": estimated,
+                    },
+                )
             except Exception as exc:
                 self._send_json(400, {"ok": False, "error": str(exc)})
             return

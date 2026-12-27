@@ -110,8 +110,8 @@ def _write_root_redirect(out_dir: Path) -> None:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="refresh" content="0; url=web/cinema_gallery.html" />
-  <title>幻梦空间 · DreamWarp Cinema</title>
+  <meta http-equiv="refresh" content="0; url=web/home.html" />
+  <title>幻梦空间 DreamWarp — AI 造梦工坊</title>
   <style>
     body {
       margin: 0;
@@ -129,10 +129,10 @@ def _write_root_redirect(out_dir: Path) -> None:
       padding-bottom: 2px;
     }
   </style>
-  <script>window.location.replace("web/cinema_gallery.html");</script>
+  <script>window.location.replace("web/home.html");</script>
 </head>
 <body>
-  <p>正在步入幻梦画廊… <a href="web/cinema_gallery.html">若未自动跳转，请点击此处 →</a></p>
+  <p>正在步入造梦工坊… <a href="web/home.html">若未自动跳转，请点击此处 →</a></p>
 </body>
 </html>
 """
@@ -280,6 +280,12 @@ def build_site(out_dir: Path) -> None:
         json.dumps({"demos": curated_demos}, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+    # Copy curated dream-workshop presets (home page offline showcase / fallback cache)
+    presets_src = outputs_src / "dream_presets.json"
+    if not presets_src.exists():
+        raise FileNotFoundError(f"Missing dream presets: {presets_src} (run scripts/build_dream_presets.py)")
+    shutil.copy2(presets_src, outputs_dst / "dream_presets.json")
 
     # Convert literal ../outputs/*.png references in staged HTML files to .webp
     for html_name in ("cinema_gallery.html",):

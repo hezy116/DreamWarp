@@ -1096,68 +1096,135 @@ select#presetSelect {
   box-shadow: 0 0 16px rgba(217, 181, 120, 0.55);
 }
 
+/* Story constellation modal: borderless, transparent, vertical-scroll star chart */
 .story-map-modal {
   position: fixed;
   inset: 0;
   z-index: 40;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  background: rgba(8, 7, 10, 0.82);
-  backdrop-filter: blur(10px);
-  padding: 20px;
+  background:
+    radial-gradient(circle at 10% 16%, rgba(244, 223, 180, 0.5) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 82% 10%, rgba(160, 215, 255, 0.45) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 24% 82%, rgba(190, 170, 255, 0.4) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 90% 72%, rgba(244, 223, 180, 0.42) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 68% 40%, rgba(160, 215, 255, 0.35) 0 1px, transparent 1.8px),
+    radial-gradient(120% 85% at 50% 0%, rgba(18, 26, 52, 0.94), rgba(5, 6, 12, 0.97));
+  backdrop-filter: blur(12px);
+  padding: 0;
 }
 
 .story-map-card {
-  width: min(1120px, 96vw);
-  background: #131117;
-  border: 1px solid rgba(217, 181, 120, 0.35);
-  border-radius: 16px;
-  padding: 16px 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  width: min(920px, 100%);
+  height: 100vh;
+  height: 100dvh;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 22px 26px 12px;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
 }
 
 .story-map-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  padding: 2px 2px 0;
+}
+
+.story-map-head-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .story-map-title {
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: var(--accent-2);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.story-map-sub {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.story-map-close {
+  flex: none;
+  border: 1px solid rgba(244, 223, 180, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.story-map-close:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+  background: rgba(217, 181, 120, 0.1);
+}
+
+.story-map-codex {
+  font-size: 0.82rem;
+  color: #cfc8ba;
+  line-height: 1.5;
+  padding: 0 2px;
+}
+.story-map-codex.has-clues {
+  color: var(--accent-2);
+}
+.story-map-empty {
+  font-size: 0.9rem;
+  color: #cfc8ba;
+  padding: 24px 2px;
 }
 
 .story-map-scroll {
-  overflow-x: auto;
-  border-radius: 14px;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(244, 223, 180, 0.14) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 68% 30%, rgba(125, 211, 252, 0.13) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 38% 72%, rgba(167, 139, 250, 0.12) 0 1px, transparent 1.7px),
-    radial-gradient(120% 60% at 50% 0%, rgba(217, 181, 120, 0.08), transparent 62%),
-    linear-gradient(180deg, rgba(15, 13, 24, 0.86), rgba(8, 8, 15, 0.78));
-  border: 1px solid var(--border-soft);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 181, 120, 0.45) transparent;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent 100%);
+}
+.story-map-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.story-map-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.story-map-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(217, 181, 120, 0.6), rgba(125, 211, 252, 0.5));
+  border-radius: 999px;
 }
 
-.story-map-svg {
+.story-map-chart {
   display: block;
   width: 100%;
-  min-width: 840px;
   height: auto;
-}
-
-.story-map-codex,
-.story-map-empty {
-  font-size: 0.82rem;
-  color: #e4ded4;
-  line-height: 1.45;
+  overflow: visible;
 }
 
 .flashback-card {
@@ -1962,11 +2029,11 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   position: relative;
   flex: 0 0 auto;
   width: 480px;
-  height: min(calc(100vh - 140px), 840px);
+  height: min(calc(100vh - 128px), 1060px);
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 10px 8px;
+  padding: 8px 4px 0 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2082,9 +2149,9 @@ body.dev-mode .story-chronicle {
 }
 
 .map-legend {
-  font-size: 0.80rem;
+  font-size: 0.82rem;
   color: var(--muted);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .story-chronicle .clue-tray,
@@ -2102,12 +2169,13 @@ body.dev-mode .story-chronicle {
 }
 
 .aspect-badge {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--muted);
-  border: 1px solid var(--border-soft);
-  padding: 3px 8px;
-  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: none;
+  opacity: 0.85;
 }
 
 @keyframes cuePulseBorder {
@@ -2131,35 +2199,36 @@ body.dev-mode .story-chronicle {
   border-color: var(--border);
 }
 
+/* Borderless star-chart column: floats directly over the page starfield, scrolls vertically. */
 .live-story-map {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  display: block;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: rgba(217, 181, 120, 0.32) transparent;
-  padding: 10px 4px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(217, 181, 120, 0.16);
-  background:
-    radial-gradient(circle at 16% 14%, rgba(244, 223, 180, 0.16) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 78% 24%, rgba(125, 211, 252, 0.14) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 34% 46%, rgba(244, 223, 180, 0.10) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 86% 62%, rgba(167, 139, 250, 0.12) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 22% 78%, rgba(125, 211, 252, 0.10) 0 1px, transparent 1.6px),
-    radial-gradient(120% 55% at 50% 0%, rgba(217, 181, 120, 0.09), transparent 62%),
-    linear-gradient(180deg, rgba(15, 13, 24, 0.78), rgba(8, 8, 15, 0.66));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 36px rgba(0, 0, 0, 0.35);
+  scrollbar-color: rgba(217, 181, 120, 0.42) transparent;
+  padding: 2px 0 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 24px), transparent 100%);
 }
 
 .live-story-map::-webkit-scrollbar {
-  width: 5px;
+  width: 7px;
+}
+
+.live-story-map::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .live-story-map::-webkit-scrollbar-thumb {
-  background: rgba(217, 181, 120, 0.32);
+  background: linear-gradient(180deg, rgba(217, 181, 120, 0.58), rgba(125, 211, 252, 0.45));
   border-radius: 999px;
 }
 
@@ -2167,54 +2236,59 @@ body.dev-mode .story-chronicle {
   width: 100%;
   height: auto;
   display: block;
-  margin-top: auto;
-  margin-bottom: auto;
+  flex: none;
 }
 
+/* Constellation SVG typography and interactions. */
+.map-label {
+  paint-order: stroke fill;
+  stroke: rgba(6, 8, 16, 0.62);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
+.story-map-modal .map-label {
+  stroke-width: 4px;
+}
+
+.map-node-badge,
+.map-node text {
+  user-select: none;
+}
+
+.map-node-past,
 .map-chain-pill {
   cursor: pointer;
 }
 
-.map-chain-pill:hover text {
-  filter: brightness(1.25);
+.map-node-past:hover circle.map-node-core,
+.map-chain-pill:hover circle.map-node-core {
+  filter: brightness(1.32);
+}
+
+.map-node-past:hover .map-label {
+  fill: #ffffff;
+}
+
+.map-node-locked {
+  cursor: default;
+}
+
+/* Static radial-gradient halo only: no SVG/CSS animation here, so the constellation SVG is
+   never repainted per frame and never steals GPU time from the live WebGL stage. */
+.map-node-halo {
+  pointer-events: none;
 }
 
 .map-chain-collapse-btn {
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0.82;
+  transition: opacity 0.18s ease;
 }
 
 .map-chain-collapse-btn:hover {
   opacity: 1;
-}
-
-/* Static halo: animating an SVG circle (r or CSS transform) repainted the whole
-   constellation SVG every frame and stole GPU time from the live stage. */
-.map-node-halo {
-  opacity: 0.42;
-}
-
-.map-node-past {
-  cursor: pointer;
-}
-
-.map-node-past:hover circle.map-node-core {
-  filter: brightness(1.22);
-}
-
-.map-node-locked {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.map-node-past text,
-.map-node-current text {
-  user-select: none;
-}
-
-.map-node-choice .map-node-core,
-.map-node-ending .map-node-core {
-  stroke-width: 2.1;
 }
 
 @media (max-width: 1120px) {
@@ -2226,7 +2300,8 @@ body.dev-mode .story-chronicle {
     width: 100%;
     max-width: 560px;
     height: auto;
-    max-height: 420px;
+    max-height: 480px;
+    padding: 8px 4px 0;
   }
   .cinema-stage-unit {
     width: min(100%, 88vw, 760px);
@@ -2234,5 +2309,28 @@ body.dev-mode .story-chronicle {
   .cinema-stage-unit .viewport-card {
     width: 100%;
     max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .story-map-card {
+    padding: 14px 12px 8px;
+    gap: 6px;
+  }
+  .story-map-title {
+    font-size: 1.06rem;
+  }
+  .story-map-sub {
+    font-size: 0.78rem;
+  }
+  .story-map-codex {
+    font-size: 0.76rem;
+  }
+  .story-map-close {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+  .story-map-scroll::-webkit-scrollbar {
+    width: 5px;
   }
 }

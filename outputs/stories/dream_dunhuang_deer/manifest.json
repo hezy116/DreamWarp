@@ -1,0 +1,171 @@
+{
+  "id": "story_dream_dunhuang_deer",
+  "title": "月牙泉下莲花铃",
+  "story_input": "鸣沙山的月光下，风沙埋着整座旧城。九色鹿鹿踏着月牙泉的倒影奔来，蹄尖一沾水，便跃入石窟壁画，壁上颜料如潮水般合拢。藻井之上，飞天反弹琵琶，指尖一颤，鎏金青绿的云纹层层旋转成环，收束成一条悬空的星图回廊。九色鹿踏进廊中，四壁星斗如沙，风吹过处满是铃影，却无一是它要寻的那一枚。它俯身饮下廊心星水，水面倒影骤然翻转：层层同心圆里，莲花铃正在它自己的颈间微亮——原来遗失在风沙里的，一直随它而来。铃声一响，藻井轰然旋开，九色鹿回身，看见自己正站在画师最后一笔未干的月光里。",
+  "aspect_ratio": "4:3",
+  "width": 1024,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "琵琶一颤，云纹旋成同心圆",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "飞天反弹琵琶，指尖一颤，鎏金青绿云纹层层旋转成同心圆环。",
+      "narration_beats": [
+        "藻井之上，飞天反弹琵琶。",
+        "指尖一颤，鎏金青绿的云纹便层层旋转成环。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/dream_dunhuang_deer/stage_0.png",
+      "inner_texture": "stories/dream_dunhuang_deer/stage_1.png",
+      "outer_depth_texture": "stories/dream_dunhuang_deer/stage_0_depth.png",
+      "inner_depth_texture": "stories/dream_dunhuang_deer/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "云环收束，悬空星图回廊成形",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "同心云环收束成一条悬空星图回廊，星斗如沙。",
+      "narration_beats": [
+        "层层云环收束成廊。",
+        "一条悬空星图回廊，在藻井之下缓缓展开。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/dream_dunhuang_deer/stage_1.png",
+      "target_texture": "stories/dream_dunhuang_deer/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          22.32,
+          20.57
+        ],
+        [
+          22.76,
+          22.44
+        ]
+      ],
+      "concealment": 0.5574,
+      "margin": -0.32,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0002,
+      "min_anchor_gap": 2.88,
+      "depth_texture": "stories/dream_dunhuang_deer/stage_1_depth.png",
+      "target_depth_texture": "stories/dream_dunhuang_deer/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双拱之间，鹿入星廊寻铃影",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "九色鹿踏入双拱门：左侧星图回廊，右侧风中铃影；空铃扣微亮，无一铃是所寻。",
+      "narration_beats": [
+        "九色鹿踏进廊中，四壁星斗如沙。",
+        "风吹过处满是铃影，却无一是它要寻的那一枚。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_dunhuang_deer/stage_3.png",
+      "inner_texture": "stories/dream_dunhuang_deer/stage_2.png",
+      "outer_depth_texture": "stories/dream_dunhuang_deer/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_dunhuang_deer/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "俯饮星水，倒影开始翻转",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "九色鹿俯身饮下廊心星水，水面倒影微光闪动，即将翻转。",
+      "narration_beats": [
+        "它俯身饮下廊心星水。",
+        "水面倒影骤然翻转。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_dunhuang_deer/stage_3.png",
+      "inner_texture": "stories/dream_dunhuang_deer/stage_4.png",
+      "outer_depth_texture": "stories/dream_dunhuang_deer/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_dunhuang_deer/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "同心圆里，莲铃原在颈间",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "倒影翻转后，层层同心圆中，鎏金莲花铃正在九色鹿自己颈间微亮。",
+      "narration_beats": [
+        "层层同心圆里，莲花铃正在它自己的颈间微亮。",
+        "原来遗失在风沙里的，一直随它而来。"
+      ],
+      "type": "warp",
+      "warp": "luma_invert",
+      "strength": 1.0,
+      "texture": "stories/dream_dunhuang_deer/stage_4.png",
+      "target_texture": "stories/dream_dunhuang_deer/stage_5.png",
+      "confusion_matrix": [
+        [
+          24.77,
+          22.77
+        ],
+        [
+          21.4,
+          20.97
+        ]
+      ],
+      "concealment": 0.5588,
+      "margin": -0.43,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 4.32,
+      "depth_texture": "stories/dream_dunhuang_deer/stage_4_depth.png",
+      "target_depth_texture": "stories/dream_dunhuang_deer/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "铃响藻井开，鹿立未干月光",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "莲铃一响，藻井旋开，九色鹿回身，正站在画师最后一笔未干的月光里。",
+      "narration_beats": [
+        "铃声一响，藻井轰然旋开。",
+        "九色鹿回身，看见自己正站在画师最后一笔未干的月光里。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.4,
+        0.52
+      ],
+      "outer_texture": "stories/dream_dunhuang_deer/stage_6.png",
+      "inner_texture": "stories/dream_dunhuang_deer/stage_5.png",
+      "outer_depth_texture": "stories/dream_dunhuang_deer/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_dunhuang_deer/stage_5_depth.png"
+    }
+  ],
+  "theme": "default"
+}

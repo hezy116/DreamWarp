@@ -1,0 +1,150 @@
+{
+  "id": "dream_candle_fleet",
+  "title": "雪山守夜人的铜灯",
+  "core_seeds": {
+    "1": 404,
+    "4": 303,
+    "7": 101,
+    "10": 202
+  },
+  "core_parity_mae": {
+    "1": 0.4277,
+    "4": 0.2117,
+    "7": 0.2267,
+    "10": 0.2486
+  },
+  "stage_scores": [
+    26.55,
+    13.37,
+    21.63,
+    25.71,
+    24.76,
+    27.12,
+    24.8,
+    25.8,
+    25.73,
+    29.26,
+    22.97,
+    20.6,
+    28.65
+  ],
+  "stage_realism": [
+    {
+      "pos": 13.24,
+      "neg": 4.23,
+      "anchor_gap": 9.01,
+      "anatomy_gap": 12.31,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0001,
+      "penalty": 0.0
+    },
+    {
+      "pos": 4.61,
+      "neg": 3.44,
+      "anchor_gap": 1.17,
+      "anatomy_gap": 10.58,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.394
+    },
+    {
+      "pos": 5.52,
+      "neg": 1.47,
+      "anchor_gap": 4.05,
+      "anatomy_gap": 14.12,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0079,
+      "penalty": 0.0
+    },
+    {
+      "pos": 15.95,
+      "neg": 3.98,
+      "anchor_gap": 11.97,
+      "anatomy_gap": 13.43,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0033,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.65,
+      "neg": 11.19,
+      "anchor_gap": 3.46,
+      "anatomy_gap": 12.01,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0618,
+      "penalty": 0.05
+    },
+    {
+      "pos": 14.91,
+      "neg": 11.14,
+      "anchor_gap": 3.77,
+      "anatomy_gap": 15.5,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0618,
+      "penalty": 0.05
+    },
+    {
+      "pos": 15.77,
+      "neg": 4.35,
+      "anchor_gap": 11.41,
+      "anatomy_gap": 17.95,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0048,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.98,
+      "neg": 2.72,
+      "anchor_gap": 7.27,
+      "anatomy_gap": 16.02,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.7,
+      "neg": 4.62,
+      "anchor_gap": 5.07,
+      "anatomy_gap": 16.67,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    },
+    {
+      "pos": 14.12,
+      "neg": 2.19,
+      "anchor_gap": 11.93,
+      "anatomy_gap": 13.91,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.73,
+      "neg": 7.72,
+      "anchor_gap": 2.02,
+      "anatomy_gap": 9.33,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 11.6,
+      "neg": 8.78,
+      "anchor_gap": 2.82,
+      "anatomy_gap": 10.94,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    },
+    {
+      "pos": 16.98,
+      "neg": -0.91,
+      "anchor_gap": 17.89,
+      "anatomy_gap": 14.47,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    }
+  ]
+}

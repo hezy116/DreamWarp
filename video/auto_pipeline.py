@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -24,6 +25,9 @@ FAIL_STATES = {"FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL", "
 
 def run(cmd: list[str], cwd: Path) -> None:
     print(f"[run] {' '.join(cmd)} (cwd={cwd})", flush=True)
+    exe = shutil.which(cmd[0])
+    if exe and exe != cmd[0]:
+        cmd = [exe, *cmd[1:]]
     subprocess.run(cmd, cwd=str(cwd), check=True)
 
 

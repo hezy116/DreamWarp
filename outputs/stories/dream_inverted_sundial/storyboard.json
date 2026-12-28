@@ -116,7 +116,7 @@
     {
       "from": "S1",
       "to": "S2",
-      "type": "rotate180",
+      "type": "transpose",
       "core_index": 1,
       "operator": "rotate180",
       "note": "full-frame 180-degree inversion turns the day sundial face into the midnight star-dial corridor; histogram-preserving, palette unified"
@@ -146,7 +146,7 @@
     {
       "from": "S4",
       "to": "S5",
-      "type": "inner_circle",
+      "type": "rotate180",
       "core_index": 2,
       "operator": "inner_circle",
       "note": "radial dial rings expand outward into twelve circling zodiac gates; histogram-preserving, palette unified"

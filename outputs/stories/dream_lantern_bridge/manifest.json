@@ -1,0 +1,333 @@
+{
+  "id": "story_dream_lantern_bridge",
+  "title": "纸伞上的鲤鱼旗",
+  "story_input": "梅雨夜的东海道驿站，雨丝把石板路织成一张湿黑的网。一个卖伞的少女蹲在檐下，指沾朱砂，在一柄油纸伞上画了一尾金鱼。也就在这时，雨滴砸落，金鱼竟甩尾游出了伞面，在屋檐之间蜿蜒滑行。她追着它穿过湿滑的巷道，旅舍窗棂后有人慌忙拉上纸门，店主们挥手驱赶她，仿佛她是一个招来噩兆的游魂。那尾朱红金鱼跃上屋脊，越游越高，所过之处，家家户户的灯笼都亮了起来。无数灯笼连缀成桥，横跨富士山的雪顶，桥下倒流的星河卷起漩涡。她踏上桥面，雾气翻涌，灯笼被拉成一圈圈同心圆环，将富士山圈在中心，山是那枚瞳孔，她是阵眼。忽然，所有灯笼熄灭，她跌回伞下。少女撑开了那柄伞，墨迹未干，涟漪层层扩散，圈住了她自己的倒影。金鱼安静卧在掌心，再没游走。",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "雨滴砸落伞面，朱砂金鱼在纸上倏然翻身",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "雨点击中伞面，画中金鱼在纸纹里翻转身形，静止的图像开始活过来。",
+      "narration_beats": [
+        "啪——雨点砸在油纸伞上。",
+        "朱砂的线条忽然一颤。",
+        "鱼尾在纸上翻了个身。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_0.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_1.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_0_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "金鱼甩尾游出伞面，屋顶灯笼顺势亮起",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "画中金鱼脱纸而出，成为活物滑过屋脊，赭黄纸灯笼随它游过而次第点亮。",
+      "narration_beats": [
+        "它甩尾游出了伞面。",
+        "屋檐之间，一尾朱红在雨里滑行。",
+        "它游过之处，灯笼一盏盏亮了。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_lantern_bridge/stage_1.png",
+      "target_texture": "stories/dream_lantern_bridge/stage_2.png",
+      "confusion_matrix": [
+        [
+          22.71,
+          24.37
+        ],
+        [
+          19.4,
+          21.4
+        ]
+      ],
+      "concealment": 0.512,
+      "margin": -1.66,
+      "realism_penalty": 4.933,
+      "max_neon_ratio": 0.2362,
+      "min_anchor_gap": 8.12,
+      "depth_texture": "stories/dream_lantern_bridge/stage_1_depth.png",
+      "target_depth_texture": "stories/dream_lantern_bridge/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "两扇纸门之间：左边鱼光满檐，右边湿黑巷道正等着她",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "由檐间活鱼过渡到她的追赶——纸门开合的驿站，一边是鱼影，一边是湿巷。",
+      "narration_beats": [
+        "我提起木屐追出去。",
+        "纸门后有人慌忙拉上窗棂。",
+        "这条湿巷，正好容一尾鱼通过。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_3.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_2.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "湿滑巷道，纸门紧闭，店主挥袖将她驱赶",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "驿站家家闭户驱赶，湿巷与灯笼在水洼中映成一片颠倒的光。",
+      "narration_beats": [
+        "窗棂一扇扇合上。",
+        "店主们挥手赶我，像赶一个招来噩兆的游魂。",
+        "只有水洼里的灯，不肯熄。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_3.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_4.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (quad_swap)",
+      "subtitle": "街道与天空互换：鱼行成桥横跨富士，星河在桥下倒流",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "金鱼越游越高，灯笼的路径自街面折上天空，连成横跨雪顶的灯桥，桥下星河倒卷成漩涡。",
+      "narration_beats": [
+        "它跃上屋脊，越游越高。",
+        "无数灯笼连成一座桥，横跨富士的雪顶。",
+        "桥下的星河，倒着卷起了漩涡。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/dream_lantern_bridge/stage_4.png",
+      "target_texture": "stories/dream_lantern_bridge/stage_5.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          22.28,
+          18.72
+        ],
+        [
+          20.98,
+          21.21
+        ]
+      ],
+      "concealment": 0.6473,
+      "margin": 0.23,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 5.89,
+      "depth_texture": "stories/dream_lantern_bridge/stage_4_depth.png",
+      "target_depth_texture": "stories/dream_lantern_bridge/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "两道朱红鸟居：穿过湿巷，即是灯桥",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "她踏出驿站的最后一道门，脚下的石路变成通往富士的桥面。",
+      "narration_beats": [
+        "最后一道门，我没回头。",
+        "鸟居之后，雨声变成了风。",
+        "我踏上桥面，雾从脚下翻涌上来。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_6.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_5.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "灯桥横过富士雪顶，雾自桥下翻涌",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "action_beat": "桥与灯列在雾中开始弯折，向山心收拢。",
+      "narration_beats": [
+        "灯桥开始弯了。",
+        "雾里，山影越来越近。",
+        "桥成了一圈，又圈了一圈。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_6.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_7.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (rotate180)",
+      "subtitle": "灯笼拉成同心环，富士为瞳，她为阵眼",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "action_beat": "灯笼环环相扣，将富士圈成瞳孔，少女成为阵眼——噩兆之眼成形。",
+      "narration_beats": [
+        "一圈，一圈，又一圈。",
+        "山成了那枚瞳孔。",
+        "而我，是这阵眼。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_lantern_bridge/stage_7.png",
+      "target_texture": "stories/dream_lantern_bridge/stage_8.png",
+      "confusion_matrix": [
+        [
+          22.25,
+          15.66
+        ],
+        [
+          22.28,
+          20.4
+        ]
+      ],
+      "concealment": 0.6436,
+      "margin": -1.88,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 3.39,
+      "depth_texture": "stories/dream_lantern_bridge/stage_7_depth.png",
+      "target_depth_texture": "stories/dream_lantern_bridge/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (dual_portal_out)",
+      "subtitle": "双灯环门户：左边是圈住富士的光环，右边是一柄静卧的油纸伞",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "action_beat": "目击之眼熄灭塌缩，幻象收束回她檐下的那柄伞上。",
+      "narration_beats": [
+        "然后，所有灯笼一齐灭了。",
+        "光环收回成一点。",
+        "我听见雨声——我跌回了伞下。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_9.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_8.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_9_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 → S10 (dual_portal_in)",
+      "subtitle": "灯尽墨冷，油纸伞静靠湿石阶",
+      "prompt_from": "S9",
+      "prompt_to": "S10",
+      "action_beat": "幻象落幕，只剩檐下雨与那柄未干的伞。",
+      "narration_beats": [
+        "纸灯笼的余烬凉了。",
+        "雨又回到石板路上。",
+        "只有这柄伞，还带着朱砂的气味。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_9.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_10.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_9_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 → S11 (inner_circle)",
+      "subtitle": "伞面撑开，墨迹涟漪层层扩散，圈住自己的倒影",
+      "prompt_from": "S10",
+      "prompt_to": "S11",
+      "action_beat": "伞面如水面，墨痕涟漪向她自身聚拢，圈住倒影，也圈住归途。",
+      "narration_beats": [
+        "我撑开了那柄伞。",
+        "墨还没干，涟漪一层层漫开。",
+        "它圈住了我自己的倒影。"
+      ],
+      "type": "warp",
+      "warp": "inner_circle",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_lantern_bridge/stage_10.png",
+      "target_texture": "stories/dream_lantern_bridge/stage_11.png",
+      "confusion_matrix": [
+        [
+          24.37,
+          23.93
+        ],
+        [
+          23.87,
+          25.52
+        ]
+      ],
+      "concealment": 0.5856,
+      "margin": 0.44,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0003,
+      "min_anchor_gap": 5.84,
+      "depth_texture": "stories/dream_lantern_bridge/stage_10_depth.png",
+      "target_depth_texture": "stories/dream_lantern_bridge/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 → S12 (zoom_out)",
+      "subtitle": "檐下收伞，金鱼安卧掌心，朱砂未干，雨声渐歇",
+      "prompt_from": "S11",
+      "prompt_to": "S12",
+      "action_beat": "她收起伞，金鱼静静卧在沾朱砂的掌心不再游走——化生复归，因果圆满。",
+      "narration_beats": [
+        "伞收了，雨也快停了。",
+        "朱红的一尾，安安静静卧在我掌心里。",
+        "这一次，它没有游走。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/dream_lantern_bridge/stage_12.png",
+      "inner_texture": "stories/dream_lantern_bridge/stage_11.png",
+      "outer_depth_texture": "stories/dream_lantern_bridge/stage_12_depth.png",
+      "inner_depth_texture": "stories/dream_lantern_bridge/stage_11_depth.png"
+    }
+  ],
+  "theme": "default"
+}

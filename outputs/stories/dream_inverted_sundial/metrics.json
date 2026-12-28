@@ -1,0 +1,86 @@
+{
+  "id": "dream_inverted_sundial",
+  "title": "日晷钟楼翻转时",
+  "core_seeds": {
+    "1": 101,
+    "4": 404
+  },
+  "core_parity_mae": {
+    "1": 0.1277,
+    "4": 0.3296
+  },
+  "stage_scores": [
+    30.29,
+    19.99,
+    20.95,
+    28.85,
+    21.84,
+    18.97,
+    28.4
+  ],
+  "stage_realism": [
+    {
+      "pos": 4.87,
+      "neg": 5.16,
+      "anchor_gap": -0.3,
+      "anatomy_gap": 12.27,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0844,
+      "penalty": 2.84
+    },
+    {
+      "pos": 10.17,
+      "neg": 11.95,
+      "anchor_gap": -1.78,
+      "anatomy_gap": 12.8,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2033,
+      "penalty": 7.95
+    },
+    {
+      "pos": 11.23,
+      "neg": 15.44,
+      "anchor_gap": -4.2,
+      "anatomy_gap": 11.89,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.2033,
+      "penalty": 10.856
+    },
+    {
+      "pos": 3.67,
+      "neg": 5.07,
+      "anchor_gap": -1.4,
+      "anatomy_gap": 13.34,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0154,
+      "penalty": 3.478
+    },
+    {
+      "pos": 6.12,
+      "neg": 4.78,
+      "anchor_gap": 1.34,
+      "anatomy_gap": 14.55,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0112,
+      "penalty": 0.197
+    },
+    {
+      "pos": 6.0,
+      "neg": 5.98,
+      "anchor_gap": 0.02,
+      "anatomy_gap": 13.41,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0112,
+      "penalty": 1.772
+    },
+    {
+      "pos": 5.63,
+      "neg": 2.81,
+      "anchor_gap": 2.82,
+      "anatomy_gap": 11.52,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0002,
+      "penalty": 0.0
+    }
+  ]
+}

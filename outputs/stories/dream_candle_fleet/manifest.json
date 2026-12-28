@@ -1,0 +1,322 @@
+{
+  "id": "story_dream_candle_fleet",
+  "title": "雪山守夜人的铜灯",
+  "story_input": "暴风雪夜里，雪山修道院的守夜人提着铜油灯巡过回廊。灯芯早已熄灭，铜壳冰凉，他把它放回壁画前的老位置，像归还一件借来的心事。壁画上是一条金色的河，河岸画着十三座空码头。他俯身拂去灯罩上的雪，指尖触到灯芯——烛芯竟自己复燃了。\n火苗一跳，镜面回廊忽然活了：两壁镜中的倒影一个个站起，脱下黑斗篷，化成一支支挂白帆的木船。船队顺着壁画里的金色河流缓缓驶出，帆影与烛光一起摇，雪声退成橹声。他伸手去够最末那条船，指尖触到镜面，镜上漾起涟漪；镜中的船队翻了个身，变成油画里一条金色航道，而真实的回廊墙壁正悄悄变成河岸。\n老守夜人明白，他从不是守夜的人，而是被留下的那盏灯。船队驶向黎明，他吹熄铜灯，让镜中的自己继续远航。",
+  "aspect_ratio": "4:3",
+  "width": 1024,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "暗镜回廊：黑斗篷静垂，烛火未燃",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "他把铜灯放回壁画前，镜中暗影里的黑斗篷低垂如沉睡的僧影",
+      "narration_beats": [
+        "灯放回原处，镜子里的人影却一个都没散。",
+        "它们黑得像褪下的旧夜，一动不动。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.6,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_0.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_1.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_0_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (color_invert)",
+      "subtitle": "指尖触芯，烛火复燃，白帆船队亮起",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "烛芯自燃的一瞬，暗镜被点亮，黑斗篷化作挂白帆的木船",
+      "narration_beats": [
+        "指尖一碰，烛芯竟自己活了。",
+        "火苗一跳，镜里的黑斗篷全变成了白帆。"
+      ],
+      "type": "warp",
+      "warp": "color_invert",
+      "strength": 1.0,
+      "texture": "stories/dream_candle_fleet/stage_1.png",
+      "target_texture": "stories/dream_candle_fleet/stage_2.png",
+      "confusion_matrix": [
+        [
+          13.37,
+          15.77
+        ],
+        [
+          4.97,
+          21.63
+        ]
+      ],
+      "concealment": 0.7813,
+      "margin": -2.4,
+      "realism_penalty": 0.394,
+      "max_neon_ratio": 0.0079,
+      "min_anchor_gap": 1.17,
+      "depth_texture": "stories/dream_candle_fleet/stage_1_depth.png",
+      "target_depth_texture": "stories/dream_candle_fleet/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "双拱之间：壁画金河与镜中船队相接",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "守夜人立在两重玻璃拱之间，左边是镜中扬帆，右边是壁画上十三座空码头，两景第一次彼此召唤",
+      "narration_beats": [
+        "左边镜子在开船，右边壁画还空着十三座码头。",
+        "我伸出手，才知道它们早就在等这一刻。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_3.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_2.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "壁画平面：金河静卧，十三码头空悬",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "壁画上的金色河流仍是一张平面，空码头静候船影换位",
+      "narration_beats": [
+        "画里的河是平的，平得不肯流动。",
+        "十三座空码头，只想换一个能站人的方向。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_3.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_4.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (rotate180)",
+      "subtitle": "平面翻转，船队顺金河自画中驶出",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "壁画与回廊交换平面，木船沿金河驶入真实空间",
+      "narration_beats": [
+        "画里的河斜了过来，桅杆却笔直。",
+        "船出来了，雪声退成了橹声。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_candle_fleet/stage_4.png",
+      "target_texture": "stories/dream_candle_fleet/stage_5.png",
+      "confusion_matrix": [
+        [
+          24.76,
+          23.93
+        ],
+        [
+          21.42,
+          27.12
+        ]
+      ],
+      "concealment": 0.7335,
+      "margin": 0.83,
+      "realism_penalty": 0.05,
+      "max_neon_ratio": 0.0618,
+      "min_anchor_gap": 3.47,
+      "depth_texture": "stories/dream_candle_fleet/stage_4_depth.png",
+      "target_depth_texture": "stories/dream_candle_fleet/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (dual_portal_out)",
+      "subtitle": "指尖触镜，涟漪荡开，船舷随波翻转",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "他去够最末一条船，指尖触上镜面，涟漪与双拱同时荡开，镜中船队翻身成一条金色航道",
+      "narration_beats": [
+        "就差最后一条船，我伸手去够——",
+        "镜子凉了一下，波纹就开了。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_6.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_5.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_5_depth.png"
+    },
+    {
+      "title": "7. S6 → S7 (dual_portal_in)",
+      "subtitle": "静水金池：白帆倒影安卧拱下",
+      "prompt_from": "S6",
+      "prompt_to": "S7",
+      "action_beat": "船队停在如镜的金色水面上，倒影完整而平静，只待一翻身即是航道",
+      "narration_beats": [
+        "船都停在镜一样的水里，一动不动。",
+        "水里的帆，比我手里的灯还亮。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_6.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_7.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_7_depth.png"
+    },
+    {
+      "title": "8. S7 → S8 (flip_v)",
+      "subtitle": "倒影翻面，金航道铺上穹顶，墙成河岸",
+      "prompt_from": "S7",
+      "prompt_to": "S8",
+      "action_beat": "倒影上下翻覆，金色水纹升成航道，真实的回廊墙壁悄悄变作河岸",
+      "narration_beats": [
+        "水面一翻，航道反倒长到了头顶。",
+        "我摸到墙——墙已经凉成河岸的石头了。"
+      ],
+      "type": "warp",
+      "warp": "flip_v",
+      "strength": 1.0,
+      "texture": "stories/dream_candle_fleet/stage_7.png",
+      "target_texture": "stories/dream_candle_fleet/stage_8.png",
+      "confusion_matrix": [
+        [
+          25.8,
+          25.71
+        ],
+        [
+          22.8,
+          25.73
+        ]
+      ],
+      "concealment": 0.6168,
+      "margin": 0.09,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0002,
+      "min_anchor_gap": 5.07,
+      "depth_texture": "stories/dream_candle_fleet/stage_7_depth.png",
+      "target_depth_texture": "stories/dream_candle_fleet/stage_8_depth.png"
+    },
+    {
+      "title": "9. S8 → S9 (dual_portal_out)",
+      "subtitle": "两窗相对：此火与彼帆，谁是被留下的",
+      "prompt_from": "S8",
+      "prompt_to": "S9",
+      "action_beat": "他举灯立在两扇高拱窗前，左窗是镜中自己的烛火，右窗是驶向黎明的白帆船队",
+      "narration_beats": [
+        "左窗里是我，右窗里是我要去的路。",
+        "原来我不是守着灯的人——我是那盏被留下的灯。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_9.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_8.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_9_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_8_depth.png"
+    },
+    {
+      "title": "10. S9 → S10 (dual_portal_in)",
+      "subtitle": "祭台孤灯：一盏火，一颗将熄的心",
+      "prompt_from": "S9",
+      "prompt_to": "S10",
+      "action_beat": "铜灯立在镜面祭台上，火苗挺直，等待被吹熄或被远方带走",
+      "narration_beats": [
+        "灯立在祭台正中，火苗笔直地等我。",
+        "该由谁来熄它，该由谁去远航？"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_9.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_10.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_9_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_10_depth.png"
+    },
+    {
+      "title": "11. S10 → S11 (quad_swap)",
+      "subtitle": "灯火倒悬天上，船队自驱向黎明",
+      "prompt_from": "S10",
+      "prompt_to": "S11",
+      "action_beat": "吹熄的一刻天地翻转，火不再是光而是航向，船队自行驶入晨曦",
+      "narration_beats": [
+        "我轻轻一吹，火就从灯里跳到了天上。",
+        "那边有黎明，而我开始听见橹声。"
+      ],
+      "type": "quad_swap",
+      "texture": "stories/dream_candle_fleet/stage_10.png",
+      "target_texture": "stories/dream_candle_fleet/stage_11.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confusion_matrix": [
+        [
+          22.97,
+          18.73
+        ],
+        [
+          18.62,
+          20.6
+        ]
+      ],
+      "concealment": 0.7309,
+      "margin": 1.98,
+      "realism_penalty": 0.0,
+      "max_neon_ratio": 0.0,
+      "min_anchor_gap": 2.02,
+      "depth_texture": "stories/dream_candle_fleet/stage_10_depth.png",
+      "target_depth_texture": "stories/dream_candle_fleet/stage_11_depth.png"
+    },
+    {
+      "title": "12. S11 → S12 (zoom_out)",
+      "subtitle": "吹熄铜灯，镜中自己乘风远航",
+      "prompt_from": "S11",
+      "prompt_to": "S12",
+      "action_beat": "老守夜人在金河壁画前吹熄冷铜灯，把远航交给镜中的自己，白帆队驶向破晓",
+      "narration_beats": [
+        "灯灭了，我却听见自己在船上回望。",
+        "去吧，我留在这里，做你回头时的那点光。",
+        "雪停了，画廊尽头已经泛白。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.6,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/dream_candle_fleet/stage_12.png",
+      "inner_texture": "stories/dream_candle_fleet/stage_11.png",
+      "outer_depth_texture": "stories/dream_candle_fleet/stage_12_depth.png",
+      "inner_depth_texture": "stories/dream_candle_fleet/stage_11_depth.png"
+    }
+  ],
+  "theme": "default"
+}

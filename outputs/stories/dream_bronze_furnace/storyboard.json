@@ -291,7 +291,7 @@
       ]
     },
     {
-      "type": "luma_invert"
+      "type": "color_invert"
     },
     {
       "type": "dual_portal_out",
@@ -348,7 +348,7 @@
       ]
     },
     {
-      "type": "roll_x_half"
+      "type": "rotate180"
     },
     {
       "type": "dual_portal_out",

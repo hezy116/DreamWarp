@@ -203,7 +203,7 @@
       ]
     },
     {
-      "type": "rotate180"
+      "type": "quad_swap"
     },
     {
       "type": "dual_portal_out",

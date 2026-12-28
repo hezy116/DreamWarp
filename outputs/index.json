@@ -1,6 +1,31 @@
 {
   "demos": [
     {
+      "id": "story_dream_bronze_furnace",
+      "label": "Text-to-Dream: 青铜炉开青莲花",
+      "manifest": "stories/dream_bronze_furnace/manifest.json"
+    },
+    {
+      "id": "story_dream_dunhuang_deer",
+      "label": "Text-to-Dream: 月牙泉下莲花铃",
+      "manifest": "stories/dream_dunhuang_deer/manifest.json"
+    },
+    {
+      "id": "story_dream_inverted_sundial",
+      "label": "Text-to-Dream: 日晷钟楼翻转时",
+      "manifest": "stories/dream_inverted_sundial/manifest.json"
+    },
+    {
+      "id": "story_dream_lantern_bridge",
+      "label": "Text-to-Dream: 纸伞上的鲤鱼旗",
+      "manifest": "stories/dream_lantern_bridge/manifest.json"
+    },
+    {
+      "id": "story_dream_candle_fleet",
+      "label": "Text-to-Dream: 雪山守夜人的铜灯",
+      "manifest": "stories/dream_candle_fleet/manifest.json"
+    },
+    {
       "id": "story_dream_whale_library",
       "label": "Text-to-Dream: 鲸腹里的星图图书馆",
       "manifest": "stories/dream_whale_library/manifest.json"

@@ -176,7 +176,7 @@
       "note": "Pure optical zoom into the mirror behind the lamp, no hard cut."
     },
     {
-      "type": "luma_invert",
+      "type": "color_invert",
       "core_index": 1,
       "from": "S1",
       "to": "S2",
@@ -263,7 +263,7 @@
       ]
     },
     {
-      "type": "rotate180",
+      "type": "quad_swap",
       "core_index": 4,
       "from": "S10",
       "to": "S11",

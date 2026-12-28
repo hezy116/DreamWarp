@@ -633,6 +633,12 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; trim
   const beatIdx = Math.min(clip.beats.length - 1, Math.floor(t / (durSec / Math.max(1, clip.beats.length))));
   const beat = clip.beats[Math.max(0, beatIdx)] || clip.logline || "";
   const aspectLabel = clip.aspect === "3:4" ? "3:4 竖版长卷" : clip.aspect === "16:9" ? "16:9 宽银幕" : clip.aspect === "4:3" ? "4:3 古典画框" : "1:1 方框画卷";
+  const opLabels = clip.ops.map((o) =>
+    o === "zoom_in" ? "推近" : o === "zoom_out" ? "拉远" : o === "rotate180" ? "翻转180" :
+    o === "luma_invert" ? "明暗反相" : o === "dual_portal_out" ? "双门拉远" : o === "dual_portal_in" ? "双门推近" :
+    o === "inner_circle" ? "内圆" : o === "flip_v" ? "上下镜像" : o === "flip_h" ? "左右镜像" :
+    o === "rotate90" ? "旋转90" : o === "color_invert" ? "色彩反相" : o
+  );
   return (
     <AbsoluteFill style={{ opacity: enter * exit }}>
       <StarBackdrop dim={0.65} />
@@ -679,14 +685,9 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; trim
             <Chip tone="cyan" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.stages} 幕 · {aspectLabel}</Chip>
             <Chip tone="dark" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.tone}</Chip>
             <Chip tone="dark" style={{ fontFamily: FONT_MONO, fontSize: 13, padding: "4px 12px" }}>
-              {clip.ops
-                .map((o) =>
-                  o === "zoom_in" ? "推近" : o === "zoom_out" ? "拉远" : o === "rotate180" ? "翻转180" :
-                  o === "luma_invert" ? "明暗反相" : o === "dual_portal_out" ? "双门拉远" : o === "dual_portal_in" ? "双门推近" :
-                  o === "inner_circle" ? "内圆" : o === "flip_v" ? "上下镜像" : o === "flip_h" ? "左右镜像" :
-                  o === "rotate90" ? "旋转90" : o === "color_invert" ? "色彩反相" : o
-                )
-                .join(" → ")}
+              {opLabels.length > 9
+                ? `${opLabels.slice(0, 3).join(" → ")} → ⋯ → ${opLabels[opLabels.length - 1]}（共 ${opLabels.length} 个算子）`
+                : opLabels.join(" → ")}
             </Chip>
           </div>
           <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", letterSpacing: 1 }}>

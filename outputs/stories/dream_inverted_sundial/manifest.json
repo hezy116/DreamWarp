@@ -1,0 +1,167 @@
+{
+  "id": "story_dream_inverted_sundial",
+  "title": "日晷钟楼翻转时",
+  "story_input": "沙漠正午，年轻的测绘师爬上粉彩等轴测的日晷钟楼校准时间。影子像涨潮的沙，一寸寸漫过象牙色台阶。当最后一格台阶被影子吞没，整座钟楼缓缓翻转：白昼的石阶在明暗倒置中化作午夜星盘上的悬空回廊，十二座星座门依次亮起。门后是紫罗兰色的沙海，星座像金钉悬在头顶。测绘师站在星盘正中，看见自己的影子沿刻度走成一根指针。他解下腰间的金线，把正午的刻度系回天上。驼队仍抬头望日，以为这是最寻常的一个白昼。",
+  "aspect_ratio": "1:1",
+  "width": 1024,
+  "height": 1024,
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "最后一格象牙台阶被影子吞没，日晷面泛起紫色的微光",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "影子漫过最后一格象牙台阶，晷面刻度失守，触发钟楼即将翻转。",
+      "narration_beats": [
+        "最后一格——没了。",
+        "它沉进影子里，像被沙收走。",
+        "刻度活了？它在等我翻转。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/dream_inverted_sundial/stage_0.png",
+      "inner_texture": "stories/dream_inverted_sundial/stage_1.png",
+      "outer_depth_texture": "stories/dream_inverted_sundial/stage_0_depth.png",
+      "inner_depth_texture": "stories/dream_inverted_sundial/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (transpose)",
+      "subtitle": "钟楼翻转180度，白昼石阶化作午夜星盘上的悬空回廊",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "整座钟楼翻转，白昼石阶变成午夜星盘的悬空回廊，十二座星座门依次亮起。",
+      "narration_beats": [
+        "天翻过来了。",
+        "十二座星座门……一扇接一扇亮起。",
+        "原来背面一直是星盘。"
+      ],
+      "type": "warp",
+      "warp": "transpose",
+      "strength": 1.0,
+      "texture": "stories/dream_inverted_sundial/stage_1.png",
+      "target_texture": "stories/dream_inverted_sundial/stage_2.png",
+      "confusion_matrix": [
+        [
+          19.99,
+          19.71
+        ],
+        [
+          20.87,
+          20.95
+        ]
+      ],
+      "concealment": 0.5151,
+      "margin": 0.09,
+      "realism_penalty": 10.903,
+      "max_neon_ratio": 0.2033,
+      "min_anchor_gap": -4.24,
+      "depth_texture": "stories/dream_inverted_sundial/stage_1_depth.png",
+      "target_depth_texture": "stories/dream_inverted_sundial/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (dual_portal_out)",
+      "subtitle": "他在双拱之间把金线从星盘悬廊牵向正午刻度，紫罗兰沙海在门外伏着",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "测绘师立于双拱之间，用金线把午夜悬廊与正午刻度相连，准备走入星盘中心。",
+      "narration_beats": [
+        "门后是紫罗兰色的沙海。",
+        "星座像金钉，悬在头顶。",
+        "我得把这根线，系回正午。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.4,
+      "center": [
+        0.28,
+        0.5
+      ],
+      "outer_texture": "stories/dream_inverted_sundial/stage_3.png",
+      "inner_texture": "stories/dream_inverted_sundial/stage_2.png",
+      "outer_depth_texture": "stories/dream_inverted_sundial/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_inverted_sundial/stage_2_depth.png"
+    },
+    {
+      "title": "4. S3 → S4 (dual_portal_in)",
+      "subtitle": "星盘中心的同心刻度缓缓转动，影子沿着刻度被拉成指针",
+      "prompt_from": "S3",
+      "prompt_to": "S4",
+      "action_beat": "同心刻度向内汇聚，影子被刻度牵引成一根径向指针。",
+      "narration_beats": [
+        "刻度一圈圈收进来。",
+        "我的影子……被拉直了。",
+        "它指向的，正是正午的位置。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.4,
+      "center": [
+        0.72,
+        0.5
+      ],
+      "outer_texture": "stories/dream_inverted_sundial/stage_3.png",
+      "inner_texture": "stories/dream_inverted_sundial/stage_4.png",
+      "outer_depth_texture": "stories/dream_inverted_sundial/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_inverted_sundial/stage_4_depth.png"
+    },
+    {
+      "title": "5. S4 → S5 (rotate180)",
+      "subtitle": "十二座星座门围成整圈星盘，金钉缀满午夜穹顶",
+      "prompt_from": "S4",
+      "prompt_to": "S5",
+      "action_beat": "星座门环绕星盘连成一圈，紫罗兰沙海与金钉星辰稳定悬于头顶。",
+      "narration_beats": [
+        "十二门合成了一整圈刻度。",
+        "紫罗兰沙海不再涨了。",
+        "星盘稳住了，就等一根指针归位。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_inverted_sundial/stage_4.png",
+      "target_texture": "stories/dream_inverted_sundial/stage_5.png",
+      "confusion_matrix": [
+        [
+          21.84,
+          18.25
+        ],
+        [
+          22.4,
+          18.97
+        ]
+      ],
+      "concealment": 0.5056,
+      "margin": -3.43,
+      "realism_penalty": 1.781,
+      "max_neon_ratio": 0.0112,
+      "min_anchor_gap": 0.02,
+      "depth_texture": "stories/dream_inverted_sundial/stage_4_depth.png",
+      "target_depth_texture": "stories/dream_inverted_sundial/stage_5_depth.png"
+    },
+    {
+      "title": "6. S5 → S6 (zoom_out)",
+      "subtitle": "金线系回天上，沙漠仍是寻常白昼，驼队抬头望日",
+      "prompt_from": "S5",
+      "prompt_to": "S6",
+      "action_beat": "测绘师把金线从正午刻度系上晷针与天空，隐藏秩序归位，驼队只看见最寻常的太阳。",
+      "narration_beats": [
+        "金线系上去了——正午回到刻度里。",
+        "钟楼背过身，藏起它的星盘。",
+        "驼队抬起头，只当这是一个寻常的白昼。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/dream_inverted_sundial/stage_6.png",
+      "inner_texture": "stories/dream_inverted_sundial/stage_5.png",
+      "outer_depth_texture": "stories/dream_inverted_sundial/stage_6_depth.png",
+      "inner_depth_texture": "stories/dream_inverted_sundial/stage_5_depth.png"
+    }
+  ],
+  "theme": "monument"
+}

@@ -61,6 +61,12 @@ node recorder.mjs home --story dream_dunhuang_deer
 cd ..
 python video/cluster_jobs.py --submit --seeds 4 --ids dream_dunhuang_deer
 python video/cluster_jobs.py --poll
+#    若 CS172 分区长时间排队，可在任意单卡 24GB GPU 机器上用同一管线编译：
+#    （同步 dreamwarp/*.py、scripts/compile_storyboard.py 与 storyboard.json，
+#     模型目录 ~/models 下放 t5-xxl / if-i-xl / if-ii-m / swin2sr-x4 / sdxl-inpaint /
+#     depth-anything-v2-small / siglip-base-384，然后：）
+#    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python scripts/compile_storyboard.py \
+#        --storyboard outputs/stories/dream_dunhuang_deer/storyboard.json --if-seeds 101 202 303 404
 
 # 3) 录制 60fps 片段
 cd video
@@ -71,7 +77,8 @@ node recorder.mjs stories              # 6 部故事的 2.5D 定格轻晃（万�
 
 # 4) 生成 Remotion 数据并渲染成片
 node build_video_data.mjs --home-story dream_dunhuang_deer
-npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16
+npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16 \
+  --gl=angle --concurrency=8 --image-format=jpeg --jpeg-quality=90 --x264-preset=veryfast --pixel-format=yuv420p
 ```
 
 也可以一键等待集群并跑完剩余流程：

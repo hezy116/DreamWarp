@@ -271,7 +271,7 @@ function chapterMeta(seg: Segment): { idx: string; title: string; sub: string; a
     case "homeTyping":
     case "homeLoading":
     case "homeResult":
-      return { idx: "01", title: "第 1 站 · AI 造梦工坊 · 真实调用 DeepSeek", sub: "Playwright 真实操作页面 · 视频中生成的故事将同步由集群编译成动画", active: 0 };
+      return { idx: "01", title: "第 1 站 · AI 造梦工坊 · 真实调用 DeepSeek", sub: "Playwright 真实操作页面 · 视频中生成的故事将同步由 GPU 编译成动画", active: 0 };
     case "featurePoster":
       return { idx: "02", title: "第 2 站 · 主推长片 · 《零点钟楼：逆流时砂与双生真凶》", sub: "22 幕 · 25 节点 · 2 次分叉 · 4 结局 · 学校集群真实编译", active: 1 };
     case "featureHold":
@@ -283,7 +283,7 @@ function chapterMeta(seg: Segment): { idx: string; title: string; sub: string; a
     case "operators":
       return { idx: "02", title: "第 2 站 · 主推长片 · 细节 4/4：算子与语义变换", sub: "7 种像素空间视错觉算子 × 真实舞台图逐帧对比", active: 1 };
     case "story":
-      return { idx: "03", title: "第 3 站 · 风格万花筒 · 短篇巡礼", sub: "全部由造梦工坊真实生成 · 学校集群 GPU 编译出片", active: 2 };
+      return { idx: "03", title: "第 3 站 · 风格万花筒 · 短篇巡礼", sub: "全部由造梦工坊真实生成 · 真实 GPU 编译出片", active: 2 };
     case "pipeline":
       return { idx: "04", title: "第 4 站 · 五步造梦管线", sub: "把前面亲眼看到的每一步，对应回技术管线", active: 3 };
     case "outro":
@@ -521,7 +521,7 @@ const AgendaScene: React.FC<{ duration: number }> = ({ duration }) => {
             四站旅程：<span style={{ color: GOLD }}>先看一部 22 幕长篇</span>，再看五种画风
           </div>
           <div style={{ fontFamily: FONT_SANS, fontSize: 22, color: "#a8b5cb", marginTop: 12 }}>
-            从真实调用 DeepSeek 的造梦工坊，到集群编译的 22 幕分支长片，再到五种画风短篇 —— 按顺序看完 DreamWarp
+            从真实调用 DeepSeek 的造梦工坊，到 GPU 编译的 22 幕分支长片，再到五种画风短篇 —— 按顺序看完 DreamWarp
           </div>
         </div>
         {/* connector beam */}
@@ -575,7 +575,7 @@ const AgendaScene: React.FC<{ duration: number }> = ({ duration }) => {
           ▸ 主推长片细节 4 连看：2.5D 定格展演 · 魔镜透视 · 剧情星图 · 算子与语义变换
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 846, textAlign: "center", fontFamily: FONT_SANS, fontSize: 18, color: "#7f8da6", opacity: interpolate(t, [2.0, 2.8], [0, 1], clamp) }}>
-          所有画面均为真实页面录制 · 所有成片均由学校 Slurm 集群 CS172 真实编译出片
+          所有画面均为真实页面录制 · 所有成片均由真实 GPU 编译出片（学校 Slurm 集群 CS172 · 恒源云 3090）
         </div>
       </AbsoluteFill>
       <LightSweep period={190} strength={0.07} />
@@ -840,7 +840,7 @@ const HomeResultScene: React.FC<{
   const items = [
     { from: 0, n: 5, title: "审阅生成结果 · ① 补全的梦境故事", detail: `${homeClip.title} · 保留了每个意象：鸣沙山 · 九色鹿 · 月牙泉 · 藻井飞天 · 莲花铃（全文可编辑）` },
     { from: Math.round((rBible - 0.12) * FPS), n: 5, title: "审阅生成结果 · ② 故事圣经 · 分镜剧本", detail: "主角设定 · 画面圣经 · 因果链 · 因果信物 · 隐喻链：一次 DeepSeek 调用全部编排完成" },
-    { from: Math.round((rGen - 0.12) * FPS), n: 5, title: "审阅生成结果 · ③ 逐幕分镜时间线展开", detail: `${homeClip.stages} 幕分镜逐幕滚动：每幕提示词 · 转场算子 · 旁白节拍 → storyboard.json 已提交集群（第 3 站看成片）` },
+    { from: Math.round((rGen - 0.12) * FPS), n: 5, title: "审阅生成结果 · ③ 逐幕分镜时间线展开", detail: `${homeClip.stages} 幕分镜逐幕滚动：每幕提示词 · 转场算子 · 旁白节拍 → storyboard.json 已提交 GPU 编译（第 3 站看成片）` },
   ];
   const enter = interpolate(frame, [0, 14], [0, 1], clamp);
   return (
@@ -1543,7 +1543,7 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "nowrap", flex: "none" }}>
-          {clip.isHomeGenerated ? <Chip tone="gold" style={{ fontSize: 14, padding: "5px 11px" }}>✨ 第 1 站实时生成 · 集群编译</Chip> : null}
+          {clip.isHomeGenerated ? <Chip tone="gold" style={{ fontSize: 14, padding: "5px 11px" }}>✨ 第 1 站实时生成 · 云端 3090 编译</Chip> : null}
           <Chip tone="gold" style={{ fontSize: 14, padding: "5px 11px" }}>{clip.styleIcon} {clip.styleLabel}{clip.customStyle ? ` · ${clip.customStyle}` : ""}</Chip>
           <Chip tone="cyan" style={{ fontSize: 14, padding: "5px 11px" }}>{clip.lengthLabel} · {clip.stages} 幕 · {aspectLabel(clip.aspect)}</Chip>
         </div>
@@ -1630,7 +1630,7 @@ const PipelineScene: React.FC<{ duration: number }> = ({ duration }) => {
           })}
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 790, textAlign: "center", fontFamily: FONT_SANS, fontSize: 21, color: "#93a3bb" }}>
-          一句话 → 分镜 → 视错觉舞台图 → 超分外绘景深 → 2.5D 交互成片：全程真实接口调用 + 学校集群 GPU 编译
+          一句话 → 分镜 → 视错觉舞台图 → 超分外绘景深 → 2.5D 交互成片：全程真实接口调用 + 真实 GPU 编译（学校集群 · 云端 3090）
         </div>
       </AbsoluteFill>
       <LightSweep period={170} strength={0.07} />

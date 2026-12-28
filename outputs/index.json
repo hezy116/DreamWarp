@@ -1,14 +1,14 @@
 {
   "demos": [
     {
+      "id": "story_dream_dunhuang_deer",
+      "label": "Text-to-Dream: 九色鹿与莲花铃",
+      "manifest": "stories/dream_dunhuang_deer/manifest.json"
+    },
+    {
       "id": "story_dream_bronze_furnace",
       "label": "Text-to-Dream: 青铜炉开青莲花",
       "manifest": "stories/dream_bronze_furnace/manifest.json"
-    },
-    {
-      "id": "story_dream_dunhuang_deer",
-      "label": "Text-to-Dream: 月牙泉下莲花铃",
-      "manifest": "stories/dream_dunhuang_deer/manifest.json"
     },
     {
       "id": "story_dream_inverted_sundial",

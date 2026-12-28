@@ -31,8 +31,9 @@
   },
   "dream_dunhuang_deer": {
     "job_id": "1181976",
-    "state": "PENDING",
+    "state": "CANCELLED",
     "pulled": false,
-    "stages": 7
+    "stages": 7,
+    "note": "cancelled 2026-12-28 (CS172 GPUs all busy, est. start 23:56); new storyboard recompiled on rented RTX 3090 instead"
   }
 }

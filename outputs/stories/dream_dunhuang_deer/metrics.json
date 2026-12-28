@@ -1,85 +1,85 @@
 {
   "id": "dream_dunhuang_deer",
-  "title": "月牙泉下莲花铃",
+  "title": "九色鹿与莲花铃",
   "core_seeds": {
-    "1": 303,
+    "1": 101,
     "4": 303
   },
   "core_parity_mae": {
-    "1": 0.2456,
-    "4": 0.4692
+    "1": 0.0902,
+    "4": 0.241
   },
   "stage_scores": [
-    30.1,
-    22.32,
-    22.44,
-    32.07,
-    24.77,
-    20.97,
-    26.04
+    27.09,
+    24.62,
+    23.52,
+    26.73,
+    24.84,
+    23.04,
+    25.84
   ],
   "stage_realism": [
     {
-      "pos": 13.82,
-      "neg": 4.64,
-      "anchor_gap": 9.18,
-      "anatomy_gap": 15.69,
+      "pos": 13.95,
+      "neg": 2.19,
+      "anchor_gap": 11.76,
+      "anatomy_gap": 14.36,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.002,
+      "neon_ratio": 0.0243,
       "penalty": 0.0
     },
     {
-      "pos": 10.03,
-      "neg": 7.15,
-      "anchor_gap": 2.88,
-      "anatomy_gap": 7.55,
+      "pos": 10.98,
+      "neg": 4.14,
+      "anchor_gap": 6.84,
+      "anatomy_gap": 10.34,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0002,
+      "neon_ratio": 0.0391,
       "penalty": 0.0
     },
     {
-      "pos": 12.41,
-      "neg": 8.08,
-      "anchor_gap": 4.33,
-      "anatomy_gap": 9.11,
+      "pos": 12.13,
+      "neg": 3.81,
+      "anchor_gap": 8.32,
+      "anatomy_gap": 11.36,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0002,
+      "neon_ratio": 0.0391,
       "penalty": 0.0
     },
     {
-      "pos": 15.37,
-      "neg": 11.03,
-      "anchor_gap": 4.34,
-      "anatomy_gap": 17.77,
+      "pos": 13.68,
+      "neg": 6.1,
+      "anchor_gap": 7.58,
+      "anatomy_gap": 14.87,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0067,
+      "neon_ratio": 0.0046,
       "penalty": 0.0
     },
     {
-      "pos": 13.71,
-      "neg": 9.41,
-      "anchor_gap": 4.31,
-      "anatomy_gap": 11.54,
+      "pos": 9.43,
+      "neg": 4.53,
+      "anchor_gap": 4.9,
+      "anatomy_gap": 12.66,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0,
+      "neon_ratio": 0.0101,
       "penalty": 0.0
     },
     {
-      "pos": 11.91,
-      "neg": 7.09,
-      "anchor_gap": 4.82,
-      "anatomy_gap": 11.98,
+      "pos": 9.52,
+      "neg": 3.53,
+      "anchor_gap": 5.98,
+      "anatomy_gap": 13.7,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0,
+      "neon_ratio": 0.0101,
       "penalty": 0.0
     },
     {
-      "pos": 15.23,
-      "neg": 3.94,
-      "anchor_gap": 11.29,
-      "anatomy_gap": 15.11,
+      "pos": 14.27,
+      "neg": 4.45,
+      "anchor_gap": 9.83,
+      "anatomy_gap": 18.32,
       "anatomy_penalty": 0.0,
-      "neon_ratio": 0.0,
+      "neon_ratio": 0.005,
       "penalty": 0.0
     }
   ]

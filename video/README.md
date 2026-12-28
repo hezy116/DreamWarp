@@ -67,6 +67,23 @@ npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 -
 python video/auto_pipeline.py --interval 60 --timeout-hours 24 --home-story dream_dunhuang_deer
 ```
 
+## 成片与实测记录
+
+- 最终成片：`video/out/dreamwarp_demo.mp4`（1920×1080 @ 60fps，H.264 CRF 16，79.95 秒，约 75 MB；目录已 gitignore）。
+- 6 个故事全部由真实 `/api/dream` 生成分镜，并已在学校集群 CS172 编译完成、拉回到 `outputs/stories/dream_*` 并注册进 `outputs/index.json`：
+
+| 故事 | 集群任务 | 备注 |
+| --- | --- | --- |
+| `dream_whale_library`（4 幕） | 1179499，37.6 分钟 | 首个完成 |
+| `dream_inverted_sundial`（7 幕） | 1180366 | 重提后 2 小时时限 |
+| `dream_dunhuang_deer`（7 幕，自定义画风） | 1180370 | 分镜来自 `recorder.mjs home` 的真实响应 |
+| `dream_candle_fleet`（13 幕） | 1180367 | 3.5 小时时限 |
+| `dream_lantern_bridge`（13 幕） | 1180368 | 3.5 小时时限 |
+| `dream_bronze_furnace`（22 幕） | 1180369 | 5 小时时限，`deepseek-chat` 生成分镜 |
+
+- 实测在 TITAN X Pascal 节点上，4 幕故事（4 seeds、每核 2 个候选算子）约需 36 分钟，因此 `scripts/text_to_dream.py` 的 `_slurm_time_for_stages` 已按幕数放宽为 2 / 2.5 / 3.5 / 5 小时，避免任务被中途杀掉。
+- 注意：Windows 下 `npx` 是 `npx.cmd`，`auto_pipeline.py` 已用 `shutil.which` 解析可执行文件。
+
 ## 环境要求
 
 - Node.js 18+、`npm install`（本目录 `package.json`：`playwright` + `remotion` + React）

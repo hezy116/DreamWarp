@@ -22,10 +22,20 @@ export type Segment =
       compileHover: number;
     }
   | { kind: "featurePoster"; from: number; duration: number }
-  | { kind: "featureHold"; from: number; duration: number; clip: string; trimStart: number; events: TimelineEvent[] }
   | { kind: "featureLens"; from: number; duration: number; clip: string; trimStart: number; events: TimelineEvent[] }
   | { kind: "featureMap"; from: number; duration: number; clip: string; trimStart: number; events: TimelineEvent[] }
-  | { kind: "operators"; from: number; duration: number }
+  | {
+      kind: "operators";
+      from: number;
+      duration: number;
+      clip: string;
+      trimStart: number;
+      events: TimelineEvent[];
+      introSec: number;
+      leadSec: number;
+      quickSec: number;
+      recapSec: number;
+    }
   | {
       kind: "story";
       from: number;
@@ -56,11 +66,11 @@ export function buildSegments(): Segment[] {
   };
   const clipOf = (name: string): ClipWindow | null => (feature && feature.clips ? feature.clips[name] : null);
 
-  // 00 — cold open + showcase plan (agenda)
-  push({ kind: "intro", duration: Math.round(5.4 * FPS) });
-  push({ kind: "agenda", duration: Math.round(6.6 * FPS) });
+  // 00 — cold open + compact showcase plan
+  push({ kind: "intro", duration: Math.round(3.4 * FPS) });
+  push({ kind: "agenda", duration: Math.round(5.0 * FPS) });
 
-  // 01 — AI dream workshop: real /api/dream call (typing -> loading -> result)
+  // 01 — AI dream workshop: real /api/dream call (typing -> loading -> result), brief & snappy
   if (homeClip) {
     const ev = homeClip.events;
     const homeReady = eventTime(ev, "home_ready", 1.0);
@@ -70,18 +80,17 @@ export function buildSegments(): Segment[] {
     const scrollGenerate = eventTime(ev, "scroll_generate", scrollBible + 2);
     const compileHover = eventTime(ev, "compile_hover", 0);
     const homeEnd = eventTime(ev, "home_end", homeClip.clipDuration);
-    const typingStart = Math.max(0, homeReady - 0.75);
-    const typingDur = Math.min(31, Math.max(4, genClick + 0.32 - typingStart));
+    const typingStart = Math.max(0, homeReady - 0.55);
+    const typingDur = Math.min(13, Math.max(4, genClick + 0.3 - typingStart));
     push({ kind: "homeTyping", duration: Math.round(typingDur * FPS), trimStart: typingStart });
 
-    push({ kind: "homeLoading", duration: Math.round(3.6 * FPS), trimStart: genClick + 0.18 });
+    push({ kind: "homeLoading", duration: Math.round(2.6 * FPS), trimStart: genClick + 0.18 });
 
-    const resStart = Math.max(0, resultShown - 0.4);
-    // Only extend to the compile-button hover when it was a genuine on-screen hover; otherwise
-    // end shortly after the story-bible timeline scroll.
-    const hoverOk = compileHover > scrollGenerate + 0.4 && compileHover < homeEnd - 0.1;
-    const resEnd = Math.min(homeClip.clipDuration, hoverOk ? compileHover + 1.35 : scrollGenerate + 1.7);
-    const resDur = Math.min(15, Math.max(4, resEnd - resStart));
+    const resStart = Math.max(0, resultShown - 0.35);
+    // Extend to the compile-button hover only when it was a genuine on-screen hover.
+    const hoverOk = compileHover > scrollGenerate + 0.3 && compileHover < homeEnd - 0.08;
+    const resEnd = Math.min(homeClip.clipDuration, homeEnd, hoverOk ? compileHover + 0.8 : scrollGenerate + 1.4);
+    const resDur = Math.min(9, Math.max(4, resEnd - resStart));
     push({
       kind: "homeResult",
       duration: Math.round(resDur * FPS),
@@ -93,25 +102,16 @@ export function buildSegments(): Segment[] {
     });
   }
 
-  // 02 — featured long story (22-stage branching clocktower)
-  push({ kind: "featurePoster", duration: Math.round(6.4 * FPS) });
-  const hold = clipOf("hold");
-  if (hold) {
-    const h = eventTime(hold.events, "hold_hint", 1.0);
-    // start just after the recording's start-overlay fade has finished, so the clip opens
-    // cleanly on the 2.5D hold stage (otherwise ~0.1s of the fading overlay flashes first).
-    const trimStart = Math.max(0, h + 0.13);
-    const dur = Math.min(7.2, Math.max(3, hold.duration - trimStart - 0.05));
-    push({ kind: "featureHold", duration: Math.round(dur * FPS), clip: hold.clip, trimStart, events: hold.events });
-  }
+  // 02 — featured long story (22-stage branching clocktower): poster + brief lens + brief star map
+  push({ kind: "featurePoster", duration: Math.round(4.4 * FPS) });
   const lens = clipOf("lens");
   if (lens) {
     const e = lens.events;
     const startClick = eventTime(e, "start_clicked", 1.0);
-    const branchEntered = eventTime(e, "branch_entered", lens.duration - 2.2);
+    const branchEntered = eventTime(e, "branch_entered", lens.duration - 1.2);
     const lensEnd = eventTime(e, "lens_end", lens.duration);
     const trimStart = Math.max(0, startClick + 0.32);
-    const endT = Math.min(lens.duration, (branchEntered > 0 ? branchEntered : lensEnd) + 1.55);
+    const endT = Math.min(lens.duration, (branchEntered > 0 ? branchEntered : lensEnd) + 0.85);
     const dur = Math.max(4, endT - trimStart);
     push({ kind: "featureLens", duration: Math.round(dur * FPS), clip: lens.clip, trimStart, events: lens.events });
   }
@@ -119,24 +119,41 @@ export function buildSegments(): Segment[] {
   if (mapClip) {
     const e = mapClip.events;
     const mapOpen = eventTime(e, "map_open", 1.0);
-    const mapClose = eventTime(e, "map_close", mapClip.duration - 1.2);
-    const trimStart = Math.max(0, mapOpen - 1.15);
-    const endT = Math.min(mapClip.duration, mapClose + 0.9);
+    const mapExpandFuture = eventTime(e, "map_expand_future", mapOpen + 5);
+    const trimStart = Math.max(0, mapOpen - 0.9);
+    const endT = Math.min(mapClip.duration, mapExpandFuture + 0.8);
     const dur = Math.max(4, endT - trimStart);
     push({ kind: "featureMap", duration: Math.round(dur * FPS), clip: mapClip.clip, trimStart, events: mapClip.events });
   }
-  // operators & semantic metamorphosis (Remotion-built from real compiled stage images)
-  if (feature) {
+  // operators: 2.5D freeze-frame showcase as the LEAD "operator", then 7 quick pixel-op slots
+  const hold = clipOf("hold");
+  if (feature && hold) {
+    const h = eventTime(hold.events, "hold_hint", 1.0);
+    const trimStart = Math.max(0, h + 0.13);
+    const introSec = 1.2;
+    const leadSec = Math.min(7.0, Math.max(4.0, hold.duration - trimStart - 0.05));
+    const quickSec = 1.15;
+    const recapSec = 1.7;
     const n = feature.cores.length;
-    const secs = 1.35 + n * 2.7 + 2.1;
-    push({ kind: "operators", duration: Math.round(secs * FPS) });
+    const secs = introSec + leadSec + quickSec * n + recapSec;
+    push({
+      kind: "operators",
+      duration: Math.round(secs * FPS),
+      clip: hold.clip,
+      trimStart,
+      events: hold.events,
+      introSec,
+      leadSec,
+      quickSec,
+      recapSec,
+    });
   }
 
-  // 03 — style kaleidoscope: short stories across visual styles
+  // 03 — style kaleidoscope: five short stories across visual styles
   stories.forEach((clip, index) => {
-    const hold = eventTime(clip.events, "hold_hint", 1.2);
-    const trimStart = Math.max(0, hold + 0.13);
-    const dur = Math.min(4.7, Math.max(2.5, clip.clipDuration - trimStart - 0.05));
+    const holdT = eventTime(clip.events, "hold_hint", 1.2);
+    const trimStart = Math.max(0, holdT + 0.13);
+    const dur = Math.min(3.2, Math.max(2.4, clip.clipDuration - trimStart - 0.05));
     push({
       kind: "story",
       duration: Math.round(dur * FPS),
@@ -149,8 +166,8 @@ export function buildSegments(): Segment[] {
   });
 
   // 04 — five-step pipeline recap + outro
-  push({ kind: "pipeline", duration: Math.round(6.8 * FPS) });
-  push({ kind: "outro", duration: Math.round(5.2 * FPS) });
+  push({ kind: "pipeline", duration: Math.round(4.6 * FPS) });
+  push({ kind: "outro", duration: Math.round(3.6 * FPS) });
   return segs;
 }
 

@@ -224,19 +224,31 @@ async function cursorPos(page) {
   }
 }
 
-// Glide the real mouse along an ease-in-out path, pacing each CDP move ~18ms apart so
-// the recorded pointer motion is continuous (no teleporting).
+// Glide the real mouse along an ease-in-out path using raw fire-and-forget CDP
+// mouseMoved events every ~16ms. Playwright's `page.mouse.move` waits a full protocol
+// round-trip per step (~40-70ms under load), which turned a nominal 560ms glide into a
+// 2s+ stuttering 14fps cursor; raw CDP keeps the real duration and a smooth 30fps path.
 async function glide(page, x, y, durMs = 600) {
   const cur = await cursorPos(page);
-  const steps = Math.max(8, Math.round(durMs / 18));
+  const cdp = await cdpFor(page);
+  const steps = Math.max(6, Math.round(durMs / 16));
   const dx = x - cur.x;
   const dy = y - cur.y;
+  const interval = Math.max(8, durMs / steps);
   for (let i = 1; i <= steps; i++) {
     const u = i / steps;
     const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    await page.mouse.move(cur.x + dx * e, cur.y + dy * e);
-    await sleep(Math.max(8, durMs / steps));
+    cdp.send("Input.dispatchMouseEvent", {
+      type: "mouseMoved",
+      x: +(cur.x + dx * e).toFixed(1),
+      y: +(cur.y + dy * e).toFixed(1),
+      button: "none",
+      buttons: 0,
+    }).catch(() => {});
+    await sleep(interval);
   }
+  cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 }).catch(() => {});
+  await sleep(48);
 }
 
 async function glideClick(page, x, y, durMs = 600, preClickMs = 140) {
@@ -299,24 +311,24 @@ async function recordHome(browser, storyId) {
   await page.waitForSelector("#dreamGenerateBtn", { timeout: 20000 });
   const rec = new ScreencastRecorder(page, `home_${storyId}`);
   await rec.start();
-  await sleep(1600);
+  await sleep(1400);
   rec.mark("home_ready");
 
-  // 1) focus textarea and type the seed text
+  // 1) focus textarea and type the seed text (fast but real key events; capture is ~30fps)
   const inputC = await centerOf(page, "#dreamSeedInput");
-  await glideClick(page, inputC.x, inputC.y, 620);
+  await glideClick(page, inputC.x, inputC.y, 360, 80);
   rec.mark("input_clicked");
-  await sleep(220);
-  await page.keyboard.type(spec.seed_text, { delay: 44 });
+  await sleep(120);
+  await page.keyboard.type(spec.seed_text, { delay: 26 });
   rec.mark("typing_done");
-  await sleep(340);
+  await sleep(180);
 
-  // 2) pick style / length / aspect / tone pills
+  // 2) pick style / length / aspect / tone pills (short, snappy glides)
   const clickPill = async (sel, label) => {
     const c = await centerOf(page, sel);
-    await glideClick(page, c.x, c.y, 560);
+    await glideClick(page, c.x, c.y, 320, 70);
     rec.mark(`pill_${label}`);
-    await sleep(360);
+    await sleep(170);
   };
   await clickPill(`#styleOptions .pill[data-style="${spec.style_preset}"]`, "style");
   await clickPill(`#lengthOptions .pill[data-stages="${spec.target_stages}"]`, "length");
@@ -324,21 +336,19 @@ async function recordHome(browser, storyId) {
   await clickPill(`#toneOptions .pill[data-tone="${spec.tone}"]`, "tone");
   if (spec.style_preset === "custom" && spec.custom_style) {
     const sum = await centerOf(page, ".adv-box summary");
-    await glideClick(page, sum.x, sum.y, 480);
-    await sleep(400);
+    await glideClick(page, sum.x, sum.y, 280, 70);
+    await sleep(220);
     const cs = await centerOf(page, "#customStyleInput");
-    await glideClick(page, cs.x, cs.y, 520);
-    await sleep(150);
-    await page.keyboard.type(spec.custom_style, { delay: 44 });
+    await glideClick(page, cs.x, cs.y, 260, 60);
+    await sleep(90);
+    await page.keyboard.type(spec.custom_style, { delay: 26 });
     rec.mark("custom_style_done");
-    await sleep(300);
+    await sleep(160);
   }
 
   // 3) click generate -> REAL /api/dream call
   const genC = await centerOf(page, "#dreamGenerateBtn");
-  await glide(page, genC.x, genC.y, 560);
-  await sleep(200);
-  await page.mouse.click(genC.x, genC.y);
+  await glideClick(page, genC.x, genC.y, 320, 80);
   rec.mark("generate_clicked");
   const outcome = await page.waitForFunction(
     () => {
@@ -379,37 +389,37 @@ async function recordHome(browser, storyId) {
     console.warn("[home] WARNING: did not capture /api/dream response JSON");
   }
 
-  await sleep(1000);
-  // 4) smoothly scroll through the result cards with tiny wheel steps (~330 px/s)
+  await sleep(700);
+  // 4) smoothly scroll through the result cards with tiny wheel steps
   const grid = await page.evaluate(() => {
     const r = document.getElementById("dreamResult").getBoundingClientRect();
     return { x: 960, y: 620 };
   });
-  await glide(page, grid.x, grid.y, 700);
-  await sleep(220);
+  await glide(page, grid.x, grid.y, 420);
+  await sleep(120);
   rec.mark("scroll_start");
-  await wheelScrollSmooth(page, 470, { stepPx: 12, intervalMs: 18 });
+  await wheelScrollSmooth(page, 470, { stepPx: 14, intervalMs: 16 });
   rec.mark("scroll_bible");
-  await sleep(380);
-  await wheelScrollSmooth(page, 560, { stepPx: 12, intervalMs: 18 });
+  await sleep(200);
+  await wheelScrollSmooth(page, 560, { stepPx: 14, intervalMs: 16 });
   rec.mark("scroll_generate");
-  await sleep(600);
+  await sleep(280);
 
   // 5) glide to the compile button (hover only, no click). Card ③ sits below the tall
   // storyboard card, so bring it on-screen first and only mark the hover when it really is.
   const compileBtn = page.locator("#compileDreamBtn");
   if (await compileBtn.isVisible().catch(() => false)) {
     await compileBtn.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" })).catch(() => {});
-    await sleep(1000);
+    await sleep(750);
     const box = await compileBtn.boundingBox();
     if (box && box.y > 70 && box.y + box.height < 1080 - 40) {
       rec.mark("scroll_compile");
-      await glide(page, box.x + box.width / 2, box.y + box.height / 2, 720);
-      await sleep(600);
+      await glide(page, box.x + box.width / 2, box.y + box.height / 2, 420);
+      await sleep(350);
       rec.mark("compile_hover");
     }
   }
-  await sleep(700);
+  await sleep(400);
   rec.mark("home_end");
   await rec.stop();
   await context.close();
@@ -496,14 +506,14 @@ async function recordFeatureLens(browser, storyId) {
     await sleep(1100);
     const rec = new ScreencastRecorder(page, "feature_lens");
     await rec.start();
-    await sleep(600);
+    await sleep(500);
     rec.mark("overlay_ready");
     const startC = await centerOf(page, "#startInteractiveBtn");
-    await glideClick(page, startC.x, startC.y, 560);
+    await glideClick(page, startC.x, startC.y, 360, 80);
     rec.mark("start_clicked");
     await page.waitForSelector("#interactCue:not(.hidden)", { timeout: 20000 });
     rec.mark("fork_ready");
-    await sleep(850);
+    await sleep(500);
 
     const cb = await page.locator("#glCanvas").boundingBox();
     const px = (u, v) => ({ x: cb.x + u * cb.width, y: cb.y + v * cb.height });
@@ -511,26 +521,26 @@ async function recordFeatureLens(browser, storyId) {
     const pB = px(0.74, 0.48);
     const pN = px(0.5, 0.2);
 
-    await glide(page, pN.x, pN.y, 480);
-    await sleep(260);
+    await glide(page, pN.x, pN.y, 320);
+    await sleep(140);
     rec.mark("neutral");
     await page.keyboard.down("Shift");
     rec.mark("shift_down");
-    await sleep(520);
-    await glide(page, pA.x, pA.y, 1100);
+    await sleep(360);
+    await glide(page, pA.x, pA.y, 620);
     rec.mark("lens_a");
-    await sleep(620);
-    await glide(page, pB.x, pB.y, 1500);
+    await sleep(420);
+    await glide(page, pB.x, pB.y, 820);
     rec.mark("lens_b");
-    await sleep(620);
+    await sleep(420);
     await page.keyboard.up("Shift");
     rec.mark("shift_up");
-    await sleep(360);
-    await glide(page, pA.x, pA.y, 950);
+    await sleep(240);
+    await glide(page, pA.x, pA.y, 520);
     rec.mark("hover_a");
-    await sleep(1950); // 1.2s hover enters branch A; the portal transition starts
+    await sleep(1500); // ~1.2s hover enters branch A; the portal transition starts
     rec.mark("branch_entered");
-    await sleep(1500);
+    await sleep(550);
     rec.mark("lens_end");
     await rec.stop();
   } finally {
@@ -619,10 +629,10 @@ async function recordFeatureMap(browser, storyId) {
     await sleep(600);
     rec.mark("map_rec");
     const mapBtn = await centerOf(page, "#storyMapBtn");
-    await glideClick(page, mapBtn.x, mapBtn.y, 620);
+    await glideClick(page, mapBtn.x, mapBtn.y, 440, 80);
     rec.mark("map_open");
     await page.waitForSelector(".story-map-card", { timeout: 10000 });
-    await sleep(1700); // mask/starfield entrance + auto-centering on the current node
+    await sleep(1100); // mask/starfield entrance + auto-centering on the current node
     rec.mark("map_ready");
 
     // Smooth wheel via raw CDP (fire-and-forget so steps are paced by sleep, not by
@@ -665,8 +675,8 @@ async function recordFeatureMap(browser, storyId) {
         [matchText, Boolean(opts.rightOnly)]
       );
       if (!info) return false;
-      await wheelScrollSmooth(page, Math.round(info.dy), { stepPx: 14, intervalMs: 18 });
-      await sleep(280);
+      await wheelScrollSmooth(page, Math.round(info.dy), { stepPx: 16, intervalMs: 16 });
+      await sleep(200);
       return true;
     };
 
@@ -680,16 +690,16 @@ async function recordFeatureMap(browser, storyId) {
         console.warn(`[map] chain pill not found for "${matchText}"`);
         return false;
       }
-      await glide(page, target.x, target.y, 700);
-      await sleep(160);
+      await glide(page, target.x, target.y, 460);
+      await sleep(70);
       await page.mouse.click(target.x, target.y);
       rec.mark(label);
       console.log(`[map] clicked chain pill: ${target.text}`);
-      await sleep(opts.afterMs || 1250);
+      await sleep(opts.afterMs || 750);
       return true;
     };
 
-    const scrollToEdge = async (edge, label, { stepPx = 14, intervalMs = 18 } = {}) => {
+    const scrollToEdge = async (edge, label, { stepPx = 16, intervalMs = 16 } = {}) => {
       const cur = await cursorPos(page);
       const state = await page.evaluate(() => {
         const el = document.querySelector(".story-map-scroll");
@@ -704,36 +714,36 @@ async function recordFeatureMap(browser, storyId) {
         cdp.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: cur.x, y: cur.y, deltaX: 0, deltaY: dir * stepPx }).catch(() => {});
         await sleep(intervalMs);
       }
-      await sleep(320);
+      await sleep(220);
       const after = await page.evaluate(() => Math.round(document.querySelector(".story-map-scroll").scrollTop));
       if (label) rec.mark(label);
       console.log(`[map] smooth scroll ${edge}: ${Math.round(state.top)} -> ${after} (target ${Math.round(target)}, ${steps} steps)`);
       return after;
     };
 
-    await sleep(1400); // hold on the auto-centered view (current ending highlighted in gold)
+    await sleep(650); // hold on the auto-centered view (current ending highlighted in gold)
     // bottom → expand the final trunk chain (已探索 5 幕: nodes 16..20) and settle on the ending
     await clickPillByText("已探索 5 幕", "map_expand_past");
     await scrollToEdge("bottom", "map_scroll_1");
-    await sleep(500);
+    await sleep(250);
     // preview of the still-locked branch B (未解锁 4 幕)
     await clickPillByText("未解锁 4 幕", "map_expand_future", { rightOnly: true });
-    await sleep(500);
+    await sleep(250);
     // retrace to the beginning of the star route
     await scrollToEdge("top", "map_scroll_top");
-    await sleep(450);
+    await sleep(220);
     // expand remaining collapsed explored chains at the top (a7..a8, then n1..n4)
     await clickPillByText("已探索 2 幕", "map_expand_past2");
-    await clickPillByText("已探索 4 幕", "map_expand_past4", { afterMs: 1000 });
-    await sleep(350);
+    await clickPillByText("已探索 4 幕", "map_expand_past4", { afterMs: 650 });
+    await sleep(180);
     // guided tour of the fully expanded 25-node route: top → bottom
     await scrollToEdge("bottom", "map_scroll_2");
-    await sleep(1000);
+    await sleep(500);
 
     const closeBtn = await centerOf(page, ".story-map-close");
-    await glideClick(page, closeBtn.x, closeBtn.y, 800);
+    await glideClick(page, closeBtn.x, closeBtn.y, 480, 80);
     rec.mark("map_close");
-    await sleep(900);
+    await sleep(450);
     rec.mark("map_end");
     await rec.stop();
     console.log(`[map] drive summary: ${JSON.stringify(driven)}`);

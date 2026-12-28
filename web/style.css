@@ -1900,8 +1900,9 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px 18px;
-  flex-wrap: wrap;
+  gap: 5px 16px;
+  /* 单行固定高度：提示文字变长时用省略号收缩，避免整条工具栏换行导致画面上下跳动 */
+  flex-wrap: nowrap;
   backdrop-filter: blur(14px);
 }
 
@@ -1924,6 +1925,10 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   right: auto;
   top: auto;
   bottom: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: none;
   width: auto;
   display: inline-flex;
@@ -1933,7 +1938,7 @@ body.dev-mode .cinema-stage-unit .viewport-card {
   border: none;
   border-radius: 0;
   padding: 2px 4px;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.4;
   background: transparent;
   color: var(--muted);

@@ -189,13 +189,16 @@ python scripts/text_to_dream.py "你的任意中文故事..." --op auto
 
 ### 5. 生成演示视频（真实调用 + 学校集群动画 + Remotion 合成）
 
-`video/` 目录包含演示视频管线：真实调用 `/api/dream` 录制造梦工坊流程，并将视频中出现的 6 个故事（4/7/13/22 幕，覆盖水彩、纪念碑谷、油画、浮世绘、水墨与自定义画风）同步提交到学校 Slurm 集群编译成 2.5D 动画，最后由 Remotion 合成 1080p60 成片。详见 [`video/README.md`](video/README.md)。
+`video/` 目录包含演示视频管线（v2：**CDP 60fps 真帧录制 → CFR 60fps MP4 → Remotion 合成**）：真实调用 `/api/dream` 录制造梦工坊流程，并以 22 幕分支长片《零点钟楼：逆流时砂与双生真凶》为主推，逐项细看 **2.5D 定格展演、魔镜透视、剧情星图、7 种算子与语义变换**，再用 5 部短篇展示水彩 / 纪念碑谷 / 自定义敦煌 / 浮世绘 / 水墨五种画风，最后回到五步造梦管线。视频里出现的每个故事（含第 1 站实时生成的故事）都同步提交学校 Slurm 集群编译成 2.5D 交互动画。详见 [`video/README.md`](video/README.md)。
 
 ```bash
 python video/generate_storyboards.py --server http://127.0.0.1:8000   # 真实生成分镜
-cd video && node recorder.mjs home --story dream_dunhuang_deer && cd .. # 真实录制造梦工坊流程
-python video/cluster_jobs.py --submit --seeds 4                         # 提交学校集群
-python video/auto_pipeline.py --home-story dream_dunhuang_deer          # 等待→拉回→录放映厅→渲染成片
+cd video && node recorder.mjs home --story dream_dunhuang_deer && cd .. # 真实录制造梦工坊流程（60fps）
+python video/cluster_jobs.py --submit --seeds 4 --ids dream_dunhuang_deer  # 新分镜提交学校集群
+python video/cluster_jobs.py --poll                                     # 轮询并拉回注册
+cd video && node recorder.mjs hold && node recorder.mjs lens && node recorder.mjs map && node recorder.mjs stories
+node build_video_data.mjs --home-story dream_dunhuang_deer
+npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16
 ```
 
 ---

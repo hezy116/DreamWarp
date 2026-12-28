@@ -347,3 +347,19 @@ flowchart LR
   3. **魔镜交互修正（`web/app.js`、`index.html`）**：提示改为「按住 Shift 打开魔镜」；指针进入分叉点 0.17 UV 范围才实时预览该分支，否则提示「靠近分叉点窥探分支」；结局处不提示；自由探索梦境分支同步更新文案与交互。
   4. **无边框纵向滚动剧情星图（`web/storymap.js`、`style.css`）**：侧栏加宽至 480px 并改为无边框透明底板，直接浮于页面星空之上，支持上下滚动；大号发光星辰徽章（当前金色星芒、已探索冰蓝光轨、已抵达结局翠绿、未解锁灰虚线）+ 星尘/星云背景，单节点右侧大字号标题、多分支下方双行标签；直线段折叠为 `⋯ ×N` 胶囊，点击展开/收起；弹窗版同步改为纵向滚动星图并支持线性故事；`style.css?v=v56`、`storymap.js?v=v53`、`app.js?v=v61`、`shader.js?v=v60`。
 - **在线部署**：`main` 提交后执行 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（419 文件 / 21.33 MB）并推送 `gh-pages`。
+
+---
+
+## Slide 24 · 阶段二十四（v6.3）：单行提示条修复 + 演示视频 v2（60fps 真帧录制 · 四站旅程）
+
+- **当时的问题**：
+  1. 放映厅底部交互提示条宽度随文案自适应：魔镜长标签（如「✨ 魔镜透视：支线 B · 潜入铁梯机关追查假面」）会把提示条挤成两行，画布高度随之被动跳动；
+  2. 演示视频 v1 用 Playwright 固定 25fps 的 WebM 录屏放进 60fps Remotion 时间线，出现 2-3 帧节奏抖动；步骤说明框每 40 帧重新弹跳、框宽随文案重排抖动；滚轮与指针位移存在大步跳变；
+  3. v1 叙事顺序零散：造梦工坊、长片、短篇、管线被轮流切碎，主推长片也没有足够篇幅细看 2.5D、魔镜、剧情星图与算子语义。
+- **核心改进**：
+  1. **单行固定高度提示条（`web/style.css`、`web/index.html` `style.css?v=v57`）**：`.utility-hint-strip` 改为 `flex-wrap: nowrap`，`.interact-cue` / `.lens-hint-badge` 使用 `flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem`；实测长标签下提示条恒定单行（高度 ≈ 40.27px）、徽章文字不被截断、画布高度不变。
+  2. **60fps 真帧录制管线（`video/recorder.mjs`、`video/assemble_clip.py`）**：CDP `Page.startScreencast`（JPEG q92 · 1920×1080 · `everyNthFrame:1`）逐帧去重并记录时间戳，OpenCV 重采样为 **CFR 60fps MP4**；平滑手势（缓动真实鼠标、CDP 微步滚轮、rAF 合成 `pointermove` 2.5D 轻晃、画布内注入光标环/点击涟漪）；模式 `home / stories / hold / lens / map`。
+  3. **演示视频 v2「四站旅程」（`video/remotion/src/timeline.ts`、`Demo.tsx`、`build_video_data.mjs`）**：开场 → 展示计划 → **第 1 站 造梦工坊**（真实 DeepSeek `/api/dream` 响应，60fps 操作录制）→ **第 2 站 主推长片《零点钟楼：逆流时砂与双生真凶》**（3D 行星环海报 + 细节 1/4 **2.5D 定格展演** + 细节 2/4 **魔镜透视**（按住 Shift 靠近 A/B 光点窥探支线并悬停进入支线 A）+ 细节 3/4 **剧情星图**（展开折叠的已探索章节、预览未解锁支线 B、滚完整条路线）+ 细节 4/4 **7 种算子与语义变换**（真实舞台图驱动的 `inner_circle / luma_invert / quad_swap / transpose / rotate180 / rgb_cycle / concentric_rings` CSS 动画 + 变换前后语义卡片））→ **第 3 站 风格万花筒**（水彩 / 纪念碑谷 / 自定义敦煌 / 浮世绘 / 水墨 5 部短篇，其中敦煌来自第 1 站实时生成并由集群编译）→ **第 4 站 五步管线** → 片尾。顶部固定站点徽章 + 四站路线轨 + 底部进度条；步骤条固定几何 + 绝对定位交叉淡入（无弹跳、无重排）。
+  4. **自定义画风英文化（`dreamwarp/director.py`）**：新增 `StoryDirector._english_style_phrase()` 将中文自定义画风（如「敦煌壁画 · 鎏金青绿 · 飞天藻井」）映射为英文 prompt 短语，Pass 1/Pass 2 提示词统一使用英文风格短语，并在校验前对模型回显的中文风格标签做安全清洗，修复 `/api/dream` 在自定义画风下偶发 `Stage 0 prompt must be pure English` 的 400 错误。
+- **实测记录**：见 `video/README.md`「成片与实测记录（v2）」。
+- **在线部署**：`main` 提交后执行 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（419 文件 / 21.33 MB）并推送 `gh-pages`。

@@ -1,0 +1,54 @@
+{
+  "id": "dream_whale_library",
+  "title": "鲸腹里的星图图书馆",
+  "core_seeds": {
+    "1": 303
+  },
+  "core_parity_mae": {
+    "1": 0.1329
+  },
+  "stage_scores": [
+    29.29,
+    24.96,
+    23.57,
+    26.73
+  ],
+  "stage_realism": [
+    {
+      "pos": 10.09,
+      "neg": 2.42,
+      "anchor_gap": 7.67,
+      "anatomy_gap": 8.16,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0011,
+      "penalty": 0.0
+    },
+    {
+      "pos": 9.48,
+      "neg": 10.4,
+      "anchor_gap": -0.92,
+      "anatomy_gap": 10.19,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0326,
+      "penalty": 2.906
+    },
+    {
+      "pos": 9.69,
+      "neg": 8.84,
+      "anchor_gap": 0.84,
+      "anatomy_gap": 11.65,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0326,
+      "penalty": 0.787
+    },
+    {
+      "pos": 4.43,
+      "neg": -2.86,
+      "anchor_gap": 7.29,
+      "anatomy_gap": 14.72,
+      "anatomy_penalty": 0.0,
+      "neon_ratio": 0.0,
+      "penalty": 0.0
+    }
+  ]
+}

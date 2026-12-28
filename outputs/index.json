@@ -1,6 +1,11 @@
 {
   "demos": [
     {
+      "id": "story_dream_whale_library",
+      "label": "Text-to-Dream: 鲸腹里的星图图书馆",
+      "manifest": "stories/dream_whale_library/manifest.json"
+    },
+    {
       "id": "story_little_prince_grand_odyssey_56",
       "label": "👑 小王子 · 十三星域与六重归途",
       "manifest": "stories/little_prince_grand_odyssey_56/manifest.json"

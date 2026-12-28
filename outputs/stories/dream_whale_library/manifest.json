@@ -1,0 +1,89 @@
+{
+  "id": "story_dream_whale_library",
+  "title": "鲸腹里的星图图书馆",
+  "story_input": "雨停了，旧码头的木桩还滴着水。一只折纸小船载着发光的铜钥匙漂向海心，忽然被一头温柔的蓝鲸连同整片星空一起吞进腹中。鲸腹里没有黑暗，只有一座漂浮在潮汐上的星图图书馆，书架像浪一样起伏。小船长出翅膀，成了夹在书页间的书签；铜钥匙插进穹顶中央的圆锁——圆形天窗里，星轨一圈圈旋成漩涡，漩涡又慢慢缩成一枚圆孔。镜头拉远，那正是钥匙柄上的小孔；钥匙轻轻一转，整片海洋亮成了星空。",
+  "aspect_ratio": "16:9",
+  "width": 1280,
+  "height": 768,
+  "segments": [
+    {
+      "title": "1. S0 → S1 (zoom_in)",
+      "subtitle": "鲸腹穹顶：星轨一圈圈旋向圆锁",
+      "prompt_from": "S0",
+      "prompt_to": "S1",
+      "action_beat": "潮汐托起的星图图书馆里，穹顶天窗的同心星轨向内旋转收拢，中心正是那枚圆锁。",
+      "narration_beats": [
+        "鲸腹里没有黑暗，只有漂浮的星图图书馆。",
+        "穹顶的星轨，一圈一圈旋进中央的圆锁。",
+        "原来钥匙和天窗，本就是同一把锁。"
+      ],
+      "type": "zoom_in",
+      "scale": 2.8,
+      "center": [
+        0.6,
+        0.5
+      ],
+      "outer_texture": "stories/dream_whale_library/stage_0.png",
+      "inner_texture": "stories/dream_whale_library/stage_1.png",
+      "outer_depth_texture": "stories/dream_whale_library/stage_0_depth.png",
+      "inner_depth_texture": "stories/dream_whale_library/stage_1_depth.png"
+    },
+    {
+      "title": "2. S1 → S2 (rotate180)",
+      "subtitle": "漩涡缩成钥匙柄上的小圆孔",
+      "prompt_from": "S1",
+      "prompt_to": "S2",
+      "action_beat": "星轨漩涡不断缩小，最终收束为一枚圆孔——正是铜钥匙柄上的小孔。",
+      "narration_beats": [
+        "漩涡慢慢缩，缩成一枚圆孔。",
+        "小得刚好容得下钥匙柄上的小孔。",
+        "镜头拉远——天窗与钥匙，终于对上了。"
+      ],
+      "type": "warp",
+      "warp": "rotate180",
+      "strength": 3.141592653589793,
+      "texture": "stories/dream_whale_library/stage_1.png",
+      "target_texture": "stories/dream_whale_library/stage_2.png",
+      "confusion_matrix": [
+        [
+          24.96,
+          23.21
+        ],
+        [
+          23.18,
+          23.57
+        ]
+      ],
+      "concealment": 0.5871,
+      "margin": 0.39,
+      "realism_penalty": 2.925,
+      "max_neon_ratio": 0.0326,
+      "min_anchor_gap": -0.94,
+      "depth_texture": "stories/dream_whale_library/stage_1_depth.png",
+      "target_depth_texture": "stories/dream_whale_library/stage_2_depth.png"
+    },
+    {
+      "title": "3. S2 → S3 (zoom_out)",
+      "subtitle": "翅膀书签轻转钥匙，整片海洋亮成星空",
+      "prompt_from": "S2",
+      "prompt_to": "S3",
+      "action_beat": "长出翅膀的书签小船长把铜钥匙插进圆锁轻轻一旋，星轨自天窗倾泻而下，整片海洋亮成星空。",
+      "narration_beats": [
+        "我长出了翅膀，成了夹在书页间的书签。",
+        "钥匙插进圆锁，轻轻转一下——",
+        "整片海洋，亮成了星空。"
+      ],
+      "type": "zoom_out",
+      "scale": 2.8,
+      "center": [
+        0.38,
+        0.52
+      ],
+      "outer_texture": "stories/dream_whale_library/stage_3.png",
+      "inner_texture": "stories/dream_whale_library/stage_2.png",
+      "outer_depth_texture": "stories/dream_whale_library/stage_3_depth.png",
+      "inner_depth_texture": "stories/dream_whale_library/stage_2_depth.png"
+    }
+  ],
+  "theme": "default"
+}

@@ -377,7 +377,7 @@ async function recordHome(browser, storyId) {
     sb.video_spec = spec;
     sb.generation_meta = {
       source: "live /api/dream (recorded in home UI)",
-      llm_model: (dreamData.trace || {}).model || null,
+      llm_model: (dreamData.trace || {}).model || ((dreamData.trace || {}).pass2 || {}).model || null,
       estimated_minutes: dreamData.estimated_minutes,
       audit_valid: (dreamData.audit || {}).valid,
     };

@@ -1,104 +1,97 @@
 {
   "id": "dream_dunhuang_deer",
   "title": "九色鹿与莲花铃",
-  "story_input": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。回廊尽头，风沙凝成一座倒悬的沙城，铃音自城心传来，却只见一轮残月沉在井底。鹿角触水，井中月忽然翻转，化作天穹藻井，青绿云纹层层内卷，旋成一只巨大的莲花铃：原来星图回廊本就是铃声的回响。九色鹿仰首一鸣，铃身碎作万点鎏金，风沙退去，月牙泉重新映出壁画。天明时，壁画上多了一头衔铃而立的鹿，飞天仍反弹琵琶，仿佛从未离开。",
+  "story_input": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影，跃入石窟壁画。藻井上，飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊。回廊尽头，风沙埋着一只莲花铃，铃声早被驼队带走。九色鹿循声追去，壁画里的青绿山水忽然翻卷，回廊像被折起的经卷。它纵身一跃，整面藻井旋成一只巨眼，瞳心正是那枚莲花铃。铃声一响，风沙退散，驼队从画中醒来，铃回到了鹿角上。天亮时，壁画空了一角，只剩九色鹿回望的鎏金眼神。",
   "style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
   "causal_props": [
     "lotus bell",
-    "gilded antlers",
-    "moon reflection in well"
+    "moonlit reflection",
+    "gilt cloud patterns"
   ],
   "design_notes": [
-    "7-stage structure: zoom_in -> rotate180 -> dual_portal_out -> dual_portal_in -> inner_circle -> zoom_out, with two cores (rotate180 and inner_circle) as specified in the metaphor chain.",
-    "CORE 1 (rotate180) uses completely disjoint subjects: View 0 depicts a moon in a well (celestial/water object), View 1 depicts a celestial caisson ceiling (architecture). Shared palette: azurite-malachite green, cinnabar, gilt on ochre plaster.",
-    "CORE 2 (inner_circle) uses disjoint subjects: View 0 depicts swirling cloud patterns (abstract motif), View 1 depicts a giant lotus bell (object). Both share the same palette.",
-    "All prompts use the exact English style phrase; no Chinese characters appear in prompts.",
-    "Narrative action stages (S0, S2, S3, S6) include character action and causal props; core stages (S1, S4) are iconic and concise."
+    "Stage 0 establishes the moonlit reflection and the deer's leap into the mural, introducing the lotus bell as a lost motif.",
+    "Core 1 (rotate180) transforms the celestial corridor into a giant eye, with the lotus bell at its pupil, using two disjoint subjects: the corridor and the eye.",
+    "Dual portal bridges the eye to the sandstorm, maintaining narrative continuity.",
+    "Core 2 (luma_invert) flips the dark sandstorm into bright dawn, dispersing sand and awakening the caravan, with the bell ringing.",
+    "Final stage shows the bell returning to the deer's antlers and the empty corner with a golden gaze, resolving the story."
   ],
   "stages": [
     {
       "label": "S0",
-      "subtitle": "月牙泉边，九色鹿踏着倒影跃入壁画",
+      "subtitle": "月牙泉边，九色鹿踏影跃入壁画",
       "narrative_role": "setup_action",
-      "action_beat": "九色鹿在月光下踏着月牙泉的倒影，跃入石窟壁画，开始寻找遗失的莲花铃。",
+      "action_beat": "九色鹿在月牙泉边看到月影中的莲花铃倒影，纵身跃入石窟壁画。",
       "narration_beats": [
-        "月牙泉的倒影里，我看见了遗失的莲花铃。",
-        "飞天反弹琵琶，云纹旋转成星图回廊。",
-        "我要找回那枚莲花铃。"
+        "月牙泉的水面，映出一枚莲花铃的虚影。",
+        "九色鹿踏着月光，一跃而入千年壁画。"
       ],
-      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. A luminous white Nine-Colored Deer with nine-hued spots and gilded antlers leaps from the moonlit reflection of Crescent Lake into a cave mural, its neck bare where a lotus bell once hung. Swirling clouds and a flying apsara playing a reversed pipa guide its path."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, the Nine-Colored Deer with nine-hued fur and golden antlers leaps from the moonlit reflection of Crescent Lake into a cave mural, a lotus bell glinting on its antlers, warm golden highlights."
     },
     {
       "label": "S1",
-      "subtitle": "井中残月翻转，化作天穹藻井",
-      "narrative_role": "core_metamorphosis",
-      "action_beat": "鹿角触水，井中月翻转成天穹藻井，揭示倒悬沙城与星图回廊的隐秘联系。",
+      "subtitle": "藻井回廊，鎏金云纹旋转成星图",
+      "narrative_role": "core_trigger",
+      "action_beat": "九色鹿进入壁画，藻井上的飞天反弹琵琶，鎏金云纹旋转成星图回廊。",
       "narration_beats": [
-        "井底只有一轮残月，铃音却从城心传来。",
-        "鹿角触水，月影翻转——",
-        "原来天穹藻井，就是星图回廊的倒影。"
+        "藻井之上，飞天反弹琵琶，云纹流转。",
+        "鎏金青绿的星图，铺成一条无尽回廊。"
       ],
-      "prompt": "Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. A crescent moon reflected in a stone well, rippling water, centered composition."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, a celestial corridor of rotating gilt cloud patterns and star charts, with a flying apsara playing a pipa behind her back, moonlit with warm golden highlights."
     },
     {
       "label": "S2",
-      "subtitle": "双镜之门：倒悬沙城与星图回廊",
-      "narrative_role": "causal_bridge",
-      "action_beat": "九色鹿穿过双镜之门，从倒悬沙城步入星图回廊，追寻铃音的源头。",
+      "subtitle": "回廊尽头，风沙埋铃，驼队带走铃声",
+      "narrative_role": "core_metamorphosis",
+      "action_beat": "回廊尽头风沙掩埋莲花铃，铃声被驼队带走，九色鹿循声追去。",
       "narration_beats": [
-        "沙城倒悬，铃音自城心传来。",
-        "穿过这扇门，便是星图回廊。",
-        "莲花铃，就在回廊尽头。"
+        "风沙深处，莲花铃半掩在黄沙中。",
+        "铃声早已被远去的驼队带走。"
       ],
-      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. The Nine-Colored Deer with gilded antlers stands before twin glass arches: the left arch reveals an inverted sand city under a crescent moon, the right arch shows a star-map corridor of swirling clouds. The deer steps forward, guided by a faint bell sound."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, a giant eye formed by the rotating caisson ceiling, its pupil revealing a lotus bell half-buried in sand, with a distant caravan silhouette on the horizon, moonlit with warm golden highlights."
     },
     {
       "label": "S3",
-      "subtitle": "星图回廊尽头，青绿云纹内卷成莲",
-      "narrative_role": "core_trigger",
-      "action_beat": "星图回廊的云纹层层内卷，旋成一只巨大的莲花铃，揭示回廊本是铃声的回响。",
+      "subtitle": "巨眼瞳心，莲花铃显现",
+      "narrative_role": "causal_bridge",
+      "action_beat": "九色鹿纵身一跃，藻井旋成巨眼，瞳心正是莲花铃。",
       "narration_beats": [
-        "云纹层层内卷，像铃声的回响。",
-        "原来星图回廊，本就是莲花铃的倒影。",
-        "铃身就在眼前。"
+        "整面藻井旋转，化作一只巨眼。",
+        "瞳心深处，莲花铃静静发光。"
       ],
-      "prompt": "Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. Swirling cloud patterns coiling inward into a spiral, centered composition."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, a giant eye with a lotus bell at its pupil, surrounded by swirling sand and a distant caravan, with twin portals of light bridging the eye to a dark sandstorm, moonlit with warm golden highlights."
     },
     {
       "label": "S4",
-      "subtitle": "云纹旋成巨铃，九色鹿仰首一鸣",
+      "subtitle": "铃声一响，风沙退散，驼队醒来",
       "narrative_role": "core_metamorphosis",
-      "action_beat": "云纹内卷成巨大的莲花铃，九色鹿仰首一鸣，铃身碎作万点鎏金。",
+      "action_beat": "莲花铃响起，风沙的黑暗逆转为光明，沙暴消散，驼队从画中醒来。",
       "narration_beats": [
-        "莲花铃现形了！",
-        "我仰首一鸣，铃身碎作万点鎏金。",
-        "风沙退去，月牙泉重新映出壁画。"
+        "铃声一响，风沙的黑暗瞬间逆转。",
+        "驼队从壁画中醒来，铃声回荡。"
       ],
-      "prompt": "Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. A giant lotus bell with gilded petals and a glowing core, centered composition."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, a bright dawn scene with a ringing lotus bell dispersing sand, and a caravan of camels awakening from the mural, warm golden highlights."
     },
     {
       "label": "S5",
-      "subtitle": "双镜之门：沙退泉明，壁画重现",
-      "narrative_role": "causal_bridge",
-      "action_beat": "九色鹿穿过双镜之门，风沙退去，月牙泉重新映出壁画，天明时壁画上多了一头衔铃而立的鹿。",
+      "subtitle": "铃归鹿角，壁画空角留金眸",
+      "narrative_role": "resolution_action",
+      "action_beat": "莲花铃回到九色鹿的鹿角上，天亮时壁画空了一角，只剩九色鹿回望的鎏金眼神。",
       "narration_beats": [
-        "风沙退去，月牙泉重新映出壁画。",
-        "天明时，壁画上多了一头衔铃而立的鹿。",
-        "飞天仍反弹琵琶，仿佛从未离开。"
+        "莲花铃轻轻落回鹿角，铃声渐远。",
+        "天亮了，壁画空了一角，只余鎏金回望。"
       ],
-      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. The Nine-Colored Deer with gilded antlers stands between twin glass arches: the left arch shows a receding sandstorm over Crescent Lake, the right arch shows a restored cave mural with a deer holding a lotus bell. The deer steps through, a new lotus bell glowing at its neck."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, the Nine-Colored Deer with golden antlers and a lotus bell, looking back with a golden gaze, while an empty corner of the mural reveals a faint golden eye, dawn light with warm highlights."
     },
     {
       "label": "S6",
-      "subtitle": "天明时，壁画上多了一头衔铃而立的鹿",
+      "subtitle": "天亮时，空角留金眸",
       "narrative_role": "resolution_action",
-      "action_beat": "天明时，壁画上多了一头衔铃而立的九色鹿，飞天仍反弹琵琶，仿佛从未离开。",
+      "action_beat": "九色鹿回望空角，鎏金眼神与壁画融为一体。",
       "narration_beats": [
-        "天明时，壁画上多了一头衔铃而立的鹿。",
-        "飞天仍反弹琵琶，仿佛从未离开。",
-        "莲花铃，终于回到了我的颈间。"
+        "空角处，鎏金眼神久久凝视。",
+        "九色鹿的身影，隐入晨光壁画。"
       ],
-      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs. At dawn, the Nine-Colored Deer with gilded antlers stands proudly in the restored cave mural, a glowing lotus bell hanging from its neck. Above, a flying apsara plays a reversed pipa, swirling clouds framing the scene as if nothing had changed."
+      "prompt": "An illustration in the style of Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, the Nine-Colored Deer with golden antlers and lotus bell, looking back at an empty corner of the mural where a golden gaze lingers, dawn light with warm highlights."
     }
   ],
   "transitions": [
@@ -111,7 +104,7 @@
       ]
     },
     {
-      "type": "rotate180"
+      "type": "quad_swap"
     },
     {
       "type": "dual_portal_out",
@@ -130,7 +123,7 @@
       ]
     },
     {
-      "type": "inner_circle"
+      "type": "luma_invert"
     },
     {
       "type": "zoom_out",
@@ -142,53 +135,55 @@
     }
   ],
   "story_bible": {
-    "protagonist": "Nine-Colored Deer with luminous white coat, nine-hued spots, and gilded antlers, wearing a lotus bell around its neck.",
-    "visual_bible": "Dunhuang mural style with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, dramatic moonlight and inner glow.",
+    "protagonist": "Nine-Colored Deer, a mythical deer with nine-hued fur and golden antlers, wearing a lotus bell on its antlers",
+    "visual_bible": "Dunhuang mural style with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, moonlit with warm golden highlights",
     "emotional_arc": {
-      "act1_setup": "The deer enters the mural, guided by the flying apsara's music and swirling clouds, seeking its lost lotus bell.",
-      "act2_conflict": "In the inverted sand city, the deer finds only a moon in the well; touching the water flips the moon into a celestial caisson, revealing the bell as the source of the star corridor.",
-      "act3_resolution": "The deer's call shatters the bell into golden light, dispelling the sand and restoring the mural, leaving a new image of the deer with the bell."
+      "act1_setup": "The Nine-Colored Deer follows the moonlit reflection into the mural, discovering a celestial corridor of rotating cloud patterns.",
+      "act2_conflict": "The deer pursues the lost lotus bell, but the landscape folds like a scroll, and the corridor transforms into a giant eye.",
+      "act3_resolution": "The bell rings, sand recedes, the caravan awakens, and the bell returns to the deer's antlers as dawn leaves an empty corner with a golden gaze."
     },
     "causal_props": [
       "lotus bell",
-      "gilded antlers",
-      "moon reflection in well"
+      "moonlit reflection",
+      "gilt cloud patterns"
     ],
     "metaphor_chain": [
       {
         "core_index": 1,
         "operator": "rotate180",
-        "causal_meaning": "The moon in the well flips to become the celestial caisson, revealing the hidden connection between the inverted sand city and the star corridor."
+        "causal_meaning": "The mural's caisson ceiling rotates 180 degrees as the deer leaps, transforming the corridor into a giant eye that reveals the lotus bell at its pupil."
       },
       {
         "core_index": 2,
-        "operator": "inner_circle",
-        "causal_meaning": "The swirling cloud patterns coil inward to form the giant lotus bell, showing that the star corridor is the echo of the bell's sound."
+        "operator": "luma_invert",
+        "causal_meaning": "When the bell rings, the sandstorm's darkness inverts to light, dispersing the sand and awakening the caravan from the painting."
       }
     ]
   },
-  "visual_bible": "Dunhuang mural style with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, dramatic moonlight and inner glow.",
+  "visual_bible": "Dunhuang mural style with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs, moonlit with warm golden highlights",
   "theme": "default",
   "skip_palette_anchor": false,
   "aspect_ratio": "4:3",
   "dream_story": {
     "title": "九色鹿与莲花铃",
-    "story": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。回廊尽头，风沙凝成一座倒悬的沙城，铃音自城心传来，却只见一轮残月沉在井底。鹿角触水，井中月忽然翻转，化作天穹藻井，青绿云纹层层内卷，旋成一只巨大的莲花铃：原来星图回廊本就是铃声的回响。九色鹿仰首一鸣，铃身碎作万点鎏金，风沙退去，月牙泉重新映出壁画。天明时，壁画上多了一头衔铃而立的鹿，飞天仍反弹琵琶，仿佛从未离开。",
-    "logline": "九色鹿追随藻井星图回廊，在倒悬沙城的井底月影中，发现回廊本身就是遗失的莲花铃。",
+    "story": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影，跃入石窟壁画。藻井上，飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊。回廊尽头，风沙埋着一只莲花铃，铃声早被驼队带走。九色鹿循声追去，壁画里的青绿山水忽然翻卷，回廊像被折起的经卷。它纵身一跃，整面藻井旋成一只巨眼，瞳心正是那枚莲花铃。铃声一响，风沙退散，驼队从画中醒来，铃回到了鹿角上。天亮时，壁画空了一角，只剩九色鹿回望的鎏金眼神。",
+    "logline": "九色鹿跃入敦煌壁画，穿过星图回廊，在藻井化成的巨眼中找回被风沙埋没的莲花铃。",
     "beats": [
-      "鸣沙山月光下，九色鹿踏月牙泉倒影跃入石窟壁画。",
-      "藻井飞天反弹琵琶，鎏金青绿云纹旋成星图回廊。",
-      "回廊尽头风沙凝成倒悬沙城，铃音来自井底残月。",
-      "鹿角触水，井月翻转为藻井，云纹内卷成莲花铃，铃碎金散，天明壁画添鹿。"
+      "月光下九色鹿踏月牙泉倒影跃入壁画",
+      "飞天反弹琵琶，云纹旋成星图回廊",
+      "回廊尽头风沙埋着莲花铃",
+      "青绿山水翻卷，藻井旋成巨眼",
+      "瞳心莲花铃响，风沙退散",
+      "驼队从画中醒来，铃归鹿角"
     ],
     "motifs": [
+      "九色鹿",
       "月牙泉倒影",
-      "反弹琵琶的飞天",
-      "鎏金青绿云纹藻井",
-      "倒悬沙城与井底残月",
-      "莲花铃与万点鎏金"
+      "反弹琵琶飞天",
+      "鎏金青绿云纹",
+      "莲花铃"
     ],
-    "twist_op_hint": "rotate180",
+    "twist_op_hint": "concentric_rings",
     "seed_text": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。",
     "style_preset": "custom",
     "custom_style": "敦煌壁画 · 鎏金青绿 · 飞天藻井",
@@ -211,7 +206,7 @@
   },
   "generation_meta": {
     "source": "live /api/dream (recorded in home UI)",
-    "llm_model": null,
+    "llm_model": "deepseek-chat",
     "estimated_minutes": 15,
     "audit_valid": true
   }

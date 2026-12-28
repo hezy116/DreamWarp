@@ -31,8 +31,8 @@
   },
   "dream_dunhuang_deer": {
     "job_id": "1182273",
-    "state": "SUBMITTED",
-    "pulled": false,
+    "state": "PULLED",
+    "pulled": true,
     "stages": 7
   }
 }

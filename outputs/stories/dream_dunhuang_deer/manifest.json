@@ -1,21 +1,20 @@
 {
   "id": "story_dream_dunhuang_deer",
   "title": "九色鹿与莲花铃",
-  "story_input": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影跃入石窟壁画。藻井上的飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊，引它找回遗失在风沙里的莲花铃。回廊尽头，风沙凝成一座倒悬的沙城，铃音自城心传来，却只见一轮残月沉在井底。鹿角触水，井中月忽然翻转，化作天穹藻井，青绿云纹层层内卷，旋成一只巨大的莲花铃：原来星图回廊本就是铃声的回响。九色鹿仰首一鸣，铃身碎作万点鎏金，风沙退去，月牙泉重新映出壁画。天明时，壁画上多了一头衔铃而立的鹿，飞天仍反弹琵琶，仿佛从未离开。",
+  "story_input": "鸣沙山的月光下，九色鹿踏着月牙泉的倒影，跃入石窟壁画。藻井上，飞天反弹琵琶，鎏金青绿的云纹旋转成一条星图回廊。回廊尽头，风沙埋着一只莲花铃，铃声早被驼队带走。九色鹿循声追去，壁画里的青绿山水忽然翻卷，回廊像被折起的经卷。它纵身一跃，整面藻井旋成一只巨眼，瞳心正是那枚莲花铃。铃声一响，风沙退散，驼队从画中醒来，铃回到了鹿角上。天亮时，壁画空了一角，只剩九色鹿回望的鎏金眼神。",
   "aspect_ratio": "4:3",
   "width": 1024,
   "height": 768,
   "segments": [
     {
       "title": "1. S0 → S1 (zoom_in)",
-      "subtitle": "井中残月翻转，化作天穹藻井",
+      "subtitle": "藻井回廊，鎏金云纹旋转成星图",
       "prompt_from": "S0",
       "prompt_to": "S1",
-      "action_beat": "鹿角触水，井中月翻转成天穹藻井，揭示倒悬沙城与星图回廊的隐秘联系。",
+      "action_beat": "九色鹿进入壁画，藻井上的飞天反弹琵琶，鎏金云纹旋转成星图回廊。",
       "narration_beats": [
-        "井底只有一轮残月，铃音却从城心传来。",
-        "鹿角触水，月影翻转——",
-        "原来天穹藻井，就是星图回廊的倒影。"
+        "藻井之上，飞天反弹琵琶，云纹流转。",
+        "鎏金青绿的星图，铺成一条无尽回廊。"
       ],
       "type": "zoom_in",
       "scale": 2.8,
@@ -29,49 +28,57 @@
       "inner_depth_texture": "stories/dream_dunhuang_deer/stage_1_depth.png"
     },
     {
-      "title": "2. S1 → S2 (rotate180)",
-      "subtitle": "双镜之门：倒悬沙城与星图回廊",
+      "title": "2. S1 → S2 (quad_swap)",
+      "subtitle": "回廊尽头，风沙埋铃，驼队带走铃声",
       "prompt_from": "S1",
       "prompt_to": "S2",
-      "action_beat": "九色鹿穿过双镜之门，从倒悬沙城步入星图回廊，追寻铃音的源头。",
+      "action_beat": "回廊尽头风沙掩埋莲花铃，铃声被驼队带走，九色鹿循声追去。",
       "narration_beats": [
-        "沙城倒悬，铃音自城心传来。",
-        "穿过这扇门，便是星图回廊。",
-        "莲花铃，就在回廊尽头。"
+        "风沙深处，莲花铃半掩在黄沙中。",
+        "铃声早已被远去的驼队带走。"
       ],
-      "type": "warp",
-      "warp": "rotate180",
-      "strength": 3.141592653589793,
+      "type": "quad_swap",
       "texture": "stories/dream_dunhuang_deer/stage_1.png",
       "target_texture": "stories/dream_dunhuang_deer/stage_2.png",
+      "jigsaw_perm": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "jigsaw_rots": [
+        0,
+        0,
+        0,
+        0
+      ],
       "confusion_matrix": [
         [
-          24.62,
-          21.76
+          24.66,
+          23.41
         ],
         [
-          22.83,
-          23.52
+          23.63,
+          22.97
         ]
       ],
-      "concealment": 0.6418,
-      "margin": 0.7,
-      "realism_penalty": 0.0,
-      "max_neon_ratio": 0.0391,
-      "min_anchor_gap": 6.84,
+      "concealment": 0.5239,
+      "margin": -0.66,
+      "realism_penalty": 0.163,
+      "max_neon_ratio": 0.0658,
+      "min_anchor_gap": 2.76,
       "depth_texture": "stories/dream_dunhuang_deer/stage_1_depth.png",
       "target_depth_texture": "stories/dream_dunhuang_deer/stage_2_depth.png"
     },
     {
       "title": "3. S2 → S3 (dual_portal_out)",
-      "subtitle": "星图回廊尽头，青绿云纹内卷成莲",
+      "subtitle": "巨眼瞳心，莲花铃显现",
       "prompt_from": "S2",
       "prompt_to": "S3",
-      "action_beat": "星图回廊的云纹层层内卷，旋成一只巨大的莲花铃，揭示回廊本是铃声的回响。",
+      "action_beat": "九色鹿纵身一跃，藻井旋成巨眼，瞳心正是莲花铃。",
       "narration_beats": [
-        "云纹层层内卷，像铃声的回响。",
-        "原来星图回廊，本就是莲花铃的倒影。",
-        "铃身就在眼前。"
+        "整面藻井旋转，化作一只巨眼。",
+        "瞳心深处，莲花铃静静发光。"
       ],
       "type": "zoom_out",
       "scale": 2.4,
@@ -86,14 +93,13 @@
     },
     {
       "title": "4. S3 → S4 (dual_portal_in)",
-      "subtitle": "云纹旋成巨铃，九色鹿仰首一鸣",
+      "subtitle": "铃声一响，风沙退散，驼队醒来",
       "prompt_from": "S3",
       "prompt_to": "S4",
-      "action_beat": "云纹内卷成巨大的莲花铃，九色鹿仰首一鸣，铃身碎作万点鎏金。",
+      "action_beat": "莲花铃响起，风沙的黑暗逆转为光明，沙暴消散，驼队从画中醒来。",
       "narration_beats": [
-        "莲花铃现形了！",
-        "我仰首一鸣，铃身碎作万点鎏金。",
-        "风沙退去，月牙泉重新映出壁画。"
+        "铃声一响，风沙的黑暗瞬间逆转。",
+        "驼队从壁画中醒来，铃声回荡。"
       ],
       "type": "zoom_in",
       "scale": 2.4,
@@ -107,49 +113,47 @@
       "inner_depth_texture": "stories/dream_dunhuang_deer/stage_4_depth.png"
     },
     {
-      "title": "5. S4 → S5 (inner_circle)",
-      "subtitle": "双镜之门：沙退泉明，壁画重现",
+      "title": "5. S4 → S5 (luma_invert)",
+      "subtitle": "铃归鹿角，壁画空角留金眸",
       "prompt_from": "S4",
       "prompt_to": "S5",
-      "action_beat": "九色鹿穿过双镜之门，风沙退去，月牙泉重新映出壁画，天明时壁画上多了一头衔铃而立的鹿。",
+      "action_beat": "莲花铃回到九色鹿的鹿角上，天亮时壁画空了一角，只剩九色鹿回望的鎏金眼神。",
       "narration_beats": [
-        "风沙退去，月牙泉重新映出壁画。",
-        "天明时，壁画上多了一头衔铃而立的鹿。",
-        "飞天仍反弹琵琶，仿佛从未离开。"
+        "莲花铃轻轻落回鹿角，铃声渐远。",
+        "天亮了，壁画空了一角，只余鎏金回望。"
       ],
       "type": "warp",
-      "warp": "inner_circle",
-      "strength": 3.141592653589793,
+      "warp": "luma_invert",
+      "strength": 1.0,
       "texture": "stories/dream_dunhuang_deer/stage_4.png",
       "target_texture": "stories/dream_dunhuang_deer/stage_5.png",
       "confusion_matrix": [
         [
-          24.84,
-          22.98
+          25.38,
+          25.8
         ],
         [
-          22.3,
-          23.04
+          23.35,
+          23.16
         ]
       ],
-      "concealment": 0.6039,
-      "margin": 0.74,
+      "concealment": 0.4764,
+      "margin": -0.42,
       "realism_penalty": 0.0,
-      "max_neon_ratio": 0.0101,
+      "max_neon_ratio": 0.0409,
       "min_anchor_gap": 4.91,
       "depth_texture": "stories/dream_dunhuang_deer/stage_4_depth.png",
       "target_depth_texture": "stories/dream_dunhuang_deer/stage_5_depth.png"
     },
     {
       "title": "6. S5 → S6 (zoom_out)",
-      "subtitle": "天明时，壁画上多了一头衔铃而立的鹿",
+      "subtitle": "天亮时，空角留金眸",
       "prompt_from": "S5",
       "prompt_to": "S6",
-      "action_beat": "天明时，壁画上多了一头衔铃而立的九色鹿，飞天仍反弹琵琶，仿佛从未离开。",
+      "action_beat": "九色鹿回望空角，鎏金眼神与壁画融为一体。",
       "narration_beats": [
-        "天明时，壁画上多了一头衔铃而立的鹿。",
-        "飞天仍反弹琵琶，仿佛从未离开。",
-        "莲花铃，终于回到了我的颈间。"
+        "空角处，鎏金眼神久久凝视。",
+        "九色鹿的身影，隐入晨光壁画。"
       ],
       "type": "zoom_out",
       "scale": 2.8,

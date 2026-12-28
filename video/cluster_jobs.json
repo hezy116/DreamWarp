@@ -11,12 +11,6 @@
     "pulled": true,
     "stages": 13
   },
-  "dream_dunhuang_deer": {
-    "job_id": "1180370",
-    "state": "PULLED",
-    "pulled": true,
-    "stages": 7
-  },
   "dream_inverted_sundial": {
     "job_id": "1180366",
     "state": "PULLED",
@@ -34,5 +28,11 @@
     "state": "PULLED",
     "pulled": true,
     "stages": 22
+  },
+  "dream_dunhuang_deer": {
+    "job_id": "1181976",
+    "state": "PENDING",
+    "pulled": false,
+    "stages": 7
   }
 }

@@ -24,3 +24,6 @@ video/node_modules/
 video/public/recordings/
 video/out/
 video/remotion/src/generatedData.ts
+
+# Generated video assets (copied from outputs at build time)
+video/public/assets/

@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Easing,
+  Img,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -11,8 +12,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { homeClip, stories, type HomeClip, type StoryClip } from "./generatedData";
-import { FPS, buildSegments, eventTime, totalFrames, type Segment } from "./timeline";
+import { feature, homeClip, stories, type CoreOp, type StoryClip, type TimelineEvent } from "./generatedData";
+import { FPS, buildSegments, eventTime, type Segment } from "./timeline";
 
 const GOLD = "#f4dfb4";
 const GOLD_DEEP = "#d9b578";
@@ -22,10 +23,13 @@ const FONT_SANS = '"Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans
 const FONT_MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const EASE = Easing.inOut(Easing.cubic);
 
-/* ---------- shared backgrounds & chrome ---------- */
+/* ===================================================================== */
+/*  shared building blocks                                               */
+/* ===================================================================== */
 
-const StarBackdrop: React.FC<{ dim?: number }> = ({ dim = 1 }) => {
+const StarBackdrop: React.FC<{ dim?: number; warm?: number }> = ({ dim = 1, warm = 0 }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const stars = React.useMemo(
@@ -42,12 +46,12 @@ const StarBackdrop: React.FC<{ dim?: number }> = ({ dim = 1 }) => {
   );
   const drift = (frame * 0.12) % width;
   return (
-    <AbsoluteFill style={{ backgroundColor: "#06070d", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#05060c", overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          background: `radial-gradient(60% 55% at ${28 + Math.sin(frame / 160) * 5}% 26%, rgba(46, 72, 138, ${0.34 * dim}), transparent 70%),
-            radial-gradient(52% 50% at ${74 + Math.cos(frame / 190) * 5}% 68%, rgba(120, 74, 156, ${0.28 * dim}), transparent 70%),
-            radial-gradient(46% 46% at 52% 52%, rgba(217, 181, 120, ${0.12 * dim}), transparent 72%)`,
+          background: `radial-gradient(58% 54% at ${28 + Math.sin(frame / 170) * 6}% 24%, rgba(46, 72, 138, ${0.32 * dim}), transparent 70%),
+            radial-gradient(52% 50% at ${74 + Math.cos(frame / 200) * 6}% 70%, rgba(${120 + warm * 60}, 74, 156, ${0.26 * dim}), transparent 70%),
+            radial-gradient(46% 46% at 52% 52%, rgba(217, 181, 120, ${(0.11 + warm * 0.05) * dim}), transparent 72%)`,
         }}
       />
       {stars.map((s, i) => {
@@ -64,7 +68,7 @@ const StarBackdrop: React.FC<{ dim?: number }> = ({ dim = 1 }) => {
               height: s.r,
               borderRadius: "50%",
               background: s.color,
-              opacity: 0.28 * dim + 0.5 * tw * dim,
+              opacity: 0.26 * dim + 0.5 * tw * dim,
               boxShadow: `0 0 ${s.r * 4}px ${s.color}`,
             }}
           />
@@ -74,50 +78,26 @@ const StarBackdrop: React.FC<{ dim?: number }> = ({ dim = 1 }) => {
   );
 };
 
-const ChapterTag: React.FC<{ index: string; title: string; sub?: string }> = ({ index, title, sub }) => {
+// Diagonal light sweep that crosses the frame every few seconds.
+const LightSweep: React.FC<{ period?: number; strength?: number }> = ({ period = 210, strength = 0.09 }) => {
   const frame = useCurrentFrame();
-  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 26 });
+  const u = (frame % period) / period;
+  const x = interpolate(u, [0, 1], [-40, 140]);
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 64,
-        top: 44,
-        display: "flex",
-        alignItems: "center",
-        gap: 16,
-        padding: "12px 22px 12px 14px",
-        borderRadius: 999,
-        background: "rgba(9, 10, 18, 0.78)",
-        border: "1px solid rgba(244, 223, 180, 0.28)",
-        boxShadow: "0 12px 36px rgba(0,0,0,0.45)",
-        transform: `translateY(${(1 - enter) * -18}px)`,
-        opacity: enter,
-        fontFamily: FONT_SANS,
-        zIndex: 30,
-      }}
-    >
-      <span
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", mixBlendMode: "screen" }}>
+      <div
         style={{
-          display: "grid",
-          placeItems: "center",
-          width: 38,
-          height: 38,
-          borderRadius: "50%",
-          background: `linear-gradient(135deg, ${GOLD}, ${GOLD_DEEP})`,
-          color: "#1b1408",
-          fontFamily: FONT_MONO,
-          fontWeight: 800,
-          fontSize: 15,
+          position: "absolute",
+          top: "-20%",
+          bottom: "-20%",
+          left: `${x}%`,
+          width: 420,
+          transform: "rotate(18deg)",
+          background: `linear-gradient(90deg, transparent, rgba(244,223,180,${strength}), rgba(255,255,255,${strength * 1.2}), rgba(125,211,252,${strength * 0.8}), transparent)`,
+          filter: "blur(10px)",
         }}
-      >
-        {index}
-      </span>
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <span style={{ color: "#fff5dc", fontSize: 22, fontWeight: 700, letterSpacing: 1 }}>{title}</span>
-        {sub ? <span style={{ color: "#a9b4c8", fontSize: 14 }}>{sub}</span> : null}
-      </div>
-    </div>
+      />
+    </AbsoluteFill>
   );
 };
 
@@ -136,13 +116,13 @@ const Chip: React.FC<{ children: React.ReactNode; tone?: "gold" | "cyan" | "dark
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 7,
-        padding: "6px 14px",
+        gap: 6,
+        padding: "5px 13px",
         borderRadius: 999,
         background: palettes.bg,
         border: `1px solid ${palettes.border}`,
         color: palettes.color,
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: 600,
         fontFamily: FONT_SANS,
         whiteSpace: "nowrap",
@@ -154,32 +134,76 @@ const Chip: React.FC<{ children: React.ReactNode; tone?: "gold" | "cyan" | "dark
   );
 };
 
-/* ---------- screen card for recorded browser clips ---------- */
+type FadeItem = { from: number; node?: React.ReactNode; text?: string };
 
-const CARD = { left: 80, top: 46, width: 1760, height: 990 };
+// Absolutely stacked cross-fade slots: content changes never resize or move the box.
+const FadeSwap: React.FC<{
+  items: FadeItem[];
+  frame: number;
+  inFrames?: number;
+  style?: React.CSSProperties;
+  itemStyle?: React.CSSProperties;
+}> = ({ items, frame, inFrames = 10, style, itemStyle }) => {
+  const sorted = React.useMemo(() => [...items].sort((a, b) => a.from - b.from), [items]);
+  return (
+    <div style={{ position: "relative", overflow: "hidden", ...style }}>
+      {sorted.map((it, i) => {
+        const nextFrom = i + 1 < sorted.length ? sorted[i + 1].from : Infinity;
+        const inA = interpolate(frame, [it.from, it.from + inFrames], [0, 1], clamp);
+        const outA = nextFrom === Infinity ? 1 : interpolate(frame, [nextFrom - inFrames, nextFrom], [1, 0], clamp);
+        const op = Math.max(0, Math.min(inA, outA));
+        if (op <= 0.001) return null;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: "100%",
+              height: "100%",
+              opacity: op,
+              display: "flex",
+              alignItems: "center",
+              ...itemStyle,
+            }}
+          >
+            {it.node ?? it.text}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+type Rect = { left: number; top: number; width: number; height: number };
 
 const ScreenCard: React.FC<{
-  children: React.ReactNode;
-  url?: string;
-  live?: boolean;
+  rect: Rect;
+  radius?: number;
   innerTransform?: string;
   innerOrigin?: string;
-}> = ({ children, url, live, innerTransform, innerOrigin }) => {
+  glow?: string;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}> = ({ rect, radius = 24, innerTransform, innerOrigin, glow = "rgba(217,181,120,0.2)", children, style }) => {
+  const frame = useCurrentFrame();
+  const sweep = ((frame % 260) / 260) * 200 - 50;
   return (
     <div
       style={{
         position: "absolute",
-        left: CARD.left,
-        top: CARD.top,
-        width: CARD.width,
-        height: CARD.height,
-        borderRadius: 26,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        borderRadius: radius,
         overflow: "hidden",
         background: "#05060b",
         border: "1px solid rgba(244, 223, 180, 0.34)",
-        boxShadow:
-          "0 0 0 1px rgba(255,255,255,0.04), 0 0 60px rgba(217, 181, 120, 0.18), 0 40px 120px rgba(0, 0, 0, 0.75)",
+        boxShadow: `0 0 0 1px rgba(255,255,255,0.04), 0 0 70px ${glow}, 0 40px 120px rgba(0, 0, 0, 0.78)`,
         zIndex: 10,
+        ...style,
       }}
     >
       <div
@@ -192,61 +216,28 @@ const ScreenCard: React.FC<{
       >
         {children}
       </div>
-      {/* subtle top gloss + bottom vignette */}
+      {/* specular streak */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          width: "34%",
+          left: `${sweep}%`,
+          pointerEvents: "none",
+          background: "linear-gradient(100deg, transparent, rgba(255,255,255,0.055), transparent)",
+          transform: "skewX(-16deg)",
+        }}
+      />
       <div
         style={{
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background:
-            "linear-gradient(180deg, rgba(255,255,255,0.045) 0%, transparent 10%), radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(4,5,10,0.5) 100%)",
+          borderRadius: radius,
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 90px rgba(3,4,9,0.32)",
         }}
       />
-      {url ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 16,
-            left: 50,
-            transform: "translateX(-50%)",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            padding: "7px 18px",
-            borderRadius: 999,
-            background: "rgba(7, 9, 16, 0.82)",
-            border: "1px solid rgba(148, 163, 184, 0.22)",
-            fontFamily: FONT_MONO,
-            fontSize: 14,
-            color: "#c9d4e5",
-            zIndex: 20,
-          }}
-        >
-          <span style={{ display: "flex", gap: 6 }}>
-            <i style={{ width: 10, height: 10, borderRadius: "50%", background: "#f87171", display: "block" }} />
-            <i style={{ width: 10, height: 10, borderRadius: "50%", background: "#fbbf24", display: "block" }} />
-            <i style={{ width: 10, height: 10, borderRadius: "50%", background: "#34d399", display: "block" }} />
-          </span>
-          <span>{url}</span>
-          {live ? (
-            <span
-              style={{
-                marginLeft: 6,
-                padding: "2px 9px",
-                borderRadius: 999,
-                background: "rgba(52, 211, 153, 0.16)",
-                border: "1px solid rgba(52, 211, 153, 0.6)",
-                color: "#a7f3d0",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: 0.6,
-              }}
-            >
-              ● LIVE
-            </span>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 };
@@ -255,166 +246,476 @@ const VideoFill: React.FC<{ src: string; trimStartSec: number; durationInFrames:
   src,
   trimStartSec,
   durationInFrames,
-}) => {
+}) => (
+  <OffthreadVideo
+    src={staticFile(src)}
+    trimBefore={Math.max(0, Math.round(trimStartSec * FPS))}
+    durationInFrames={durationInFrames}
+    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+  />
+);
+
+/* ===================================================================== */
+/*  global chrome: station tag + route rail + progress                    */
+/* ===================================================================== */
+
+const STATIONS = [
+  { n: "01", label: "造梦工坊", short: "真实调用" },
+  { n: "02", label: "主推长片", short: "零点钟楼 · 22 幕" },
+  { n: "03", label: "风格万花筒", short: "5 部短篇巡礼" },
+  { n: "04", label: "技术管线", short: "五步对号入座" },
+];
+
+function chapterMeta(seg: Segment): { idx: string; title: string; sub: string; active: number } {
+  switch (seg.kind) {
+    case "homeTyping":
+    case "homeLoading":
+    case "homeResult":
+      return { idx: "01", title: "第 1 站 · AI 造梦工坊 · 真实调用 DeepSeek", sub: "Playwright 真实操作页面 · 视频中生成的故事将同步由集群编译成动画", active: 0 };
+    case "featurePoster":
+      return { idx: "02", title: "第 2 站 · 主推长片 · 《零点钟楼：逆流时砂与双生真凶》", sub: "22 幕 · 25 节点 · 2 次分叉 · 4 结局 · 学校集群真实编译", active: 1 };
+    case "featureHold":
+      return { idx: "02", title: "第 2 站 · 主推长片 · 细节 1/4：2.5D 定格展演", sub: "Depth Anything V2 景深 × 移动鼠标轻晃视角", active: 1 };
+    case "featureLens":
+      return { idx: "02", title: "第 2 站 · 主推长片 · 细节 2/4：魔镜透视", sub: "按住 Shift 打开魔镜 · 靠近分叉光点窥探隐藏支线", active: 1 };
+    case "featureMap":
+      return { idx: "02", title: "第 2 站 · 主推长片 · 细节 3/4：剧情星图", sub: "可上下滚动的故事路线 · 已探索回望 · 折叠章节展开", active: 1 };
+    case "operators":
+      return { idx: "02", title: "第 2 站 · 主推长片 · 细节 4/4：算子与语义变换", sub: "7 种像素空间视错觉算子 × 真实舞台图逐帧对比", active: 1 };
+    case "story":
+      return { idx: "03", title: "第 3 站 · 风格万花筒 · 短篇巡礼", sub: "全部由造梦工坊真实生成 · 学校集群 GPU 编译出片", active: 2 };
+    case "pipeline":
+      return { idx: "04", title: "第 4 站 · 五步造梦管线", sub: "把前面亲眼看到的每一步，对应回技术管线", active: 3 };
+    case "outro":
+      return { idx: "04", title: "幻梦空间 DreamWarp", sub: "写下开头，让梦境自己长完", active: 3 };
+    default:
+      return { idx: "", title: "", sub: "", active: -1 };
+  }
+}
+
+const TopChrome: React.FC<{ meta: { idx: string; title: string; sub: string; active: number }; opacity: number }> = ({ meta, opacity }) => {
+  if (meta.active < 0) return null;
   return (
-    <OffthreadVideo
-      src={staticFile(src)}
-      trimBefore={Math.max(0, Math.round(trimStartSec * FPS))}
-      durationInFrames={durationInFrames}
-      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-    />
+    <div style={{ position: "absolute", inset: 0, zIndex: 60, opacity, pointerEvents: "none" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 48,
+          top: 16,
+          height: 64,
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          padding: "8px 26px 8px 10px",
+          borderRadius: 999,
+          background: "rgba(8, 10, 18, 0.82)",
+          border: "1px solid rgba(244, 223, 180, 0.3)",
+          boxShadow: "0 12px 36px rgba(0,0,0,0.5)",
+          maxWidth: 1090,
+        }}
+      >
+        <span
+          style={{
+            display: "grid",
+            placeItems: "center",
+            width: 44,
+            height: 44,
+            borderRadius: "50%",
+            background: `linear-gradient(135deg, ${GOLD}, ${GOLD_DEEP})`,
+            color: "#1b1408",
+            fontFamily: FONT_MONO,
+            fontWeight: 800,
+            fontSize: 17,
+            flex: "none",
+          }}
+        >
+          {meta.idx}
+        </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <span style={{ color: "#fff5dc", fontSize: 21, fontWeight: 700, letterSpacing: 0.6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {meta.title}
+          </span>
+          <span style={{ color: "#9facc4", fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{meta.sub}</span>
+        </div>
+      </div>
+      {/* route rail */}
+      <div style={{ position: "absolute", right: 48, top: 20, display: "flex", alignItems: "center", gap: 8 }}>
+        {STATIONS.map((st, i) => {
+          const on = i === meta.active;
+          const done = i < meta.active;
+          return (
+            <React.Fragment key={st.n}>
+              {i > 0 ? <div style={{ width: 14, height: 2, background: done || on ? "rgba(244,223,180,0.65)" : "rgba(148,163,184,0.28)" }} /> : null}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 7,
+                  padding: "7px 13px",
+                  borderRadius: 999,
+                  background: on ? "rgba(244,223,180,0.18)" : "rgba(8,10,18,0.72)",
+                  border: `1px solid ${on ? "rgba(244,223,180,0.8)" : done ? "rgba(244,223,180,0.4)" : "rgba(148,163,184,0.26)"}`,
+                  boxShadow: on ? "0 0 26px rgba(244,223,180,0.28)" : "none",
+                }}
+              >
+                <span style={{ fontFamily: FONT_MONO, fontSize: 12.5, fontWeight: 800, color: on ? GOLD : done ? "rgba(244,223,180,0.75)" : "#7f8ca2" }}>{st.n}</span>
+                <span style={{ fontFamily: FONT_SANS, fontSize: 15, fontWeight: on ? 800 : 600, color: on ? "#fff5dc" : done ? "#cfd7e5" : "#8491a8" }}>{st.label}</span>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 
-/* ---------- Intro ---------- */
+const ProgressBar: React.FC<{ frame: number; total: number }> = ({ frame, total }) => {
+  const p = Math.max(0, Math.min(1, frame / Math.max(1, total - 1)));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 5, background: "rgba(255,255,255,0.06)", zIndex: 80 }}>
+      <div
+        style={{
+          width: `${p * 100}%`,
+          height: "100%",
+          background: `linear-gradient(90deg, ${GOLD_DEEP}, ${GOLD}, ${CYAN})`,
+          boxShadow: "0 0 16px rgba(244,223,180,0.65)",
+        }}
+      />
+    </div>
+  );
+};
 
-const IntroScene: React.FC = () => {
+/* ===================================================================== */
+/*  00 — intro                                                           */
+/* ===================================================================== */
+
+const IntroScene: React.FC<{ duration: number }> = ({ duration }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const titleIn = spring({ frame: frame - 12, fps: FPS, config: { damping: 200 }, durationInFrames: 40 });
-  const subIn = spring({ frame: frame - 36, fps: FPS, config: { damping: 200 }, durationInFrames: 40 });
-  const chipIn = spring({ frame: frame - 62, fps: FPS, config: { damping: 200 }, durationInFrames: 36 });
-  const glow = 0.55 + 0.25 * Math.sin(t * 1.6);
-  const fadeOut = interpolate(frame, [5 * FPS, 6 * FPS], [1, 0], clamp);
+  const titleIn = spring({ frame: frame - 10, fps: FPS, config: { damping: 200 }, durationInFrames: 36 });
+  const subIn = spring({ frame: frame - 30, fps: FPS, config: { damping: 200 }, durationInFrames: 36 });
+  const chipIn = spring({ frame: frame - 52, fps: FPS, config: { damping: 200 }, durationInFrames: 32 });
+  const glow = 0.55 + 0.25 * Math.sin(t * 1.8);
+  const fadeOut = interpolate(frame, [duration - 22, duration], [1, 0], clamp);
+  const push = interpolate(frame, [0, duration], [1.06, 1.0], clamp);
   return (
     <AbsoluteFill style={{ opacity: fadeOut }}>
-      <StarBackdrop />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 22 }}>
+      <StarBackdrop warm={0.4} />
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 20, transform: `scale(${push})` }}>
+        {/* rotating halo rings */}
+        {[0, 1, 2].map((k) => (
+          <div
+            key={k}
+            style={{
+              position: "absolute",
+              width: 760 + k * 190,
+              height: 760 + k * 190,
+              borderRadius: "50%",
+              border: `1.5px solid rgba(244,223,180,${0.16 - k * 0.04})`,
+              borderTopColor: `rgba(244,223,180,${0.5 - k * 0.12})`,
+              borderLeftColor: `rgba(125,211,252,${0.35 - k * 0.1})`,
+              transform: `rotate(${t * (14 - k * 5) * (k % 2 ? -1 : 1)}deg)`,
+              boxShadow: `0 0 50px rgba(217,181,120,${0.08 * glow})`,
+            }}
+          />
+        ))}
         <div
           style={{
             position: "absolute",
-            width: 980,
-            height: 520,
+            width: 1000,
+            height: 540,
             borderRadius: "50%",
-            background: `radial-gradient(closest-side, rgba(244,223,180,${0.16 * glow}), rgba(125,211,252,${0.08 * glow}), transparent)`,
-            filter: "blur(12px)",
+            background: `radial-gradient(closest-side, rgba(244,223,180,${0.18 * glow}), rgba(125,211,252,${0.09 * glow}), transparent)`,
+            filter: "blur(16px)",
           }}
         />
-        <div
-          style={{
-            fontFamily: FONT_MONO,
-            fontSize: 18,
-            letterSpacing: 6,
-            color: CYAN,
-            opacity: titleIn * 0.9,
-            textTransform: "uppercase",
-          }}
-        >
+        <div style={{ fontFamily: FONT_MONO, fontSize: 17, letterSpacing: 7, color: CYAN, opacity: titleIn * 0.92 }}>
           CS172 · COMPUTER VISION I FINAL PROJECT
         </div>
         <div
           style={{
             fontFamily: FONT_SERIF,
-            fontSize: 132,
+            fontSize: 148,
             fontWeight: 800,
-            letterSpacing: 8,
-            background: `linear-gradient(135deg, #fff8e6 0%, ${GOLD} 45%, #c99a52 100%)`,
+            letterSpacing: 10,
+            background: `linear-gradient(110deg, #fff8e6 0%, ${GOLD} 30%, #fff3d4 45%, #c99a52 60%, ${GOLD} 80%, #fff8e6 100%)`,
+            backgroundSize: "220% 100%",
+            backgroundPosition: `${interpolate(frame, [0, duration], [0, 100], clamp)}% 0%`,
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
             opacity: titleIn,
-            transform: `translateY(${(1 - titleIn) * 30}px)`,
-            textShadow: "0 20px 80px rgba(244, 223, 180, 0.25)",
+            transform: `translateY(${(1 - titleIn) * 34}px) scale(${0.94 + titleIn * 0.06})`,
+            filter: "drop-shadow(0 24px 70px rgba(244, 223, 180, 0.28))",
           }}
         >
-          幻梦空间 DreamWarp
+          幻梦空间
+        </div>
+        <div
+          style={{
+            fontFamily: FONT_MONO,
+            fontSize: 34,
+            letterSpacing: 22,
+            color: "#dbe7f7",
+            opacity: subIn,
+            transform: `translateY(${(1 - subIn) * 20}px)`,
+            marginTop: -18,
+          }}
+        >
+          DREAMWARP
         </div>
         <div
           style={{
             fontFamily: FONT_SERIF,
-            fontSize: 42,
+            fontSize: 38,
             color: "#f6efe0",
             letterSpacing: 4,
             opacity: subIn,
-            transform: `translateY(${(1 - subIn) * 22}px)`,
+            marginTop: 12,
+            transform: `translateY(${(1 - subIn) * 20}px)`,
           }}
         >
           写下开头，<span style={{ color: GOLD }}>让梦境自己长完</span>
         </div>
-        <div style={{ display: "flex", gap: 16, marginTop: 18, opacity: chipIn, transform: `translateY(${(1 - chipIn) * 18}px)` }}>
-          <Chip tone="gold">✨ AI 造梦工坊 · 真实调用 DeepSeek</Chip>
+        <div style={{ display: "flex", gap: 14, marginTop: 18, opacity: chipIn, transform: `translateY(${(1 - chipIn) * 16}px)` }}>
+          <Chip tone="gold">✨ 真实调用 DeepSeek</Chip>
           <Chip tone="cyan">🪄 像素空间多视角视错觉</Chip>
-          <Chip tone="dark">🎬 2.5D 交互放映厅 · 剧情星图</Chip>
+          <Chip tone="dark">🎬 2.5D 放映厅 · 魔镜 · 剧情星图</Chip>
         </div>
+      </AbsoluteFill>
+      <LightSweep period={150} strength={0.1} />
+    </AbsoluteFill>
+  );
+};
+
+/* ===================================================================== */
+/*  00b — agenda (the showcase plan announced up-front)                   */
+/* ===================================================================== */
+
+const AGENDA_CARDS = [
+  { n: "01", icon: "✍️", title: "造梦工坊", lines: ["写下一句开头，DeepSeek 真实续梦", "补全故事 → 故事圣经 → 分镜剧本"], color: "#f4dfb4" },
+  { n: "02", icon: "🎬", title: "主推长片《零点钟楼》", lines: ["22 幕 · 4 结局 · 7 种光学算子", "细看 2.5D · 魔镜 · 星图 · 语义变换"], color: "#7dd3fc" },
+  { n: "03", icon: "🎨", title: "风格万花筒", lines: ["5 部短篇巡礼：水彩 / 纪念碑谷", "敦煌壁画 / 浮世绘 / 水墨长卷"], color: "#c4b5fd" },
+  { n: "04", icon: "🧭", title: "五步造梦管线", lines: ["把前面亲眼看到的一切", "对应回从文字到电影的技术管线"], color: "#86efac" },
+];
+
+const AgendaScene: React.FC<{ duration: number }> = ({ duration }) => {
+  const frame = useCurrentFrame();
+  const t = frame / FPS;
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 28 });
+  const exit = interpolate(frame, [duration - 20, duration], [1, 0], clamp);
+  // each station card lights up in sequence
+  const stepT = 1.15;
+  const activeIdx = Math.max(-1, Math.min(3, Math.floor((t - 0.85) / stepT)));
+  const beamP = interpolate(t, [0.8, 0.8 + stepT * 3 + 0.5], [0, 1], clamp);
+  const CARD_W = 424;
+  const GAP = 24;
+  const X0 = (1920 - (CARD_W * 4 + GAP * 3)) / 2;
+  return (
+    <AbsoluteFill style={{ opacity: exit }}>
+      <StarBackdrop dim={0.85} warm={0.3} />
+      <AbsoluteFill style={{ opacity: enter }}>
+        <div style={{ position: "absolute", top: 78, width: "100%", textAlign: "center" }}>
+          <div style={{ fontFamily: FONT_MONO, fontSize: 18, letterSpacing: 6, color: CYAN }}>SHOWCASE PLAN · 展示路线</div>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 64, fontWeight: 800, color: "#fff6e2", letterSpacing: 4, marginTop: 12, textShadow: "0 12px 50px rgba(244,223,180,0.28)" }}>
+            四站旅程：<span style={{ color: GOLD }}>先看一部 22 幕长篇</span>，再看五种画风
+          </div>
+          <div style={{ fontFamily: FONT_SANS, fontSize: 22, color: "#a8b5cb", marginTop: 12 }}>
+            从真实调用 DeepSeek 的造梦工坊，到集群编译的 22 幕分支长片，再到五种画风短篇 —— 按顺序看完 DreamWarp
+          </div>
+        </div>
+        {/* connector beam */}
+        <div style={{ position: "absolute", left: X0 + 50, top: 506, height: 3, width: (CARD_W * 4 + GAP * 3 - 100) * beamP, background: `linear-gradient(90deg, ${GOLD_DEEP}, ${CYAN})`, boxShadow: "0 0 18px rgba(244,223,180,0.7)", opacity: 0.85 }} />
+        {AGENDA_CARDS.map((c, i) => {
+          const on = i === activeIdx;
+          const done = i < activeIdx;
+          const appear = spring({ frame: frame - 8 - i * 7, fps: FPS, config: { damping: 200 }, durationInFrames: 26 });
+          const lift = on ? -12 : 0;
+          const glowAmt = on ? 0.5 : done ? 0.2 : 0.06;
+          return (
+            <div
+              key={c.n}
+              style={{
+                position: "absolute",
+                left: X0 + i * (CARD_W + GAP),
+                top: 300,
+                width: CARD_W,
+                height: 430,
+                borderRadius: 28,
+                padding: "30px 30px 26px",
+                background: on ? "linear-gradient(180deg, rgba(28,26,40,0.96), rgba(10,11,20,0.96))" : "linear-gradient(180deg, rgba(16,17,28,0.92), rgba(8,9,16,0.92))",
+                border: `1.5px solid ${on ? c.color : done ? "rgba(244,223,180,0.34)" : "rgba(148,163,184,0.24)"}`,
+                boxShadow: `0 24px 70px rgba(0,0,0,0.55), 0 0 ${60 * glowAmt}px ${c.color}${on ? "55" : "22"}`,
+                opacity: appear * (on || done ? 1 : 0.78),
+                transform: `translateY(${(1 - appear) * 36 + lift}px) scale(${on ? 1.035 : 1})`,
+                boxSizing: "border-box",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 20, fontWeight: 800, color: on ? c.color : "#8d9ab0", letterSpacing: 2 }}>STATION {c.n}</span>
+                <span style={{ fontSize: 40 }}>{c.icon}</span>
+              </div>
+              <div style={{ height: 3, marginTop: 18, background: on ? `linear-gradient(90deg, ${c.color}, transparent)` : "rgba(148,163,184,0.2)", borderRadius: 2 }} />
+              <div style={{ fontFamily: FONT_SERIF, fontSize: 36, fontWeight: 800, color: on ? "#fff7e4" : "#d7dfec", marginTop: 22, lineHeight: 1.25 }}>{c.title}</div>
+              <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10 }}>
+                {c.lines.map((l, k) => (
+                  <div key={k} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    <span style={{ width: 8, height: 8, borderRadius: "50%", marginTop: 9, background: on ? c.color : "#64748b", boxShadow: on ? `0 0 12px ${c.color}` : "none", flex: "none" }} />
+                    <span style={{ fontFamily: FONT_SANS, fontSize: 21, color: on ? "#e7ecf5" : "#9aa7bc", lineHeight: 1.45 }}>{l}</span>
+                  </div>
+                ))}
+              </div>
+              {done ? (
+                <div style={{ position: "absolute", right: 26, bottom: 22, fontFamily: FONT_MONO, fontSize: 15, color: "rgba(244,223,180,0.75)" }}>✓ STATION {c.n}</div>
+              ) : null}
+            </div>
+          );
+        })}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", fontFamily: FONT_SANS, fontSize: 21, color: "#9fadc4", opacity: interpolate(t, [1.2, 2.0], [0, 1], clamp) }}>
+          ▸ 主推长片细节 4 连看：2.5D 定格展演 · 魔镜透视 · 剧情星图 · 算子与语义变换
+        </div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 846, textAlign: "center", fontFamily: FONT_SANS, fontSize: 18, color: "#7f8da6", opacity: interpolate(t, [2.0, 2.8], [0, 1], clamp) }}>
+          所有画面均为真实页面录制 · 所有成片均由学校 Slurm 集群 CS172 真实编译出片
+        </div>
+      </AbsoluteFill>
+      <LightSweep period={190} strength={0.07} />
+    </AbsoluteFill>
+  );
+};
+
+/* ===================================================================== */
+/*  01 — home live recording (typing / loading / result)                  */
+/* ===================================================================== */
+
+const HOME_CARD: Rect = { left: 160, top: 76, width: 1600, height: 900 };
+
+type ZoomKey = { t: number; s: number; ox: number; oy: number };
+function interpZoom(keys: ZoomKey[], t: number) {
+  if (!keys.length) return { s: 1, ox: 50, oy: 50 };
+  if (t <= keys[0].t) return keys[0];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i];
+    const b = keys[i + 1];
+    if (t <= b.t) {
+      const u = (t - a.t) / Math.max(0.0001, b.t - a.t);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      return { s: a.s + (b.s - a.s) * e, ox: a.ox + (b.ox - a.ox) * e, oy: a.oy + (b.oy - a.oy) * e };
+    }
+  }
+  return keys[keys.length - 1];
+}
+
+const StepBar: React.FC<{
+  frame: number;
+  items: { from: number; n: number; title: string; detail: string }[];
+}> = ({ frame, items }) => {
+  const badgeItems: FadeItem[] = items.map((it) => ({
+    from: it.from,
+    node: (
+      <span style={{ fontFamily: FONT_MONO, fontSize: 17, fontWeight: 800, color: "#1b1408", letterSpacing: 0.5 }}>
+        步骤 {it.n}/5
+      </span>
+    ),
+  }));
+  const titleItems: FadeItem[] = items.map((it) => ({
+    from: it.from,
+    node: (
+      <span style={{ fontFamily: FONT_SERIF, fontSize: 25, fontWeight: 800, color: GOLD, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{it.title}</span>
+    ),
+  }));
+  const detailItems: FadeItem[] = items.map((it) => ({
+    from: it.from,
+    node: (
+      <span style={{ fontFamily: FONT_SANS, fontSize: 19, color: "#cdd7e8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{it.detail}</span>
+    ),
+  }));
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 260,
+        top: 994,
+        width: 1400,
+        height: 68,
+        borderRadius: 20,
+        background: "rgba(8, 10, 18, 0.9)",
+        border: "1px solid rgba(244, 223, 180, 0.36)",
+        boxShadow: "0 18px 50px rgba(0,0,0,0.55), 0 0 40px rgba(244,223,180,0.08)",
+        display: "flex",
+        alignItems: "center",
+        gap: 20,
+        padding: "0 22px",
+        boxSizing: "border-box",
+        zIndex: 40,
+      }}
+    >
+      <div style={{ width: 132, height: 38, borderRadius: 12, background: `linear-gradient(135deg, ${GOLD}, ${GOLD_DEEP})`, flex: "none", position: "relative", boxShadow: "0 0 22px rgba(244,223,180,0.35)" }}>
+        <FadeSwap items={badgeItems} frame={frame} inFrames={8} style={{ position: "absolute", inset: 0 }} itemStyle={{ justifyContent: "center" }} />
+      </div>
+      <div style={{ width: 468, height: 36, position: "relative", flex: "none" }}>
+        <FadeSwap items={titleItems} frame={frame} inFrames={9} style={{ position: "absolute", inset: 0 }} itemStyle={{ justifyContent: "flex-start" }} />
+      </div>
+      <div style={{ width: 1, height: 26, background: "rgba(244,223,180,0.3)", flex: "none" }} />
+      <div style={{ flex: 1, height: 32, position: "relative", minWidth: 0 }}>
+        <FadeSwap items={detailItems} frame={frame} inFrames={9} style={{ position: "absolute", inset: 0 }} itemStyle={{ justifyContent: "flex-start" }} />
+      </div>
+    </div>
+  );
+};
+
+const HomeTypingScene: React.FC<{ duration: number; trimStart: number }> = ({ duration, trimStart }) => {
+  const frame = useCurrentFrame();
+  if (!homeClip) return null;
+  const ev = homeClip.events;
+  const rel = (name: string, fallback: number) => eventTime(ev, name, trimStart + fallback) - trimStart;
+  const rInput = rel("input_clicked", 0.6);
+  const rTypingDone = rel("typing_done", rInput + 5);
+  const rStyle = rel("pill_style", rTypingDone + 0.8);
+  const rLength = rel("pill_length", rStyle + 0.8);
+  const rAspect = rel("pill_aspect", rLength + 0.8);
+  const rTone = rel("pill_tone", rAspect + 0.8);
+  const rCustomDone = rel("custom_style_done", rTone + 2.2);
+  const rGen = rel("generate_clicked", rCustomDone + 1.2);
+  const t = frame / FPS;
+  const zoom = interpZoom(
+    [
+      { t: 0, s: 1.13, ox: 50, oy: 41.5 },
+      { t: Math.max(0.2, rStyle - 0.32), s: 1.19, ox: 50, oy: 42.8 },
+      { t: rStyle + 0.45, s: 1.14, ox: 50, oy: 51.5 },
+      { t: rLength + 0.45, s: 1.15, ox: 50, oy: 55.5 },
+      { t: rAspect + 0.45, s: 1.16, ox: 50, oy: 59.5 },
+      { t: rTone + 0.45, s: 1.18, ox: 50, oy: 63.5 },
+      { t: rTone + 0.85, s: 1.14, ox: 50, oy: 67.5 },
+      { t: rCustomDone - 0.25, s: 1.13, ox: 50, oy: 72.5 },
+      { t: rGen - 0.5, s: 1.22, ox: 33.5, oy: 84.2 },
+      { t: rGen + 0.2, s: 1.29, ox: 33.5, oy: 84.4 },
+    ],
+    t
+  );
+  const custom = homeClip.customStyle || homeClip.styleLabel;
+  const items = [
+    { from: 0, n: 1, title: "写下一个梦境开头", detail: "AI 会保留你写下的每一个具体意象（鸣沙山 · 九色鹿 · 月牙泉 · 藻井飞天）" },
+    { from: Math.max(1, Math.round((rStyle - 0.1) * FPS)), n: 2, title: "设定风格与规格", detail: `${custom} · ${homeClip.stages} 幕 · ${homeClip.aspect} · ${homeClip.tone}` },
+    { from: Math.round((rTone + 0.45) * FPS), n: 3, title: "展开高级选项 · 填写自定义画风", detail: `${custom}（自定义画风会写进画风圣经，贯穿每一幕）` },
+    { from: Math.round((rCustomDone + 0.25) * FPS), n: 4, title: "点击生成 · 真实调用 DeepSeek", detail: "POST /api/dream：补全故事 → 提炼故事圣经 → 编排分镜 → 结构校验" },
+  ];
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 24 });
+  return (
+    <AbsoluteFill>
+      <StarBackdrop dim={0.75} warm={0.2} />
+      <AbsoluteFill style={{ opacity: enter, transform: `translateY(${(1 - enter) * 22}px) scale(${0.97 + enter * 0.03})` }}>
+        <ScreenCard rect={HOME_CARD} innerTransform={`scale(${zoom.s})`} innerOrigin={`${zoom.ox}% ${zoom.oy}%`}>
+          <VideoFill src={homeClip.clip} trimStartSec={trimStart} durationInFrames={duration} />
+        </ScreenCard>
+        <StepBar frame={frame} items={items} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- Home: typing + option selection ---------- */
-
-const HomeTypingScene: React.FC<{ clip: HomeClip; trimStart: number; duration: number }> = ({
-  clip,
-  trimStart,
-  duration,
-}) => {
+const HomeLoadingScene: React.FC<{ duration: number; trimStart: number }> = ({ duration, trimStart }) => {
   const frame = useCurrentFrame();
-  const srcT = trimStart + frame / FPS;
-  const ev = clip.events;
-  const typingDone = eventTime(ev, "typing_done", 0);
-  const genClick = eventTime(ev, "generate_clicked", 99);
-  const inputClicked = eventTime(ev, "input_clicked", 0);
-  const pillStyle = eventTime(ev, "pill_style", 0);
-  const customDone = eventTime(ev, "custom_style_done", pillStyle + 3);
-  const zoom = interpolate(frame, [0, duration * 0.55, duration], [1.0, 1.045, 1.06], clamp);
-  const origin = srcT < typingDone ? "50% 42%" : "50% 56%";
-  let step = "① 输入梦境原料";
-  let detail = "任意开头、残片或一段故事，都可以成为梦的种子";
-  if (srcT >= inputClicked && srcT < typingDone) {
-    step = "① 输入梦境原料";
-    detail = "AI 会保留你写下的每一个具体意象";
-  } else if (srcT >= typingDone && srcT < pillStyle) {
-    step = "② 选择动画风格";
-    detail = `画风：${clip.styleLabel}`;
-  } else if (srcT >= pillStyle && srcT < customDone) {
-    step = "③ 选择故事长短 · 画幅 · 氛围";
-    detail = `${clip.stages} 幕 · ${clip.aspect} · 真实 /api/dream 实时续梦`;
-  } else if (srcT >= customDone) {
-    step = "④ 点击生成 · 真实调用 DeepSeek";
-    detail = "自动补全梦境故事 → 故事圣经 → 分镜剧本";
-  }
-  const stepIn = spring({ frame: frame % 40, fps: FPS, config: { damping: 200 }, durationInFrames: 20 });
-  return (
-    <AbsoluteFill>
-      <StarBackdrop dim={0.75} />
-      <ChapterTag index="01" title="AI 造梦工坊 · 真实调用" sub="Playwright 自动操作 · 非静态录屏素材" />
-      <ScreenCard url="127.0.0.1:8000/web/home.html" live innerTransform={`scale(${zoom})`} innerOrigin={origin}>
-        <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
-      </ScreenCard>
-      <div
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: 34,
-          transform: `translateX(-50%) translateY(${(1 - stepIn) * 10}px)`,
-          display: "flex",
-          alignItems: "center",
-          gap: 16,
-          padding: "14px 28px",
-          borderRadius: 18,
-          background: "rgba(8, 10, 18, 0.86)",
-          border: "1px solid rgba(244, 223, 180, 0.35)",
-          boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-          zIndex: 30,
-          maxWidth: 1500,
-        }}
-      >
-        <span style={{ color: GOLD, fontFamily: FONT_SERIF, fontSize: 26, fontWeight: 700, whiteSpace: "nowrap" }}>{step}</span>
-        <span style={{ width: 1, height: 24, background: "rgba(244,223,180,0.3)" }} />
-        <span style={{ color: "#cdd7e8", fontFamily: FONT_SANS, fontSize: 20 }}>{detail}</span>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- Home: loading (real API wait, condensed) ---------- */
-
-const HomeLoadingScene: React.FC<{ clip: HomeClip; trimStart: number; duration: number }> = ({
-  clip,
-  trimStart,
-  duration,
-}) => {
-  const frame = useCurrentFrame();
+  if (!homeClip) return null;
   const t = frame / FPS;
   const steps = [
     ["①", "补全梦境故事", "DeepSeek 实时续写"],
@@ -423,545 +724,1042 @@ const HomeLoadingScene: React.FC<{ clip: HomeClip; trimStart: number; duration: 
     ["④", "结构校验", "DAG 可达性 · 安全护栏"],
   ];
   const active = Math.min(steps.length - 1, Math.floor((t / (duration / FPS)) * steps.length));
-  const ring = (t * 160) % 360;
+  const ring = (t * 190) % 360;
+  const zoom = interpZoom(
+    [
+      { t: 0, s: 1.28, ox: 33.5, oy: 84.4 },
+      { t: 0.7, s: 1.02, ox: 50, oy: 50 },
+    ],
+    t
+  );
+  const waitSec = Math.max(1, Math.round(eventTime(homeClip.events, "result_shown", 0) - eventTime(homeClip.events, "generate_clicked", 0)));
+  const items = [{ from: 0, n: 4, title: "真实调用 DeepSeek /api/dream", detail: `等待真实响应（录制时 ${waitSec} 秒 · 视频中加速展示；结果为实时生成，非预录缓存）` }];
   return (
     <AbsoluteFill>
-      <StarBackdrop dim={0.75} />
-      <ChapterTag index="01" title="AI 造梦工坊 · 真实调用" sub="等待 /api/dream 返回（视频中已加速）" />
-      <ScreenCard url="127.0.0.1:8000/web/home.html" live>
-        <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
-        <AbsoluteFill style={{ background: "rgba(5, 7, 14, 0.74)", backdropFilter: "blur(2px)" }} />
-      </ScreenCard>
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", zIndex: 25 }}>
-        <div
-          style={{
-            width: 980,
-            padding: "38px 46px",
-            borderRadius: 28,
-            background: "rgba(10, 12, 22, 0.9)",
-            border: "1px solid rgba(244, 223, 180, 0.32)",
-            boxShadow: "0 30px 90px rgba(0,0,0,0.65), 0 0 70px rgba(244,223,180,0.12)",
-            display: "flex",
-            gap: 38,
-            alignItems: "center",
-          }}
-        >
-          <div style={{ position: "relative", width: 120, height: 120, flex: "none" }}>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: "50%",
-                border: "3px solid rgba(244, 223, 180, 0.16)",
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: "50%",
-                border: "3px solid transparent",
-                borderTopColor: GOLD,
-                borderRightColor: CYAN,
-                transform: `rotate(${ring}deg)`,
-                boxShadow: "0 0 24px rgba(244,223,180,0.35)",
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                display: "grid",
-                placeItems: "center",
-                fontSize: 40,
-              }}
-            >
-              ✨
+      <StarBackdrop dim={0.75} warm={0.2} />
+      <ScreenCard rect={HOME_CARD} innerTransform={`scale(${zoom.s})`} innerOrigin={`${zoom.ox}% ${zoom.oy}%`}>
+        <VideoFill src={homeClip.clip} trimStartSec={trimStart} durationInFrames={duration} />
+        <AbsoluteFill style={{ background: "rgba(4, 6, 13, 0.78)" }} />
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+          <div
+            style={{
+              width: 960,
+              padding: "34px 44px",
+              borderRadius: 28,
+              background: "rgba(10, 12, 22, 0.94)",
+              border: "1px solid rgba(244, 223, 180, 0.36)",
+              boxShadow: "0 30px 90px rgba(0,0,0,0.65), 0 0 80px rgba(244,223,180,0.14)",
+              display: "flex",
+              gap: 36,
+              alignItems: "center",
+            }}
+          >
+            <div style={{ position: "relative", width: 116, height: 116, flex: "none" }}>
+              <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: "3px solid rgba(244, 223, 180, 0.16)" }} />
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: "50%",
+                  border: "3px solid transparent",
+                  borderTopColor: GOLD,
+                  borderRightColor: CYAN,
+                  transform: `rotate(${ring}deg)`,
+                  boxShadow: "0 0 26px rgba(244,223,180,0.35)",
+                }}
+              />
+              <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 40 }}>✨</div>
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: FONT_SERIF, fontSize: 34, fontWeight: 700, color: "#fff5dc", marginBottom: 4 }}>AI 正在续写你的梦境…</div>
+              <div style={{ fontFamily: FONT_SANS, fontSize: 17, color: "#9fb0c9", marginBottom: 18 }}>
+                真实调用 <span style={{ fontFamily: FONT_MONO, color: CYAN }}>POST /api/dream</span> · DeepSeek 实时生成 · 非预录缓存
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 11 }}>
+                {steps.map((s, i) => {
+                  const done = i < active;
+                  const cur = i === active;
+                  return (
+                    <div
+                      key={i}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: "11px 16px",
+                        borderRadius: 14,
+                        background: cur ? "rgba(244,223,180,0.12)" : "rgba(255,255,255,0.03)",
+                        border: `1px solid ${cur ? "rgba(244,223,180,0.55)" : "rgba(148,163,184,0.16)"}`,
+                        opacity: done ? 0.75 : cur ? 1 : 0.45,
+                      }}
+                    >
+                      <span style={{ fontFamily: FONT_MONO, color: done ? "#6ee7b7" : cur ? GOLD : "#7f8ca2", fontSize: 20, fontWeight: 800 }}>{done ? "✓" : s[0]}</span>
+                      <div style={{ display: "flex", flexDirection: "column" }}>
+                        <span style={{ color: cur ? "#fff5dc" : "#c7d2e3", fontSize: 19, fontWeight: 700 }}>{s[1]}</span>
+                        <span style={{ color: "#8d9bb3", fontSize: 13.5 }}>{s[2]}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: FONT_SERIF, fontSize: 34, fontWeight: 700, color: "#fff5dc", marginBottom: 6 }}>
-              AI 正在续写你的梦境…
+        </AbsoluteFill>
+      </ScreenCard>
+      <StepBar frame={frame} items={items} />
+    </AbsoluteFill>
+  );
+};
+
+const HomeResultScene: React.FC<{
+  duration: number;
+  trimStart: number;
+  resultShown: number;
+  scrollBible: number;
+  scrollGenerate: number;
+  compileHover: number;
+}> = ({ duration, trimStart, resultShown, scrollBible, scrollGenerate, compileHover }) => {
+  const frame = useCurrentFrame();
+  if (!homeClip) return null;
+  const rBible = Math.max(0.2, scrollBible - trimStart);
+  const rGen = Math.max(rBible + 0.4, scrollGenerate - trimStart);
+  const rHover = compileHover > 0 ? compileHover - trimStart : rGen + 1;
+  const t = frame / FPS;
+  const zoom = interpZoom(
+    [
+      { t: 0, s: 1.05, ox: 50, oy: 50 },
+      { t: 0.7, s: 1.01, ox: 50, oy: 48 },
+      { t: rBible - 0.15, s: 1.01, ox: 50, oy: 49 },
+      { t: rBible + 0.6, s: 1.035, ox: 50, oy: 52 },
+      { t: rGen + 0.7, s: 1.06, ox: 50, oy: 56 },
+      { t: rGen + 1.45, s: 1.02, ox: 50, oy: 50 },
+    ],
+    t
+  );
+  const flash = interpolate(frame, [0, 18], [1, 0], clamp);
+  const items = [
+    { from: 0, n: 5, title: "审阅生成结果 · ① 补全的梦境故事", detail: `${homeClip.title} · 保留了每个意象：鸣沙山 · 九色鹿 · 月牙泉 · 藻井飞天 · 莲花铃（全文可编辑）` },
+    { from: Math.round((rBible - 0.12) * FPS), n: 5, title: "审阅生成结果 · ② 故事圣经 · 分镜剧本", detail: "主角设定 · 画面圣经 · 因果链 · 因果信物 · 隐喻链：一次 DeepSeek 调用全部编排完成" },
+    { from: Math.round((rGen - 0.12) * FPS), n: 5, title: "审阅生成结果 · ③ 逐幕分镜时间线展开", detail: `${homeClip.stages} 幕分镜逐幕滚动：每幕提示词 · 转场算子 · 旁白节拍 → storyboard.json 已提交集群（第 3 站看成片）` },
+  ];
+  const enter = interpolate(frame, [0, 14], [0, 1], clamp);
+  return (
+    <AbsoluteFill>
+      <StarBackdrop dim={0.75} warm={0.2} />
+      <AbsoluteFill style={{ opacity: enter }}>
+        <ScreenCard rect={HOME_CARD} innerTransform={`scale(${zoom.s})`} innerOrigin={`${zoom.ox}% ${zoom.oy}%`}>
+          <VideoFill src={homeClip.clip} trimStartSec={trimStart} durationInFrames={duration} />
+        </ScreenCard>
+        <div style={{ position: "absolute", left: 1268, top: 928, zIndex: 35, opacity: interpolate(frame, [8, 24], [0, 1], clamp), transform: `translateY(${interpolate(frame, [8, 24], [12, 0], clamp)}px)` }}>
+          <Chip tone="gold" style={{ fontSize: 16, padding: "8px 16px", boxShadow: "0 10px 30px rgba(0,0,0,0.45)", background: "rgba(8,10,18,0.92)" }}>
+            ✨ 已捕获真实分镜 · storyboard.json
+          </Chip>
+        </div>
+        <StepBar frame={frame} items={items} />
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: HOME_CARD.left, top: HOME_CARD.top, width: HOME_CARD.width, height: HOME_CARD.height, background: "rgba(244, 223, 180, 0.2)", opacity: flash * 0.5, pointerEvents: "none", zIndex: 15, borderRadius: 24 }} />
+    </AbsoluteFill>
+  );
+};
+
+/* ===================================================================== */
+/*  02 — featured long story poster                                       */
+/* ===================================================================== */
+
+const FeaturePosterScene: React.FC<{ duration: number }> = ({ duration }) => {
+  const frame = useCurrentFrame();
+  if (!feature) return null;
+  const t = frame / FPS;
+  const dur = duration / FPS;
+  const imgs = feature.posterImgs;
+  const N = Math.max(1, imgs.length);
+  const radius = 470;
+  const spin = -22 + t * 5.2; // slow orbit of the poster carousel
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 34 });
+  const exit = interpolate(frame, [duration - 24, duration], [1, 0], clamp);
+  const push = interpolate(frame, [0, duration], [1.0, 1.04], clamp);
+  const titleIn = spring({ frame: frame - 10, fps: FPS, config: { damping: 200 }, durationInFrames: 36 });
+  const subIn = spring({ frame: frame - 26, fps: FPS, config: { damping: 200 }, durationInFrames: 34 });
+  const chipIn = spring({ frame: frame - 44, fps: FPS, config: { damping: 200 }, durationInFrames: 32 });
+  const bg = imgs[Math.floor((t / Math.max(1, dur)) * imgs.length) % N];
+  const stats = [`${feature.stages} 幕`, `${feature.totalNodes} 节点`, `${feature.forks} 次分叉`, `${feature.endings} 个结局`, `${feature.cores.length} 种光学算子`, `1:1 ${feature.styleLabel}`];
+  return (
+    <AbsoluteFill style={{ opacity: exit }}>
+      <StarBackdrop dim={0.5} warm={0.5} />
+      {bg ? (
+        <AbsoluteFill style={{ opacity: 0.28, overflow: "hidden" }}>
+          <Img src={staticFile(bg.src)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.25 + t * 0.02}) translateY(${-40 - t * 6}px)`, filter: "blur(2px) saturate(1.15) brightness(0.75)" }} />
+          <AbsoluteFill style={{ background: "radial-gradient(60% 60% at 50% 45%, rgba(5,6,12,0.35), rgba(5,6,12,0.92))" }} />
+        </AbsoluteFill>
+      ) : null}
+      {/* carousel */}
+      <div style={{ position: "absolute", inset: 0, perspective: 1500, opacity: enter }}>
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: 690,
+            width: 0,
+            height: 0,
+            transformStyle: "preserve-3d",
+            transform: `rotateX(-8deg) rotateY(${spin}deg) scale(${0.86 + enter * 0.14})`,
+          }}
+        >
+          {imgs.map((im, i) => {
+            const ang = (i / N) * 360;
+            const rad = ((spin + ang) * Math.PI) / 180;
+            const z = Math.cos(rad); // facing depth
+            const op = interpolate(z, [-0.55, 0.25], [0, 1], clamp);
+            return (
+              <div
+                key={im.src}
+                style={{
+                  position: "absolute",
+                  left: -105,
+                  top: -105,
+                  width: 210,
+                  height: 210,
+                  borderRadius: 22,
+                  overflow: "hidden",
+                  border: "2px solid rgba(244,223,180,0.55)",
+                  boxShadow: `0 0 ${30 + z * 30}px rgba(244,223,180,0.28), 0 24px 60px rgba(0,0,0,0.6)`,
+                  transform: `rotateY(${ang}deg) translateZ(${radius}px)`,
+                  opacity: op,
+                  background: "#0b0c14",
+                }}
+              >
+                <Img src={staticFile(im.src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {/* glowing floor reflection ring */}
+      <div style={{ position: "absolute", left: "50%", top: 690, width: 1180, height: 300, transform: "translate(-50%, -50%)", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(244,223,180,0.16), rgba(125,211,252,0.06), transparent 75%)", filter: "blur(18px)", opacity: enter }} />
+      {/* title overlay */}
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 98, transform: `scale(${push})` }}>
+        <div style={{ fontFamily: FONT_MONO, fontSize: 18, letterSpacing: 6, color: CYAN, opacity: subIn }}>MAIN FEATURE · 主推长片 · 22 幕分支史诗</div>
+        <div
+          style={{
+            fontFamily: FONT_SERIF,
+            fontSize: 86,
+            fontWeight: 800,
+            letterSpacing: 3,
+            marginTop: 14,
+            opacity: titleIn,
+            transform: `translateY(${(1 - titleIn) * 26}px)`,
+            background: `linear-gradient(110deg, #fff8e6 0%, ${GOLD} 35%, #ffd9a0 50%, ${GOLD_DEEP} 65%, #fff8e6 100%)`,
+            backgroundSize: "200% 100%",
+            backgroundPosition: `${interpolate(frame, [0, duration], [0, 100], clamp)}% 0%`,
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+            filter: "drop-shadow(0 16px 50px rgba(244,223,180,0.3))",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {feature.title}
+        </div>
+        <div style={{ fontFamily: FONT_SANS, fontSize: 23, color: "#c5d1e4", marginTop: 16, opacity: subIn * 0.95, maxWidth: 1420, textAlign: "center", lineHeight: 1.5 }}>
+          零点钟声敲响 · 侦探持黄铜沙漏与银钥匙登上雾夜钟楼 · 7 次“换一种看法”的像素空间视错觉 · 2 次分叉通往 4 个结局
+        </div>
+        <div style={{ display: "flex", gap: 12, marginTop: 26, opacity: chipIn, transform: `translateY(${(1 - chipIn) * 16}px)`, flexWrap: "wrap", justifyContent: "center", maxWidth: 1360 }}>
+          {stats.map((s, i) => (
+            <Chip key={s} tone={i % 2 === 0 ? "gold" : "cyan"} style={{ fontSize: 19, padding: "8px 18px", boxShadow: "0 8px 26px rgba(0,0,0,0.4)" }}>
+              {s}
+            </Chip>
+          ))}
+        </div>
+      </AbsoluteFill>
+      <LightSweep period={170} strength={0.09} />
+    </AbsoluteFill>
+  );
+};
+
+/* ===================================================================== */
+/*  feature detail scenes (2.5D / magic lens / story map)                 */
+/* ===================================================================== */
+
+const DETAIL_CARD: Rect = { left: 48, top: 110, width: 1496, height: 842 };
+const DETAIL_PANEL = { left: 1568, top: 110, width: 304, height: 842 };
+const DETAIL_BAR = { left: 48, top: 966, width: 1824, height: 80 };
+
+const DetailFrame: React.FC<{
+  duration: number;
+  clip: string;
+  trimStart: number;
+  panel: React.ReactNode;
+  captionItems: FadeItem[];
+}> = ({ duration, clip, trimStart, panel, captionItems }) => {
+  const frame = useCurrentFrame();
+  const t = frame / FPS;
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 28 });
+  const push = interpolate(t, [0, duration / FPS], [1.012, 1.034], clamp);
+  return (
+    <AbsoluteFill>
+      <StarBackdrop dim={0.7} warm={0.35} />
+      <ScreenCard
+        rect={DETAIL_CARD}
+        innerTransform={`scale(${push})`}
+        glow="rgba(125, 211, 252, 0.16)"
+        style={{ opacity: enter, transform: `translateY(${(1 - enter) * 24}px) scale(${0.975 + enter * 0.025}) rotateY(${(1 - enter) * -4}deg)`, perspective: 1600 }}
+      >
+        <VideoFill src={clip} trimStartSec={trimStart} durationInFrames={duration} />
+      </ScreenCard>
+      {/* side panel */}
+      <div
+        style={{
+          position: "absolute",
+          left: DETAIL_PANEL.left,
+          top: DETAIL_PANEL.top,
+          width: DETAIL_PANEL.width,
+          height: DETAIL_PANEL.height,
+          borderRadius: 24,
+          background: "linear-gradient(180deg, rgba(16,18,30,0.94), rgba(8,9,16,0.94))",
+          border: "1px solid rgba(244,223,180,0.28)",
+          boxShadow: "0 24px 70px rgba(0,0,0,0.55)",
+          padding: "26px 22px",
+          boxSizing: "border-box",
+          opacity: interpolate(frame, [6, 26], [0, 1], clamp),
+          transform: `translateX(${interpolate(frame, [6, 26], [26, 0], clamp)}px)`,
+          display: "flex",
+          flexDirection: "column",
+          zIndex: 20,
+        }}
+      >
+        {panel}
+      </div>
+      {/* caption bar */}
+      <div
+        style={{
+          position: "absolute",
+          left: DETAIL_BAR.left,
+          top: DETAIL_BAR.top,
+          width: DETAIL_BAR.width,
+          height: DETAIL_BAR.height,
+          borderRadius: 20,
+          background: "rgba(8,10,18,0.9)",
+          border: "1px solid rgba(244,223,180,0.3)",
+          boxShadow: "0 16px 44px rgba(0,0,0,0.5)",
+          padding: "0 26px",
+          boxSizing: "border-box",
+          opacity: interpolate(frame, [8, 26], [0, 1], clamp),
+          zIndex: 20,
+        }}
+      >
+        <FadeSwap
+          items={captionItems}
+          frame={frame}
+          inFrames={10}
+          style={{ position: "absolute", inset: "0 26px", height: 78 }}
+          itemStyle={{ fontFamily: FONT_SANS, fontSize: 24, color: "#e6ecf6", fontWeight: 600, gap: 12 }}
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const PanelKicker: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div style={{ fontFamily: FONT_MONO, fontSize: 14, letterSpacing: 2.4, color: CYAN, opacity: 0.95 }}>{children}</div>
+);
+
+const PanelBullet: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = GOLD }) => (
+  <div style={{ display: "flex", gap: 9, alignItems: "flex-start", marginBottom: 11 }}>
+    <span style={{ width: 7, height: 7, borderRadius: "50%", marginTop: 8, background: color, boxShadow: `0 0 10px ${color}`, flex: "none" }} />
+    <span style={{ fontFamily: FONT_SANS, fontSize: 17.5, color: "#d5deec", lineHeight: 1.5 }}>{children}</span>
+  </div>
+);
+
+const relTime = (events: TimelineEvent[], trimStart: number, name: string, fallback: number) => Math.max(0, eventTime(events, name, trimStart + fallback) - trimStart);
+
+const FeatureHoldScene: React.FC<{ duration: number; clip: string; trimStart: number; events: TimelineEvent[] }> = ({ duration, clip, trimStart, events }) => {
+  const frame = useCurrentFrame();
+  if (!feature) return null;
+  const holdRel = relTime(events, trimStart, "hold_hint", 0.2);
+  const lookDone = relTime(events, trimStart, "pointer_look_done", 6.5);
+  const captionItems: FadeItem[] = [
+    { from: 0, text: "✦ 画面定格 · 移动鼠标轻轻转头，看见真实的 2.5D 景深视差" },
+    { from: Math.round((holdRel + 0.9) * FPS), text: "鼠标绕行：前景（钟楼立面）与背景（彩窗与烛光）以不同速度错动" },
+    { from: Math.round((lookDone - 1.2) * FPS), text: "景深来自 Depth Anything V2 的真实预测 · 2.5D 用 WebGL2 视差遮蔽（POM）逐像素渲染" },
+  ];
+  const scan = (frame * 2.2) % 100;
+  return (
+    <DetailFrame
+      duration={duration}
+      clip={clip}
+      trimStart={trimStart}
+      captionItems={captionItems}
+      panel={
+        <>
+          <PanelKicker>DETAIL 1 / 4</PanelKicker>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", marginTop: 8, letterSpacing: 1 }}>2.5D 定格展演</div>
+          <div style={{ height: 2, background: `linear-gradient(90deg, ${GOLD}, transparent)`, margin: "14px 0 18px" }} />
+          <PanelBullet>每幕定格，景深视差自动淡入</PanelBullet>
+          <PanelBullet>移动鼠标 = 轻晃视角看进画面深处</PanelBullet>
+          <PanelBullet>仅当鼠标停在画布上，定格才会保持——移开才进入下一幕</PanelBullet>
+          <div style={{ flex: 1 }} />
+          {feature.depthImg ? (
+            <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid rgba(125,211,252,0.35)", position: "relative", background: "#060810" }}>
+              <Img src={staticFile(feature.depthImg)} style={{ width: "100%", height: 260, objectFit: "cover", display: "block", opacity: 0.92 }} />
+              <div style={{ position: "absolute", left: 0, top: `${scan}%`, width: "100%", height: 3, background: "linear-gradient(90deg, transparent, rgba(125,211,252,0.95), transparent)", boxShadow: "0 0 16px rgba(125,211,252,0.8)" }} />
+              <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "8px 12px", background: "linear-gradient(0deg, rgba(4,6,12,0.92), transparent)", fontFamily: FONT_SANS, fontSize: 14.5, color: "#cfefff" }}>
+                真实景深图 · Depth Anything V2
+              </div>
             </div>
-            <div style={{ fontFamily: FONT_SANS, fontSize: 17, color: "#9fb0c9", marginBottom: 20 }}>
-              真实调用 <span style={{ fontFamily: FONT_MONO, color: CYAN }}>POST /api/dream</span> · DeepSeek 实时生成 · 非预录缓存
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              {steps.map((s, i) => {
-                const done = i < active;
-                const cur = i === active;
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      padding: "12px 16px",
-                      borderRadius: 14,
-                      background: cur ? "rgba(244,223,180,0.12)" : "rgba(255,255,255,0.03)",
-                      border: `1px solid ${cur ? "rgba(244,223,180,0.55)" : "rgba(148,163,184,0.16)"}`,
-                      opacity: done ? 0.72 : cur ? 1 : 0.42,
-                    }}
-                  >
-                    <span style={{ fontFamily: FONT_MONO, color: done ? "#6ee7b7" : cur ? GOLD : "#7f8ca2", fontSize: 20, fontWeight: 800 }}>
-                      {done ? "✓" : s[0]}
-                    </span>
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      <span style={{ color: cur ? "#fff5dc" : "#c7d2e3", fontSize: 19, fontWeight: 700 }}>{s[1]}</span>
-                      <span style={{ color: "#8d9bb3", fontSize: 13.5 }}>{s[2]}</span>
-                    </div>
+          ) : null}
+        </>
+      }
+    />
+  );
+};
+
+const FeatureLensScene: React.FC<{ duration: number; clip: string; trimStart: number; events: TimelineEvent[] }> = ({ duration, clip, trimStart, events }) => {
+  const frame = useCurrentFrame();
+  if (!feature) return null;
+  const rFork = relTime(events, trimStart, "fork_ready", 1.4);
+  const rShift = relTime(events, trimStart, "shift_down", rFork + 2);
+  const rA = relTime(events, trimStart, "lens_a", rShift + 2.5);
+  const rB = relTime(events, trimStart, "lens_b", rA + 3.2);
+  const rUp = relTime(events, trimStart, "shift_up", rB + 0.7);
+  const rHover = relTime(events, trimStart, "hover_a", rUp + 2);
+  const rEnter = relTime(events, trimStart, "branch_entered", rHover + 2);
+  const captionItems: FadeItem[] = [
+    { from: 0, text: "🔀 分叉一 · 双线抉择：画面上亮起两枚分叉光点 —— 支线 A 与支线 B" },
+    { from: Math.round((rShift - 0.05) * FPS), text: "🔦 按住 Shift 打开魔镜 · 然后靠近任意一枚分叉光点" },
+    { from: Math.round((rA - 0.45) * FPS), text: "✨ 魔镜透视：支线 A · 破译青铜家族密板 —— 透镜里是这条支线的真实舞台图" },
+    { from: Math.round((rB - 0.45) * FPS), text: "✨ 魔镜透视：支线 B · 潜入铁梯机关追查假面 —— 魔镜随时指向光标靠近的那条分支" },
+    { from: Math.round(Math.max(rUp + 0.02, rB + 0.7) * FPS), text: "松开 Shift · 把光标悬停在想走的光点上 1.2 秒 · 传送门即可进入支线" },
+    { from: Math.round((rHover + 0.15) * FPS), text: "悬停光点 · 传送门倒计时启动…" },
+    { from: Math.round((rEnter - 0.1) * FPS), text: "✓ 已进入支线 A —— 剧情星图同步点亮所选新章节" },
+  ];
+  const aActive = frame >= (rA - 0.45) * FPS && frame < (rB - 0.45) * FPS;
+  const bActive = frame >= (rB - 0.45) * FPS && frame < (rShift + 0.05) * FPS;
+  const shiftOn = frame >= rShift * FPS && frame < rUp * FPS;
+  const chosen = frame >= (rEnter - 0.1) * FPS;
+  const cardStyle = (on: boolean, col: string): React.CSSProperties => ({
+    padding: "13px 14px",
+    borderRadius: 14,
+    border: `1px solid ${on ? col : "rgba(148,163,184,0.25)"}`,
+    background: on ? "rgba(125,211,252,0.12)" : "rgba(255,255,255,0.025)",
+    boxShadow: on ? `0 0 26px ${col}55` : "none",
+    marginBottom: 10,
+    opacity: on || chosen ? 1 : 0.62,
+    transform: `scale(${on ? 1.03 : 1})`,
+  });
+  return (
+    <DetailFrame
+      duration={duration}
+      clip={clip}
+      trimStart={trimStart}
+      captionItems={captionItems}
+      panel={
+        <>
+          <PanelKicker>DETAIL 2 / 4</PanelKicker>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", marginTop: 8, letterSpacing: 1 }}>魔镜透视</div>
+          <div style={{ height: 2, background: `linear-gradient(90deg, ${CYAN}, transparent)`, margin: "14px 0 16px" }} />
+          <div style={{ fontFamily: FONT_MONO, fontSize: 15, color: shiftOn ? "#a7f3d0" : "#8d9bb3", marginBottom: 12 }}>
+            {shiftOn ? "● SHIFT 按住中 · 魔镜开启" : chosen ? "✓ 已进入支线 A" : "○ 等待按住 Shift"}
+          </div>
+          <PanelBullet color={CYAN}>按住 Shift：靠近分叉光点 → 圆形透镜实时预览该支线</PanelBullet>
+          <PanelBullet color={CYAN}>松开并悬停 1.2 秒（或左键画圈）进入支线</PanelBullet>
+          <div style={{ flex: 1 }} />
+          <div style={cardStyle(aActive || chosen, "rgba(125,211,252,0.85)")}>
+            <div style={{ fontFamily: FONT_MONO, fontSize: 13, color: CYAN, letterSpacing: 1 }}>支线 A · 光点 ①</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 17.5, fontWeight: 700, color: "#eef6ff", marginTop: 5 }}>破译青铜家族密板</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 14.5, color: "#93a3bb", marginTop: 4 }}>第 7–9 幕 · 解锁线索「双生家族红衣印记」</div>
+          </div>
+          <div style={cardStyle(bActive, "rgba(244,223,180,0.85)")}>
+            <div style={{ fontFamily: FONT_MONO, fontSize: 13, color: GOLD, letterSpacing: 1 }}>支线 B · 光点 ②</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 17.5, fontWeight: 700, color: "#fff5dc", marginTop: 5 }}>潜入铁梯机关追查假面</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 14.5, color: "#93a3bb", marginTop: 4 }}>第 10–14 幕 · 解锁线索「黑手天鹅绒假面」</div>
+          </div>
+        </>
+      }
+    />
+  );
+};
+
+const FeatureMapScene: React.FC<{ duration: number; clip: string; trimStart: number; events: TimelineEvent[] }> = ({ duration, clip, trimStart, events }) => {
+  const frame = useCurrentFrame();
+  if (!feature) return null;
+  const rOpen = relTime(events, trimStart, "map_open", 1.15);
+  const rReady = relTime(events, trimStart, "map_ready", rOpen + 1.7);
+  const rExpPast = relTime(events, trimStart, "map_expand_past", rReady + 2.0);
+  const rS1 = relTime(events, trimStart, "map_scroll_1", rExpPast + 2.0);
+  const rExpFut = relTime(events, trimStart, "map_expand_future", rS1 + 1.6);
+  const rTop = relTime(events, trimStart, "map_scroll_top", rExpFut + 1.8);
+  const rExp2 = relTime(events, trimStart, "map_expand_past2", rTop + 1.2);
+  const rExp4 = relTime(events, trimStart, "map_expand_past4", rExp2 + 1.8);
+  const rS2 = relTime(events, trimStart, "map_scroll_2", rExp4 + 1.8);
+  const rClose = relTime(events, trimStart, "map_close", duration / FPS - 1.4);
+  const captionItems: FadeItem[] = [
+    { from: 0, text: "🗺 点击「剧情星图」——把整条故事路线铺成一张可滚动的星图" },
+    { from: Math.round((rReady - 0.3) * FPS), text: "星图自动定位到当前章节：金 = 当前所在，蓝 = 已探索（可点击回溯），虚线 = 尚未踏足" },
+    { from: Math.round((rExpPast - 0.35) * FPS), text: "点击「⋯ 已探索 5 幕」：折叠的连续章节逐格展开为独立星盘" },
+    { from: Math.round((rExpFut - 0.35) * FPS), text: "点击「⋯ 未解锁 4 幕」：尚未踏足的支线 B 也能展开预览" },
+    { from: Math.round((rTop - 0.05) * FPS), text: "向上滚回旅程起点：第 1 幕 → 分叉一 → 支线 A 的蓝色已探索光轨" },
+    { from: Math.round((rExp2 - 0.35) * FPS), text: "展开支线 A 的折叠章节「已探索 2 幕」：获线索 · 双生家族红衣印记" },
+    { from: Math.round((rExp4 - 0.35) * FPS), text: "展开开篇「已探索 4 幕」：主线、两条支线、合流与终章全部逐格展开" },
+    { from: Math.round((rS2 - 0.25) * FPS), text: "一路滚到终章四重命运：常驻结局 / 线索解锁结局 / 当前所在（结局三 · 双生画廊的对峙）" },
+    { from: Math.round((rClose - 0.15) * FPS), text: "关闭星图 · 回到正在播放的章节继续旅程" },
+  ];
+  return (
+    <DetailFrame
+      duration={duration}
+      clip={clip}
+      trimStart={trimStart}
+      captionItems={captionItems}
+      panel={
+        <>
+          <PanelKicker>DETAIL 3 / 4</PanelKicker>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", marginTop: 8, letterSpacing: 1 }}>剧情星图</div>
+          <div style={{ height: 2, background: `linear-gradient(90deg, ${GOLD}, transparent)`, margin: "14px 0 16px" }} />
+          <PanelBullet>纵向滚动：无边框星图，一次纵览整条故事路线</PanelBullet>
+          <PanelBullet color={CYAN}>蓝色星辰 = 走过的章节，点击即可回溯</PanelBullet>
+          <PanelBullet>⋯ ×N = 折叠的连续章节，点击展开</PanelBullet>
+          <PanelBullet color="#c4b5fd">未解锁支线也能展开预览 · 路线读取自 manifest.dag</PanelBullet>
+          <div style={{ flex: 1 }} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+            {[
+              [feature.totalNodes, "节点"],
+              [feature.forks, "分叉"],
+              [feature.endings, "结局"],
+            ].map(([v, k]) => (
+              <div key={String(k)} style={{ borderRadius: 14, padding: "12px 6px", textAlign: "center", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(148,163,184,0.2)" }}>
+                <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 800, color: GOLD }}>{v}</div>
+                <div style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9fadc4", marginTop: 2 }}>{k}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 12, fontFamily: FONT_SANS, fontSize: 14.5, color: "#8fa0b8", lineHeight: 1.5 }}>
+            本次演示路线：守钟 → 支线 A（获「双生印记」）→ 合流 → 结局三《双生画廊的对峙》
+          </div>
+        </>
+      }
+    />
+  );
+};
+
+/* ===================================================================== */
+/*  02d — operators & semantic metamorphosis (real stage images)          */
+/* ===================================================================== */
+
+const OP_META: Record<string, { glyph: string; en: string; note: string }> = {
+  inner_circle: { glyph: "◉", en: "inner_circle", note: "圆形镜头由中心扩张并旋转：钟表内盘直接“转”成另一幅主体" },
+  luma_invert: { glyph: "◐", en: "luma_invert", note: "正交亮度翻转：白昼亮部与暗部对调，色相与暖光仍然保留" },
+  quad_swap: { glyph: "❖", en: "quad_swap", note: "2×2 四宫格滑块重排：四块画面滑动换位，拼出完整构图" },
+  transpose: { glyph: "◪", en: "transpose", note: "沿对角线翻折：画面矩阵转置，竖向空间斜向展开" },
+  rotate180: { glyph: "↻", en: "rotate180", note: "整幅画面倒转 180°：上下颠倒的视角揭开另一重真相" },
+  rgb_cycle: { glyph: "◔", en: "rgb_cycle", note: "色相在色轮上流转：冷绿与炽金互换，工业厂房烧成熔炉" },
+  concentric_rings: { glyph: "◎", en: "concentric_rings", note: "同心圆环逐层旋转锁合：星盘机关开启最后的密室" },
+  hybrid: { glyph: "◌", en: "hybrid", note: "远近频域分离：近看细密纹理，退远浮现隐藏的剪影" },
+};
+
+const OperatorAnimation: React.FC<{ core: CoreOp; p: number }> = ({ core, p }) => {
+  const meta = OP_META[core.op] || { glyph: "✦", en: core.op, note: "像素空间视错觉" };
+  const ep = EASE(p);
+  const imgStyle: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" };
+  let layerA: React.CSSProperties = { ...imgStyle };
+  let layerB: React.CSSProperties = { ...imgStyle, opacity: 0 };
+  const extras: React.ReactNode[] = [];
+
+  if (core.op === "inner_circle") {
+    const R = 76 * ep; // clip radius %
+    layerA = { ...imgStyle, transform: `scale(${1 + 0.1 * ep}) rotate(${16 * ep}deg)` };
+    layerB = { ...imgStyle, clipPath: `circle(${R}% at 50% 50%)`, transform: `scale(${1.16 - 0.16 * ep}) rotate(${-12 * (1 - ep)}deg)` };
+    const size = 6 * R * 3; // 600 * R/100 * 2
+    extras.push(
+      <div key="ring" style={{ position: "absolute", left: "50%", top: "50%", width: `${(R / 100) * 600 * 2}px`, height: `${(R / 100) * 600 * 2}px`, maxWidth: 1400, maxHeight: 1400, transform: "translate(-50%, -50%)", borderRadius: "50%", border: "3px solid rgba(125,211,252,0.9)", boxShadow: "0 0 34px rgba(125,211,252,0.65), inset 0 0 26px rgba(125,211,252,0.35)", opacity: ep < 0.97 ? 1 : 0, pointerEvents: "none" }} />
+    );
+    void size;
+  } else if (core.op === "luma_invert") {
+    const inv = interpolate(p, [0, 0.55], [0, 100], clamp);
+    layerA = { ...imgStyle, filter: `invert(${inv}%) brightness(${1 + 0.08 * ep})`, transform: `scale(${1.0 + 0.05 * ep})` };
+    layerB = { ...imgStyle, opacity: interpolate(p, [0.38, 0.9], [0, 1], clamp), transform: `scale(${1.07 - 0.07 * ep})` };
+    extras.push(
+      <div key="sweep" style={{ position: "absolute", top: 0, bottom: 0, width: 90, left: `${interpolate(p, [0, 1], [-15, 110], clamp)}%`, background: "linear-gradient(90deg, transparent, rgba(255,236,190,0.65), transparent)", filter: "blur(4px)", opacity: Math.sin(Math.min(1, p) * Math.PI), pointerEvents: "none" }} />
+    );
+  } else if (core.op === "quad_swap") {
+    const tile = 300;
+    const es = Easing.out(Easing.cubic)(Math.min(1, p / 0.9));
+    layerA = { ...imgStyle, opacity: interpolate(p, [0.35, 1], [1, 0.12], clamp), transform: `scale(${1.04 - 0.04 * es})` };
+    layerB = { ...imgStyle, opacity: 0 };
+    const quads = [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ];
+    quads.forEach(([cx, cy], qi) => {
+      const sx = (1 - cx - cx) * tile; // swapped horizontal displacement
+      const sy = (1 - cy - cy) * tile;
+      extras.push(
+        <div key={`q${qi}`} style={{ position: "absolute", left: cx * 300, top: cy * 300, width: 300, height: 300, overflow: "hidden", borderRadius: 4, transform: `translate(${sx * (1 - es)}px, ${sy * (1 - es)}px)`, boxShadow: "0 0 0 1.5px rgba(5,6,12,0.9), 0 10px 30px rgba(0,0,0,0.4)" }}>
+          <Img src={staticFile(core.imgB)} style={{ position: "absolute", left: -cx * 300, top: -cy * 300, width: 600, height: 600, objectFit: "cover" }} />
+        </div>
+      );
+    });
+  } else if (core.op === "transpose") {
+    const s = Math.min(200, p * 118);
+    layerA = { ...imgStyle, transform: `scale(${1.03 - 0.03 * ep})` };
+    layerB = { ...imgStyle, clipPath: `polygon(0% 0%, ${s}% 0%, 0% ${s}%)`, transform: `scale(${1.05 - 0.05 * ep})` };
+    extras.push(
+      <div key="diag" style={{ position: "absolute", left: "50%", top: "50%", width: "160%", height: 4, background: "linear-gradient(90deg, transparent, rgba(125,211,252,0.95), transparent)", transform: `translate(-50%, -50%) rotate(-45deg) translateX(${interpolate(p, [0, 1], [-80, 80], clamp)}%)`, boxShadow: "0 0 22px rgba(125,211,252,0.8)", opacity: Math.sin(Math.min(1, p) * Math.PI), pointerEvents: "none" }} />
+    );
+  } else if (core.op === "rotate180") {
+    layerA = { ...imgStyle, transform: `rotate(${p * 180}deg) scale(${1 - 0.12 * ep})`, opacity: interpolate(p, [0.42, 0.82], [1, 0], clamp) };
+    layerB = { ...imgStyle, opacity: interpolate(p, [0.32, 0.74], [0, 1], clamp), transform: `rotate(${-(1 - p) * 180}deg) scale(${0.86 + 0.14 * ep})` };
+  } else if (core.op === "rgb_cycle") {
+    layerA = { ...imgStyle, filter: `hue-rotate(${p * 210}deg) saturate(${1 + 0.15 * ep})`, transform: `scale(${1.0 + 0.05 * ep})` };
+    layerB = { ...imgStyle, opacity: interpolate(p, [0.34, 0.86], [0, 1], clamp), filter: `hue-rotate(${(1 - p) * 150}deg)`, transform: `scale(${1.06 - 0.06 * ep})` };
+  } else if (core.op === "concentric_rings") {
+    const R = 78 * ep;
+    layerA = { ...imgStyle, transform: `scale(${1 + 0.06 * ep})` };
+    layerB = { ...imgStyle, clipPath: `circle(${R}% at 50% 50%)`, transform: `scale(${1.12 - 0.12 * ep})` };
+    [0.0, 0.14, 0.28].forEach((off, k) => {
+      const rr = Math.max(0, Math.min(1, p * 1.12 - off));
+      if (rr <= 0) return;
+      const size = 600 * rr * 0.95;
+      extras.push(
+        <div key={`r${k}`} style={{ position: "absolute", left: "50%", top: "50%", width: size, height: size, transform: "translate(-50%, -50%)", borderRadius: "50%", border: `${2.5 - k * 0.4}px solid rgba(244,223,180,${0.85 - k * 0.22})`, boxShadow: `0 0 22px rgba(244,223,180,${0.5 - k * 0.12})`, opacity: 1 - rr * 0.45, pointerEvents: "none" }} />
+      );
+    });
+  } else {
+    // generic cross-dissolve
+    layerB = { ...imgStyle, opacity: ep };
+  }
+
+  return (
+    <div style={{ position: "relative", width: 600, height: 600, borderRadius: 26, overflow: "hidden", background: "#0b0c14", boxShadow: "0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(244,223,180,0.4)" }}>
+      <Img src={staticFile(core.imgA)} style={layerA} />
+      {layerB.opacity !== 0 ? <Img src={staticFile(core.imgB)} style={layerB} /> : null}
+      {extras}
+      <div style={{ position: "absolute", left: 16, top: 16, padding: "6px 12px", borderRadius: 999, background: "rgba(6,8,15,0.78)", border: "1px solid rgba(244,223,180,0.35)", fontFamily: FONT_MONO, fontSize: 14, color: "#f4e7c8" }}>
+        S{core.a} → S{core.b} · {meta.en}
+      </div>
+      <div style={{ position: "absolute", right: 16, top: 16, width: 46, height: 46, borderRadius: "50%", display: "grid", placeItems: "center", background: "rgba(6,8,15,0.78)", border: "1px solid rgba(125,211,252,0.5)", color: CYAN, fontSize: 24, boxShadow: "0 0 22px rgba(125,211,252,0.3)", transform: `scale(${1 + 0.12 * Math.sin(p * Math.PI)})` }}>
+        {meta.glyph}
+      </div>
+    </div>
+  );
+};
+
+const OperatorScene: React.FC<{ duration: number }> = ({ duration }) => {
+  const frame = useCurrentFrame();
+  if (!feature) return null;
+  const cores = feature.cores;
+  const introF = Math.round(1.35 * FPS);
+  const slotF = Math.round(2.7 * FPS);
+  const recapF = Math.round(2.1 * FPS);
+  const n = cores.length;
+  const outroF = duration - recapF;
+  const exit = interpolate(frame, [duration - 20, duration], [1, 0], clamp);
+
+  if (frame < introF) {
+    const t = frame / FPS;
+    const u = frame / introF;
+    return (
+      <AbsoluteFill style={{ opacity: exit }}>
+        <StarBackdrop dim={0.8} warm={0.4} />
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 26 }}>
+          <div style={{ fontFamily: FONT_MONO, fontSize: 19, letterSpacing: 6, color: CYAN, opacity: interpolate(frame, [0, 14], [0, 1], clamp) }}>DETAIL 4 / 4 · OPERATORS & SEMANTIC METAMORPHOSIS</div>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 96, fontWeight: 800, letterSpacing: 4, opacity: interpolate(frame, [4, 20], [0, 1], clamp), transform: `scale(${interpolate(frame, [0, introF], [0.92, 1.0], clamp)})`, background: `linear-gradient(110deg, #fff8e6, ${GOLD} 45%, #ffd9a0 60%, ${GOLD_DEEP})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
+            7 种算子，7 次“换一种看法”
+          </div>
+          <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+            {cores.map((c, i) => {
+              const on = u > 0.25 + (i / n) * 0.65;
+              const meta = OP_META[c.op] || { glyph: "✦", en: c.op, note: "" };
+              return (
+                <div key={c.op} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 16px", borderRadius: 999, border: `1px solid ${on ? "rgba(244,223,180,0.7)" : "rgba(148,163,184,0.25)"}`, background: on ? "rgba(244,223,180,0.14)" : "rgba(10,12,22,0.7)", color: on ? "#fff5dc" : "#8593a9", fontFamily: FONT_SANS, fontSize: 19, fontWeight: on ? 700 : 500, transform: `scale(${on ? 1.05 : 1})`, boxShadow: on ? "0 0 22px rgba(244,223,180,0.3)" : "none" }}>
+                  <span style={{ color: on ? CYAN : "#64748b", fontSize: 21 }}>{meta.glyph}</span>
+                  {c.opLabel}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ fontFamily: FONT_SANS, fontSize: 21, color: "#9fadc4", opacity: interpolate(u, [0.5, 0.9], [0, 1], clamp) }}>
+            每一对都是学校集群真实编译出的相邻舞台图 —— 看像素如何被“重新排列”，语义如何翻转
+          </div>
+        </AbsoluteFill>
+        <LightSweep period={110} strength={0.09} />
+      </AbsoluteFill>
+    );
+  }
+
+  if (frame >= outroF) {
+    const f = frame - outroF;
+    const enter = spring({ frame: f, fps: FPS, config: { damping: 200 }, durationInFrames: 28 });
+    return (
+      <AbsoluteFill style={{ opacity: exit }}>
+        <StarBackdrop dim={0.8} warm={0.4} />
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 58, fontWeight: 800, color: "#fff5dc", letterSpacing: 3, marginBottom: 30, opacity: enter }}>
+            同一座钟楼，被 7 种算子“换”出 7 重真相
+          </div>
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", justifyContent: "center", maxWidth: 1680 }}>
+            {cores.map((c, i) => {
+              const meta = OP_META[c.op] || { glyph: "✦", en: c.op, note: "" };
+              const a = spring({ frame: f - 6 - i * 4, fps: FPS, config: { damping: 200 }, durationInFrames: 24 });
+              return (
+                <div key={c.op} style={{ width: 208, borderRadius: 18, overflow: "hidden", background: "rgba(12,14,24,0.92)", border: "1px solid rgba(244,223,180,0.32)", boxShadow: "0 18px 50px rgba(0,0,0,0.5)", opacity: a, transform: `translateY(${(1 - a) * 26}px)` }}>
+                  <div style={{ position: "relative", height: 208 }}>
+                    <Img src={staticFile(c.imgB)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(6,8,14,0.85), transparent 55%)" }} />
+                    <div style={{ position: "absolute", left: 10, top: 10, width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", background: "rgba(6,8,15,0.8)", border: "1px solid rgba(125,211,252,0.5)", color: CYAN, fontSize: 18 }}>{meta.glyph}</div>
                   </div>
-                );
-              })}
+                  <div style={{ padding: "12px 14px 14px" }}>
+                    <div style={{ fontFamily: FONT_SERIF, fontSize: 22, fontWeight: 800, color: GOLD }}>{c.opLabel}</div>
+                    <div style={{ fontFamily: FONT_MONO, fontSize: 12.5, color: "#7f93ad", marginTop: 3 }}>S{c.a} → S{c.b} · {meta.en}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </AbsoluteFill>
+        <LightSweep period={90} strength={0.08} />
+      </AbsoluteFill>
+    );
+  }
+
+  const slot = Math.max(0, Math.min(n - 1, Math.floor((frame - introF) / slotF)));
+  const lf = frame - introF - slot * slotF;
+  const core = cores[slot];
+  const meta = OP_META[core.op] || { glyph: "✦", en: core.op, note: "像素空间视错觉" };
+  const enterSlot = spring({ frame: lf, fps: FPS, config: { damping: 200 }, durationInFrames: 26 });
+  const exitSlot = slot < n - 1 ? interpolate(lf, [slotF - 16, slotF], [1, 0], clamp) : 1;
+  const p = interpolate(lf, [16, 138], [0, 1], clamp);
+  const pEased = EASE(p);
+  return (
+    <AbsoluteFill style={{ opacity: exitSlot }}>
+      <StarBackdrop dim={0.75} warm={0.35} />
+      <AbsoluteFill style={{ opacity: enterSlot, transform: `translateY(${(1 - enterSlot) * 26}px) scale(${0.98 + enterSlot * 0.02})` }}>
+        {/* image card */}
+        <div style={{ position: "absolute", left: 120, top: 220, transform: `perspective(1600px) rotateY(${(1 - enterSlot) * 8}deg)` }}>
+          <OperatorAnimation core={core} p={p} />
+        </div>
+        <div style={{ position: "absolute", left: 120, top: 846, width: 600, textAlign: "center", fontFamily: FONT_SANS, fontSize: 17.5, color: "#94a3b8" }}>
+          真实舞台图 · 学校集群 CS172 编译产出 · {core.opLabel}由像素空间重排完成
+        </div>
+        {/* right column */}
+        <div style={{ position: "absolute", left: 806, top: 168, width: 1050 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <div style={{ fontFamily: FONT_MONO, fontSize: 20, fontWeight: 800, color: CYAN, letterSpacing: 2 }}>OPERATOR {String(slot + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</div>
+            <div style={{ height: 1, flex: 1, background: "linear-gradient(90deg, rgba(125,211,252,0.6), transparent)" }} />
+            <div style={{ fontFamily: FONT_MONO, fontSize: 16, color: "#8fa0b8" }}>S{core.a} → S{core.b}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 20, marginTop: 8 }}>
+            <div style={{ fontFamily: FONT_SERIF, fontSize: 96, fontWeight: 800, color: "#fff6e2", letterSpacing: 4, textShadow: "0 14px 46px rgba(244,223,180,0.3)" }}>{core.opLabel}</div>
+            <div style={{ fontFamily: FONT_MONO, fontSize: 26, color: GOLD_DEEP, letterSpacing: 1 }}>{meta.en}</div>
+          </div>
+          <div style={{ fontFamily: FONT_SANS, fontSize: 24, color: "#b9c6da", marginTop: 6, lineHeight: 1.5 }}>{meta.note}</div>
+
+          <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ position: "relative", padding: "18px 24px", borderRadius: 20, background: "rgba(12,14,24,0.86)", border: "1px solid rgba(148,163,184,0.3)", height: 112, boxSizing: "border-box", opacity: 1 - pEased * 0.35 }}>
+              <div style={{ fontFamily: FONT_MONO, fontSize: 15, color: "#8fa0b8", letterSpacing: 1.4 }}>变换前 · VIEW 0 · S{core.a}</div>
+              <div style={{ fontFamily: FONT_SERIF, fontSize: 29, fontWeight: 700, color: "#dbe4f1", marginTop: 8, lineHeight: 1.35, overflow: "hidden", height: 40, whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{core.subA}</div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, marginLeft: 10 }}>
+              <div style={{ width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", background: "rgba(244,223,180,0.14)", border: "1px solid rgba(244,223,180,0.55)", color: GOLD, fontSize: 24, transform: `translateY(${Math.sin(p * Math.PI * 2) * 4}px) rotate(${pEased * 180}deg)`, boxShadow: "0 0 22px rgba(244,223,180,0.3)" }}>{meta.glyph}</div>
+              <div style={{ flex: 1, height: 3, borderRadius: 2, background: `linear-gradient(90deg, ${GOLD_DEEP}, ${CYAN})`, backgroundSize: `${Math.max(4, pEased * 100)}% 100%`, backgroundRepeat: "no-repeat", boxShadow: "0 0 14px rgba(244,223,180,0.5)" }} />
+            </div>
+            <div style={{ position: "relative", padding: "18px 24px", borderRadius: 20, background: "linear-gradient(180deg, rgba(40,32,20,0.86), rgba(14,13,20,0.9))", border: "1px solid rgba(244,223,180,0.55)", height: 118, boxSizing: "border-box", opacity: 0.35 + pEased * 0.65, boxShadow: `0 0 ${30 * pEased}px rgba(244,223,180,0.16)` }}>
+              <div style={{ fontFamily: FONT_MONO, fontSize: 15, color: GOLD_DEEP, letterSpacing: 1.4 }}>变换后 · VIEW 1 · S{core.b}</div>
+              <div style={{ fontFamily: FONT_SERIF, fontSize: 31, fontWeight: 800, color: "#fff4d9", marginTop: 8, lineHeight: 1.35, overflow: "hidden", height: 42, whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{core.subB}</div>
             </div>
           </div>
         </div>
       </AbsoluteFill>
+      <LightSweep period={160} strength={0.07} />
     </AbsoluteFill>
   );
 };
 
-/* ---------- Home: result reveal ---------- */
+/* ===================================================================== */
+/*  03 — style kaleidoscope                                               */
+/* ===================================================================== */
 
-const HomeResultScene: React.FC<{
-  clip: HomeClip;
-  trimStart: number;
-  duration: number;
-  resultShown: number;
-  scroll1: number;
-  scroll2: number;
-  compileHover: number;
-}> = ({ clip, trimStart, duration, resultShown, scroll1, scroll2, compileHover }) => {
-  const frame = useCurrentFrame();
-  const srcT = trimStart + frame / FPS;
-  const zoom = interpolate(frame, [0, duration * 0.5, duration], [1.02, 1.035, 1.045], clamp);
-  let step = "① 补全的梦境故事";
-  let detail = "标题 · 一句话摘要 · 起承转合节拍";
-  if (srcT >= scroll1 - 0.4 && srcT < scroll1 + 0.4) {
-    step = "② 故事圣经 · 分镜剧本";
-    detail = "主角设定 · 画风圣经 · 每幕 Prompt 与转场算子";
-  } else if (srcT >= scroll1 + 0.4) {
-    step = "③ 提交集群 GPU 生成";
-    detail = "同一份 storyboard.json → 学校 Slurm 集群出片";
-  }
-  const cardIn = spring({ frame: frame - 8, fps: FPS, config: { damping: 200 }, durationInFrames: 30 });
-  const badgeIn = spring({ frame: frame - 4, fps: FPS, config: { damping: 200 }, durationInFrames: 26 });
-  const shownFlash = interpolate(frame, [0, 16], [1, 0], clamp);
-  return (
-    <AbsoluteFill>
-      <StarBackdrop dim={0.75} />
-      <ChapterTag index="01" title="AI 造梦工坊 · 实时生成结果" sub="真实 DeepSeek 响应 · 视频中的故事同步编译为动画" />
-      <ScreenCard url="127.0.0.1:8000/web/home.html" live innerTransform={`scale(${zoom})`} innerOrigin="50% 52%">
-        <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
-      </ScreenCard>
-      <div
-        style={{
-          position: "absolute",
-          right: 66,
-          bottom: 38,
-          zIndex: 32,
-          opacity: badgeIn,
-          transform: `translateY(${(1 - badgeIn) * 14}px)`,
-        }}
-      >
-        <Chip tone="gold" style={{ fontSize: 17, padding: "9px 18px", boxShadow: "0 10px 30px rgba(0,0,0,0.45)" }}>
-          ✨ AI 实时生成 · 已捕获分镜
-        </Chip>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 66,
-          bottom: 38,
-          zIndex: 32,
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-          padding: "18px 26px",
-          borderRadius: 20,
-          background: "rgba(8, 10, 18, 0.86)",
-          border: "1px solid rgba(244, 223, 180, 0.34)",
-          boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-          opacity: cardIn,
-          transform: `translateY(${(1 - cardIn) * 18}px)`,
-          maxWidth: 860,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <span style={{ fontFamily: FONT_SERIF, fontSize: 30, fontWeight: 800, color: "#fff5dc" }}>{clip.title}</span>
-          <Chip tone="cyan" style={{ fontSize: 14, padding: "4px 11px" }}>{clip.styleLabel}</Chip>
-          <Chip tone="dark" style={{ fontSize: 14, padding: "4px 11px" }}>{clip.stages} 幕 · {clip.aspect}</Chip>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 20 }}>
-          <span style={{ color: GOLD, fontFamily: FONT_SERIF, fontWeight: 700 }}>{step}</span>
-          <span style={{ color: "#94a3b8" }}>·</span>
-          <span style={{ color: "#cdd7e8", fontFamily: FONT_SANS }}>{detail}</span>
-        </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "rgba(244, 223, 180, 0.18)",
-          opacity: shownFlash * 0.55,
-          pointerEvents: "none",
-          zIndex: 15,
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
+const STORY_CARD: Rect = { left: 160, top: 86, width: 1600, height: 900 };
 
-/* ---------- Story montage scene ---------- */
+const aspectLabel = (a: string) => (a === "3:4" ? "3:4 竖版长卷" : a === "16:9" ? "16:9 宽银幕" : a === "4:3" ? "4:3 古典画框" : "1:1 方框画卷");
 
-const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; trimStart: number; duration: number }> = ({
+const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; duration: number; trimStart: number }> = ({
   clip,
   index,
   total,
-  trimStart,
   duration,
+  trimStart,
 }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const durSec = duration / FPS;
-  const zoom = interpolate(frame, [0, duration], [1.03, 1.085], clamp);
-  const panX = interpolate(frame, [0, duration], index % 2 === 0 ? [-0.6, 0.6] : [0.6, -0.6], clamp);
   const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 24 });
-  const exit = interpolate(frame, [duration - 20, duration], [1, 0], clamp);
-  const titleIn = spring({ frame: frame - 14, fps: FPS, config: { damping: 200 }, durationInFrames: 30 });
-  const beatIdx = Math.min(clip.beats.length - 1, Math.floor(t / (durSec / Math.max(1, clip.beats.length))));
-  const beat = clip.beats[Math.max(0, beatIdx)] || clip.logline || "";
-  const aspectLabel = clip.aspect === "3:4" ? "3:4 竖版长卷" : clip.aspect === "16:9" ? "16:9 宽银幕" : clip.aspect === "4:3" ? "4:3 古典画框" : "1:1 方框画卷";
-  const opLabels = clip.ops.map((o) =>
-    o === "zoom_in" ? "推近" : o === "zoom_out" ? "拉远" : o === "rotate180" ? "翻转180" :
-    o === "luma_invert" ? "明暗反相" : o === "dual_portal_out" ? "双门拉远" : o === "dual_portal_in" ? "双门推近" :
-    o === "inner_circle" ? "内圆" : o === "flip_v" ? "上下镜像" : o === "flip_h" ? "左右镜像" :
-    o === "rotate90" ? "旋转90" : o === "color_invert" ? "色彩反相" : o
-  );
+  const exit = interpolate(frame, [duration - 18, duration], [1, 0], clamp);
+  const dir = index % 2 === 0 ? 1 : -1;
+  const zoom = interpolate(t, [0, durSec], [1.03, 1.06], clamp);
+  const panX = interpolate(t, [0, durSec], [-0.45 * dir, 0.45 * dir], clamp);
+  const beats = clip.beats.length ? clip.beats : [clip.logline || clip.title];
+  const beatIdx = Math.min(beats.length - 1, Math.floor(t / (durSec / beats.length)));
+  const beatFrom = Math.round(((beatIdx * durSec) / beats.length) * FPS);
+  const beatItems: FadeItem[] = beats.map((b, i) => ({ from: i === 0 ? 0 : Math.round(((i * durSec) / beats.length) * FPS), text: b }));
+  void beatFrom;
   return (
     <AbsoluteFill style={{ opacity: enter * exit }}>
-      <StarBackdrop dim={0.65} />
-      <ChapterTag
-        index="02"
-        title={`作品画廊 · ${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
-        sub="AI 造梦工坊生成的真实故事 · 学校集群 GPU 编译成片"
-      />
-      <ScreenCard
-        url={`hezy116.github.io/DreamWarp/web/index.html?story=story_${clip.id}`}
-        innerTransform={`translateX(${panX}%) scale(${zoom})`}
-      >
-        <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
-      </ScreenCard>
+      <StarBackdrop dim={0.6} warm={0.25 + (index % 2) * 0.2} />
+      <div style={{ position: "absolute", inset: 0, perspective: 1700, opacity: enter, transform: `translateX(${(1 - enter) * 30 * dir}px)` }}>
+        <ScreenCard rect={STORY_CARD} innerTransform={`translate(${panX}%, 0%) scale(${zoom})`} glow={`rgba(125,211,252,${0.1 + index * 0.02})`}>
+          <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
+        </ScreenCard>
+      </div>
+      {/* bottom info bar */}
       <div
         style={{
           position: "absolute",
-          left: 80,
-          right: 80,
-          bottom: 24,
-          zIndex: 32,
+          left: 160,
+          top: 994,
+          width: 1600,
+          height: 74,
+          borderRadius: 20,
+          background: "rgba(8,10,18,0.9)",
+          border: "1px solid rgba(244,223,180,0.32)",
+          boxShadow: "0 16px 44px rgba(0,0,0,0.5)",
           display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          gap: 30,
-          opacity: titleIn,
-          transform: `translateY(${(1 - titleIn) * 22}px)`,
+          alignItems: "center",
+          gap: 20,
+          padding: "0 24px",
+          boxSizing: "border-box",
+          opacity: interpolate(frame, [4, 20], [0, 1], clamp),
+          zIndex: 30,
         }}
       >
-        <div
-          style={{
-            padding: "18px 28px",
-            borderRadius: 22,
-            background: "rgba(7, 9, 16, 0.84)",
-            border: "1px solid rgba(244, 223, 180, 0.32)",
-            boxShadow: "0 18px 50px rgba(0,0,0,0.55)",
-            maxWidth: 1180,
-          }}
-        >
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            <Chip tone="gold" style={{ fontSize: 15, padding: "4px 12px" }}>
-              {clip.styleIcon} {clip.styleLabel}{clip.customStyle ? ` · ${clip.customStyle}` : ""}
-            </Chip>
-            <Chip tone="cyan" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.stages} 幕 · {aspectLabel}</Chip>
-            <Chip tone="dark" style={{ fontSize: 15, padding: "4px 12px" }}>{clip.tone}</Chip>
-            <Chip tone="dark" style={{ fontFamily: FONT_MONO, fontSize: 13, padding: "4px 12px" }}>
-              {opLabels.length > 9
-                ? `${opLabels.slice(0, 3).join(" → ")} → ⋯ → ${opLabels[opLabels.length - 1]}（共 ${opLabels.length} 个算子）`
-                : opLabels.join(" → ")}
-            </Chip>
-          </div>
-          <div style={{ fontFamily: FONT_SERIF, fontSize: 38, fontWeight: 800, color: "#fff5dc", letterSpacing: 1 }}>
-            {clip.title}
-          </div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 21, color: "#d5dfef", marginTop: 8, lineHeight: 1.45 }}>
-            {beat}
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 74, flex: "none" }}>
+          <span style={{ fontFamily: FONT_MONO, fontSize: 25, fontWeight: 800, color: GOLD, lineHeight: 1 }}>{String(index + 1).padStart(2, "0")}</span>
+          <span style={{ fontFamily: FONT_MONO, fontSize: 13, color: "#7f8da6", marginTop: 2 }}>/ {String(total).padStart(2, "0")}</span>
         </div>
-        <div
-          style={{
-            padding: "12px 20px",
-            borderRadius: 16,
-            background: "rgba(7, 9, 16, 0.8)",
-            border: "1px solid rgba(125, 211, 252, 0.35)",
-            color: "#cfefff",
-            fontFamily: FONT_SANS,
-            fontSize: 18,
-            fontWeight: 600,
-            whiteSpace: "nowrap",
-          }}
-        >
-          ✨ 2.5D 定格展演 · 移动鼠标轻晃视角
+        <div style={{ width: 1, height: 40, background: "rgba(244,223,180,0.25)", flex: "none" }} />
+        <div style={{ width: 560, flex: "none", display: "flex", flexDirection: "column", gap: 3 }}>
+          <span style={{ fontFamily: FONT_SERIF, fontSize: 29, fontWeight: 800, color: "#fff5dc", letterSpacing: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{clip.title}</span>
+          <FadeSwap items={beatItems} frame={frame} inFrames={10} style={{ width: 560, height: 26 }} itemStyle={{ fontFamily: FONT_SANS, fontSize: 17.5, color: "#bfcbe0", justifyContent: "flex-start", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} />
         </div>
+        <div style={{ flex: 1 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "nowrap", flex: "none" }}>
+          {clip.isHomeGenerated ? <Chip tone="gold" style={{ fontSize: 14, padding: "5px 11px" }}>✨ 第 1 站实时生成 · 集群编译</Chip> : null}
+          <Chip tone="gold" style={{ fontSize: 14, padding: "5px 11px" }}>{clip.styleIcon} {clip.styleLabel}{clip.customStyle ? ` · ${clip.customStyle}` : ""}</Chip>
+          <Chip tone="cyan" style={{ fontSize: 14, padding: "5px 11px" }}>{clip.lengthLabel} · {clip.stages} 幕 · {aspectLabel(clip.aspect)}</Chip>
+        </div>
+      </div>
+      {/* progress dots for the kaleidoscope */}
+      <div style={{ position: "absolute", right: 28, top: 50, display: "flex", flexDirection: "column", gap: 10, zIndex: 55, opacity: enter * exit }}>
+        {new Array(total).fill(0).map((_, i) => (
+          <div key={i} style={{ width: 8, height: i === index ? 28 : 8, borderRadius: 4, background: i === index ? GOLD : i < index ? "rgba(244,223,180,0.5)" : "rgba(148,163,184,0.3)", boxShadow: i === index ? "0 0 12px rgba(244,223,180,0.8)" : "none" }} />
+        ))}
       </div>
     </AbsoluteFill>
   );
 };
 
-/* ---------- Pipeline ---------- */
+/* ===================================================================== */
+/*  04 — pipeline + outro                                                 */
+/* ===================================================================== */
 
-const PipelineScene: React.FC = () => {
+const PipelineScene: React.FC<{ duration: number }> = ({ duration }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const steps = [
-    { icon: "✍", title: "一句话故事", sub: "任意开头 / 残片 / 完整故事" },
-    { icon: "🧠", title: "AI 实时续梦", sub: "DeepSeek 补全 · 故事圣经" },
-    { icon: "🎞", title: "分镜编排", sub: "Prompt · 视错觉算子 · 字幕" },
-    { icon: "🎨", title: "像素空间扩散", sub: "DeepFloyd IF · SigLIP 赛马" },
-    { icon: "🖼", title: "超分 · 外绘 · 景深", sub: "Swin2SR · SDXL · Depth V2" },
-    { icon: "🎬", title: "2.5D 放映厅", sub: "WebGL2 POM · 剧情星图" },
+    { icon: "✍", title: "一句话故事", sub: "任意开头 · 残片 · 完整故事", tag: "第 1 站", color: GOLD },
+    { icon: "🧠", title: "AI 实时续梦", sub: "DeepSeek 补全故事 · 圣经 · 分镜与算子", tag: "第 1 站", color: GOLD },
+    { icon: "🔀", title: "像素空间视错觉", sub: "DeepFloyd IF · SigLIP 赛马 · 7 种算子", tag: "主推长片 / 万花筒", color: CYAN },
+    { icon: "🖼", title: "超分 · 外绘 · 景深", sub: "Swin2SR · SDXL Inpaint · Depth Anything V2", tag: "主推长片 / 万花筒", color: CYAN },
+    { icon: "🎬", title: "2.5D 交互放映厅", sub: "WebGL2 POM · 2.5D 定格 · 魔镜 · 剧情星图", tag: "第 2 站细节", color: "#86efac" },
   ];
-  const active = Math.min(steps.length - 1, Math.floor(t / 0.95));
-  const progress = interpolate(t, [0, steps.length * 0.95], [0, 1], clamp);
-  const inA = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 30 });
+  const sd = 1.05;
+  const active = Math.min(steps.length - 1, Math.floor((t - 0.35) / sd));
+  const inA = spring({ frame: frame - 6, fps: FPS, config: { damping: 200 }, durationInFrames: 30 });
+  const exit = interpolate(frame, [duration - 18, duration], [1, 0], clamp);
+  const prog = interpolate(t, [0.35, 0.35 + steps.length * sd], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ opacity: inA }}>
-      <StarBackdrop dim={0.9} />
-      <ChapterTag index="03" title="从一行文字到一部电影" sub="真实 AI 调用 × 学校集群 GPU × 零依赖 WebGL2 放映厅" />
-      <div
-        style={{
-          position: "absolute",
-          left: 80,
-          right: 80,
-          top: 400,
-          display: "flex",
-          alignItems: "stretch",
-          justifyContent: "space-between",
-          gap: 14,
-        }}
-      >
-        {steps.map((s, i) => {
-          const on = i === active;
-          const done = i < active;
-          return (
-            <React.Fragment key={i}>
-              <div
-                style={{
-                  flex: 1,
-                  padding: "26px 16px 22px",
-                  borderRadius: 22,
-                  background: on
-                    ? "linear-gradient(180deg, rgba(244,223,180,0.18), rgba(20,18,28,0.9))"
-                    : "rgba(12, 14, 24, 0.78)",
-                  border: `1.5px solid ${on ? "rgba(244,223,180,0.8)" : done ? "rgba(125,211,252,0.4)" : "rgba(148,163,184,0.2)"}`,
-                  boxShadow: on ? "0 0 46px rgba(244,223,180,0.28), 0 20px 50px rgba(0,0,0,0.5)" : "0 14px 36px rgba(0,0,0,0.35)",
-                  transform: `translateY(${on ? -12 : 0}px) scale(${on ? 1.05 : 1})`,
-                  textAlign: "center",
-                  opacity: on ? 1 : done ? 0.9 : 0.55,
-                }}
-              >
-                <div style={{ fontSize: 46, marginBottom: 10 }}>{s.icon}</div>
-                <div style={{ fontFamily: FONT_SERIF, fontSize: 21, fontWeight: 800, color: on ? "#fff5dc" : "#d7e0ef", whiteSpace: "nowrap" }}>
-                  {s.title}
+    <AbsoluteFill style={{ opacity: exit }}>
+      <StarBackdrop dim={0.9} warm={0.3} />
+      <AbsoluteFill style={{ opacity: inA, transform: `translateY(${(1 - inA) * 20}px)` }}>
+        <div style={{ position: "absolute", top: 190, width: "100%", textAlign: "center" }}>
+          <div style={{ fontFamily: FONT_MONO, fontSize: 18, letterSpacing: 6, color: CYAN }}>STATION 04 · FIVE-STEP PIPELINE</div>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 62, fontWeight: 800, color: "#fff6e2", letterSpacing: 3, marginTop: 10 }}>
+            回到五步造梦管线：<span style={{ color: GOLD }}>每一步都已在前面亲眼所见</span>
+          </div>
+        </div>
+        <div style={{ position: "absolute", left: 80, right: 80, top: 400, display: "flex", alignItems: "stretch", justifyContent: "space-between", gap: 14 }}>
+          {steps.map((s, i) => {
+            const on = t > 0.35 && i === active;
+            const done = t > 0.35 && i < active;
+            const a = spring({ frame: frame - 10 - i * 5, fps: FPS, config: { damping: 200 }, durationInFrames: 26 });
+            return (
+              <React.Fragment key={i}>
+                {i > 0 ? (
+                  <div style={{ display: "flex", alignItems: "center", width: 22, flex: "none" }}>
+                    <div style={{ height: 3, width: `${prog * 100}%`, minWidth: 4, borderRadius: 2, background: `linear-gradient(90deg, ${GOLD_DEEP}, ${CYAN})`, boxShadow: "0 0 10px rgba(244,223,180,0.55)" }} />
+                  </div>
+                ) : null}
+                <div
+                  style={{
+                    flex: 1,
+                    minHeight: 330,
+                    padding: "26px 18px 22px",
+                    borderRadius: 24,
+                    boxSizing: "border-box",
+                    background: on ? "linear-gradient(180deg, rgba(244,223,180,0.2), rgba(16,15,26,0.94))" : "linear-gradient(180deg, rgba(18,19,30,0.9), rgba(9,10,18,0.92))",
+                    border: `1.5px solid ${on ? "rgba(244,223,180,0.8)" : done ? "rgba(244,223,180,0.36)" : "rgba(148,163,184,0.24)"}`,
+                    boxShadow: on ? "0 22px 60px rgba(0,0,0,0.5), 0 0 46px rgba(244,223,180,0.22)" : "0 14px 40px rgba(0,0,0,0.4)",
+                    opacity: a * (on || done ? 1 : 0.72),
+                    transform: `translateY(${(1 - a) * 26 + (on ? -10 : 0)}px) scale(${on ? 1.035 : 1})`,
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ width: 58, height: 58, borderRadius: 18, display: "grid", placeItems: "center", fontSize: 30, background: on ? "rgba(244,223,180,0.16)" : "rgba(255,255,255,0.04)", border: `1px solid ${on ? "rgba(244,223,180,0.55)" : "rgba(148,163,184,0.2)"}` }}>{s.icon}</div>
+                    <span style={{ fontFamily: FONT_MONO, fontSize: 14, fontWeight: 800, color: on || done ? GOLD : "#64748b" }}>{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div style={{ fontFamily: FONT_SERIF, fontSize: 26.5, fontWeight: 800, color: on ? "#fff7e4" : "#d6deeb", marginTop: 20, whiteSpace: "nowrap" }}>{s.title}</div>
+                  <div style={{ fontFamily: FONT_SANS, fontSize: 16.5, color: "#96a4ba", marginTop: 10, lineHeight: 1.5, flex: 1 }}>{s.sub}</div>
+                  <div style={{ display: "inline-flex", alignSelf: "flex-start", padding: "5px 12px", borderRadius: 999, border: `1px solid ${s.color}66`, color: on ? s.color : "#8fa0b8", fontFamily: FONT_SANS, fontSize: 14.5, fontWeight: 600, background: on ? `${s.color}1f` : "transparent" }}>
+                    ↳ 已展示于 {s.tag}
+                  </div>
                 </div>
-                <div style={{ fontFamily: FONT_SANS, fontSize: 15.5, color: "#93a3bb", marginTop: 8, lineHeight: 1.4 }}>
-                  {s.sub}
-                </div>
-              </div>
-              {i < steps.length - 1 ? (
-                <div style={{ alignSelf: "center", width: 26, height: 2, background: "rgba(148,163,184,0.25)", position: "relative" }}>
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: `linear-gradient(90deg, ${GOLD}, ${CYAN})`,
-                      width: progress > (i + 1) / steps.length ? "100%" : "0%",
-                    }}
-                  />
-                </div>
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: "50%",
-          bottom: 130,
-          transform: "translateX(-50%)",
-          display: "flex",
-          gap: 18,
-        }}
-      >
-        <Chip tone="gold">真实 DeepSeek 调用</Chip>
-        <Chip tone="cyan">学校 Slurm 集群 GPU 编译</Chip>
-        <Chip tone="dark">故事与动画 1:1 同步</Chip>
-      </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 790, textAlign: "center", fontFamily: FONT_SANS, fontSize: 21, color: "#93a3bb" }}>
+          一句话 → 分镜 → 视错觉舞台图 → 超分外绘景深 → 2.5D 交互成片：全程真实接口调用 + 学校集群 GPU 编译
+        </div>
+      </AbsoluteFill>
+      <LightSweep period={170} strength={0.07} />
     </AbsoluteFill>
   );
 };
 
-/* ---------- Outro ---------- */
-
-const OutroScene: React.FC = () => {
+const OutroScene: React.FC<{ duration: number }> = ({ duration }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const inA = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 36 });
-  const fadeOut = interpolate(frame, [4.2 * FPS, 5 * FPS], [1, 0], clamp);
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 32 });
+  const exit = interpolate(frame, [duration - 22, duration], [1, 0], clamp);
+  const lines = ["01 造梦工坊 · 真实调用 DeepSeek", "02 主推长片 · 22 幕 × 7 种算子 × 4 结局", "03 风格万花筒 · 5 种画风短篇", "04 五步造梦管线"];
   return (
-    <AbsoluteFill style={{ opacity: fadeOut }}>
-      <StarBackdrop dim={0.9} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 20, opacity: inA }}>
+    <AbsoluteFill style={{ opacity: exit }}>
+      <StarBackdrop warm={0.5} />
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", transform: `scale(${interpolate(t, [0, duration / FPS], [0.97, 1.03], clamp)})` }}>
+        <div style={{ fontFamily: FONT_MONO, fontSize: 18, letterSpacing: 6, color: CYAN, opacity: enter }}>THANK YOU FOR DREAMING WITH US</div>
         <div
           style={{
             fontFamily: FONT_SERIF,
-            fontSize: 104,
+            fontSize: 136,
             fontWeight: 800,
-            letterSpacing: 6,
-            background: `linear-gradient(135deg, #fff8e6 0%, ${GOLD} 48%, #c99a52 100%)`,
+            letterSpacing: 10,
+            marginTop: 18,
+            background: `linear-gradient(110deg, #fff8e6 0%, ${GOLD} 32%, #ffd9a0 48%, ${GOLD_DEEP} 64%, #fff8e6 100%)`,
+            backgroundSize: "200% 100%",
+            backgroundPosition: `${interpolate(frame, [0, duration], [100, 0], clamp)}% 0%`,
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
-            transform: `scale(${0.94 + 0.06 * inA})`,
+            opacity: enter,
+            transform: `translateY(${(1 - enter) * 28}px)`,
+            filter: "drop-shadow(0 20px 60px rgba(244,223,180,0.3))",
           }}
         >
           幻梦空间 DreamWarp
         </div>
-        <div style={{ fontFamily: FONT_SANS, fontSize: 30, color: "#dbe4f3", letterSpacing: 1 }}>
-          写下开头，让梦境自己长完
+        <div style={{ fontFamily: FONT_SERIF, fontSize: 40, color: "#f4eee2", letterSpacing: 4, marginTop: 10, opacity: enter }}>
+          写下开头，<span style={{ color: GOLD }}>让梦境自己长完</span>
         </div>
-        <div
-          style={{
-            marginTop: 16,
-            padding: "16px 38px",
-            borderRadius: 999,
-            background: "rgba(10, 12, 22, 0.85)",
-            border: "1px solid rgba(244, 223, 180, 0.5)",
-            boxShadow: `0 0 ${40 + Math.sin(t * 3) * 12}px rgba(244, 223, 180, 0.22)`,
-            fontFamily: FONT_MONO,
-            fontSize: 30,
-            color: "#fff3d4",
-            letterSpacing: 1,
-          }}
-        >
-          hezy116.github.io/DreamWarp
+        <div style={{ display: "flex", gap: 14, marginTop: 38 }}>
+          {lines.map((l, i) => {
+            const a = spring({ frame: frame - 20 - i * 6, fps: FPS, config: { damping: 200 }, durationInFrames: 24 });
+            return (
+              <Chip key={i} tone={i % 2 === 0 ? "gold" : "cyan"} style={{ fontSize: 19, padding: "9px 18px", opacity: a, transform: `translateY(${(1 - a) * 16}px)` }}>
+                {l}
+              </Chip>
+            );
+          })}
         </div>
-        <div style={{ display: "flex", gap: 14, marginTop: 20 }}>
-          <Chip tone="gold">✨ AI 造梦工坊</Chip>
-          <Chip tone="cyan">🎬 2.5D 交互放映厅</Chip>
-          <Chip tone="dark">🗺 剧情星图</Chip>
-          <Chip tone="dark">🪄 像素空间视错觉</Chip>
-        </div>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 16, color: "#7d8ca4", marginTop: 26, letterSpacing: 3 }}>
-          CS172 COMPUTER VISION I FINAL PROJECT
+        <div style={{ marginTop: 48, padding: "16px 34px", borderRadius: 18, background: "rgba(8,10,18,0.82)", border: "1px solid rgba(244,223,180,0.3)", fontFamily: FONT_MONO, fontSize: 20, color: "#cfe0f2", display: "flex", gap: 28, opacity: interpolate(frame, [40, 62], [0, 1], clamp) }}>
+          <span>github.com/hezy116/DreamWarp</span>
+          <span style={{ color: "#55657c" }}>·</span>
+          <span style={{ color: GOLD }}>hezy116.github.io/DreamWarp</span>
         </div>
       </AbsoluteFill>
+      <LightSweep period={120} strength={0.08} />
     </AbsoluteFill>
   );
 };
 
-/* ---------- global chrome ---------- */
-
-const GlobalChrome: React.FC = () => {
-  const frame = useCurrentFrame();
-  const total = totalFrames();
-  const pct = Math.max(0, Math.min(1, frame / Math.max(1, total - 1)));
-  const show = interpolate(frame, [0, 30, total - 30, total], [0, 1, 1, 0], clamp);
-  return (
-    <>
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          boxShadow: "inset 0 0 180px rgba(0, 0, 0, 0.72)",
-          zIndex: 40,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 4,
-          background: "rgba(255,255,255,0.06)",
-          zIndex: 50,
-          opacity: show,
-        }}
-      >
-        <div
-          style={{
-            height: "100%",
-            width: `${pct * 100}%`,
-            background: `linear-gradient(90deg, ${GOLD}, ${CYAN})`,
-            boxShadow: "0 0 12px rgba(244, 223, 180, 0.7)",
-          }}
-        />
-      </div>
-    </>
-  );
-};
-
-/* ---------- main composition ---------- */
-
-export const Demo: React.FC = () => {
-  const segments = React.useMemo(() => buildSegments(), []);
-  return (
-    <AbsoluteFill style={{ backgroundColor: "#06070d" }}>
-      {segments.map((seg, i) => (
-        <Sequence key={i} from={seg.from} durationInFrames={seg.duration}>
-          <SegmentView seg={seg} />
-        </Sequence>
-      ))}
-      <GlobalChrome />
-    </AbsoluteFill>
-  );
-};
+/* ===================================================================== */
+/*  segment router + root composition                                     */
+/* ===================================================================== */
 
 const SegmentView: React.FC<{ seg: Segment }> = ({ seg }) => {
   switch (seg.kind) {
     case "intro":
-      return <IntroScene />;
+      return <IntroScene duration={seg.duration} />;
+    case "agenda":
+      return <AgendaScene duration={seg.duration} />;
     case "homeTyping":
-      return <HomeTypingScene clip={seg.clip} trimStart={seg.trimStart} duration={seg.duration} />;
+      return <HomeTypingScene duration={seg.duration} trimStart={seg.trimStart} />;
     case "homeLoading":
-      return <HomeLoadingScene clip={seg.clip} trimStart={seg.trimStart} duration={seg.duration} />;
+      return <HomeLoadingScene duration={seg.duration} trimStart={seg.trimStart} />;
     case "homeResult":
-      return (
-        <HomeResultScene
-          clip={seg.clip}
-          trimStart={seg.trimStart}
-          duration={seg.duration}
-          resultShown={seg.resultShown}
-          scroll1={seg.scroll1}
-          scroll2={seg.scroll2}
-          compileHover={seg.compileHover}
-        />
-      );
-    case "story":
-      return (
-        <StoryScene
-          clip={seg.clip}
-          index={seg.index}
-          total={stories.length}
-          trimStart={seg.trimStart}
-          duration={seg.duration}
-        />
-      );
+      return <HomeResultScene duration={seg.duration} trimStart={seg.trimStart} resultShown={seg.resultShown} scrollBible={seg.scrollBible} scrollGenerate={seg.scrollGenerate} compileHover={seg.compileHover} />;
+    case "featurePoster":
+      return <FeaturePosterScene duration={seg.duration} />;
+    case "featureHold":
+      return <FeatureHoldScene duration={seg.duration} clip={seg.clip} trimStart={seg.trimStart} events={seg.events} />;
+    case "featureLens":
+      return <FeatureLensScene duration={seg.duration} clip={seg.clip} trimStart={seg.trimStart} events={seg.events} />;
+    case "featureMap":
+      return <FeatureMapScene duration={seg.duration} clip={seg.clip} trimStart={seg.trimStart} events={seg.events} />;
+    case "operators":
+      return <OperatorScene duration={seg.duration} />;
+    case "story": {
+      const clip = stories[seg.index];
+      if (!clip) return null;
+      return <StoryScene clip={clip} index={seg.index} total={seg.total} duration={seg.duration} trimStart={seg.trimStart} />;
+    }
     case "pipeline":
-      return <PipelineScene />;
+      return <PipelineScene duration={seg.duration} />;
     case "outro":
-      return <OutroScene />;
+      return <OutroScene duration={seg.duration} />;
     default:
       return null;
   }
+};
+
+export const Demo: React.FC = () => {
+  const frame = useCurrentFrame();
+  const segs = React.useMemo(() => buildSegments(), []);
+  const total = React.useMemo(() => {
+    const last = segs[segs.length - 1];
+    return last.from + last.duration;
+  }, [segs]);
+  let cur: Segment = segs[0];
+  for (const s of segs) {
+    if (frame >= s.from && frame < s.from + s.duration) {
+      cur = s;
+      break;
+    }
+  }
+  const meta = chapterMeta(cur);
+  // chrome appears after the intro/agenda; the outro plays clean without it
+  const showChrome = cur.kind !== "intro" && cur.kind !== "agenda" && cur.kind !== "outro";
+  const chromeOp = interpolate(frame, [0, 1], [1, 1], clamp);
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#05060c" }}>
+      {segs.map((seg, i) => (
+        <Sequence key={i} from={seg.from} durationInFrames={seg.duration}>
+          <SegmentView seg={seg} />
+        </Sequence>
+      ))}
+      {showChrome ? <TopChrome meta={meta} opacity={chromeOp} /> : null}
+      <ProgressBar frame={frame} total={total} />
+    </AbsoluteFill>
+  );
 };

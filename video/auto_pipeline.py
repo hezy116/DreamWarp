@@ -57,6 +57,13 @@ def main() -> None:
                 break
             time.sleep(max(15, args.interval))
 
+    # Featured long story detail clips (60fps): 2.5D hold, magic lens, story-map modal
+    rec_dir = VIDEO / "public" / "recordings"
+    if (ROOT / "outputs" / "stories" / "chronos_clocktower_mystery_22" / "manifest.json").exists():
+        for rec_mode, out_name in (("hold", "feature_hold"), ("lens", "feature_lens"), ("map", "feature_map")):
+            if not (rec_dir / f"{out_name}.mp4").exists():
+                run(["node", "recorder.mjs", rec_mode], cwd=VIDEO)
+
     # Record player clips for every story that now has a manifest
     run(["node", "recorder.mjs", "stories"], cwd=VIDEO)
 

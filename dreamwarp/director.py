@@ -167,6 +167,65 @@ class StoryDirector:
         }
 
     @staticmethod
+    def _english_style_phrase(custom_style: str) -> str:
+        """Turn a free-form (often Chinese) custom style label into an English prompt phrase.
+
+        Stage prompts must be pure English, but users type custom styles in Chinese (e.g.
+        '敦煌壁画 · 鎏金青绿 · 飞天藻井'). Asking the LLM to write 'in the style of <Chinese>'
+        makes it echo the Chinese label back into the prompt, which then fails the
+        pure-English validation; so we map known style keywords to a stable English phrase
+        (or fall back to a generic painterly phrase).
+        """
+        raw = (custom_style or "").strip()
+        if not raw:
+            return ""
+        if all(ord(ch) < 128 for ch in raw):
+            return raw
+        low = raw.lower()
+        rules = [
+            (
+                ("敦煌", "dunhuang", "飞天", "藻井"),
+                "Dunhuang mural painting with gilt linework, azurite-malachite green and cinnabar on ochre plaster, flying apsaras and swirling cloud motifs",
+            ),
+            (
+                ("水墨", "青绿", "长卷", "ink", "scroll"),
+                "classical Chinese ink-wash and mineral green-blue landscape scroll painting",
+            ),
+            (
+                ("浮世绘", "木刻", "ukiyo", "woodblock"),
+                "Japanese ukiyo-e woodblock print with bold outlines and flat mineral colors",
+            ),
+            (
+                ("新艺术", "art nouveau", "穆夏", "art_nouveau"),
+                "Art Nouveau poster illustration with flowing ornament and gilded linework",
+            ),
+            (
+                ("水彩", "绘本", "watercolor", "storybook"),
+                "soft watercolor storybook illustration with gentle washes",
+            ),
+            (
+                ("新海诚", "shinkai", "动漫", "anime", "吉卜力", "ghibli"),
+                "luminous anime-inspired painted illustration with glowing skies",
+            ),
+            (
+                ("纪念碑谷", "monument", "等距", "isometric"),
+                "minimalist isometric Monument Valley style illustration with matte pastel geometry",
+            ),
+            (
+                ("粉彩", "pastel", "马卡龙", "马卡龙色"),
+                "minimalist pastel isometric storybook illustration",
+            ),
+            (
+                ("油画", "古典", "油彩", "oil", "impasto"),
+                "classical oil painting with rich impasto and cinematic lighting",
+            ),
+        ]
+        for keys, phrase in rules:
+            if any(k in low or k in raw for k in keys):
+                return phrase
+        return "custom painterly illustration with a consistent signature palette and lighting"
+
+    @staticmethod
     def _call_llm_json(
         system_prompt: str,
         user_prompt: str,
@@ -888,7 +947,7 @@ class StoryDirector:
         n_cores = 1 if core_mode == "k3" else max(1, (resolved_stages - 1) // 3)
         preset = STYLE_PRESETS.get(style_preset, STYLE_PRESETS["oil_painting"])
         style_desc = (
-            f"custom ({custom_style.strip()})"
+            f"custom ({StoryDirector._english_style_phrase(custom_style.strip())}; user label: {custom_style.strip()})"
             if style_preset == "custom" and custom_style.strip()
             else f"{style_preset} ({preset['style_hint']})"
         )
@@ -987,10 +1046,21 @@ class StoryDirector:
 
         preset = STYLE_PRESETS.get(style_preset, STYLE_PRESETS["oil_painting"])
         custom_clean = (custom_style or "").strip()
-        prefix_rule = (
-            f"an illustration in the style of {custom_clean} of ..."
+        custom_en = (
+            StoryDirector._english_style_phrase(custom_clean)
             if style_preset == "custom" and custom_clean
+            else ""
+        )
+        prefix_rule = (
+            f"an illustration in the style of {custom_en} of ..."
+            if custom_en
             else preset["prefix"]
+        )
+        custom_lang_rule = (
+            f" For the custom style, express it ONLY with this English phrase: \"{custom_en}\" — "
+            f"NEVER copy or transliterate the Chinese style label \"{custom_clean}\" into any prompt."
+            if custom_en and custom_en != custom_clean
+            else ""
         )
         alt_prefix_rule = (
             f" or '{preset['core_alt_prefix']}' for optical-core metamorphosis stages"
@@ -1035,7 +1105,7 @@ class StoryDirector:
             "  - NARRATIVE ACTION STAGES (SDXL 1024p unconstrained: S0 zoom_in, dual_portal bridges, S_last zoom_out): NEVER compress into bare static scenery! Explicitly depict character + concrete verb/action + causal_prop in 16-40 English words (S0 and S_last MUST >= 12 words and mention at least one causal_prop).\n"
             "  - ICONIC CORE ILLUSION STAGES (DeepFloyd IF 64x64 constrained: every CORE_k S_a and S_{a+1}): keep concise 10-22 words with ONE bold centered subject, AND choose story-critical causal props or character silhouettes rather than generic empty landscapes.\n"
             "  - ANATOMY & FRAMING SAFETY RULE: Keep human acting in SDXL 1024p stages (S0, bridges, S_last). Strictly FORBID human figures or body parts inside slicing/dial/fold/scroll core ops (quad_swap, jigsaw, inner_circle, concentric_rings, roll_x_half, transpose). Whenever a human appears in whole-frame core ops (rotate180, flip_v, hybrid, luma_invert, rgb_cycle), explicitly specify 'centered bust portrait', 'head-and-shoulders portrait', or 'full-body distant silhouette'.\n"
-            f"  - Every stage.prompt MUST be pure English ('{prefix_rule}'{alt_prefix_rule}), NEVER include Chinese characters in prompt.\n"
+            f"  - Every stage.prompt MUST be pure English ('{prefix_rule}'{alt_prefix_rule}), NEVER include Chinese characters in prompt.{custom_lang_rule}\n"
             "  - Every stage.subtitle MUST be concise Chinese expressing the story action & causal link.\n"
             "  - DISJOINTNESS RULE: For every CORE_k (S_a -> S_{a+1}), View 0 and View 1 MUST use disjoint core nouns. "
             "Never name the same main object in both prompts (BAD: S_a 'bronze furnace in moonlight' + S_{a+1} 'upside-down bronze furnace reflection'; "
@@ -1086,8 +1156,12 @@ class StoryDirector:
                 story_bible = None
 
         style_hint = preset["style_hint"]
-        if style_preset == "custom" and custom_clean:
-            style_hint = f"CUSTOM STYLE ({custom_clean}): Render every stage consistently in '{custom_clean}' style.\n"
+        if custom_en:
+            style_hint = (
+                f"CUSTOM STYLE: the user's label is '{custom_clean}'. In EVERY stage.prompt describe the style "
+                f"ONLY with this English phrase: \"{custom_en}\" (never write the Chinese label in prompts). "
+                "Render every stage consistently in this style.\n"
+            )
         else:
             style_hint = f"{style_hint}\n"
         bible_hint = (
@@ -1162,6 +1236,15 @@ class StoryDirector:
                                 pr = p_stages[st_i].get("prompt") or ""
                                 if HUMAN_SUBJECT_RE.search(pr) and not SAFE_HUMAN_FRAMING_RE.search(pr):
                                     p_stages[st_i]["prompt"] = f"{pr.rstrip(' ,.')}, full-body distant silhouette"
+                # Safety net for Chinese custom-style labels: if the model echoed the Chinese
+                # label (or any CJK fragment) into a stage prompt, swap in the English phrase.
+                if custom_en and custom_en != custom_clean:
+                    for st in p_stages:
+                        pr = str(st.get("prompt") or "")
+                        if any("\u4e00" <= ch <= "\u9fff" or "\u3000" <= ch <= "\u303f" for ch in pr):
+                            pr2 = pr.replace(custom_clean, custom_en) if custom_clean else pr
+                            pr2 = re.sub(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+", " ", pr2)
+                            st["prompt"] = re.sub(r"\s{2,}", " ", pr2).strip(" ,;:-")
                 validated = StoryDirector.validate_storyboard(
                     parsed, expected_stages=resolved_stages, require_narrative_metadata=True
                 )

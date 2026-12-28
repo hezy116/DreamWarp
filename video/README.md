@@ -99,8 +99,8 @@ python video/auto_pipeline.py --interval 60 --timeout-hours 24 --home-story drea
 
 ## 成片与实测记录（v2）
 
-- **最终成片**：`video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps CFR，H.264（High）CRF 16，**168.70 秒 / 10,122 帧**，约 138 MB（约 6.5 Mbps），目录已 gitignore。
-  - 渲染：`npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16 --gl=angle --concurrency=8 --image-format=jpeg --jpeg-quality=90 --x264-preset=veryfast --pixel-format=yuv420p`（本机 4 核 8 线程约 27 分钟；`--gl=angle` + JPEG 帧比默认 swangle/PNG 快约 2.5 倍）。
+- **最终成片**：`video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps CFR，H.264（High）CRF 16，**168.70 秒 / 10,122 帧**，138,996,895 字节（约 139 MB，约 6.59 Mbps），目录已 gitignore。
+  - 渲染：`npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16 --gl=angle --concurrency=8 --image-format=jpeg --jpeg-quality=90 --x264-preset=veryfast --pixel-format=yuv420p`（本机 4 核 8 线程实测约 28 分钟；`--gl=angle` + JPEG 帧比默认 swangle/PNG 快约 2.5 倍；若中途出现静态图瞬时 404 直接重跑即可，最终成片已校验）。
 - **结构（四站旅程，60fps）**：
   | 时间 | 段落 | 时长 | 内容 |
   | --- | --- | --- | --- |
@@ -117,9 +117,9 @@ python video/auto_pipeline.py --interval 60 --timeout-hours 24 --home-story drea
   | 133.2–156.7s | 第 3 站 风格万花筒 | 5×4.7s | 鲸腹里的星图图书馆（水彩）→ 日晷钟楼翻转时（纪念碑谷）→ 九色鹿与莲花铃（自定义敦煌 · 第 1 站实时生成）→ 纸伞上的鲤鱼旗（浮世绘）→ 青铜炉开青莲花（水墨青绿） |
   | 156.7–163.5s | 第 4 站 五步管线 | 6.8s | 五步卡片依次点亮并标注「已展示于 …」 |
   | 163.5–168.7s | 片尾 | 5.2s | 幻梦空间 DreamWarp · 四站回顾 · 链接 |
-- **帧节奏自检**（对成片逐帧灰度差统计）：`lens` 段（含魔镜开合与传送门转场）无 >6 的帧间跳变；`story` 段无重复帧长游程（去重后平均 30–40 唯一帧/秒，CFR 重采样后为均匀 1–3 帧保持，无 v1 的 2-3 交替抖动）；`featureHold` 与各短篇开场不再有起始遮罩残影；仅有的 >8 帧间跳变全部来自真实 UI 转场（模态星图开/合、页面平滑滚动起点、算子槽位切换、故事转场淡入淡出）。
+- **帧节奏自检**（对最终成片逐帧灰度差统计）：`featureHold` 段内最大帧间差 3.7、`lens` 段（含魔镜开合与传送门转场）段内最大 5.1，均无 >6 的跳变；5 个 `story` 段段内最大 3.9–4.9；`story` 段无重复帧长游程（去重后平均 30–40 唯一帧/秒，CFR 重采样后为均匀 1–3 帧保持，无 v1 的 2-3 交替抖动）；`featureHold` 与各短篇开场不再有起始遮罩残影；仅有的 >8 帧间跳变全部来自真实界面/转场事件：段落间硬切（如 hold→lens、map→operators 边界）、模态星图开/合（帧 5023 / 6599）、页面平滑滚动起点、算子槽位切换与 recap 切入。
 - **画面规范的修正**：一段发现的录制瑕疵——60fps 片段若从 `hold_hint - 0.05s` 起剪，会带入约 0.1s 的“起始模式选择遮罩”淡出残影；已把 `featureHold` 与所有 `story` 段的裁剪起点改为 `hold_hint + 0.13s`，并让故事段星空背景常驻、仅卡片交叉淡入，消除了段首闪烁与故事间的纯黑帧。
-- **集群与云端编译记录**：
+- **集群与云端编译记录**（恒源云 3090 实例仅用于本次 dunhuang 编译，编译拉回后已关机；后续流程继续使用学校 CS172 集群；SSH 密码未写入任何仓库文件）：
   | 故事 | 编译位置 / 任务 | 备注 |
 | --- | --- | --- |
 | `chronos_clocktower_mystery_22`（22 幕主推长片） | 学校 Slurm 集群 CS172（TITAN X Pascal，约 2h19m） | 25 节点 · 2 分叉 · 4 结局 · 7 种核心算子 |

@@ -1,37 +1,37 @@
 {
   "dream_whale_library": {
     "job_id": "1179499",
-    "state": "PENDING",
-    "pulled": false,
+    "state": "PULLED",
+    "pulled": true,
     "stages": 4
   },
   "dream_candle_fleet": {
-    "job_id": "1179509",
-    "state": "PENDING",
+    "job_id": "1180367",
+    "state": "SUBMITTED",
     "pulled": false,
     "stages": 13
   },
   "dream_dunhuang_deer": {
-    "job_id": "1179522",
-    "state": "PENDING",
+    "job_id": "1180370",
+    "state": "SUBMITTED",
     "pulled": false,
     "stages": 7
   },
   "dream_inverted_sundial": {
-    "job_id": "1179528",
-    "state": "PENDING",
+    "job_id": "1180366",
+    "state": "SUBMITTED",
     "pulled": false,
     "stages": 7
   },
   "dream_lantern_bridge": {
-    "job_id": "1179529",
-    "state": "PENDING",
+    "job_id": "1180368",
+    "state": "SUBMITTED",
     "pulled": false,
     "stages": 13
   },
   "dream_bronze_furnace": {
-    "job_id": "1179550",
-    "state": "PENDING",
+    "job_id": "1180369",
+    "state": "SUBMITTED",
     "pulled": false,
     "stages": 22
   }

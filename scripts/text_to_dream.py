@@ -110,17 +110,22 @@ def check_slurm_state(job_id: str) -> str:
 
 
 def _slurm_time_for_stages(n_stages: int) -> str:
-    """Wall-clock limit sized by storyboard length (22-stage epics need > 1h)."""
+    """Wall-clock limit sized by storyboard length.
+
+    Measured on the CS172 TITAN X Pascal nodes (4 seeds, 2 candidate ops per core):
+    4 stages ~36 min, each extra core ~22 min, each SDXL outpaint stage ~3 min,
+    each depth stage ~1 min. Budget generously so jobs are not killed mid-way.
+    """
     override = (os.environ.get("DREAMWARP_SLURM_TIME") or "").strip()
     if override:
         return override
     if n_stages >= 19:
-        return "02:00:00"
+        return "05:00:00"
     if n_stages >= 12:
-        return "01:30:00"
+        return "03:30:00"
     if n_stages >= 9:
-        return "01:00:00"
-    return "00:45:00"
+        return "02:30:00"
+    return "02:00:00"
 
 
 def submit_storyboard_to_slurm(sb: Dict[str, Any], seeds: int = 6) -> str:

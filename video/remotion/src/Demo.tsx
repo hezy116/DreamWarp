@@ -1504,8 +1504,10 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
   const beatItems: FadeItem[] = beats.map((b, i) => ({ from: i === 0 ? 0 : Math.round(((i * durSec) / beats.length) * FPS), text: b }));
   void beatFrom;
   return (
-    <AbsoluteFill style={{ opacity: enter * exit }}>
-      <StarBackdrop dim={0.6} warm={0.25 + (index % 2) * 0.2} />
+    <AbsoluteFill>
+      {/* keep the starfield continuous across story→story transitions; only the card fades */}
+      <StarBackdrop dim={0.6} warm={0.35} />
+      <AbsoluteFill style={{ opacity: enter * exit }}>
       <div style={{ position: "absolute", inset: 0, perspective: 1700, opacity: enter, transform: `translateX(${(1 - enter) * 30 * dir}px)` }}>
         <ScreenCard rect={STORY_CARD} innerTransform={`translate(${panX}%, 0%) scale(${zoom})`} glow={`rgba(125,211,252,${0.1 + index * 0.02})`}>
           <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
@@ -1554,6 +1556,7 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
           <div key={i} style={{ width: 8, height: i === index ? 28 : 8, borderRadius: 4, background: i === index ? GOLD : i < index ? "rgba(244,223,180,0.5)" : "rgba(148,163,184,0.3)", boxShadow: i === index ? "0 0 12px rgba(244,223,180,0.8)" : "none" }} />
         ))}
       </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

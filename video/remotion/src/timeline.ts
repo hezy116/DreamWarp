@@ -98,7 +98,9 @@ export function buildSegments(): Segment[] {
   const hold = clipOf("hold");
   if (hold) {
     const h = eventTime(hold.events, "hold_hint", 1.0);
-    const trimStart = Math.max(0, h - 0.05);
+    // start just after the recording's start-overlay fade has finished, so the clip opens
+    // cleanly on the 2.5D hold stage (otherwise ~0.1s of the fading overlay flashes first).
+    const trimStart = Math.max(0, h + 0.13);
     const dur = Math.min(7.2, Math.max(3, hold.duration - trimStart - 0.05));
     push({ kind: "featureHold", duration: Math.round(dur * FPS), clip: hold.clip, trimStart, events: hold.events });
   }
@@ -133,7 +135,7 @@ export function buildSegments(): Segment[] {
   // 03 — style kaleidoscope: short stories across visual styles
   stories.forEach((clip, index) => {
     const hold = eventTime(clip.events, "hold_hint", 1.2);
-    const trimStart = Math.max(0, hold - 0.05);
+    const trimStart = Math.max(0, hold + 0.13);
     const dur = Math.min(4.7, Math.max(2.5, clip.clipDuration - trimStart - 0.05));
     push({
       kind: "story",

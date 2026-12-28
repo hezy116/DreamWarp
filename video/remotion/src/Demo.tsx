@@ -1387,7 +1387,12 @@ const OperatorScene: React.FC<{
     const leadExit = interpolate(lf, [leadF - 8, leadF], [1, 0], clamp);
     return (
       <AbsoluteFill style={{ opacity: leadExit }}>
-        <DetailFrame duration={leadF} clip={clip} trimStart={trimStart} captionItems={captionItems} panel={<Lead2D5Panel frame={lf} />} />
+        {/* nested Sequence so OffthreadVideo's frame counter starts at the lead's own frame 0
+            (inside the operators Sequence it mounts at frame 72 and would otherwise read
+            trimBefore + sequenceFrame, ending early in black) */}
+        <Sequence from={leadStart} durationInFrames={leadF}>
+          <DetailFrame duration={leadF} clip={clip} trimStart={trimStart} captionItems={captionItems} panel={<Lead2D5Panel frame={lf} />} />
+        </Sequence>
       </AbsoluteFill>
     );
   }

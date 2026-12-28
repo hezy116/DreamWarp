@@ -364,3 +364,18 @@ flowchart LR
 - **实测记录**：见 `video/README.md`「成片与实测记录（v2）」。
 - **集群与云端编译**：新的《九色鹿与莲花铃》分镜（学校集群任务 1181976 因 CS172 全部 GPU 被更高优先级分区占用、Slurm 预计 23:56 后才启动而 `scancel`）在恒源云 RTX 3090（24GB）上编译：镜像下载 T5-XXL / DeepFloyd IF-I-XL / IF-II-M / SDXL-Inpaint / Swin2SR / Depth Anything V2 Small / SigLIP-Base-384，4 seeds 全流程约 4 分钟，产出的 `manifest.json` / 7 张舞台图 / 景深图 / `metrics.json` 与集群产物同构并注册回 `outputs/index.json`。
 - **在线部署**：`main` 提交后执行 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（419 文件 / 21.33 MB）并推送 `gh-pages`。
+
+---
+
+## Slide 25 · 阶段二十四修订（v6.3 / 演示视频 v3）：修复造梦工坊卡顿 · 91 秒精简版 · 2.5D 作为主推算子
+
+- **当时的问题**：
+  1. v2 成片的造梦工坊段明显卡顿：`glide()` 每步都 `await page.mouse.move()`（一次协议往返 40–70ms）再 `sleep(18)`，名义 560ms 的滑行被拖成 2 秒以上、光标以约 14Hz 跳着走；44ms/字输入下画面每秒只有约 12 个新状态；
+  2. v2 成片 168.7s 过长，各板块讲解过细；
+  3. 2.5D 定格展演放在长片“细节 1/4”，与“算子与语义变换”分开；用户要求把 2.5D 放进算子板块作为主推算子，其余算子跟在后面快速演示。
+- **核心改进**：
+  1. **录制手势修复（`video/recorder.mjs`）**：`glide()` 改用 raw CDP `Input.dispatchMouseEvent`（16ms 定时、fire-and-forget、ease-in-out）→ 滑行恢复真实时长与约 30fps 连续轨迹；`home` 输入 `delay: 26`、滑行 260–360ms、等待缩短，生成前流程 8.5s；`lens` 重录 10.4s、`map` 重录 16.0s（视频取前 8.3s）；`home` 捕获真实 `/api/dream` 响应写回 `storyboard.json`，并修正 `llm_model` 读取 `trace.pass2.model` 回退。
+  2. **91.0s 精简时间线（`video/remotion/src/timeline.ts`、`Demo.tsx`）**：总帧数 10,122 → **5,461 帧（91.02s）**：开场 3.4s、议程 5.0s、造梦工坊 9.9 + 2.6 + 6.5s（4 步步骤条）、海报 4.4s、魔镜 8.9s、星图 8.3s、算子 17.9s、万花筒 5×3.2s（底部栏改为静态「标题 + 一句 logline」）、管线 4.6s、片尾 3.6s；各段说明文案压缩为“大致功能”。
+  3. **2.5D 定格展演成为主推算子**：`operators` 段 = 1.2s 片头（2.5D 金色主推算子徽章 + 7 算子列队）→ 7.0s 2.5D 定格大画面（真实 Depth Anything V2 景深图 + 扫描线 + 4 条说明）→ 7×1.15s 算子快速演示 → 1.7s 8 宫格回顾；原独立 `featureHold` 段与 `FeatureHoldScene` 取消。修复 `OffthreadVideo` 在 Sequence 中段挂载时帧计数偏移（包进嵌套 `<Sequence from={leadStart}>`），避免 2.5D 片段晚读 1.2s 并在最后 1.2s 读空变黑。
+  4. **集群重编译（学校集群 CS172）**：v3 重录 `home` 现场生成新的《九色鹿与莲花铃》7 幕分镜（`rotate180` + `luma_invert` 两个 core · 4:3），提交 CS172 任务 1182273（00:55 启动、约 5.5 分钟 COMPLETED），拉回注册并通过 `verify_phase2`；用新舞台图重录 `story_dream_dunhuang_deer` 2.5D 短篇。文案中的编译来源统一为「学校集群 CS172」。
+- **实测记录**：最终成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，**91.02 秒 / 5,461 帧**，88,810,533 字节（约 88.8 MB，7.81 Mbps），H.264 CRF 16；逐帧节奏自检、2.5D 主推段修复记录与集群编译表见 `video/README.md`「成片与实测记录（v3）」。

@@ -98,7 +98,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`（已移除底部 8 套基调切换条）。
    - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
-   - `web/index.html` 当前为混合版本号：`style.css` 为 `v56`，`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v61`，`storymap.js` 为 `v53`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - `web/index.html` 当前为混合版本号：`style.css` 为 `v57`（底部交互提示条改为单行不换行 + 省略号收缩，防止文字变长时把画布顶跳），`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v61`，`storymap.js` 为 `v53`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。

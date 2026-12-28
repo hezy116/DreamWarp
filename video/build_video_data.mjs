@@ -102,6 +102,9 @@ for (const id of KALEIDO_ORDER) {
   const clipRel = `recordings/story_${id}.mp4`;
   const clipPath = path.join(__dirname, "public", clipRel);
   if (!fileExists(clipPath)) continue;
+  // optional 1.6x retimed 132-frame clip (2.2s @ 60fps) for the brisk style showcase
+  const fastRel = `recordings/story_${id}_fast.mp4`;
+  const useFast = fileExists(path.join(__dirname, "public", fastRel));
   const timeline = readJson(path.join(REC_DIR, `story_${id}.timeline.json`));
   const sb = readJson(path.join(ROOT, "outputs", "stories", id, "storyboard.json")) || {};
   const manifest = readJson(path.join(ROOT, "outputs", "stories", id, "manifest.json"));
@@ -133,8 +136,9 @@ for (const id of KALEIDO_ORDER) {
     opLabels: ops.map(opLabel),
     beats,
     hasAnimation: Boolean(manifest),
-    clip: clipRel,
-    clipDuration: Math.max(10, lastT + 1.0),
+    clip: useFast ? fastRel : clipRel,
+    clipDuration: useFast ? 132 / 60 : Math.max(10, lastT + 1.0),
+    fast: useFast,
     events,
     lengthLabel: lengthLabel(stages.length || spec.target_stages),
     isHomeGenerated: id === argValue("--home-story", "dream_dunhuang_deer"),
@@ -291,7 +295,7 @@ const content =
 export type StoryClip = {
   id: string; title: string; logline: string; styleId: string; styleLabel: string; styleIcon: string;
   customStyle: string; stages: number; aspect: string; tone: string; ops: string[]; opLabels: string[];
-  beats: string[]; hasAnimation: boolean; clip: string; clipDuration: number; events: TimelineEvent[];
+  beats: string[]; hasAnimation: boolean; clip: string; clipDuration: number; fast: boolean; events: TimelineEvent[];
   lengthLabel: string; isHomeGenerated: boolean;
 };
 export type HomeClip = {

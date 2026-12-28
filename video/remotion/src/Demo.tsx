@@ -242,15 +242,17 @@ const ScreenCard: React.FC<{
   );
 };
 
-const VideoFill: React.FC<{ src: string; trimStartSec: number; durationInFrames: number }> = ({
+const VideoFill: React.FC<{ src: string; trimStartSec: number; durationInFrames: number; playbackRate?: number }> = ({
   src,
   trimStartSec,
   durationInFrames,
+  playbackRate = 1,
 }) => (
   <OffthreadVideo
     src={staticFile(src)}
     trimBefore={Math.max(0, Math.round(trimStartSec * FPS))}
     durationInFrames={durationInFrames}
+    playbackRate={playbackRate}
     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
   />
 );
@@ -1507,21 +1509,22 @@ const STORY_CARD: Rect = { left: 160, top: 86, width: 1600, height: 900 };
 
 const aspectLabel = (a: string) => (a === "3:4" ? "3:4 竖版长卷" : a === "16:9" ? "16:9 宽银幕" : a === "4:3" ? "4:3 古典画框" : "1:1 方框画卷");
 
-const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; duration: number; trimStart: number }> = ({
+const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; duration: number; trimStart: number; rate?: number }> = ({
   clip,
   index,
   total,
   duration,
   trimStart,
+  rate = 1,
 }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const durSec = duration / FPS;
-  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 20 });
-  const exit = interpolate(frame, [duration - 12, duration], [1, 0], clamp);
+  const enter = spring({ frame, fps: FPS, config: { damping: 200 }, durationInFrames: 16 });
+  const exit = interpolate(frame, [duration - 10, duration], [1, 0], clamp);
   const dir = index % 2 === 0 ? 1 : -1;
-  const zoom = interpolate(t, [0, durSec], [1.03, 1.065], clamp);
-  const panX = interpolate(t, [0, durSec], [-0.45 * dir, 0.45 * dir], clamp);
+  const zoom = interpolate(t, [0, durSec], [1.03, 1.07], clamp);
+  const panX = interpolate(t, [0, durSec], [-0.5 * dir, 0.5 * dir], clamp);
   const subtitle = clip.logline || (clip.beats.length ? clip.beats[0] : "");
   return (
     <AbsoluteFill>
@@ -1530,7 +1533,7 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
       <AbsoluteFill style={{ opacity: enter * exit }}>
       <div style={{ position: "absolute", inset: 0, perspective: 1700, opacity: enter, transform: `translateX(${(1 - enter) * 30 * dir}px)` }}>
         <ScreenCard rect={STORY_CARD} innerTransform={`translate(${panX}%, 0%) scale(${zoom})`} glow={`rgba(125,211,252,${0.1 + index * 0.02})`}>
-          <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} />
+          <VideoFill src={clip.clip} trimStartSec={trimStart} durationInFrames={duration} playbackRate={rate} />
         </ScreenCard>
       </div>
       {/* bottom info bar */}
@@ -1550,7 +1553,7 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
           gap: 20,
           padding: "0 24px",
           boxSizing: "border-box",
-          opacity: interpolate(frame, [4, 20], [0, 1], clamp),
+          opacity: interpolate(frame, [2, 12], [0, 1], clamp),
           zIndex: 30,
         }}
       >
@@ -1561,7 +1564,7 @@ const StoryScene: React.FC<{ clip: StoryClip; index: number; total: number; dura
         <div style={{ width: 1, height: 40, background: "rgba(244,223,180,0.25)", flex: "none" }} />
         <div style={{ width: 560, flex: "none", display: "flex", flexDirection: "column", gap: 3 }}>
           <span style={{ fontFamily: FONT_SERIF, fontSize: 29, fontWeight: 800, color: "#fff5dc", letterSpacing: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{clip.title}</span>
-          <div style={{ width: 560, height: 26, fontFamily: FONT_SANS, fontSize: 17.5, color: "#bfcbe0", lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: interpolate(frame, [5, 16], [0, 1], clamp) }}>{subtitle}</div>
+          <div style={{ width: 560, height: 26, fontFamily: FONT_SANS, fontSize: 17.5, color: "#bfcbe0", lineHeight: "26px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: interpolate(frame, [3, 12], [0, 1], clamp) }}>{subtitle}</div>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "nowrap", flex: "none" }}>
@@ -1743,7 +1746,7 @@ const SegmentView: React.FC<{ seg: Segment }> = ({ seg }) => {
     case "story": {
       const clip = stories[seg.index];
       if (!clip) return null;
-      return <StoryScene clip={clip} index={seg.index} total={seg.total} duration={seg.duration} trimStart={seg.trimStart} />;
+      return <StoryScene clip={clip} index={seg.index} total={seg.total} duration={seg.duration} trimStart={seg.trimStart} rate={seg.rate} />;
     }
     case "pipeline":
       return <PipelineScene duration={seg.duration} />;

@@ -44,6 +44,7 @@ export type Segment =
       total: number;
       clip: string;
       trimStart: number;
+      rate: number;
       events: TimelineEvent[];
     }
   | { kind: "pipeline"; from: number; duration: number }
@@ -151,9 +152,24 @@ export function buildSegments(): Segment[] {
 
   // 03 — style kaleidoscope: five short stories across visual styles
   stories.forEach((clip, index) => {
+    const fast = Boolean((clip as { fast?: boolean }).fast);
+    if (fast) {
+      // pre-retimed 1.6x clip (132 frames): brisk 2.2s per story, 2.5D drift reads faster
+      push({
+        kind: "story",
+        duration: Math.round(clip.clipDuration * FPS),
+        index,
+        total: stories.length,
+        clip: clip.clip,
+        trimStart: 0,
+        rate: 1,
+        events: clip.events,
+      });
+      return;
+    }
     const holdT = eventTime(clip.events, "hold_hint", 1.2);
     const trimStart = Math.max(0, holdT + 0.13);
-    const dur = Math.min(3.2, Math.max(2.4, clip.clipDuration - trimStart - 0.05));
+    const dur = Math.min(2.2, Math.max(1.6, clip.clipDuration - trimStart - 0.05));
     push({
       kind: "story",
       duration: Math.round(dur * FPS),
@@ -161,6 +177,7 @@ export function buildSegments(): Segment[] {
       total: stories.length,
       clip: clip.clip,
       trimStart,
+      rate: 1,
       events: clip.events,
     });
   });

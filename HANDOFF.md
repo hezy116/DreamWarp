@@ -238,7 +238,7 @@ npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 -
 ## 1. 仓库与服务当前状态
 
 - **Git 分支与最新提交**（以 `git log` 为准；以下为 2026-12-30 交接时状态）：
-  - `main`：2026-12-30 新增 `e1dd1f6`（视频 v5 管线 + 介绍页面向观众改写 + 文档）与 `eeda796`（gh-pages 审计允许省略 `story_` 前缀）；此前节点包括 `77e2fc9`（介绍页亮点化：00–09 标尺、五步管线、扩散/评分/外绘/画幅展台）、`2d2f555` / `e40773f`（HANDOFF 交接设计 + v4 视频管线）、`59a69bb`（全站浅色模式）、`d2dea3b`（恢复原版介绍页 + 小步微调）等。
+  - `main`：2026-12-30 新增 `e1dd1f6`（视频 v5 管线 + 介绍页面向观众改写 + 文档）、`eeda796`（gh-pages 审计允许省略 `story_` 前缀）、`79dc64f`（记录 v5 部署与线上验证）与 `721cead`（v5 复审修订：任务状态、分镜与三条结局入镜、解说第 3 句，及文档数字同步）；此前节点包括 `77e2fc9`（介绍页亮点化：00–09 标尺、五步管线、扩散/评分/外绘/画幅展台）、`2d2f555` / `e40773f`（HANDOFF 交接设计 + v4 视频管线）、`59a69bb`（全站浅色模式）、`d2dea3b`（恢复原版介绍页 + 小步微调）等。
   - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅；2026-12-30 已发布到 **`4676573`**（介绍页新文案 + v5 首版成片，叠加在架构画册更新 `03bbd38` 之上），随后于 03:30 复审后发布 **`0f9d002`**（421 文件 / 93.66 MB，含更新后的 `web/assets/dreamwarp-demo.mp4` 74,410,141 字节）；线上 `https://hezy116.github.io/DreamWarp/web/cinema_gallery.html` 与视频地址已验证（视频 200 OK）。每次 `main` 的 `web/` 或 `docs/DreamWarp_Architecture_Guide.html` 改动后必须重建并推送。
 - **本地 Web 服务**：2026-12-30 交接时 `serve_web.py --port 8000`（仓库根）与 `video/out/serve-mirror-preview.py --port 8769`（`video/out/mirror-preview-web`）仍在运行；新会话可按需停止/重启。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：

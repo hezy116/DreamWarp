@@ -3498,10 +3498,32 @@
     selectManifest(e.target.value).catch(console.error);
   });
 
-  // 全站统一使用「造梦工坊」主题（obsidian-louvre），不再提供手动风格切换
-  function applyPlayerTheme() {
-    document.body.setAttribute("data-theme", "obsidian-louvre");
+  // 浅色 / 深色模式切换（持久化于 localStorage，天空、萤火虫与剧情星图同步换色）
+  const COLOR_MODE_KEY = "dreamwarp_color_mode";
+  function isLightColorMode() {
+    return document.body.getAttribute("data-theme") === "ivory-atelier";
+  }
+  function applyColorMode(light, persist) {
+    document.body.setAttribute("data-theme", light ? "ivory-atelier" : "obsidian-louvre");
     if (playerSkyCtrl) playerSkyCtrl.syncThemeColors();
+    const btn = document.getElementById("colorModeToggle");
+    if (btn) {
+      btn.textContent = light ? "🌙 深色" : "☀️ 浅色";
+      btn.setAttribute("aria-pressed", light ? "true" : "false");
+      btn.title = light ? "切换为深色模式" : "切换为浅色模式";
+    }
+    if (persist) {
+      try { localStorage.setItem(COLOR_MODE_KEY, light ? "light" : "dark"); } catch (_) {}
+    }
+    try {
+      lastMapRenderKey = null;
+      refreshStoryMapUI();
+      if (storyMap && storyMap.isOpen && typeof storyMap._rerenderModal === "function") storyMap._rerenderModal();
+    } catch (_) {}
+  }
+  // 兼容旧调用：启动时读取已保存的偏好（早期内联脚本已先设置 body data-theme）
+  function applyPlayerTheme() {
+    applyColorMode(isLightColorMode(), false);
   }
 
   async function init() {
@@ -3510,6 +3532,8 @@
     const qs = new URLSearchParams(window.location.search || "");
     ensurePlayerSky();
     applyPlayerTheme();
+    const colorModeBtn = document.getElementById("colorModeToggle");
+    if (colorModeBtn) colorModeBtn.addEventListener("click", () => applyColorMode(!isLightColorMode(), true));
     const storyParam = qs.get("story");
     let demoParam = qs.get("demo");
     if (!demoParam && storyParam) {

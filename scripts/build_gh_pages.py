@@ -192,6 +192,8 @@ def _audit_site(out_dir: Path) -> None:
 
     # 4. Complete Zero-404 check for every relative href/src/data-frames & story= ID in ALL staged HTML files
     valid_ids = {d["id"] for d in demos}
+    # The player accepts `story=<id>` with or without the "story_" prefix (app.js strips it).
+    valid_ids |= {v[len("story_"):] for v in list(valid_ids) if v.startswith("story_")}
     html_files = [out_dir / "index.html", *sorted((out_dir / "web").glob("*.html")), *sorted((out_dir / "docs").glob("*.html"))]
     for hp in html_files:
         txt = hp.read_text(encoding="utf-8", errors="ignore")

@@ -379,25 +379,3 @@ flowchart LR
   3. **2.5D 定格展演成为主推算子**：`operators` 段 = 1.2s 片头（2.5D 金色主推算子徽章 + 7 算子列队）→ 7.0s 2.5D 定格大画面（真实 Depth Anything V2 景深图 + 扫描线 + 4 条说明）→ 7×1.15s 算子快速演示 → 1.7s 8 宫格回顾；原独立 `featureHold` 段与 `FeatureHoldScene` 取消。修复 `OffthreadVideo` 在 Sequence 中段挂载时帧计数偏移（包进嵌套 `<Sequence from={leadStart}>`），避免 2.5D 片段晚读 1.2s 并在最后 1.2s 读空变黑。
   4. **集群重编译（学校集群 CS172）**：v3 重录 `home` 现场生成新的《九色鹿与莲花铃》7 幕分镜（`rotate180` + `luma_invert` 两个 core · 4:3），提交 CS172 任务 1182273（00:55 启动、约 5.5 分钟 COMPLETED），拉回注册并通过 `verify_phase2`；用新舞台图重录 `story_dream_dunhuang_deer` 2.5D 短篇。文案中的编译来源统一为「学校集群 CS172」。
 - **实测记录**：最终成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，**86.02 秒 / 5,161 帧**，85,454,944 字节（约 85.5 MB，7.95 Mbps），H.264 CRF 16；万花筒加速改为 `video/make_fast_stories.py` 预重定时 1.6× 片段（每部 2.2s，规避 Remotion `playbackRate` 83 帧后黑屏）；逐帧节奏自检、2.5D 主推段修复记录与集群编译表见 `video/README.md`「成片与实测记录（v3）」。
-
-
----
-
-## Slide 26 · 阶段二十四修订（v6.4 / 演示视频 v4 + 汇报版项目介绍页重设计）
-
-- **当时的问题**：
-  1. v3.5 虽然压缩到 86s，但节奏过快：造梦工坊被快剪、短篇用 1.6× 预重定时快放，观众看不清操作与画面变化；
-  2. 开头“四站旅程”议程、算子快速演示、风格万花筒与五步管线板块占用了大量时间，而用户希望视频只完整呈现「一个故事的生成过程 + 完整播放与互动流程」，把技术与细节留给现场讲解；
-  3. 旧 `web/cinema_gallery.html`（1,723 行）包含粒子星球、算子展台、5 重帷幕、片库等大量信息，适合浏览而不适合按汇报顺序逐页讲解；旧视频的算子与画风素材也没有在网页上得到保留。
-- **核心改进**：
-  1. **演示视频 v4「只讲一个故事」（`video/remotion/src/timeline.ts`、`Demo.tsx`）**：删除 `AgendaScene`、`OperatorScene`、`StyleScene`、`PipelineScene`；成片 **93.28s / 5,597 帧** = 开场 3.6s → 造梦工坊 打字 14.57s + 真实调用 3.20s + 结果 8.03s → 主推长片海报 4.80s → 2.5D 定格展演 7.60s → 魔镜透视 × 分叉选择 15.27s → **终章分叉 × 四重命运 16.90s** → 剧情星图 15.52s → 片尾 3.80s。全部使用 1× 素材（不加速、不预重定时），仅剪去等待头尾。
-  2. **录制管线 v4（`video/recorder.mjs`）**：`home` 恢复舒适节奏（输入 `delay: 44ms`、滑行 420–520ms、选规格停留 360ms，真实调用 ~25s 后展示结果并缓慢滚动，47.8s 素材）；新增 `ending` 模式与 `driveToFinalFork()`（1.2× 自动穿行，分叉一按键 1 走支线 A 解锁结局三），`recordFeatureEnding` 真实操作终章：Shift 魔镜依次预览结局一/二/三 → 悬停结局三（`chronos_twin_seal` 线索）→ `depth_peel` 过渡 → raw CDP 左键在 `#glCanvas` 从 28% 拖至 72% 完成 2.5D 景深剥离 → `#endingStoryPanel` 结局回响出现（18.72s 素材）；`lens` 重录为 17.25s（含进入支线 A 场景后的合成轻晃）；`feature` 串联 hold → lens → ending → map。
-  3. **实时生成的新分镜与集群状态**：v4 `home` 录制通过真实 `/api/dream` 生成新分镜 **《月牙泉下莲铃归》**（敦煌壁画 · 鎏金青绿 · 飞天藻井，7 幕 · 4:3，`deepseek-chat` Pass 1 6.9s + Pass 2 11.5s 一次通过；响应保存在 gitignored `home_dream_dunhuang_deer.response.json`）。提交 CS172 任务 1183283 因分区满载（预计 21:09 启动）而 `scancel`，`cluster_jobs.json` 记录 `CANCELLED`；`outputs/stories/dream_dunhuang_deer/` 恢复为 v3 已编译的《九色鹿与莲花铃》并通过 `verify_phase2.py`。
-  4. **汇报版项目介绍页（`web/cinema_gallery.html`，整页重写，单文件零外部依赖；主页 `web/home.html` 未改动）**：
-     - 汇报顺序 8 节：01 总览 / 02 AI 造梦工坊（含真实调用《月牙泉下莲铃归》与耗时）/ 03 五步技术管线 / 04 七种像素空间算子 / 05 画风展示 / 06 交互放映厅 / 07 云端编译与实测数据 / 08 结语；
-     - 固定左侧章节栏（≥1420px）+ `IntersectionObserver` 高亮 + `← → ↑ ↓ PageUp/PageDown Home/End` 翻节；
-     - **7 种算子动画**：把旧视频 `OperatorAnimation` 的 `inner_circle / luma_invert / quad_swap / transpose / rotate180 / rgb_cycle / concentric_rings` 逐帧逻辑移植为 DOM + rAF，素材为《零点钟楼》真实舞台图（`stage_1/2/4/5/7/8/10/11/13/14/16/17/19/20.png`），自动轮播（3.0s 变换 + 2.0s 停留）、可点击切换 / 暂停 / 重播，右侧配 A→B 语义卡；
-     - **6 种画风依次登场各完成一幕变换**：治愈水彩绘本（`luma_invert`）→ 纪念碑谷（`quad_swap`）→ 古典油画（`color_invert`）→ 浮世绘 · 新海诚（`rotate180`）→ 东方水墨青绿（`roll_x_half`）→ 敦煌壁画（`luma_invert`），素材取自站内样例作品（`watercolor_floating_garden_16x9` / `monument_cloud_archipelago_16x9` / `shadow_bookstore_oil` / `cyber_kyoto_rain_4x3` / `ink_scroll_nine_realms_22` / `dream_dunhuang_deer` 的 S1→S2 或 S4→S5 真实舞台图），模糊封面背景 + 等比主画面，7.4s 自动轮播，支持圆点 / 上一画风 / 下一画风 / 暂停与“进入放映厅”直达链接；
-     - 页面内所有图片使用字面 `../outputs/...png` 引用，`build_gh_pages.py` 自动转为 WebP 并通过零 404 审计；`docs/`、`home.html` 链接保持兼容。
-- **实测记录**：最终成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，H.264 CRF 16，**93.28 秒 / 5,597 帧**，77,100,884 字节（约 77.1 MB，6.61 Mbps）；逐帧灰度差自检：全片 0 暗帧，各段最大帧间差 intro 1.3 / homeTyping 3.8 / homeLoading 2.9 / homeResult 10.4（结果页真实渲染滚动）/ featurePoster 9.5 / featureHold 3.9 / featureLens 5.5 / featureEnding 8.1 / featureMap 27.7（开/关剧情星图模态）/ outro 1.2。历史版本归档于 `video/out/archive/`：v2 168s、v3 91s、v3.5 86s；详见 `video/README.md`「成片与实测记录（v4）」。
-- **在线部署**：`main` 提交后以 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建 17 部精选 WebP 静态站（416 文件 / 21.21 MB）并推送 `gh-pages`。

@@ -392,6 +392,7 @@
   let playing = false;
   let speed = 0.30;
   let lastFrameTime = performance.now();
+  const scheduleAnimation = window.__dreamWarpScheduleFrame || requestAnimationFrame.bind(window);
   let compareOpen = false;
   // 2.5D 定格展演默认开启：只在画面真正定格时展示景深视差，推拉/转场/互动等待时自动关闭。
   let parallaxEnabled = true;
@@ -1330,7 +1331,7 @@
       if (magicLensBtn) magicLensBtn.textContent = "🔦 魔镜透视: 按住 Shift";
     }
     const isLensActive = (magicLensMode || rightMouseLens || shiftLens) && lensAllowed;
-    const timeSec = performance.now() * 0.001;
+    const timeSec = (window.__dreamWarpScheduleFrame ? lastFrameTime : performance.now()) * 0.001;
     const px = curParallax[0] * pomWeightCur;
     const py = curParallax[1] * pomWeightCur;
     gl.uniform2f(uniforms.parallax, px, py);
@@ -2415,7 +2416,8 @@
   }
 
   function animate(now) {
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000.0));
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000.0))
+      * (window.__dreamWarpCaptureRate || 1);
     lastFrameTime = now;
     let dirty = false;
 
@@ -2513,7 +2515,7 @@
             if (interactiveMode && hopNode && Array.isArray(hopNode.choices) && hopNode.choices.length > 0) {
               render();
               showDagPromptForNode(hopNode);
-              requestAnimationFrame(animate);
+              scheduleAnimation(animate);
               return;
             }
             playing = true;
@@ -2522,7 +2524,7 @@
         }
         render();
       }
-      requestAnimationFrame(animate);
+      scheduleAnimation(animate);
       return;
     }
 
@@ -2544,13 +2546,13 @@
             playBtn.textContent = "▶ 自动穿行";
             render();
             showEndingInSidebar(snapNode.ending_title || snapNode.title, snapNode.ending_summary);
-            requestAnimationFrame(animate);
+            scheduleAnimation(animate);
             return;
           }
           if (interactiveMode && snapNode && Array.isArray(snapNode.choices) && snapNode.choices.length > 0) {
             render();
             showDagPromptForNode(snapNode);
-            requestAnimationFrame(animate);
+            scheduleAnimation(animate);
             return;
           }
           const pacing = getSegmentPacing(snapSeg, snapIdx, snapNode);
@@ -2587,7 +2589,7 @@
         pendingDagAdvanceNodeId = null;
         updateDwellBar();
         render();
-        requestAnimationFrame(animate);
+        scheduleAnimation(animate);
         return;
       }
 
@@ -2620,7 +2622,7 @@
             } else if (!currentManifest.dag) {
               showEndingInSidebar(currentManifest.ending_title || currentManifest.title, currentManifest.ending_summary);
             }
-            requestAnimationFrame(animate);
+            scheduleAnimation(animate);
             return;
           }
           if (
@@ -2648,7 +2650,7 @@
                 playBtn.textContent = "▶ 自动穿行";
                 render();
                 showEndingInSidebar(nxt.ending_title || nxt.title, nxt.ending_summary);
-                requestAnimationFrame(animate);
+                scheduleAnimation(animate);
                 return;
               }
               dirty = true;
@@ -2683,7 +2685,7 @@
                 pendingDagAdvanceNodeId = null;
                 updateDwellBar();
                 render();
-                requestAnimationFrame(animate);
+                scheduleAnimation(animate);
                 return;
               }
               if (lastEndDwellSeg !== segIdx) {
@@ -2693,13 +2695,13 @@
                 pendingDagAdvanceNodeId = dagState.currentNodeId;
                 updateDwellBar();
                 render();
-                requestAnimationFrame(animate);
+                scheduleAnimation(animate);
                 return;
               }
             } else if (activeNode && (activeNode.ending || (Array.isArray(activeNode.choices) && activeNode.choices.length > 0))) {
               render();
               showDagPromptForNode(activeNode);
-              requestAnimationFrame(animate);
+              scheduleAnimation(animate);
               return;
             } else if (activeNode && activeNode.next) {
               if (lastEndDwellSeg !== segIdx) {
@@ -2709,7 +2711,7 @@
                 pendingDagAdvanceNodeId = dagState.currentNodeId;
                 updateDwellBar();
                 render();
-                requestAnimationFrame(animate);
+                scheduleAnimation(animate);
                 return;
               }
             } else {
@@ -2778,7 +2780,7 @@
     if (dirty && currentManifest) {
       render();
     }
-    requestAnimationFrame(animate);
+    scheduleAnimation(animate);
   }
 
   if (cinemaBar) {
@@ -3571,7 +3573,7 @@
         render();
       }
     }
-    requestAnimationFrame(animate);
+    scheduleAnimation(animate);
   }
 
   init();

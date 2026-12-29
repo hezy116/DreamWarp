@@ -679,6 +679,9 @@
     .section-subhead p { font-size: 0.84rem; line-height: 1.65; color: var(--muted); max-width: 460px; margin: 0; }
 
     #chapter-overview { padding-bottom: 32px; }
+    .project-demo { max-width: 1000px; margin: 0 auto 48px; }
+    .project-demo .stage-frame { aspect-ratio: auto; max-width: none; }
+    .project-demo video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--frame-bg); }
     .highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr)); gap: 12px; margin: 16px 0 20px; }
     .highlight-card { min-width: 0; padding: 16px; border: 1px solid var(--frame-border); border-radius: 12px; background: var(--surface); color: var(--ink); line-height: 1.55; }
     a.highlight-card { display: flex; align-items: flex-start; flex-direction: column; text-decoration: none; }
@@ -689,7 +692,7 @@
     .highlight-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .highlight-actions[hidden] { display: none; }
     .highlight-actions a { text-decoration: none; }
-    .opening-guide { margin-bottom: 18px; }
+    .opening-guide { margin-bottom: 18px; display: grid; grid-template-columns: repeat(4, max-content); gap: 7px 6px; }
     .highlight-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
     .highlight-title { font-family: var(--font-serif); margin-bottom: 10px; }
     .highlight-anchor { scroll-margin-top: 80px; }
@@ -720,7 +723,7 @@
       .container { padding-right: max(36px, calc(120px - max(0px, (100vw - 1320px) / 2))); }
     }
     @media (max-width: 1024px) {
-      .opening-guide { justify-content: center; }
+      .opening-guide { display: flex; justify-content: center; }
       .highlight-anchor { scroll-margin-top: 124px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -892,12 +895,16 @@
         <div class="opening-actions">
           <a class="btn-cta" href="home.html">✨ 去造梦工坊写下开头</a>
           <a class="btn-ghost" href="index.html">▶ 步入全屏放映厅</a>
-          <a class="btn-ghost" href="#chapter-overview">↓ 查看五步管线</a>
+          <a class="btn-ghost" href="#chapter-overview">↓ 查看项目演示</a>
         </div>
         <nav class="highlight-actions opening-guide" aria-label="亮点导览">
           <a class="act-pill" href="#chapter-workshop">故事编排</a>
-          <a class="act-pill" href="#chapter-diffusion">像素扩散</a>
+          <a class="act-pill" href="#chapter-spatial">剧情分支</a>
+          <a class="act-pill" href="#chapter-diffusion">画面生成</a>
+          <a class="act-pill" href="#chapter-operators">可逆算子</a>
+          <a class="act-pill" href="#chapter-outpaint">超分与全景</a>
           <a class="act-pill" href="#chapter-25d">2.5D 放映</a>
+          <a class="act-pill" href="#chapter-aesthetics">画风与实测</a>
         </nav>
         <div class="opening-hint" id="openingHint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
       </div>
@@ -914,28 +921,41 @@
 
   <main class="container">
     <section class="chapter-sec" id="chapter-overview">
+      <div class="project-demo" id="project-demo">
+        <div class="chapter-banner-copy">
+          <h2 id="projectDemoTitle">《镜钟迷宫》从一句话到交互放映</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">先看造梦工坊如何把一句话编排成分镜，再看魔镜与 2.5D 演示，最后连续放映一条完整的故事路线。</p>
+          <p class="op-footnote" id="projectDemoPreview">片中造梦工坊为真实生成记录的逐帧回放（界面上标明了生成耗时）；完整放映段采用《镜钟迷宫》已编译版本，本次新提交的 GPU 任务仍在排队。</p>
+        </div>
+        <div class="stage-frame">
+          <video id="projectDemoVideo" src="assets/dreamwarp-demo.mp4" poster="assets/dreamwarp-demo.jpg" controls playsinline preload="none" aria-labelledby="projectDemoTitle"></video>
+        </div>
+      </div>
       <div class="chapter-banner-copy">
         <span class="chapter-num">CHAPTER I · 五步管线</span>
         <h2>从一句话到一部可交互电影</h2>
         <div class="chapter-accent-rule"></div>
+        <p class="chapter-lead">看完演示，这一章先给出全程地图：一句故事开头，要经过哪五步，才变成一部能走进去的电影。往下按 02 → 08 的顺序，每一步都有可以动手玩的展台。</p>
       </div>
       <div class="highlight-grid">
         <a class="highlight-card" href="#chapter-workshop">
-          <h3>1. 故事导演</h3><p>先定故事规则，再写分镜、分支和变换。</p><span class="opening-stat"><b>2</b> 遍编排</span>
+          <h3>1. 故事与分支</h3><p>AI 先写一份设定集，再把故事拆成分镜；一张“路线图”写明每个选择通向哪个结局。</p><span class="opening-stat"><b>2</b> 遍编排</span>
         </a>
         <a class="highlight-card" href="#chapter-diffusion">
-          <h3>2. 像素扩散</h3><p>多视角同时去噪，一张图承载多重场景。</p><span class="opening-stat">Stage I 提速 <b>2.19×</b></span>
+          <h3>2. 画面生成</h3><p>像同时擦净叠在一起的两三张照片，把多个视角画进同一张图。</p><span class="opening-stat"><b>2–3</b> 个视角 · 草图提速 2.19×</span>
         </a>
         <a class="highlight-card" href="#diffusion-scoring">
-          <h3>3. 赛马与护栏</h3><p>筛选双义读得清、荧光少、人体完整的候选。</p><span class="opening-stat"><b>3.5×</b> 负 Margin 惩罚</span>
+          <h3>3. 质量关卡</h3><p>让视觉模型给每个视角打分：是否“认得出自己”、颜色是否刺眼、人物是否完整。</p><span class="opening-stat">选错视角 <b>3.5×</b> 重罚</span>
         </a>
         <a class="highlight-card" href="#chapter-outpaint">
-          <h3>4. 超分与外绘</h3><p>先恢复细节，再向画外扩展多画幅场景。</p><span class="opening-stat"><b>4×</b> 对称超分</span>
+          <h3>4. 放大与延展</h3><p>先把小图变清晰，再向画框外补画成大全景；一幅全景里能放下多条支线。</p><span class="opening-stat"><b>4×</b> 放大 · <b>2.8×</b> 外绘</span>
         </a>
         <a class="highlight-card" href="#chapter-25d">
-          <h3>5. 2.5D 放映</h3><p>深度图赋予镜头视差，剧情选择驱动播放。</p><span class="opening-stat"><b>8 步</b> 视差遮挡</span>
+          <h3>5. 2.5D 放映</h3><p>给平面画算出远近层次，鼠标一动，前景和背景就错开；在分叉口用魔镜预览结局。</p><span class="opening-stat"><b>8 步</b> 景深计算</span>
         </a>
       </div>
+      <p class="plain-note">画面“怎么变”靠第五章的 <strong>12+1 个可逆算子</strong>——每个变换都能变过去、再原样变回来；“怎么长大”靠第六章的<strong>超分与外绘</strong>。两章可以对照前面的步骤一起看。</p>
       <a class="btn-ghost" href="index.html?story=story_chronos_clocktower_mystery_22">▶ 放映《零点钟楼》</a>
     </section>
     <!-- CHAPTER II: AI Story Director -->
@@ -978,7 +998,7 @@
           <span class="chapter-num">CHAPTER II · 大模型故事编排</span>
           <h2>先写故事圣经，再把它拆成分镜</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">一句开头、几个模糊意象或一段经典故事都可以——AI 自动补全梦境、编排分镜，再由像素空间视错觉生成一部可交互的 2.5D 电影。</p>
+          <p class="chapter-lead">你只需要写一句开头，甚至几个模糊的词。AI 会先把故事补完整，再拆成一幕幕分镜：为每一幕写好画面描述，规划转场方式，并设计不同结局。最后，这些画面会变成一部可以走进去的 2.5D 电影。</p>
           <div class="opening-stats" style="margin-bottom:18px;">
             <span class="opening-stat"><b>6</b> 画风可选</span>
             <span class="opening-stat"><b>4 / 7 / 13 / 22</b> 幕</span>
@@ -992,22 +1012,22 @@
       </div>
       <div class="highlight-grid highlight-flow">
         <article class="highlight-card">
-          <h3>Pass 1 · 故事圣经</h3>
-          <p>DeepSeek 确定角色、贯穿全片的视觉规则（visual_bible），以及能在后续分支兑现的因果信物。</p>
+          <h3>Pass 1 · 先写“故事圣经”</h3>
+          <p>“故事圣经”就是整部片的设定集：人物是谁、全片统一遵守哪些视觉规则（例如色调和反复出现的物件），以及会埋下伏笔、在后面的分支里必须再次兑现的关键道具（我们叫它“因果信物”）。</p>
           <span class="opening-stat"><b>6.9 秒</b></span>
         </article>
         <article class="highlight-card">
-          <h3>Pass 2 · 分镜与转场</h3>
-          <p>将故事拆成 4–22 幕，按场景选择转场算子。长故事可分片编排并组装为 56 幕有向无环图。</p>
+          <h3>Pass 2 · 再拆分镜与转场</h3>
+          <p>把故事拆成 4–22 幕分镜，并为每处场景变化挑选一种画面变换（推近、拉远、翻转、穿门……也就是第五章说的“算子”）。特别长的故事会分段编排，再拼成一条 56 幕的分支路线。</p>
           <span class="opening-stat"><b>11.5 秒</b></span>
         </article>
         <article class="highlight-card">
           <h3>《月牙泉下莲铃归》</h3>
-          <p>敦煌壁画 · 4:3 · 一次通过。七幕分镜依次用推近、倒转、拉出双门、钻入支线、明暗反相和拉远串成故事。</p>
+          <p>敦煌壁画 · 4:3 · 一次通过。七幕分镜依次用“推近、倒转、拉出双门、钻入支线、明暗反相、拉远”串成完整故事。</p>
           <span class="opening-stat"><b>7 幕</b> 现场生成分镜</span>
         </article>
       </div>
-      <p class="plain-note"><strong>编排审计</strong> 检查主体名词重叠与 Prompt 互斥、校验 JSON，失败时自动重试。中文自定义画风自动英文化，网页端可继续审阅和修改。</p>
+      <p class="plain-note"><strong>自动校对</strong> 系统会检查相邻分镜的主体词是否重复、画面提示词是否互相矛盾、返回格式是否正确；不合格就自动重试。中文自定义画风会自动翻成英文提示词，在网页上还能继续修改。</p>
       <p class="op-footnote">耗时来自演示视频 v4 的 DeepSeek 实际调用，计量范围为故事圣经与分镜生成。</p>
     </section>
 
@@ -1061,7 +1081,7 @@
           <span class="chapter-num">CHAPTER III · 剧情分支与空间树</span>
           <h2>一张全景，容纳多条故事线</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">无边框外绘 + 多传送门空间树：一镜拉远到同一张全景，再一镜钻入任意支线，全程零切屏。</p>
+          <p class="chapter-lead">把一幅画向四周延展成一张大全景（无边框外绘），再在全景里藏好几扇通往不同支线的门。镜头先拉远看清全貌，再一路推进你选中的门——全程不切画面，也不会走丢。</p>
           <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
         </div>
       </div>
@@ -1073,9 +1093,9 @@
             “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
           </p>
           <p class="plain-note">
-            <strong>有向无环图（DAG）</strong> 记录每个场景能通往的节点与解锁条件。《小王子》有 66 段连续变换、66 个节点和 6 个结局。<br />
-            <strong>零切屏分叉</strong> 把多条支线放进同一张外绘全景，镜头连续推进选定的传送门。<br />
-            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉和 4 个结局。支线 A 的「双生印记」解锁结局三，支线 B 的「天鹅绒假面」解锁结局四。魔镜预览支线，剧情星图可以回溯。
+            <strong>分支路线图（有向无环图）</strong> 一张只会向前走、不会绕回起点的路线图，写明每一幕能通向哪里、需要满足什么条件。《小王子》有 66 段连续变换、66 个节点和 6 个结局。<br />
+            <strong>零切屏分叉</strong> 多条支线被画进同一张外绘全景，镜头连续推进你选中的传送门，不需要黑屏切换。<br />
+            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉、4 个结局。走支线 A 拿到「双生印记」才能解锁结局三；走支线 B 拿到「天鹅绒假面」才能解锁结局四。按住 Shift 用魔镜可以先偷看支线；走错了，可以在剧情星图上点回已经走过的节点。
           </p>
 
           <div class="tree-box">
@@ -1131,11 +1151,11 @@
     <section class="chapter-sec" id="chapter-diffusion">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER IV · 像素空间扩散与质量护栏</span>
+          <span class="chapter-num">CHAPTER IV · 画面生成：像素空间扩散与质量护栏</span>
           <h2>让一张图同时满足多种看法</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">DeepFloyd IF 从 Stage I 的 64 像素草图生成 Stage II 的 256 像素图像，同时为两个或三个视角去噪。</p>
-          <p class="plain-note"><strong>像素空间同步去噪</strong> 各视角的噪声预测被映回同一坐标系并融合，避开潜空间 VAE 编解码可能破坏变换对应、让副视角变糊的问题。原生 SDPA 批处理使 Stage I 实测提速 2.19×。</p>
+          <p class="chapter-lead">“扩散”就是让 AI 从一团噪声里一步步擦出画面。这里有一个特别的设计：同一张图要同时经得起两三种看法——正看是一口古井，翻转或走到最后又变成另一幅画。图像生成模型 DeepFloyd IF 先在 64×64 的草图阶段同时画 2–3 个视角（Stage I），再一起放大到 256×256（Stage II）。</p>
+          <p class="plain-note"><strong>为什么直接在“像素空间”里画？</strong> 常见做法是先把图压缩进潜空间再计算，但压缩会打乱翻转、镜像这类精确对应，副视角容易变糊。我们不打这个折扣：每一步都让 2–3 个视角一起去除噪声（去噪），并把各自预测对齐到同一坐标后再合并。把多个视角打成一个批次一起算（SDPA 注意力加速），草图阶段实测提速 2.19 倍。</p>
         </div>
         <div class="chapter-art highlight-art" aria-hidden="true">
           <svg viewBox="0 0 440 270">
@@ -1175,7 +1195,7 @@
         </div>
       </div>
       <div class="highlight-anchor" id="diffusion-scoring">
-        <h3 class="highlight-title">SigLIP-384 给每个视角打分</h3>
+        <h3 class="highlight-title">让视觉模型 SigLIP-384 给每个视角打分</h3>
         <div class="split-showcase">
           <div class="highlight-card">
             <table class="highlight-table">
@@ -1183,7 +1203,7 @@
               <thead id="scoreHead"></thead>
               <tbody id="scoreBody"></tbody>
             </table>
-            <p class="op-footnote">行是视角，列是分镜提示词，强调色标出预期匹配。</p>
+            <p class="op-footnote">每一行是一个视角，每一列是一句分镜描述；高亮格是这一视角“本该匹配”的那句话。分数越高，图文越吻合。</p>
           </div>
           <div>
             <div class="op-tabs" id="scoreChoices" aria-label="切换已记录的评分样本">
@@ -1191,15 +1211,15 @@
               <button class="op-tab" type="button" data-score="well" aria-pressed="false">古井与星环</button>
               <button class="op-tab" type="button" data-score="stars" aria-pressed="false">三视角观星台</button>
             </div>
-            <p class="plain-note">交叉相似度矩阵评估每个视角的语义。隐藏度 C 越高，视角之间越少串景。交叉 Margin Δ 取预期匹配与最强竞争提示词的最小分差，负值会受 3.5× 惩罚。</p>
+            <p class="plain-note">把每个视角的画面和每句描述两两配对，算出相似度（SigLIP 是一种图文匹配视觉模型）。<strong>隐藏度 C</strong> 越高，说明每个视角都最像自己的描述、彼此不串台；<strong>领先幅度 Δ</strong> 是“正确描述得分减去最强竞争对手得分”，取所有视角里最小的差距——如果 Δ 成了负数，说明有视角更像别人的描述，评分时会按 3.5 倍重罚。</p>
             <div class="opening-stats" id="scoreStats" aria-live="polite"></div>
-            <p class="op-footnote">HSV 检测荧光像素。人体护栏依次检查人物构图、限制切块算子、加入负向解剖提示词，再用 SigLIP 为残缺人体计罚。同故事已用算子会被降权。</p>
+            <p class="op-footnote">防荧光：把画面转成 HSV 颜色空间，找出过亮、过艳、像荧光笔的像素并扣分。防人体残缺分四步：检查人物构图 → 限制会把人物切碎的算子 → 在提示词里排除畸形 → 再用 SigLIP 给残缺人体扣分。同一个故事里用过的算子会被降权，避免反复用同一种招数。</p>
           </div>
         </div>
         <div class="highlight-grid">
-          <article class="highlight-card"><h4>三传送门空间树</h4><p>13 幕人体护栏惩罚均为 0。</p><span class="opening-stat"><b>C 0.901</b> · Δ +4.95</span></article>
-          <article class="highlight-card"><h4>瀑布与骷髅</h4><p>频域双义实验。</p><span class="opening-stat"><b>C 0.967</b> · Δ +10.97</span></article>
-          <article class="highlight-card"><h4>《枕中记》终版</h4><p>亮度反相与护栏联合改进。</p><span class="opening-stat">荧光 <b>59.32% → 0.02%</b></span></article>
+          <article class="highlight-card"><h4>三传送门空间树</h4><p>13 幕的人物完整性检查全部通过（惩罚为 0）。</p><span class="opening-stat"><b>C 0.901</b> · Δ +4.95</span></article>
+          <article class="highlight-card"><h4>瀑布与骷髅</h4><p>把清晰图与模糊图叠加：远看是瀑布，近看是骷髅。</p><span class="opening-stat"><b>C 0.967</b> · Δ +10.97</span></article>
+          <article class="highlight-card"><h4>《枕中记》终版</h4><p>改用亮度反相并加上防荧光护栏，刺眼像素几乎消失。</p><span class="opening-stat">荧光 <b>59.32% → 0.02%</b></span></article>
         </div>
       </div>
     </section>
@@ -1209,9 +1229,9 @@
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
           <span class="chapter-num">CHAPTER V · 12+1 可逆算子</span>
-          <h2>魔术算子 × 故事情节</h2>
+          <h2>把画面变过去，还能原样变回来</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">可逆变换用 T 切换视角、用 T⁻¹ 回到同一像素坐标。移动鼠标或左右划过，体验四种代表性算子。</p>
+          <p class="chapter-lead">“算子”就是一套套固定的画面变换规则。它们大多是可逆的：正向变换 T 把画面变成另一个样子，逆向变换 T⁻¹ 又能把它原样变回去。正因为可逆，同一处画面才能在两幕之间来回切换、不留破绽。移动鼠标或左右划过，先体验四种代表作。</p>
           <span class="illus-tag">背景插画风 A · 鎏金蚀刻铜版星盘</span>
         </div>
         <div class="chapter-art" aria-hidden="true">
@@ -1274,7 +1294,7 @@
             “沙漠深处的水井在白昼映着金沙，拨开明暗反相，井水便浮现出午夜银河。”
           </p>
           <p class="plain-note" id="opPlain">
-            <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。
+            <strong>设计巧思：</strong>一次数学上的“镜面反射”（Householder 反射）只翻转明暗、保留每个像素的颜色（色相），所以不会出现刺眼的荧光负片色。
           </p>
 
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -1282,7 +1302,7 @@
             <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_v5_spatial_tree">进入放映厅体验 →</a>
           </div>
           <div class="op-footnote">
-            点击下方带边框的算子可切换展台。如果同一故事有多个核心变换，赛马对已用算子降权。
+            点击下方带边框的算子也能切换展台。同一个故事里用过的算子，会在后续挑选时被降权，避免反复用同一招。
           </div>
         </div>
       </div>
@@ -1294,18 +1314,18 @@
             <strong>几何</strong>
             <button class="act-pill" type="button" data-op-shortcut="rot180" aria-pressed="false">rotate180</button>
             <button class="act-pill" type="button" data-op-shortcut="quad" aria-pressed="false">quad_swap</button>
-            <span>rotate90 · flip_v · transpose · roll_x_half · jigsaw · inner_circle · concentric_rings</span>
+            <span>rotate90（旋转 90°）· flip_v（上下翻转）· transpose（对角翻折）· roll_x_half（横向平移半幅）· jigsaw（拼块）· inner_circle（内圆转盘）· concentric_rings（同心圆环）</span>
           </div>
           <div class="highlight-chips">
             <strong>色彩</strong>
             <button class="act-pill active" type="button" data-op-shortcut="luma" aria-pressed="true">luma_invert</button>
             <button class="act-pill" type="button" data-op-shortcut="rgb" aria-pressed="false">rgb_cycle</button>
-            <span>color_invert</span>
+            <span>color_invert（红绿蓝三通道各自反相）</span>
           </div>
-          <p class="plain-note"><strong>三视角复合</strong> rot180_luma 组合 180° 倒转与明暗反相。<br /><strong>频域双义</strong> hybrid 用低通滤波，让远看和近看读出不同主体。</p>
+          <p class="plain-note"><strong>三视角复合 rot180_luma</strong>：一次变换同时做 180° 倒转和明暗反相，让一张图兼容三个视角。<br /><strong>频域双义 hybrid</strong>：把清晰图和模糊图叠加——低通滤波留下的模糊轮廓负责“远看”，清晰细节负责“近看”，同一张图读出两个主体。</p>
         </div>
         <article class="highlight-card">
-          <h3>只翻转亮度的 Householder 反射</h3>
+          <h3>只翻亮度、不翻颜色：Householder 反射</h3>
           <svg class="luma-diagram chapter-art" style="height:auto" viewBox="0 0 330 92" aria-hidden="true">
             <g stroke="currentColor" fill="none" stroke-width="1.4">
               <path d="M36 48h112m34 0h112" stroke-dasharray="4 4"/>
@@ -1313,8 +1333,8 @@
             </g>
             <g fill="currentColor" font-size="11" text-anchor="middle"><text x="91" y="90">亮度方向反射</text><text x="237" y="90">逐通道反相</text></g>
           </svg>
-          <p>luma_invert 保留色度分量，反转亮度分量，正交误差 ‖HᵀH−I‖∞ &lt; 10⁻⁷。逐通道反相会一起翻转颜色分量，朱红容易变成荧光青。</p>
-          <span class="opening-stat">《枕中记》 CLIP <b>23.15 → 28.49</b></span>
+          <p>luma_invert 先把画面拆成“亮暗”和“颜色”两部分，只用一次数学上的镜面反射把亮暗翻转——变换矩阵满足正交性，数值误差 ‖HᵀH−I‖∞ &lt; 10⁻⁷，说明它几乎完美可逆——颜色（色相）则原封不动。如果直接把红、绿、蓝三个通道各自取反，颜色也会跟着翻转，朱红很容易变成刺眼的荧光青。</p>
+          <span class="opening-stat">《枕中记》图文匹配分 CLIP <b>23.15 → 28.49</b></span>
         </article>
       </div>
       <div class="split-showcase video-ops-section" id="videoOps">
@@ -1345,7 +1365,7 @@
           </div>
           <p class="plain-note" id="vidopNote"></p>
           <div class="op-footnote">
-            旧版视频同款素材：7 组来自学校集群 CS172 编译的真实舞台图。点击任意算子名称即可重播 A → B 的像素空间变换。
+            7 组来自学校集群 CS172 编译成片的真实舞台图。点击任意算子名称，就能重播画面从 A 到 B 的变换全过程。
           </div>
         </div>
       </div>
@@ -1365,8 +1385,8 @@
           <span class="chapter-num">CHAPTER VI · 超分、外绘与场景变换</span>
           <h2>把一幅小画延伸成可以走进去的全景</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">Swin2SR 对多个视角做 4× 对称超分，再以 SDXL（strength 0.16）精修。2.6–2.8× 偏心外绘允许原图落在全景任意一侧，留出约 85% 的外围画布。</p>
-          <p class="plain-note"><strong>消除接缝</strong> 用 6 层拉普拉斯金字塔融合边界，在局部用 CIE Lab 对齐颜色。WebGL2 缩放初始帧的跳变 MAE 实测从 20.65 降到 0.22。</p>
+          <p class="chapter-lead">先把低分辨率的画面变清晰（超分），再向画框之外补画（外绘）。外绘可以“偏心”：原画放在全景任意一侧，画面能扩展约 2.6–2.8 倍，其中约 85% 都是新画出来的。Swin2SR 负责 4 倍放大，SDXL 再做一次很轻的细节精修（只改动约 16% 的画面，不破坏原构图）。</p>
+          <p class="plain-note"><strong>怎么消除接缝？</strong> 把原画与新画的交界拆成 6 层“由粗到细”的轮廓（拉普拉斯金字塔），从大色块到细纹理逐层融合；再在符合人眼感受的颜色空间（CIE Lab）里对齐两侧色调。放映厅里首帧缩放的跳变误差（MAE，平均绝对误差）从 20.65 降到 0.22，肉眼几乎看不出接缝。</p>
         </div>
       </div>
       <div class="split-showcase">
@@ -1382,10 +1402,10 @@
         </div>
         <div>
           <h3 class="highlight-title">《小王子》纸鹤原画与三传送门全景</h3>
-          <p class="plain-note">拖动分隔线。左侧是原画嵌入全景的位置，右侧是完成 2.8× 外绘后的实际画面。画内三个传送门连接不同支线，镜头可直接推入。</p>
-          <p class="plain-note"><strong>转场族</strong> zoom_in / zoom_out 推拉视野，dual_portal_out / dual_portal_in 穿过双门，rotate180 翻转场景，depth_peel 拖拽剥离景深层。</p>
+          <p class="plain-note">拖动分隔线：左侧是原画在全景中的位置，右侧是完成 2.8 倍外绘后的真实画面。画里的三扇传送门分别通往不同支线，镜头可以直接推入。</p>
+          <p class="plain-note"><strong>转场家族</strong>：zoom_in / zoom_out（推近、拉远），dual_portal_out / dual_portal_in（穿出、穿入双门），rotate180（翻转场景），depth_peel（拖拽剥离前景层，露出下一幕）。</p>
           <a class="btn-ghost highlight-anchor" href="#spatialDemo">↗ 回看空间树的推拉与传送门</a>
-          <p class="op-footnote">按照该展品的 manifest 以 2.8× 缩放、(0.50, 0.25) 中心坐标放置原画。</p>
+          <p class="op-footnote">原画按该作品的配置放大 2.8 倍，放在全景坐标 (0.50, 0.25) 处。</p>
         </div>
       </div>
       <div class="split-showcase">
@@ -1401,7 +1421,7 @@
             <button class="act-pill" type="button" data-format="portrait" aria-pressed="false">3:4</button>
           </div>
           <p class="plain-note" id="formatCaption" aria-live="polite"></p>
-          <p class="op-footnote">每个画幅取一部作品的真实舞台图。16:9 是管线预设名称，对应原始输出 1280 × 768。</p>
+          <p class="op-footnote">每个画幅取一部真实作品的舞台图。“16:9”是管线里的预设名称，原始输出为 1280 × 768（宽高比 5:3，接近 16:10）。</p>
         </div>
       </div>
     </section>
@@ -1411,9 +1431,9 @@
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
           <span class="chapter-num">CHAPTER VII · 2.5D 交互放映厅</span>
-          <h2>2.5D 立体景深 × 多画幅光影视差</h2>
+          <h2>让一张平面画，随鼠标动起来</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">Depth Anything V2 深度 + WebGL2 8 步视差遮挡，让平面的画立起来；纪念碑谷画风额外开启浮雕打光。</p>
+          <p class="chapter-lead">先请深度估计模型 Depth Anything V2 判断画里每样东西离镜头多远，得到一张“深度图”；再让浏览器用 GPU（WebGL2）按远近错开像素：近处的物体移得多，远处的移得少，就有了立体感（视差）。纪念碑谷画风还会额外打开浮雕打光。</p>
           <span class="illus-tag">插画风 A · 2.5D 多层景深雕版</span>
         </div>
         <div class="chapter-art" aria-hidden="true">
@@ -1478,7 +1498,7 @@
             “层叠粉紫浮岛、紫色阶梯长桥与中央几何灯塔在 16:9 宽银幕中立体错落，光影随视角流转。”
           </p>
           <p class="plain-note" id="depth25dPlain">
-            <strong>纪念碑谷专属打光：</strong>近景岩峰、中景灯塔与远景云海分成多层，法线浮雕让等轴测建筑更有棱角。
+            <strong>纪念碑谷专属打光：</strong>近景岩峰、中景灯塔与远景云海被分成不同层次；根据深度图算出的表面朝向（法线）加上浮雕式打光，让等轴测建筑更有棱角。
           </p>
 
           <div class="depth25d-mode-row" role="group" aria-label="2.5D 视角模式">
@@ -1508,11 +1528,11 @@
           </div>
         </div>
       </div>
-      <p class="plain-note"><strong>从深度图到屏幕</strong> Depth Anything V2 离线估计并对齐镜头间的深度。WebGL2 用 8 步 POM 计算遮挡视差，依权重过采样最多 1.6%，避免边缘被拉扯。转场以目标贴图（target_texture）锁定终帧，让下一幕接得上。</p>
+      <p class="plain-note"><strong>从深度图到屏幕</strong> 先用 Depth Anything V2 离线估计每一幕的远近，并把相邻镜头的深度尺度对齐。屏幕上的“8 步景深”（POM，视差遮挡映射）让每个像素沿视线方向走 8 步，判断哪里被前景挡住；同时按视差权重最多放大 1.6% 留出边缘余量，避免画面边缘被拉扯变形。每次转场都以下一幕的目标画面（target_texture）作为最终帧，所以前后两幕接得上、不跳变。</p>
       <div class="highlight-grid highlight-flow">
-        <article class="highlight-card"><h3>2.5D 定格与景深剥离</h3><p>画面停稳后移动指针，前景和背景会以不同幅度偏移。终章可拖拽 depth_peel 过渡，逐层揭开下一幕。</p></article>
-        <article class="highlight-card"><h3>魔镜与分叉选择</h3><p>在分叉口按住 Shift 或右键预览支线。悬停光点 1.15 秒、点击或按 1／2／3 选择。</p></article>
-        <article class="highlight-card"><h3>剧情星图与结局回响</h3><p>点击已探索节点可逆向播放并回溯，未解锁节点保持锁定。到达结局后，尾声文字会流式展开。</p></article>
+        <article class="highlight-card"><h3>2.5D 定格与景深剥离</h3><p>画面停稳后移动鼠标，前景和背景会以不同幅度错开。终章可以拖拽一下（depth_peel），像掀开前景幕布一样逐层露出下一幕。</p></article>
+        <article class="highlight-card"><h3>魔镜与分叉选择</h3><p>故事走到分叉口时，按住 Shift 或右键移动鼠标，圆形“魔镜”会实时透出支线画面。悬停光点 1.15 秒、点击或按 1／2／3 选择。</p></article>
+        <article class="highlight-card"><h3>剧情星图与结局回响</h3><p>打开剧情星图，点回已探索的节点会倒放并撤销刚才的选择，未解锁的节点保持锁定。到达结局后，尾声文字会像被讲述一样逐字浮现（结局回响）。</p></article>
       </div>
       <a class="btn-cta" href="index.html?story=story_chronos_clocktower_mystery_22">进入《零点钟楼》交互放映 →</a>
     </section>
@@ -1610,10 +1630,10 @@
           </div>
         </div>
       </div>
-      <h3 class="highlight-title">从集群编译到浏览器放映</h3>
+      <h3 class="highlight-title">从集群渲染到浏览器播放</h3>
       <div class="highlight-grid highlight-flow">
         <article class="highlight-card">
-          <h4>CS172 Slurm 编译记录</h4>
+          <h4>学校集群 CS172 渲染记录</h4>
           <table class="highlight-table">
             <thead><tr><th scope="col">作品</th><th scope="col">幕数</th><th scope="col">用时约</th></tr></thead>
             <tbody>
@@ -1621,20 +1641,20 @@
               <tr><th scope="row">九色鹿与莲花铃</th><td>7</td><td>5.5 分钟</td></tr>
             </tbody>
           </table>
-          <p class="op-footnote">自动提交、查询、拉回产物并执行 verify_phase2。</p>
+          <p class="op-footnote">由脚本自动提交任务、查询进度、拉回成片，并运行完整验收（verify_phase2）。</p>
         </article>
         <article class="highlight-card">
           <h4>画面实测</h4>
-          <p>《枕中记》荧光 59.32% → 0.02%，京都电车样片最高 CLIP 32.2。</p>
+          <p>《枕中记》的刺眼荧光像素从 59.32% 降到 0.02%；京都电车样片的图文匹配分（CLIP）最高达到 32.2。《小王子》共 66 段连续画面，段与段之间没有一次硬切（全部用转场自然衔接）。</p>
           <span class="opening-stat">《小王子》<b>66 段 · 0 硬切</b></span>
         </article>
         <article class="highlight-card">
           <h4>浏览器交付</h4>
-          <p>着色器分组懒加载、纹理渐进加载、LRU 96 纹理回收。本地首帧 8.1 秒 → 1.6 秒，《小王子》连续播放实测约 60 fps。</p>
+          <p>负责画面渲染的 GPU 程序（着色器）按需分批编译，画面贴图边播边加载，并且只保留最近用到的 96 张（LRU 缓存，旧图自动腾出显存）。本地打开第一帧从 8.1 秒缩短到 1.6 秒，《小王子》连续播放实测约 60 帧/秒。</p>
           <span class="opening-stat"><b>17 部</b> WebP 精选 · 零 CDN</span>
         </article>
       </div>
-      <p class="op-footnote">基线静态展厅 419 个文件、21.37 MB。编译耗时取自演示记录，画面与播放数据取自仓库实验记录。</p>
+      <p class="op-footnote">线上精选展厅共 17 部作品、419 个文件、约 21.37 MB，全部图片使用轻量的 WebP 格式，不依赖任何外部 CDN。渲染耗时取自演示记录，画面与播放数据取自仓库实验记录。</p>
     </section>
 
     <!-- Full Archive Catalog -->
@@ -1644,7 +1664,7 @@
           <span class="chapter-num">FULL ARCHIVE · <span id="catalogCountBadge">60</span> EXHIBITS</span>
           <h2 style="font-family:var(--font-serif);font-size:clamp(1.65rem,2.5vw,2.25rem);">全部馆藏片库</h2>
         </div>
-        <p><span id="catalogCountLead">60</span> 部已生成作品：涵盖视错觉短片、多结局互动树、K=3 三视角复合与 22–66 幕长篇史诗。点击任意展品即可进入放映厅观看。</p>
+        <p><span id="catalogCountLead">60</span> 部已生成作品：涵盖视错觉短片、多结局互动树、三视角复合（一张图同时兼容三个视角）与 22–66 幕长篇史诗。点击任意展品即可进入放映厅观看。</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;" id="catalogFilters">
         <button class="act-pill active" data-filter="v5">精选代表作</button>
@@ -1751,7 +1771,7 @@
           cue: "🌙 移动鼠标，在白昼古井中照亮午夜银河",
           title: "《小王子：白昼古井 ↔ 午夜星环神井》",
           poem: "“白昼古井映着金沙，明暗一翻，井水便浮出午夜银河。”",
-          plain: "<strong>设计巧思：</strong>Householder 正交亮度反相——只翻明暗、保留色相，不会出现刺眼的荧光负片色。",
+          plain: "<strong>设计巧思：</strong>一次数学上的“镜面反射”（Householder 反射）只翻转明暗、保留每个像素的颜色（色相），所以不会出现刺眼的荧光负片色。",
           link: "index.html?story=story_little_prince_v5_spatial_tree",
         },
         quad: {
@@ -1761,7 +1781,7 @@
           cue: "❖ 左右划过画布，观察四象限无缝滑移重组",
           title: "《影之书店：无封皮薄册 ↔ 火车站台长椅》",
           poem: "“褪色的蓝墨薄册沿四象限滑移重组，化作站台长椅。”",
-          plain: "<strong>设计巧思：</strong>画布无缝拆成 2×2 四象限并沿对角线平移重组，落位即第二重场景。",
+          plain: "<strong>设计巧思：</strong>画布无缝拆成 2×2 四格，沿对角线滑动换位；四格归位时，第二重场景正好拼合。",
           link: "index.html?story=story_shadow_bookstore_monument",
         },
         rgb: {
@@ -1771,7 +1791,7 @@
           cue: "🌈 左右划过画布，驱动三原色光谱流转焕新",
           title: "《小王子：星铃双星守望 ↔ 翡翠晨露花海》",
           poem: "“星铃双星在光谱轮换间泛起翡翠晨露，夜空化作清晨花园。”",
-          plain: "<strong>设计巧思：</strong>对 RGB 三通道做精确可逆轮换，同一套图案在靛紫与翡翠之间换季。",
+          plain: "<strong>设计巧思：</strong>对红、绿、蓝三个颜色通道做轮换——把每个通道的数值交给下一个通道——配色就在冷紫与翡翠之间换季，而且可以原样转回来。",
           link: "index.html?story=story_little_prince_grand_odyssey_56",
         },
         rot180: {
@@ -1781,7 +1801,7 @@
           cue: "🔄 左右划过画布，雪山村庄 180° 倒转为白须老者",
           title: "《雪山村落 ↔ 岁月长者肖像》",
           poem: "“暴雪山谷里的木屋与尖塔，倒转 180° 竟成了白须老者的双眼与鼻梁。”",
-          plain: "<strong>设计巧思：</strong>像素级 180° 中心对称双射——正看是风景，倒看是人像，两个语义各自清晰。",
+          plain: "<strong>设计巧思：</strong>整幅画面绕中心旋转 180°，每个像素都能原样转回去：正看是风景，倒看是人像，两幅画都清晰。",
           link: "index.html?story=stage1_v3_village_oldman",
         },
       };
@@ -2101,7 +2121,7 @@
           cue: "🎥 纪念碑谷大场景 · 2.5D 立体视差 + 动态浮雕打光",
           title: "《云端群岛 · 几何灯塔群岛》（16:9 纪念碑谷）",
           poem: "“层叠浮岛、阶梯长桥与几何灯塔在 16:9 宽银幕里立体错落。”",
-          plain: "<strong>纪念碑谷专属打光：</strong>近景岩峰、中景灯塔与远景云海分层，法线浮雕让等轴测建筑更有棱角。",
+          plain: "<strong>纪念碑谷专属打光：</strong>近景岩峰、中景灯塔与远景云海被分成不同层次；根据深度图算出的表面朝向（法线）加上浮雕式打光，让等轴测建筑更有棱角。",
           link: "index.html?story=story_monument_cloud_archipelago_16x9",
         },
         bathhouse: {
@@ -2111,7 +2131,7 @@
           cue: "🎥 汤屋红桥 · 三层景深视差 + 动态浮雕打光",
           title: "《千与千寻 · 汤屋红桥》（1:1 纪念碑谷）",
           poem: "“红灯笼、木桥汤屋与蔚蓝海面拉开三层空间纵深。”",
-          plain: "<strong>三层景深：</strong>前景灯笼、中景汤屋、远景海面逐层退后；拖动「景深透视」滑杆可对比深度图。",
+          plain: "<strong>三层景深：</strong>前景灯笼、中景汤屋、远景海面逐层后退；拖动“景深透视”滑杆，可以把原始深度图叠上来对比。",
           link: "index.html?story=story_spirited_away_monument",
         },
         skytrain: {
@@ -2121,7 +2141,7 @@
           cue: "🎥 雨夜京都 · 纯净 2.5D 视差（保持原画光色）",
           title: "《雨夜京都 · 云海高架电车站》（4:3 浮世绘）",
           poem: "“立柱、候车身影与朱红天空电车拉开四重空间纵深。”",
-          plain: "<strong>纯净视差：</strong>非纪念碑谷画风关闭浮雕打光，只留 8 步视差遮挡，保留原画明快色泽。",
+          plain: "<strong>纯净视差：</strong>非纪念碑谷画风会关闭浮雕打光，只保留 8 步景深视差，保护原画明快色泽。",
           link: "index.html?story=story_cyber_kyoto_rain_4x3",
         },
         garden: {
@@ -2131,7 +2151,7 @@
           cue: "🎥 浮空花房 · 水彩纯净 2.5D 视差",
           title: "《浮空花房 · 仲夏流萤夜》（16:9 水彩）",
           poem: "“前景深木门框与向日葵退后，窗外流萤晴空徐徐展开。”",
-          plain: "<strong>推窗透视：</strong>前景门框与水壶贴近镜头，窗棂后的蓝天层峦退远。",
+          plain: "<strong>推窗透视：</strong>前景门框与水壶贴近镜头，窗棂后的蓝天远山层层退远。",
           link: "index.html?story=story_watercolor_floating_garden_16x9",
         },
       };
@@ -2306,14 +2326,14 @@
             ["白昼古井", "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_0.webp"],
             ["午夜银河", "../outputs/stories/little_prince_v5_spatial_tree/branch_well_stage_1.webp"],
           ],
-          note: "《小王子》古井支线用 luma_invert 将日照石灰岩古井变为星环神井。",
+          note: "《小王子》古井支线用“亮度反相”：白昼石灰岩古井翻转明暗后，变成午夜星环神井。",
         },
         snow: {
           views: [
             ["雪山村落", "../outputs/stage2_v3/scale_3.webp"],
             ["白须老者", "../outputs/stage2_v3/stage_4_rot180.webp"],
           ],
-          note: "Stage II 实验样片，雪山村落经 180° 倒转变为白须老者。",
+          note: "实验样片：雪山村落倒转 180°，变成一位白须老者。",
         },
         stars: {
           views: [
@@ -2321,7 +2341,7 @@
             ["碧海帆船", "../outputs/stories/tri_view_chronos_observatory_v5/stage_2.webp"],
             ["星海灯船", "../outputs/stories/tri_view_chronos_observatory_v5/stage_3.webp"],
           ],
-          note: "《时砂观星台》以 K=3 同步去噪，将日晷、180° 倒转后的帆船，以及叠加亮度反相的灯船编入同一张图。",
+          note: "《时砂观星台》一次同时画三个视角（K=3）：日晷、倒转 180° 的帆船，以及叠加亮度反相的灯船，被编进同一张图。",
         },
       };
       const diffusionButtons = Array.from(document.querySelectorAll("[data-sample]"));
@@ -2410,8 +2430,8 @@
           row.map((score, j) => `<td class="${i === j ? "score-match" : ""}">${score.toFixed(2)}</td>`).join("") + '</tr>'
         ).join("");
         document.getElementById("scoreStats").innerHTML = [
-          ["隐藏度 C", concealment], ["交叉 Δ", margin], ["真实感惩罚", penalty],
-          ["最高荧光占比", neon], ["人体惩罚", anatomy],
+          ["隐藏度 C", concealment], ["领先幅度 Δ", margin], ["综合扣分", penalty],
+          ["荧光像素占比", neon], ["人体残缺扣分", anatomy],
         ].map(([label, value]) => `<span class="opening-stat">${label} <b>${value}</b></span>`).join("");
       }
       scoreButtons.forEach((button) => button.addEventListener("click", () => showScore(button)));

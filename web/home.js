@@ -547,12 +547,11 @@
     const sb = state.storyboard || {};
     const stages = sb.stages || [];
     const transitions = sb.transitions || [];
-    stages.forEach((st, idx) => {
+    function appendStage(st, label, outTr) {
       const card = el("div", "stage-card");
       const head = el("div", "stage-card-head");
-      head.appendChild(el("span", "stage-idx", `SEG ${String(idx + 1).padStart(2, "0")}`));
-      head.appendChild(el("span", "stage-sub", st.subtitle || st.label || `第 ${idx + 1} 幕`));
-      const outTr = transitions[idx];
+      head.appendChild(el("span", "stage-idx", label));
+      head.appendChild(el("span", "stage-sub", st.subtitle || st.label || label));
       const outOp = outTr && outTr.type;
       if (outOp) {
         const badge = el("span", "stage-op-badge" + (SPATIAL_OPS.has(outOp) ? " zoom" : ""), `→ ${OP_LABELS[outOp] || outOp}`);
@@ -573,6 +572,14 @@
         card.appendChild(det);
       }
       wrap.appendChild(card);
+    }
+    stages.forEach((stage, idx) => {
+      appendStage(stage, `SEG ${String(idx + 1).padStart(2, "0")}`, transitions[idx]);
+    });
+    (sb.branches || []).forEach((branch) => {
+      branch.stages.forEach((stage, idx) => {
+        appendStage(stage, branch.choice_label, branch.transitions[idx + 1]);
+      });
     });
   }
 
@@ -610,7 +617,8 @@
     });
     $("resultSource").textContent = state.source === "live" ? "✨ AI 实时生成" : "📦 示例缓存";
     $("resultSource").classList.toggle("cached", state.source !== "live");
-    $("resultMeta").textContent = `${STYLE_LABELS[styleKey] || styleKey} · ${n} 幕 · ${aspect} · ${getTone()}`;
+    const branchCount = (sb.branches || []).length;
+    $("resultMeta").textContent = `${STYLE_LABELS[styleKey] || styleKey} · ${n} 幕${branchCount ? ` · ${branchCount} 条支线` : ""} · ${aspect} · ${getTone()}`;
     $("auditBadge").textContent = state.audit ? "结构校验已通过" : "";
 
     renderBible();

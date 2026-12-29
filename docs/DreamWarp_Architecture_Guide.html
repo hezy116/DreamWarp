@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DreamWarp（幻梦空间）· 项目架构与原理解析指南</title>
+  <script>(function(){try{var m=localStorage.getItem("dreamwarp_color_mode");if(m==="dark"||m==="light"){document.documentElement.setAttribute("data-theme",m);}}catch(e){}})();</script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -76,7 +77,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
       margin-bottom: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -87,9 +89,10 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      padding: 4px 9px;
+      font-size: 0.76rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .toc a {
       display: block;
@@ -331,8 +334,11 @@
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; }
     @media (max-width: 920px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { position: static; max-height: none; }
+      .layout { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 48px; gap: 18px; }
+      .sidebar { position: static; max-height: none; min-width: 0; }
+      main { min-width: 0; }
+      main table { display: block; width: 100%; overflow-x: auto; }
+      main pre, main code { max-width: 100%; }
     }
   </style>
 </head>
@@ -343,7 +349,7 @@
       <span class="brand-title">DreamWarp 指南</span>
       <div style="display:flex;gap:6px;align-items:center;">
         <a class="theme-btn" href="../web/cinema_gallery.html" style="text-decoration:none;">← 画廊</a>
-        <button class="theme-btn" id="themeBtn">🌙 夜间</button>
+        <button class="theme-btn" id="themeBtn" title="切换浅色 / 深色模式" aria-label="切换浅色 / 深色模式">🌙 深色</button>
       </div>
     </div>
     <nav class="toc" id="toc">
@@ -695,12 +701,20 @@ python DreamWarp/scripts/build_gh_pages.py --out dist_gh_pages</pre>
 
 <script>
 (() => {
-  // 1. Light/Dark theme toggle
+  // 1. Light/Dark theme toggle（与全站共享 localStorage 偏好）
   const themeBtn = document.getElementById("themeBtn");
+  function syncThemeBtn() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeBtn.textContent = isDark ? "☀️ 浅色" : "🌙 深色";
+    themeBtn.setAttribute("aria-pressed", isDark ? "false" : "true");
+  }
+  syncThemeBtn();
   themeBtn.addEventListener("click", () => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-    themeBtn.textContent = isDark ? "🌙 夜间" : "☀️ 日间";
+    const next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("dreamwarp_color_mode", next); } catch (_) {}
+    syncThemeBtn();
   });
 
   // 2. Click-to-zoom lightbox

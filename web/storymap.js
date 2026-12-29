@@ -57,6 +57,36 @@
   };
 
   const STAR_COLORS = ["#f4dfb4", "#cfe8ff", "#d9c8ff", "#ffffff", "#a5e8ff"];
+  const STAR_COLORS_LIGHT = ["#9a6a1e", "#155e85", "#5b4a9a", "#4a4238", "#0b6fa0"];
+
+  /* 浅色模式：节点改用浅色星芯 + 深色环/深色文字，保证在象牙纸背景上的对比度 */
+  const LIGHT_PALETTES = {
+    current: {
+      ring: "#8a5410", halo: "190, 130, 45", haloOp: 0.30,
+      core1: "#f2d18c", core2: "#c99440", inner: "#e3bb6b",
+      text: "#2a1a06", sub: "#5f3d12", tag: "#7a4310", ray: "#b67c1c",
+    },
+    past: {
+      ring: "#0b5a86", halo: "11, 90, 134", haloOp: 0.24,
+      core1: "#cfe8f5", core2: "#93c0d8", inner: "#b1d6e6",
+      text: "#082235", sub: "#12475f", tag: "#0b5a86", ray: "#2b86ad",
+    },
+    pastEnding: {
+      ring: "#0f6b4e", halo: "15, 107, 78", haloOp: 0.24,
+      core1: "#c8ebd9", core2: "#8fccb0", inner: "#a9dcc3",
+      text: "#07291d", sub: "#0f513c", tag: "#0f6b4e", ray: "#2c9a73",
+    },
+    locked: {
+      ring: "#5f6673", halo: "95, 102, 115", haloOp: 0.14,
+      core1: "#e6e2da", core2: "#cbc5ba", inner: "#d7d2c8",
+      text: "#434b57", sub: "#625b52", tag: "#5f6673", ray: "#7d8490",
+    },
+  };
+
+  function getActivePalettes() {
+    const light = typeof document !== "undefined" && document.body && document.body.getAttribute("data-theme") === "ivory-atelier";
+    return light ? LIGHT_PALETTES : PALETTES;
+  }
 
   function cleanNodeLabel(rawTitle, fallbackIdx) {
     let s = String(rawTitle || "")
@@ -443,7 +473,8 @@
         cx, cy, r, state, kind, badgeText, countTag, isCurrent,
         tag, lines, sub, labelSide, fs, tip, onClick,
       } = spec;
-      const pal = PALETTES[state];
+      const lightTheme = getActivePalettes() === LIGHT_PALETTES;
+      const pal = getActivePalettes()[state] || PALETTES[state];
       const g = svgEl("g", {
         class: `map-node map-node-${state}${kind === "choice" ? " map-node-choice" : ""}${kind === "ending" ? " map-node-ending" : ""}${kind === "chain" ? " map-chain-pill" : ""}`,
       });
@@ -560,7 +591,7 @@
           width: tw,
           height: th,
           rx: th / 2,
-          fill: "#0a1220",
+          fill: lightTheme ? "#fffdf8" : "#0a1220",
           "fill-opacity": 0.94,
           stroke: pal.ring,
           "stroke-width": 1.2,
@@ -990,7 +1021,9 @@
 
       // ---- defs (unique ids per rendered chart so inline + modal never collide) ----
       const defs = svgEl("defs");
-      Object.entries(PALETTES).forEach(([k, p]) => {
+      const activePalettes = getActivePalettes();
+      const lightTheme = activePalettes === LIGHT_PALETTES;
+      Object.entries(activePalettes).forEach(([k, p]) => {
         const core = svgEl("radialGradient", { id: `${uid}-core-${k}`, cx: "40%", cy: "36%", r: "76%" });
         core.appendChild(svgEl("stop", { offset: "0%", "stop-color": p.core1 }));
         core.appendChild(svgEl("stop", { offset: "100%", "stop-color": p.core2 }));
@@ -1016,7 +1049,10 @@
         rg.appendChild(svgEl("stop", { offset: "100%", "stop-color": `rgb(${nb[2]})`, "stop-opacity": 0 }));
         defs.appendChild(rg);
       });
-      [["past", "#38bdf8", "#8b9df9"], ["clue", "#f0cd8e", "#b98a4e"], ["future", "#b6c4da", "#7d8ca6"]].forEach(([k, a, b]) => {
+      (lightTheme
+        ? [["past", "#0b6fa0", "#4a5fc0"], ["clue", "#a9741c", "#8a5a12"], ["future", "#8a8f98", "#6f7580"]]
+        : [["past", "#38bdf8", "#8b9df9"], ["clue", "#f0cd8e", "#b98a4e"], ["future", "#b6c4da", "#7d8ca6"]]
+      ).forEach(([k, a, b]) => {
         const lg = svgEl("linearGradient", {
           id: `${uid}-edge-${k}`,
           gradientUnits: "userSpaceOnUse",
@@ -1057,7 +1093,7 @@
           cx: fmt(rnd() * W),
           cy: fmt(rnd() * H),
           r: fmt(0.5 + rnd() * 1.15),
-          fill: STAR_COLORS[Math.floor(rnd() * STAR_COLORS.length)],
+          fill: (lightTheme ? STAR_COLORS_LIGHT : STAR_COLORS)[Math.floor(rnd() * (lightTheme ? STAR_COLORS_LIGHT : STAR_COLORS).length)],
           opacity: fmt(0.14 + rnd() * 0.4),
         }));
       }
@@ -1069,7 +1105,7 @@
         const w = 1 + s * 0.16;
         bg.appendChild(svgEl("path", {
           d: `M ${fmt(sx)} ${fmt(sy - s)} L ${fmt(sx + w)} ${fmt(sy - w)} L ${fmt(sx + s)} ${fmt(sy)} L ${fmt(sx + w)} ${fmt(sy + w)} L ${fmt(sx)} ${fmt(sy + s)} L ${fmt(sx - w)} ${fmt(sy + w)} L ${fmt(sx - s)} ${fmt(sy)} L ${fmt(sx - w)} ${fmt(sy - w)} Z`,
-          fill: i % 3 === 0 ? "#f4dfb4" : "#bfe3ff",
+          fill: lightTheme ? (i % 3 === 0 ? "#a96416" : "#0b6fa0") : (i % 3 === 0 ? "#f4dfb4" : "#bfe3ff"),
           opacity: fmt(0.26 + rnd() * 0.28),
         }));
       }

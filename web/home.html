@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>幻梦空间 DreamWarp — AI 造梦工坊</title>
   <meta name="description" content="输入一段短故事、一个残缺的印象或一句开头，DreamWarp 自动补全梦境故事并生成可交互的 2.5D 光学动画电影。" />
-  <link rel="stylesheet" href="home.css?v=3" />
+  <link rel="stylesheet" href="home.css?v=4" />
 </head>
 <body data-theme="obsidian-louvre">
+  <script>(function(){try{if(localStorage.getItem("dreamwarp_color_mode")==="light"){document.body.setAttribute("data-theme","ivory-atelier");}}catch(e){}})();</script>
   <canvas id="homeSkyBg" class="home-sky-bg" aria-hidden="true"></canvas>
   <canvas id="homeFirefliesFg" class="home-fireflies-fg" aria-hidden="true"></canvas>
 
@@ -21,6 +22,7 @@
       <a href="cinema_gallery.html">📖 项目介绍</a>
       <a href="index.html">🎬 交互放映厅</a>
       <a href="../docs/DreamWarp_Architecture_Guide.html">🧭 架构画册</a>
+      <button type="button" class="mode-toggle" id="colorModeToggle" title="切换浅色 / 深色模式" aria-label="切换浅色 / 深色模式">☀️ 浅色</button>
     </nav>
   </header>
 
@@ -234,6 +236,6 @@
   </footer>
 
   <script src="cinema_reel.js?v=v52"></script>
-  <script src="home.js?v=5"></script>
+  <script src="home.js?v=6"></script>
 </body>
 </html>

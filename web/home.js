@@ -3,6 +3,8 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const COLOR_MODE_KEY = "dreamwarp_color_mode";
+  let homeSkyCtrl = null;
 
   const STYLE_LABELS = {
     watercolor_storybook: "📖 治愈水彩绘本",
@@ -882,7 +884,7 @@
   function initBackground() {
     try {
       if (window.DreamCinemaReel && typeof window.DreamCinemaReel.createDreamSkyAndFireflies === "function") {
-        window.DreamCinemaReel.createDreamSkyAndFireflies(
+        homeSkyCtrl = window.DreamCinemaReel.createDreamSkyAndFireflies(
           $("homeSkyBg"),
           $("homeFirefliesFg"),
           undefined,
@@ -892,9 +894,33 @@
     } catch (_) {}
   }
 
+  function isLightMode() {
+    return document.body.getAttribute("data-theme") === "ivory-atelier";
+  }
+
+  function applyColorMode(light, persist) {
+    document.body.setAttribute("data-theme", light ? "ivory-atelier" : "obsidian-louvre");
+    if (homeSkyCtrl && typeof homeSkyCtrl.syncThemeColors === "function") homeSkyCtrl.syncThemeColors();
+    const btn = $("colorModeToggle");
+    if (btn) {
+      btn.textContent = light ? "🌙 深色" : "☀️ 浅色";
+      btn.setAttribute("aria-pressed", light ? "true" : "false");
+      btn.title = light ? "切换为深色模式" : "切换为浅色模式";
+    }
+    if (persist) {
+      try { localStorage.setItem(COLOR_MODE_KEY, light ? "light" : "dark"); } catch (_) {}
+    }
+  }
+
+  function initColorMode() {
+    const btn = $("colorModeToggle");
+    if (btn) btn.addEventListener("click", () => applyColorMode(!isLightMode(), true));
+    applyColorMode(isLightMode(), false);
+  }
+
   async function init() {
-    document.body.setAttribute("data-theme", "obsidian-louvre");
     initBackground();
+    initColorMode();
     loadApiPrefs();
     setupPillGroup("styleOptions", "watercolor_storybook", updateMeta);
     setupPillGroup("lengthOptions", "7", updateMeta);

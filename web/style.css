@@ -138,6 +138,22 @@ body {
   background: linear-gradient(135deg, #f4dfb4, #e2bd72);
   font-weight: 700;
 }
+.site-nav .nav-links .mode-toggle {
+  color: var(--muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.82rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.site-nav .nav-links .mode-toggle:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
 .player-toolbar {
   display: flex;
   align-items: center;
@@ -2338,4 +2354,195 @@ body.dev-mode .story-chronicle {
   .story-map-scroll::-webkit-scrollbar {
     width: 5px;
   }
+}
+
+
+/* ==========================================================================
+   浅色模式（象牙纸 · 深墨文字 / 深金强调） — 全组件对比度校正
+   ========================================================================== */
+body[data-theme="ivory-atelier"] {
+  color-scheme: light;
+  --muted: #5c5146;
+  --accent: #8f5620;
+  --accent-2: #7a4318;
+  --border: rgba(140, 86, 36, 0.38);
+  --border-soft: rgba(40, 30, 20, 0.15);
+  --ghost-bg: rgba(255, 252, 246, 0.90);
+}
+body[data-theme="ivory-atelier"] .top-bar {
+  box-shadow: 0 8px 26px rgba(80, 56, 28, 0.16);
+}
+body[data-theme="ivory-atelier"] .site-nav .brand-en { color: var(--accent); }
+body[data-theme="ivory-atelier"] .site-nav .nav-links .mode-toggle { color: var(--muted); border-color: var(--border); background: rgba(255, 253, 248, 0.7); }
+body[data-theme="ivory-atelier"] .site-nav .nav-links .mode-toggle:hover { color: var(--text); border-color: var(--accent); background: rgba(166, 108, 56, 0.1); }
+body[data-theme="ivory-atelier"] .btn.secondary { background: var(--ghost-bg); color: var(--text); }
+body[data-theme="ivory-atelier"] select,
+body[data-theme="ivory-atelier"] select#presetSelect {
+  background: #fffdf8; color: var(--text); border-color: var(--border);
+}
+body[data-theme="ivory-atelier"] .gallery-popover {
+  background: rgba(255, 252, 246, 0.97); border-color: var(--border);
+  box-shadow: 0 20px 50px rgba(80, 56, 28, 0.22);
+}
+body[data-theme="ivory-atelier"] .popover-title { border-bottom-color: var(--border-soft); }
+body[data-theme="ivory-atelier"] .cinema-stage-unit {
+  background: var(--panel);
+  box-shadow: 0 0 0 4px rgba(255, 252, 246, 0.55), 0 20px 54px rgba(80, 56, 28, 0.20);
+}
+body[data-theme="ivory-atelier"] .canvas-grid { background: #0b0a0d; }
+body[data-theme="ivory-atelier"] .control-dock { box-shadow: 0 8px 24px rgba(80, 56, 28, 0.12); }
+body[data-theme="ivory-atelier"] .utility-hint-strip {
+  background: rgba(255, 252, 246, 0.94);
+  border-top-color: rgba(40, 30, 20, 0.12);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .interact-cue,
+body[data-theme="ivory-atelier"] .utility-hint-strip .lens-hint-badge { color: #5a5045; opacity: 0.74; }
+body[data-theme="ivory-atelier"] .utility-hint-strip .interact-cue.glow-active {
+  color: #7a3f08; text-shadow: 0 0 8px rgba(214, 150, 50, 0.35);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .interact-cue.glow-active::before {
+  background: #a96416; box-shadow: 0 0 8px rgba(169, 100, 22, 0.75);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .lens-hint-badge.glow-active {
+  color: #0b5475; text-shadow: 0 0 8px rgba(11, 95, 133, 0.28);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .lens-hint-badge.glow-active::before {
+  background: #0b6fa0; box-shadow: 0 0 8px rgba(11, 111, 160, 0.7);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .lens-hint-badge.pom-hint-badge.glow-active {
+  color: #7a3f08; text-shadow: 0 0 8px rgba(214, 150, 50, 0.35);
+}
+body[data-theme="ivory-atelier"] .utility-hint-strip .lens-hint-badge.pom-hint-badge.glow-active::before {
+  background: #a96416; box-shadow: 0 0 8px rgba(169, 100, 22, 0.75);
+}
+/* Start overlay */
+body[data-theme="ivory-atelier"] .start-overlay {
+  background: linear-gradient(180deg, rgba(250, 246, 236, 0.78), rgba(238, 231, 218, 0.9));
+}
+body[data-theme="ivory-atelier"] .start-overlay-card {
+  background: rgba(255, 253, 248, 0.97);
+  border-color: rgba(140, 86, 36, 0.34);
+  color: #241c14;
+  box-shadow: 0 18px 50px rgba(80, 56, 28, 0.22);
+}
+body[data-theme="ivory-atelier"] .start-story-title { color: #1e1710; }
+body[data-theme="ivory-atelier"] .start-story-desc { color: #544a3f; }
+/* HUD / overlay panels over canvas stay dark-on-artwork, but page-level panels turn light */
+body[data-theme="ivory-atelier"] .hud-overlay { background: rgba(255, 252, 246, 0.94); border-color: var(--border); }
+body[data-theme="ivory-atelier"] .hud-subtitle { color: #2a221b; }
+/* Story constellation modal */
+body[data-theme="ivory-atelier"] .story-map-modal {
+  background:
+    radial-gradient(circle at 10% 16%, rgba(150, 95, 35, 0.5) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 82% 10%, rgba(11, 95, 133, 0.45) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 24% 82%, rgba(95, 70, 160, 0.4) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 90% 72%, rgba(150, 95, 35, 0.42) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 68% 40%, rgba(11, 95, 133, 0.35) 0 1px, transparent 1.8px),
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 252, 246, 0.97), rgba(239, 233, 221, 0.98));
+}
+body[data-theme="ivory-atelier"] .story-map-close {
+  border-color: var(--border); background: rgba(255, 253, 248, 0.9); color: var(--text);
+}
+body[data-theme="ivory-atelier"] .story-map-close:hover { color: var(--accent-2); background: rgba(166, 108, 56, 0.12); border-color: var(--accent); }
+body[data-theme="ivory-atelier"] .story-map-codex,
+body[data-theme="ivory-atelier"] .story-map-empty { color: #4f463b; }
+body[data-theme="ivory-atelier"] .story-map-codex.has-clues { color: var(--accent-2); }
+body[data-theme="ivory-atelier"] .map-label { stroke: rgba(255, 252, 246, 0.92); }
+body[data-theme="ivory-atelier"] .map-node-past:hover .map-label { fill: #2a1a08; }
+body[data-theme="ivory-atelier"] .live-story-map { scrollbar-color: rgba(140, 86, 36, 0.5) transparent; }
+body[data-theme="ivory-atelier"] .story-map-scroll { scrollbar-color: rgba(140, 86, 36, 0.5) transparent; }
+/* Director drawer & API settings */
+body[data-theme="ivory-atelier"] .director-drawer {
+  background: rgba(255, 252, 246, 0.97); border-color: var(--border);
+  box-shadow: 0 18px 50px rgba(80, 56, 28, 0.18);
+}
+body[data-theme="ivory-atelier"] .director-input-row input,
+body[data-theme="ivory-atelier"] .director-options-grid input[type="text"],
+body[data-theme="ivory-atelier"] .api-field select,
+body[data-theme="ivory-atelier"] .api-field input,
+body[data-theme="ivory-atelier"] .dir-field input[type="text"],
+body[data-theme="ivory-atelier"] .dir-beats-edit,
+body[data-theme="ivory-atelier"] .dir-prompt-edit,
+body[data-theme="ivory-atelier"] .dir-trans-sel,
+body[data-theme="ivory-atelier"] .dir-mini-num input,
+body[data-theme="ivory-atelier"] .dir-json-ta,
+body[data-theme="ivory-atelier"] .dir-trace-pre {
+  background: #fffdf9; color: var(--text); border-color: var(--border-soft);
+}
+body[data-theme="ivory-atelier"] .api-config-bar,
+body[data-theme="ivory-atelier"] .dir-global-bar,
+body[data-theme="ivory-atelier"] .dir-bible-box,
+body[data-theme="ivory-atelier"] .dir-stage-card,
+body[data-theme="ivory-atelier"] .dir-branch-section,
+body[data-theme="ivory-atelier"] .dir-trace-box details {
+  background: rgba(255, 253, 248, 0.9); border-color: var(--border-soft);
+}
+body[data-theme="ivory-atelier"] .dir-node,
+body[data-theme="ivory-atelier"] .dir-trans-card,
+body[data-theme="ivory-atelier"] .dir-tab-btn {
+  background: rgba(166, 108, 56, 0.06); border-color: var(--border-soft); color: var(--muted);
+}
+body[data-theme="ivory-atelier"] .dir-tab-btn.active {
+  background: rgba(166, 108, 56, 0.18); border-color: var(--border); color: var(--accent-2);
+}
+body[data-theme="ivory-atelier"] .dir-stage-sub { color: #2a221b; }
+body[data-theme="ivory-atelier"] .dir-json-err { color: #b91c1c; }
+body[data-theme="ivory-atelier"] .director-status.err { color: #991b1b; background: rgba(220, 38, 38, 0.08); border-color: rgba(185, 28, 28, 0.36); }
+body[data-theme="ivory-atelier"] .dir-badge.ok { color: #166534; background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.4); }
+body[data-theme="ivory-atelier"] .dir-badge.warn { color: #92400e; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.4); }
+body[data-theme="ivory-atelier"] .dir-badge.err { color: #991b1b; background: rgba(220, 38, 38, 0.1); border-color: rgba(185, 28, 28, 0.4); }
+body[data-theme="ivory-atelier"] .api-status.ok { color: #166534; }
+
+/* 浅色模式：画布内深色遮罩组件保持浅字 / 或改为浅底（保证文字与底色对比） */
+body[data-theme="ivory-atelier"] .top-hud-pill {
+  background: rgba(20, 16, 12, 0.80);
+  color: #ffe2a6;
+  border-color: rgba(244, 223, 180, 0.5);
+}
+body[data-theme="ivory-atelier"] .viewport-card .cinema-beat {
+  color: #ffdf9e;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+}
+body[data-theme="ivory-atelier"] .viewport-card .cinema-hint,
+body[data-theme="ivory-atelier"] .cinema-hint { color: #efe7d8; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+body[data-theme="ivory-atelier"] .dag-breadcrumb {
+  background: rgba(20, 16, 12, 0.88); color: #ffe2a6; border-color: rgba(244, 223, 180, 0.45);
+}
+body[data-theme="ivory-atelier"] .dag-hotspot {
+  background: rgba(20, 16, 12, 0.88); color: #fdf6e8; border-color: rgba(244, 223, 180, 0.85);
+}
+body[data-theme="ivory-atelier"] .dag-hotspot:hover { background: #f4dfb4; color: #161108; }
+body[data-theme="ivory-atelier"] .dag-card {
+  background: rgba(20, 16, 12, 0.93); border-color: rgba(244, 223, 180, 0.45);
+}
+body[data-theme="ivory-atelier"] .dag-card-title { color: #f4dfb4; }
+body[data-theme="ivory-atelier"] .dag-card-desc { color: #f1ebe0; }
+body[data-theme="ivory-atelier"] .clue-badge {
+  background: rgba(255, 252, 246, 0.94);
+  color: #6b3a12;
+  border-color: var(--accent);
+  box-shadow: 0 2px 10px rgba(80, 56, 28, 0.14);
+}
+body[data-theme="ivory-atelier"] .story-chronicle .flashback-card { border-color: var(--border); }
+body[data-theme="ivory-atelier"] .xray-panel {
+  background: rgba(255, 252, 246, 0.96);
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(80, 56, 28, 0.18);
+}
+body[data-theme="ivory-atelier"] .xray-formula { color: var(--accent-2); }
+body[data-theme="ivory-atelier"] .xray-matrix td,
+body[data-theme="ivory-atelier"] .xray-matrix th { border-color: var(--border); }
+body[data-theme="ivory-atelier"] .xray-diag { background: rgba(22, 163, 74, 0.16); color: #14532d; }
+body[data-theme="ivory-atelier"] .xray-off { background: rgba(166, 108, 56, 0.1); color: var(--muted); }
+body[data-theme="ivory-atelier"] .director-input-row textarea {
+  background: #fffdf9; color: var(--text); border-color: var(--border);
+}
+body[data-theme="ivory-atelier"] .api-status.err { color: #b91c1c; }
+body[data-theme="ivory-atelier"] .chip-btn { background: rgba(166, 108, 56, 0.1); border-color: var(--border); color: var(--accent-2); }
+
+@media (max-width: 640px) {
+  .top-controls { flex-wrap: wrap; flex-shrink: 1; }
+  .player-toolbar { gap: 8px; }
+  .exhibition-select-wrap { max-width: 100%; }
 }

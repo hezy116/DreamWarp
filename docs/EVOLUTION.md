@@ -397,3 +397,18 @@ flowchart LR
      - **讲解友好**：右侧标尺新增「🎤 讲解模式」按钮（`#presentToggle`，快捷键 `P`），切换 `body.present-mode` 隐藏装饰 `.chapter-art` 与 `.illus-tag`；新增 ←→↑↓ / PageUp/PageDown 章节翻页（按 `-64px` 偏移平滑滚动）；章节内补充魔镜透视 / 分叉选择 / 剧情星图一句说明与《零点钟楼》直达按钮；展品计数由 54 更新为 60（开屏、片库标题与说明）并由 `outputs/index.json` 动态同步。
 - **实测记录**：成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，H.264 CRF 16，**93.28 秒 / 5,597 帧**，77,100,884 字节（约 77.1 MB，6.61 Mbps）；逐帧自检全片 0 暗帧，段内 >8 跳变仅来自真实 UI（结果页 10.4、海报 9.5、拖拽 8.1、星图开/关 26.3/27.7）。介绍页微调经无头 Edge 验证：章节顺序、标尺、7 算子 tab 切换与动画落位、讲解模式（插画 display:none）、方向键翻节（落点 64px）、动态计数 60 全部通过，零外部依赖；历史版本归档 `video/out/archive/`（v2 168s / v3 91s / v3.5 86s）。详见 `video/README.md`「成片与实测记录（v4）」。
 - **在线部署**：`main` 提交后以 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建静态站并推送 `gh-pages`。
+
+
+---
+
+## Slide 27 · 全站浅色模式（v6.5）：跨页偏好 + 象牙纸主题对比度校正
+
+- **需求**：所有网页都增加浅色模式选项，且文字、按钮、特效与背景不能太相近（保证可读性）。
+- **核心改进**：
+  1. **统一开关与跨页记忆**：`home.html`、`cinema_gallery.html`、`index.html` 导航栏新增 `.mode-toggle#colorModeToggle`（深色显示「☀️ 浅色」、浅色显示「🌙 深色」）；三页与 `docs/DreamWarp_Architecture_Guide.html`（`#themeBtn`）共享 `localStorage["dreamwarp_color_mode"] = "light" | "dark"`。各页 `<body>` 后紧邻内联脚本在首帧前把 `data-theme` 设为 `ivory-atelier`（浅色）或 `obsidian-louvre`（深色），避免闪烁；架构画册的 `html[data-theme]` 与同一 key 同步。
+  2. **造梦工坊（`web/home.css` + `home.js`）**：新增完整象牙纸浅色主题（`--ink #211b15` / `--muted #544a3f` / `--gold #8f5620` / `--gold-soft #7a4318`），逐项覆写输入框、胶囊选项、结果卡、故事圣经、分镜卡、样例卡与管线面板的深色渐变底；按钮与标题金渐变改为深金系；`homeSkyCtrl.syncThemeColors()` 让星空/萤火虫切换浅色调色板。
+  3. **项目介绍页（`web/cinema_gallery.html`）**：复用既有 `body[data-theme="ivory-atelier"]` 变量，同时覆写导航（浅色磨砂底 + 深墨文字）、讲解按钮、视频算子小块与 B612 粒子标题；切换时调用 `particlePlanet.syncThemeColors()` 与 `skyCtrl.syncThemeColors()`，星尘/萤火虫改为棕金与深青。
+  4. **交互放映厅（`web/style.css` + `app.js` + `storymap.js`）**：`applyColorMode()` 切换 `data-theme`、同步天空调色板并强制重绘内联/弹窗剧情星图；`storymap.js` 增加 `LIGHT_PALETTES`（浅色星芯 + 深色环/深色标签）与浅色星点/连线渐变；`style.css` 追加浅色覆盖：顶部导航与下拉框、开始遮罩卡片、底部提示灯条（激活态改深金/深青，不再用浅黄浅蓝）、HUD、Story Director 抽屉与表单、错误/审计徽章、星图弹窗浅色纸面背景、画布内深色遮罩组件（`top-hud-pill` / `cinema-beat` / DAG 卡片 / 线索徽章）的浅字与对比度、X-Ray 面板浅底深字等。另修复 640px 以下工具栏按钮溢出。
+  5. **架构画册**：`#themeBtn` 接入共享 localStorage 与首帧脚本，按钮文字与全站统一（深色「☀️ 浅色」/ 浅色「🌙 深色」），并补齐 ≤920px 单列布局 `minmax(0,1fr)` 与表格横向滚动，移动端可正常看到切换按钮。
+  6. **缓存版本**：`style.css?v=v58`、`storymap.js?v=v54`、`app.js?v=v62`（index.html）；`home.css?v=4`、`home.js?v=6`（home.html）。
+- **实测记录**：无头 Edge 逐页截图与脚本验证 —— 默认深色不变；点击切换后 `body[data-theme]` / localStorage 正确切换并可回切；跨页导航（主页 → 介绍页 → 放映厅 → 架构画册）自动保持浅色；浅色下放映厅开始遮罩、互动画面、底部灯条、剧情星图弹窗、Story Director 抽屉、展厅设置浮层、主页结果页/分镜卡、介绍页各章节、架构画册均文字清晰；390px 移动端四页 `scrollWidth == clientWidth == 390` 且切换按钮可见；`verify_phase2.py` 全部通过。

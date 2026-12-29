@@ -97,9 +97,10 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
    - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`（已移除底部 8 套基调切换条）。
-   - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
-   - `web/index.html` 当前为混合版本号：`style.css` 为 `v57`（底部交互提示条改为单行不换行 + 省略号收缩，防止文字变长时把画布顶跳），`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v61`，`storymap.js` 为 `v53`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
+   - `web/home.html` 引用 `home.css?v=4`、`home.js?v=6`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
+   - `web/index.html` 当前为混合版本号：`style.css` 为 `v58`（底部交互提示条单行 + 浅色模式对比度覆盖），`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v62`（浅色/深色模式切换 + 星图刷新），`storymap.js` 为 `v54`（浅色星图调色板），`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
+   - **浅色模式**：`home.html` / `cinema_gallery.html` / `index.html` 共享 `localStorage["dreamwarp_color_mode"] = "light" | "dark"`，`<body>` 后紧邻的内联脚本在首帧前把 `data-theme` 设为 `ivory-atelier`（浅色）或 `obsidian-louvre`（深色）；每页导航新增 `.mode-toggle#colorModeToggle` 按钮，切换时同步调用 `syncThemeColors()`（天空/萤火虫/粒子）并重绘剧情星图。架构画册 `docs/DreamWarp_Architecture_Guide.html` 的 `#themeBtn` 读写同一 key（`html[data-theme]`）。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
    - `shader.js` 拆为 `FRAGMENT_SHADER_SRC`（核心 modes 0/1/2）与 `TRANSITION_FRAGMENT_SHADER_SRC`（mode 3 电影转场，仅用 `samplePlain` 轻量采样）。**切勿在 mode 3 里重新调用 `sampleOut`（POM）**：单程序时这台 Intel UHD 首次打开要阻塞 ~9.5s 编译；拆分后核心 2.7s、转场 0.8s 后台懒编译。`verify_phase2.py` 仍校验 `u_mode == 3`、`u_warpType == 20..24`、`applyMagicLens(` ≤ 2。
    - `app.js` 主程序用 `KHR_parallel_shader_compile` 非阻塞轮询；`render()` 开头有 `if (!shaderReady) return;`；转场程序未就绪时走纯静帧回退并在就绪后自动重绘；玩家天空/萤火虫 `ensurePlayerSky()` 延迟到 shader 就绪后创建。主 WebGL 上下文为 `antialias:false, preserveDrawingBuffer:false`。

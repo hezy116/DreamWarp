@@ -729,6 +729,39 @@
       .curtain { min-height: 110px; }
       .depth-ruler { display: none; }
     }
+
+    /* ---- v4 small tweaks: video operator material + presentation mode ---- */
+    .video-ops-section { margin-top: 4px; padding-top: 34px; border-top: 1px dashed var(--frame-border); }
+    .video-op-frame { position: absolute; inset: 10px; border-radius: 8px; overflow: hidden; background: #0b0c14; }
+    .video-op-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform, opacity, filter, clip-path; }
+    .video-op-fx { position: absolute; inset: 0; pointer-events: none; }
+    .video-op-fx .v-ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid rgba(125, 211, 252, 0.9); box-shadow: 0 0 34px rgba(125, 211, 252, 0.65), inset 0 0 26px rgba(125, 211, 252, 0.35); }
+    .video-op-fx .v-sweep { position: absolute; top: 0; bottom: 0; width: 15%; background: linear-gradient(90deg, transparent, rgba(255, 236, 190, 0.65), transparent); filter: blur(4px); }
+    .video-op-fx .v-tile { position: absolute; width: 50%; height: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(5, 6, 12, 0.9), 0 10px 30px rgba(0, 0, 0, 0.4); }
+    .video-op-fx .v-tile img { position: absolute; width: 200%; height: 200%; object-fit: cover; }
+    .video-op-fx .v-diag { position: absolute; left: 50%; top: 50%; width: 160%; height: 4px; background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.95), transparent); box-shadow: 0 0 22px rgba(125, 211, 252, 0.8); }
+    .video-op-fx .v-cring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border-style: solid; }
+    .video-op-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 16px 14px; background: linear-gradient(0deg, rgba(4, 5, 10, 0.93) 10%, rgba(4, 5, 10, 0.5) 60%, transparent); pointer-events: none; }
+    .video-op-caption .cap-k { font-size: 0.68rem; letter-spacing: 0.1em; color: var(--accent); }
+    .video-op-caption .cap-t { display: block; font-family: var(--font-serif); font-size: clamp(0.92rem, 1.4vw, 1.08rem); font-weight: 700; color: #fff4da; margin-top: 3px; line-height: 1.45; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+    .video-op-tabs { display: flex; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 16px; padding-right: 78px; }
+    @media (max-width: 1024px) { .video-op-tabs { padding-right: 0; } }
+    .video-op-tab { background: rgba(244, 223, 180, 0.05); border: 1px solid var(--frame-border); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+    .video-op-tab:hover { color: var(--ink); border-color: var(--accent); }
+    .video-op-tab.active { color: #171208; background: linear-gradient(135deg, #f4dfb4, #e2bd72); border-color: transparent; font-weight: 700; }
+    .video-op-pair { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .video-op-pair .pair-row { display: flex; gap: 10px; align-items: flex-start; }
+    .video-op-pair .pair-tag { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 0.66rem; font-weight: 700; color: #cfeaff; background: rgba(143, 211, 255, 0.1); border: 1px solid rgba(143, 211, 255, 0.28); margin-top: 2px; }
+    .video-op-pair .pair-tag.b { color: #f1d9a8; background: rgba(244, 223, 180, 0.12); border-color: rgba(244, 223, 180, 0.36); }
+    .video-op-pair .pair-k { font-size: 0.66rem; letter-spacing: 0.08em; color: var(--muted); }
+    .video-op-pair p { font-family: var(--font-serif); font-size: 0.98rem; line-height: 1.5; color: var(--ink); margin-top: 1px; }
+    .ruler-toggle { background: none; border: 1px solid var(--frame-border); border-radius: 999px; padding: 4px 8px; margin-top: 3px; font-size: 0.64rem; color: var(--muted); cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .ruler-toggle:hover { color: var(--ink); border-color: var(--accent); }
+    .ruler-toggle.active { color: #171208; background: linear-gradient(135deg, #f4dfb4, #e2bd72); border-color: transparent; font-weight: 700; }
+    body.present-mode .chapter-art, body.present-mode .illus-tag { display: none; }
+    body.present-mode .chapter-banner, body.present-mode .chapter-banner.alt { grid-template-columns: 1fr; }
+    body.present-mode .chapter-banner-copy { max-width: 880px; }
+    body.present-mode .chapter-sec { padding: 84px 0 68px; }
   </style>
 </head>
 <body data-theme="obsidian-louvre">
@@ -747,12 +780,13 @@
 
   <aside class="depth-ruler" aria-label="展台章节标尺">
     <a class="ruler-dot active" href="#act-opening">00 星河</a>
-    <a class="ruler-dot" href="#chapter-operators">01 算子</a>
-    <a class="ruler-dot" href="#chapter-spatial">02 剧情树</a>
-    <a class="ruler-dot" href="#chapter-25d">03 2.5D</a>
-    <a class="ruler-dot" href="#chapter-aesthetics">04 美学</a>
-    <a class="ruler-dot" href="#chapter-workshop">05 工坊</a>
+    <a class="ruler-dot" href="#chapter-workshop">01 工坊</a>
+    <a class="ruler-dot" href="#chapter-25d">02 2.5D</a>
+    <a class="ruler-dot" href="#chapter-spatial">03 剧情树</a>
+    <a class="ruler-dot" href="#chapter-operators">04 算子</a>
+    <a class="ruler-dot" href="#chapter-aesthetics">05 美学</a>
     <a class="ruler-dot" href="#chapter-catalog">06 片库</a>
+    <button class="ruler-toggle" id="presentToggle" type="button" title="隐藏装饰插画与标注，专注讲解（快捷键 P）">🎤 讲解模式</button>
   </aside>
 
   <!-- ACT 0: Storybook B612 Planet + Dense Starfield & Flowing Fireflies -->
@@ -769,7 +803,7 @@
         <div class="opening-en">D R E A M W A R P</div>
         <p class="opening-subtitle">把一行文字，变成一部可以走进去的视错觉电影</p>
         <div class="opening-stats" aria-label="项目关键数字">
-          <span class="opening-stat"><b>54</b> 部展品</span>
+          <span class="opening-stat"><b id="openingDemoCount">60</b> 部展品</span>
           <span class="opening-stat"><b>13+1</b> 可逆算子</span>
           <span class="opening-stat"><b>6</b> 画风 · <b>4</b> 画幅</span>
           <span class="opening-stat"><b>66</b> 段 · <b>0</b> 硬切</span>
@@ -777,7 +811,7 @@
         <div class="opening-actions">
           <a class="btn-cta" href="home.html">✨ 去造梦工坊写下开头</a>
           <a class="btn-ghost" href="index.html">▶ 步入全屏放映厅</a>
-          <a class="btn-ghost" href="#chapter-operators">↓ 浏览互动展台</a>
+          <a class="btn-ghost" href="#chapter-workshop">↓ 浏览互动展台</a>
         </div>
         <div class="opening-hint" id="openingHint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
       </div>
@@ -793,210 +827,67 @@
   </section>
 
   <main class="container">
-    <!-- CHAPTER I: Rich Style A Copperplate Astrolabe + Operator Playground -->
-    <section class="chapter-sec" id="chapter-operators">
-      <div class="chapter-banner">
-        <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER I · OPTICAL OPERATORS</span>
-          <h2>魔术算子 × 故事情节</h2>
-          <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">一张画布，两重世界。移动鼠标或左右划过，亲手体验 4 种代表性视错觉算子。</p>
-          <span class="illus-tag">背景插画风 A · 鎏金蚀刻铜版星盘</span>
-        </div>
-        <div class="chapter-art" aria-hidden="true">
-          <svg viewBox="0 0 440 320" fill="none">
-            <!-- Suspension throne & hanging ring -->
-            <circle cx="220" cy="22" r="10" stroke="var(--illus-stroke-2)" stroke-width="1.4" />
-            <path d="M206 38 Q220 26 234 38 L228 48 H212 Z" stroke="var(--illus-stroke)" stroke-width="1.2" />
-            <!-- Outer concentric degree bezel & radial ticks -->
-            <circle cx="220" cy="176" r="126" stroke="var(--illus-stroke)" stroke-width="1.6" />
-            <circle cx="220" cy="176" r="118" stroke="var(--illus-stroke-2)" stroke-width="0.9" />
-            <circle cx="220" cy="176" r="114" stroke="var(--illus-stroke)" stroke-width="2.6" stroke-dasharray="1.2 8.7" />
-            <circle cx="220" cy="176" r="98" stroke="var(--illus-stroke-2)" stroke-width="1.1" />
-            <circle cx="220" cy="176" r="78" stroke="var(--illus-stroke)" stroke-width="0.8" stroke-dasharray="5 4" />
-            <circle cx="220" cy="176" r="54" stroke="var(--illus-stroke-2)" stroke-width="0.9" stroke-dasharray="2 3" />
-            <!-- Tilted ecliptic & meridian ellipses -->
-            <ellipse cx="220" cy="176" rx="126" ry="40" transform="rotate(-24 220 176)" stroke="var(--illus-stroke-2)" stroke-width="1.2" />
-            <ellipse cx="220" cy="176" rx="126" ry="40" transform="rotate(24 220 176)" stroke="var(--illus-stroke)" stroke-width="1.1" />
-            <ellipse cx="220" cy="176" rx="96" ry="26" transform="rotate(68 220 176)" stroke="var(--illus-stroke)" stroke-width="0.9" stroke-dasharray="3 3" />
-            <!-- Celestial crosshairs -->
-            <path d="M220 42 V308 M86 176 H354 M124 80 L316 272 M316 80 L124 272" stroke="var(--illus-stroke)" stroke-width="0.65" opacity="0.7" />
-            <!-- Ornate double-ended alidade pointer -->
-            <path d="M112 114 L212 168 L228 184 L328 238 L222 186 L218 166 Z" stroke="var(--illus-stroke-2)" stroke-width="1.3" fill="var(--illus-stroke)" fill-opacity="0.16" />
-            <circle cx="220" cy="176" r="14" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
-            <circle cx="220" cy="176" r="5" fill="var(--illus-stroke-2)" />
-            <!-- Lunar phase medallions -->
-            <circle cx="220" cy="64" r="7" stroke="var(--illus-stroke-2)" stroke-width="1.1" />
-            <path d="M220 57 A7 7 0 0 1 220 71 Z" fill="var(--illus-stroke-2)" />
-            <circle cx="220" cy="288" r="7" stroke="var(--illus-stroke)" stroke-width="1.1" />
-            <circle cx="108" cy="176" r="6" stroke="var(--illus-stroke-2)" stroke-width="1" />
-            <circle cx="332" cy="176" r="6" fill="var(--illus-stroke)" opacity="0.75" />
-            <!-- Constellation polyline & 4-point star flares -->
-            <path d="M52 108 L82 88 L112 114 L92 146" stroke="var(--illus-stroke-2)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.8" />
-            <path d="M352 68 L374 96 L396 82 L384 122" stroke="var(--illus-stroke)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.8" />
-            <path d="M354 44 L357 53 L366 56 L357 59 L354 68 L351 59 L342 56 L351 53 Z" fill="var(--illus-stroke-2)" />
-            <path d="M72 224 L74.5 231 L82 233.5 L74.5 236 L72 243 L69.5 236 L62 233.5 L69.5 231 Z" fill="var(--illus-stroke)" />
-            <path d="M376 238 L378 244 L384 246 L378 248 L376 254 L374 248 L368 246 L374 244 Z" fill="var(--illus-stroke-2)" opacity="0.85" />
-            <!-- Corner scrollwork -->
-            <path d="M40 278 Q62 278 70 258 Q74 278 96 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
-            <path d="M400 278 Q378 278 370 258 Q366 278 344 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
-          </svg>
-        </div>
-      </div>
-
-      <div class="split-showcase">
-        <div class="stage-frame">
-          <canvas id="opPlaygroundCanvas" width="768" height="768"></canvas>
-          <div class="stage-cue" id="opCue">🌙 移动鼠标，在白昼古井中照亮午夜银河</div>
-        </div>
-
-        <div>
-          <div class="op-tabs" id="opTabs">
-            <button class="op-tab active" data-key="luma">01 昼夜反相</button>
-            <button class="op-tab" data-key="quad">02 空间重组</button>
-            <button class="op-tab" data-key="rgb">03 光谱轮换</button>
-            <button class="op-tab" data-key="rot180">04 空间倒转</button>
-          </div>
-
-          <h3 id="opTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《小王子：白昼古井 ↔ 午夜星环神井》</h3>
-          <p id="opPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;margin-bottom:14px;">
-            “沙漠深处的水井在白昼映着金沙，拨开明暗反相，井水便浮现出午夜银河。”
-          </p>
-          <p class="plain-note" id="opPlain">
-            <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。
-          </p>
-
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <button class="btn-cta" id="opDemoBtn">▶ 自动演示一次</button>
-            <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_v5_spatial_tree">进入放映厅体验 →</a>
-          </div>
-          <div class="op-footnote">
-            共内置 <strong>13+1 种可逆算子</strong>：除上述 4 种外，还有内圆转盘、同心圆环、对角翻折、垂直翻折、横向卷轴、4×4 拼图、频域双义与单图三视角复合。
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER II: Rich Style B Monument Valley Citadel + Story Tree -->
-    <section class="chapter-sec" id="chapter-spatial">
+    <!-- CHAPTER I: AI Dream Workshop -->
+    <section class="chapter-sec" id="chapter-workshop">
       <div class="chapter-banner alt">
         <div class="chapter-art" aria-hidden="true">
-          <svg viewBox="0 0 440 340" fill="none">
-            <!-- Soft geometric cloud pillows -->
-            <ellipse cx="118" cy="292" rx="68" ry="16" fill="var(--illus-fill-c)" opacity="0.28" />
-            <ellipse cx="328" cy="276" rx="74" ry="18" fill="var(--illus-fill-b)" opacity="0.28" />
-            <!-- Left floating pastel tower + battlements + colonnade -->
-            <polygon points="72,118 134,82 196,118 134,154" fill="var(--illus-fill-a)" opacity="0.94" />
-            <polygon points="72,118 134,154 134,292 72,256" fill="var(--illus-fill-b)" opacity="0.88" />
-            <polygon points="134,154 196,118 196,256 134,292" fill="var(--illus-fill-c)" opacity="0.90" />
-            <polygon points="84,104 98,96 112,104 98,112" fill="var(--illus-fill-d)" />
-            <polygon points="120,83 134,75 148,83 134,91" fill="var(--illus-fill-d)" />
-            <polygon points="156,104 170,96 184,104 170,112" fill="var(--illus-fill-d)" />
-            <!-- Recessed dark archway + colonnade windows -->
-            <path d="M92 268 V196 A22 22 0 0 1 136 196 V291 Z" fill="var(--illus-arch)" opacity="0.9" />
-            <path d="M150 200 V172 A8 8 0 0 1 166 172 V191 Z" fill="var(--illus-arch)" opacity="0.72" />
-            <path d="M174 186 V158 A8 8 0 0 1 190 158 V177 Z" fill="var(--illus-arch)" opacity="0.72" />
-            <!-- Impossible waterfall spilling from aqueduct into mist -->
-            <path d="M104 205 L104 314 M114 208 L114 318 M124 205 L124 312" stroke="var(--illus-fill-b)" stroke-width="4" opacity="0.75" stroke-linecap="round" />
-            <circle cx="114" cy="316" r="14" fill="var(--illus-fill-d)" opacity="0.45" />
-            <!-- Multi-step Escher staircase bridge with individual risers -->
-            <polygon points="134,206 270,127 306,148 170,227" fill="var(--illus-fill-d)" opacity="0.94" />
-            <polygon points="170,227 306,148 306,170 170,249" fill="var(--illus-fill-c)" opacity="0.88" />
-            <path d="M160 202 L180 214 M186 187 L206 199 M212 172 L232 184 M238 157 L258 169 M264 142 L284 154" stroke="var(--illus-arch)" stroke-width="1.3" opacity="0.55" />
-            <!-- Tiny pilgrim silhouette on the stair landing -->
-            <circle cx="216" cy="162" r="4.2" fill="#ffffff" />
-            <path d="M210 180 L216 166 L222 180 Z" fill="#ffffff" />
-            <!-- Right spire with glass-dome rose shrine & geometric cypresses -->
-            <polygon points="274,98 330,66 386,98 330,130" fill="var(--illus-fill-a)" opacity="0.94" />
-            <polygon points="274,98 330,130 330,262 274,230" fill="var(--illus-fill-b)" opacity="0.88" />
-            <polygon points="330,130 386,98 386,230 330,262" fill="var(--illus-fill-c)" opacity="0.90" />
-            <path d="M348 206 V164 A12 12 0 0 1 372 164 V192 Z" fill="var(--illus-arch)" opacity="0.82" />
-            <path d="M306 98 V64 A24 24 0 0 1 354 64 V98 Z" fill="rgba(255,255,255,0.24)" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
-            <circle cx="330" cy="70" r="8.5" fill="#fb7185" />
-            <path d="M330 78 V94 M330 85 L322 80 M330 88 L338 83" stroke="#6ee7b7" stroke-width="1.4" />
-            <!-- Cypress cones & ascending origami cranes -->
-            <polygon points="248,258 262,212 276,258" fill="var(--illus-fill-b)" opacity="0.9" />
-            <polygon points="390,236 402,196 414,236" fill="var(--illus-fill-a)" opacity="0.85" />
-            <path d="M204 68 L242 54 L222 84 Z" fill="var(--illus-fill-d)" />
-            <path d="M248 42 L280 31 L263 55 Z" fill="var(--illus-stroke-2)" />
-            <path d="M168 48 L194 38 L182 59 Z" fill="var(--illus-fill-a)" opacity="0.9" />
-            <path d="M286 24 L308 17 L296 34 Z" fill="var(--illus-fill-d)" opacity="0.85" />
+          <svg viewBox="0 0 440 320" fill="none">
+            <!-- Floating celestial archway & geometric clouds -->
+            <ellipse cx="350" cy="246" rx="54" ry="13" fill="var(--illus-fill-c)" opacity="0.28" />
+            <ellipse cx="88" cy="222" rx="46" ry="11" fill="var(--illus-fill-b)" opacity="0.28" />
+            <!-- Multi-tiered isometric marble terrace + stepped staircase -->
+            <polygon points="74,194 204,119 334,194 204,269" fill="var(--illus-fill-b)" opacity="0.88" />
+            <polygon points="74,194 204,269 204,306 74,231" fill="var(--illus-fill-c)" opacity="0.84" />
+            <polygon points="204,269 334,194 334,231 204,306" fill="var(--illus-arch)" opacity="0.88" />
+            <!-- Stepped terrace stairs -->
+            <polygon points="246,245 304,211 324,223 266,257" fill="var(--illus-fill-d)" opacity="0.9" />
+            <path d="M258 238 L278 250 M272 230 L292 242 M286 222 L306 234" stroke="var(--illus-arch)" stroke-width="1.2" opacity="0.6" />
+            <!-- Split-slit coral-pastel observatory dome with structural rib arcs -->
+            <path d="M142 178 V116 A62 62 0 0 1 266 116 V178 Z" fill="var(--illus-fill-a)" opacity="0.90" />
+            <path d="M168 178 V120 A36 58 0 0 1 204 60" stroke="var(--illus-stroke-2)" stroke-width="1.1" opacity="0.6" />
+            <path d="M240 178 V120 A36 58 0 0 0 204 60" stroke="var(--illus-stroke-2)" stroke-width="1.1" opacity="0.6" />
+            <path d="M142 178 H266" stroke="var(--illus-fill-d)" stroke-width="3" />
+            <!-- Translucent telescope light cone toward ringed miniature planet -->
+            <polygon points="296,62 396,26 410,92" fill="var(--illus-fill-d)" opacity="0.16" />
+            <!-- Brass refractor telescope on tripod mount -->
+            <path d="M204 128 L192 176 M204 128 L216 176 M204 128 L204 178" stroke="var(--illus-arch)" stroke-width="2" />
+            <path d="M188 124 L292 54 L304 72 L198 140 Z" fill="var(--illus-fill-d)" stroke="var(--illus-stroke)" stroke-width="1.2" />
+            <circle cx="298" cy="63" r="9" fill="var(--illus-stroke-2)" />
+            <!-- Tiny ringed target planet & stars -->
+            <circle cx="384" cy="56" r="14" fill="var(--illus-fill-a)" opacity="0.92" />
+            <ellipse cx="384" cy="56" rx="26" ry="7" transform="rotate(-18 384 56)" stroke="var(--illus-stroke-2)" stroke-width="1.4" />
+            <circle cx="110" cy="94" r="4.5" fill="var(--illus-fill-d)" />
+            <path d="M338 112 L341 119 L348 122 L341 125 L338 132 L335 125 L328 122 L335 119 Z" fill="var(--illus-stroke-2)" />
+            <!-- Tiny stargazer silhouette on balcony -->
+            <circle cx="122" cy="184" r="4.2" fill="#ffffff" />
+            <path d="M116 202 L122 188 L128 202 Z" fill="#ffffff" />
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER II · SPATIAL SCENE TREE</span>
-          <h2>场景变换 × 多传送门剧情树</h2>
+          <span class="chapter-num">CHAPTER I · AI 造梦工坊</span>
+          <h2>写下任意开头，让 AI 补全梦境并生成动画</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">无边框外绘 + 多传送门空间树：一镜拉远到同一张全景，再一镜钻入任意支线，全程零切屏。</p>
-          <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
-        </div>
-      </div>
-
-      <div class="split-showcase">
-        <div>
-          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子 · 十三星域与六重归途》</h3>
-          <p class="gradient-flow" id="spatialPoem" style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.65;margin-bottom:10px;">
-            “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
-          </p>
-          <p class="plain-note">
-            <strong>无界延展：</strong>小画向外生长成新世界，边界只融色调、不带偏色。<br />
-            <strong>零切屏分叉：</strong>同一全景同框三条支线；收集「掌灯人微光」与「狐狸的秘密」，解锁 6 重命运结局。
-          </p>
-
-          <div class="tree-box">
-            <svg class="tree-svg" viewBox="0 0 560 248" style="font-size:11.5px;">
-              <g stroke="var(--frame-border)" stroke-width="2" fill="none">
-                <line x1="46" y1="124" x2="146" y2="124" />
-                <line x1="146" y1="124" x2="246" y2="124" />
-                <line x1="246" y1="124" x2="346" y2="124" />
-                <!-- Branch 1: Lamplighter -->
-                <path class="tree-edge" data-branch-t="1" d="M146 124 C172 124, 182 34, 220 34" stroke-dasharray="4 3" />
-                <!-- Branch 2: Wheatfield Fox -->
-                <path class="tree-edge" data-branch-t="2" d="M246 124 C246 168, 246 184, 246 214" stroke-dasharray="4 3" />
-                <!-- Branches 3..6: Express Train + 3 B612 Return Destinies -->
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 34, 424 34" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 94, 424 94" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 154, 424 154" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 214, 424 214" stroke-dasharray="4 3" />
-              </g>
-              <g class="tree-node active" data-t="0"><circle cx="46" cy="124" r="13" /><text x="46" y="153" text-anchor="middle">B612 启航</text></g>
-              <g class="tree-node" data-t="1"><circle cx="146" cy="124" r="13" /><text x="146" y="153" text-anchor="middle">六星漫游</text></g>
-              <g class="tree-node" data-t="2"><circle cx="246" cy="124" r="13" /><text x="246" y="153" text-anchor="middle">沙漠麦田</text></g>
-              <g class="tree-node" data-t="3"><circle cx="346" cy="124" r="14" /><text x="346" y="153" text-anchor="middle">雪峰星门</text></g>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="1"><circle cx="220" cy="34" r="10" /><text x="236" y="38">✨ 星海守灯人</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="2"><circle cx="246" cy="214" r="10" /><text x="262" y="218">🦊 金色麦浪之约</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="34" r="10" /><text x="440" y="38">🚂 星际快车漫游</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="94" r="10" /><text x="440" y="98">🥀 枯萎玫瑰与新生</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="154" r="10" /><text x="440" y="158">🌹 永不枯萎的玫瑰</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="214" r="10" /><text x="440" y="218">🔔 五亿星铃双星</text></g></a>
-            </svg>
+          <p class="chapter-lead">一句开头、几个模糊意象或一段经典故事都可以——AI 自动补全梦境、编排分镜，再由像素空间视错觉生成一部可交互的 2.5D 电影。</p>
+          <div class="opening-stats" style="margin-bottom:18px;">
+            <span class="opening-stat"><b>6</b> 画风可选</span>
+            <span class="opening-stat"><b>4 / 7 / 13 / 22</b> 幕</span>
+            <span class="opening-stat"><b>C 0.901</b> · Δ +4.95</span>
+            <span class="opening-stat">荧光伪影 <b>59% → 0.02%</b></span>
           </div>
-
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="spatialScrubber" type="range" min="0" max="3" step="0.01" value="0" style="width:170px;accent-color:var(--accent);" />
-            <button class="btn-ghost" id="spatialPlayBtn">⏸ 暂停演绎</button>
-            <a class="btn-cta" href="index.html?story=story_little_prince_grand_odyssey_56">进入 56 幕完整剧情树 →</a>
-          </div>
-        </div>
-
-        <div class="stage-frame">
-          <canvas id="spatialCanvas" width="768" height="768"></canvas>
-          <div class="branch-callout" id="spatialBranchCallout"></div>
-          <div class="spatial-hold-bar" id="spatialHoldBar"></div>
-          <div class="shaft-portals" id="spatialPortals">
-            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌾 钻入麦田与赤狐</a>
-            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌟 钻入沙漠星井</a>
-            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="btn-cta" href="home.html">✨ 前往 AI 造梦工坊</a>
+            <a class="btn-ghost" href="index.html?open=director">🎬 打开全透明故事导演</a>
+            <a class="btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">📖 阅读技术架构画册</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER III: 2.5D Depth Parallax & Relief Lighting Showcase -->
+    <!-- CHAPTER II: 2.5D Depth Parallax & Relief Lighting Showcase -->
     <section class="chapter-sec" id="chapter-25d">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER III · 2.5D DEPTH &amp; RELIEF</span>
+          <span class="chapter-num">CHAPTER II · 2.5D DEPTH &amp; RELIEF</span>
           <h2>2.5D 立体景深 × 多画幅光影视差</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">Depth Anything V2 深度 + WebGL2 8 步视差遮挡，让平面的画立起来；纪念碑谷画风额外开启浮雕打光。</p>
@@ -1096,11 +987,245 @@
       </div>
     </section>
 
-    <!-- CHAPTER IV: Rich Style A Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
+    <!-- CHAPTER III: Rich Style B Monument Valley Citadel + Story Tree -->
+    <section class="chapter-sec" id="chapter-spatial">
+      <div class="chapter-banner alt">
+        <div class="chapter-art" aria-hidden="true">
+          <svg viewBox="0 0 440 340" fill="none">
+            <!-- Soft geometric cloud pillows -->
+            <ellipse cx="118" cy="292" rx="68" ry="16" fill="var(--illus-fill-c)" opacity="0.28" />
+            <ellipse cx="328" cy="276" rx="74" ry="18" fill="var(--illus-fill-b)" opacity="0.28" />
+            <!-- Left floating pastel tower + battlements + colonnade -->
+            <polygon points="72,118 134,82 196,118 134,154" fill="var(--illus-fill-a)" opacity="0.94" />
+            <polygon points="72,118 134,154 134,292 72,256" fill="var(--illus-fill-b)" opacity="0.88" />
+            <polygon points="134,154 196,118 196,256 134,292" fill="var(--illus-fill-c)" opacity="0.90" />
+            <polygon points="84,104 98,96 112,104 98,112" fill="var(--illus-fill-d)" />
+            <polygon points="120,83 134,75 148,83 134,91" fill="var(--illus-fill-d)" />
+            <polygon points="156,104 170,96 184,104 170,112" fill="var(--illus-fill-d)" />
+            <!-- Recessed dark archway + colonnade windows -->
+            <path d="M92 268 V196 A22 22 0 0 1 136 196 V291 Z" fill="var(--illus-arch)" opacity="0.9" />
+            <path d="M150 200 V172 A8 8 0 0 1 166 172 V191 Z" fill="var(--illus-arch)" opacity="0.72" />
+            <path d="M174 186 V158 A8 8 0 0 1 190 158 V177 Z" fill="var(--illus-arch)" opacity="0.72" />
+            <!-- Impossible waterfall spilling from aqueduct into mist -->
+            <path d="M104 205 L104 314 M114 208 L114 318 M124 205 L124 312" stroke="var(--illus-fill-b)" stroke-width="4" opacity="0.75" stroke-linecap="round" />
+            <circle cx="114" cy="316" r="14" fill="var(--illus-fill-d)" opacity="0.45" />
+            <!-- Multi-step Escher staircase bridge with individual risers -->
+            <polygon points="134,206 270,127 306,148 170,227" fill="var(--illus-fill-d)" opacity="0.94" />
+            <polygon points="170,227 306,148 306,170 170,249" fill="var(--illus-fill-c)" opacity="0.88" />
+            <path d="M160 202 L180 214 M186 187 L206 199 M212 172 L232 184 M238 157 L258 169 M264 142 L284 154" stroke="var(--illus-arch)" stroke-width="1.3" opacity="0.55" />
+            <!-- Tiny pilgrim silhouette on the stair landing -->
+            <circle cx="216" cy="162" r="4.2" fill="#ffffff" />
+            <path d="M210 180 L216 166 L222 180 Z" fill="#ffffff" />
+            <!-- Right spire with glass-dome rose shrine & geometric cypresses -->
+            <polygon points="274,98 330,66 386,98 330,130" fill="var(--illus-fill-a)" opacity="0.94" />
+            <polygon points="274,98 330,130 330,262 274,230" fill="var(--illus-fill-b)" opacity="0.88" />
+            <polygon points="330,130 386,98 386,230 330,262" fill="var(--illus-fill-c)" opacity="0.90" />
+            <path d="M348 206 V164 A12 12 0 0 1 372 164 V192 Z" fill="var(--illus-arch)" opacity="0.82" />
+            <path d="M306 98 V64 A24 24 0 0 1 354 64 V98 Z" fill="rgba(255,255,255,0.24)" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
+            <circle cx="330" cy="70" r="8.5" fill="#fb7185" />
+            <path d="M330 78 V94 M330 85 L322 80 M330 88 L338 83" stroke="#6ee7b7" stroke-width="1.4" />
+            <!-- Cypress cones & ascending origami cranes -->
+            <polygon points="248,258 262,212 276,258" fill="var(--illus-fill-b)" opacity="0.9" />
+            <polygon points="390,236 402,196 414,236" fill="var(--illus-fill-a)" opacity="0.85" />
+            <path d="M204 68 L242 54 L222 84 Z" fill="var(--illus-fill-d)" />
+            <path d="M248 42 L280 31 L263 55 Z" fill="var(--illus-stroke-2)" />
+            <path d="M168 48 L194 38 L182 59 Z" fill="var(--illus-fill-a)" opacity="0.9" />
+            <path d="M286 24 L308 17 L296 34 Z" fill="var(--illus-fill-d)" opacity="0.85" />
+          </svg>
+        </div>
+        <div class="chapter-banner-copy">
+          <span class="chapter-num">CHAPTER III · SPATIAL SCENE TREE</span>
+          <h2>场景变换 × 多传送门剧情树</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">无边框外绘 + 多传送门空间树：一镜拉远到同一张全景，再一镜钻入任意支线，全程零切屏。</p>
+          <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
+        </div>
+      </div>
+
+      <div class="split-showcase">
+        <div>
+          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子 · 十三星域与六重归途》</h3>
+          <p class="gradient-flow" id="spatialPoem" style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.65;margin-bottom:10px;">
+            “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
+          </p>
+          <p class="plain-note">
+            <strong>无界延展：</strong>小画向外生长成新世界，边界只融色调、不带偏色。<br />
+            <strong>零切屏分叉：</strong>同一全景同框三条支线；收集「掌灯人微光」与「狐狸的秘密」，解锁 6 重命运结局。<br />
+            <strong>互动放映厅：</strong>分叉口按住 Shift 开启「魔镜透视」实时预览另一条世界线；悬停光点或点击即可选择分支，右侧「剧情星图」点亮已探索节点，终章按线索解锁四重命运。
+          </p>
+
+          <div class="tree-box">
+            <svg class="tree-svg" viewBox="0 0 560 248" style="font-size:11.5px;">
+              <g stroke="var(--frame-border)" stroke-width="2" fill="none">
+                <line x1="46" y1="124" x2="146" y2="124" />
+                <line x1="146" y1="124" x2="246" y2="124" />
+                <line x1="246" y1="124" x2="346" y2="124" />
+                <!-- Branch 1: Lamplighter -->
+                <path class="tree-edge" data-branch-t="1" d="M146 124 C172 124, 182 34, 220 34" stroke-dasharray="4 3" />
+                <!-- Branch 2: Wheatfield Fox -->
+                <path class="tree-edge" data-branch-t="2" d="M246 124 C246 168, 246 184, 246 214" stroke-dasharray="4 3" />
+                <!-- Branches 3..6: Express Train + 3 B612 Return Destinies -->
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 34, 424 34" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 94, 424 94" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 154, 424 154" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 214, 424 214" stroke-dasharray="4 3" />
+              </g>
+              <g class="tree-node active" data-t="0"><circle cx="46" cy="124" r="13" /><text x="46" y="153" text-anchor="middle">B612 启航</text></g>
+              <g class="tree-node" data-t="1"><circle cx="146" cy="124" r="13" /><text x="146" y="153" text-anchor="middle">六星漫游</text></g>
+              <g class="tree-node" data-t="2"><circle cx="246" cy="124" r="13" /><text x="246" y="153" text-anchor="middle">沙漠麦田</text></g>
+              <g class="tree-node" data-t="3"><circle cx="346" cy="124" r="14" /><text x="346" y="153" text-anchor="middle">雪峰星门</text></g>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="1"><circle cx="220" cy="34" r="10" /><text x="236" y="38">✨ 星海守灯人</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="2"><circle cx="246" cy="214" r="10" /><text x="262" y="218">🦊 金色麦浪之约</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="34" r="10" /><text x="440" y="38">🚂 星际快车漫游</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="94" r="10" /><text x="440" y="98">🥀 枯萎玫瑰与新生</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="154" r="10" /><text x="440" y="158">🌹 永不枯萎的玫瑰</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="214" r="10" /><text x="440" y="218">🔔 五亿星铃双星</text></g></a>
+            </svg>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="spatialScrubber" type="range" min="0" max="3" step="0.01" value="0" style="width:170px;accent-color:var(--accent);" />
+            <button class="btn-ghost" id="spatialPlayBtn">⏸ 暂停演绎</button>
+            <a class="btn-cta" href="index.html?story=story_little_prince_grand_odyssey_56">进入 56 幕完整剧情树 →</a>
+            <a class="btn-ghost" href="index.html?story=story_chronos_clocktower_mystery_22">🎬 《零点钟楼》25 节点 · 4 结局</a>
+          </div>
+        </div>
+
+        <div class="stage-frame">
+          <canvas id="spatialCanvas" width="768" height="768"></canvas>
+          <div class="branch-callout" id="spatialBranchCallout"></div>
+          <div class="spatial-hold-bar" id="spatialHoldBar"></div>
+          <div class="shaft-portals" id="spatialPortals">
+            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌾 钻入麦田与赤狐</a>
+            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌟 钻入沙漠星井</a>
+            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER IV: Rich Style A Copperplate Astrolabe + Operator Playground -->
+    <section class="chapter-sec" id="chapter-operators">
+      <div class="chapter-banner">
+        <div class="chapter-banner-copy">
+          <span class="chapter-num">CHAPTER IV · OPTICAL OPERATORS</span>
+          <h2>魔术算子 × 故事情节</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">一张画布，两重世界。移动鼠标或左右划过，亲手体验 4 种代表性视错觉算子。</p>
+          <span class="illus-tag">背景插画风 A · 鎏金蚀刻铜版星盘</span>
+        </div>
+        <div class="chapter-art" aria-hidden="true">
+          <svg viewBox="0 0 440 320" fill="none">
+            <!-- Suspension throne & hanging ring -->
+            <circle cx="220" cy="22" r="10" stroke="var(--illus-stroke-2)" stroke-width="1.4" />
+            <path d="M206 38 Q220 26 234 38 L228 48 H212 Z" stroke="var(--illus-stroke)" stroke-width="1.2" />
+            <!-- Outer concentric degree bezel & radial ticks -->
+            <circle cx="220" cy="176" r="126" stroke="var(--illus-stroke)" stroke-width="1.6" />
+            <circle cx="220" cy="176" r="118" stroke="var(--illus-stroke-2)" stroke-width="0.9" />
+            <circle cx="220" cy="176" r="114" stroke="var(--illus-stroke)" stroke-width="2.6" stroke-dasharray="1.2 8.7" />
+            <circle cx="220" cy="176" r="98" stroke="var(--illus-stroke-2)" stroke-width="1.1" />
+            <circle cx="220" cy="176" r="78" stroke="var(--illus-stroke)" stroke-width="0.8" stroke-dasharray="5 4" />
+            <circle cx="220" cy="176" r="54" stroke="var(--illus-stroke-2)" stroke-width="0.9" stroke-dasharray="2 3" />
+            <!-- Tilted ecliptic & meridian ellipses -->
+            <ellipse cx="220" cy="176" rx="126" ry="40" transform="rotate(-24 220 176)" stroke="var(--illus-stroke-2)" stroke-width="1.2" />
+            <ellipse cx="220" cy="176" rx="126" ry="40" transform="rotate(24 220 176)" stroke="var(--illus-stroke)" stroke-width="1.1" />
+            <ellipse cx="220" cy="176" rx="96" ry="26" transform="rotate(68 220 176)" stroke="var(--illus-stroke)" stroke-width="0.9" stroke-dasharray="3 3" />
+            <!-- Celestial crosshairs -->
+            <path d="M220 42 V308 M86 176 H354 M124 80 L316 272 M316 80 L124 272" stroke="var(--illus-stroke)" stroke-width="0.65" opacity="0.7" />
+            <!-- Ornate double-ended alidade pointer -->
+            <path d="M112 114 L212 168 L228 184 L328 238 L222 186 L218 166 Z" stroke="var(--illus-stroke-2)" stroke-width="1.3" fill="var(--illus-stroke)" fill-opacity="0.16" />
+            <circle cx="220" cy="176" r="14" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
+            <circle cx="220" cy="176" r="5" fill="var(--illus-stroke-2)" />
+            <!-- Lunar phase medallions -->
+            <circle cx="220" cy="64" r="7" stroke="var(--illus-stroke-2)" stroke-width="1.1" />
+            <path d="M220 57 A7 7 0 0 1 220 71 Z" fill="var(--illus-stroke-2)" />
+            <circle cx="220" cy="288" r="7" stroke="var(--illus-stroke)" stroke-width="1.1" />
+            <circle cx="108" cy="176" r="6" stroke="var(--illus-stroke-2)" stroke-width="1" />
+            <circle cx="332" cy="176" r="6" fill="var(--illus-stroke)" opacity="0.75" />
+            <!-- Constellation polyline & 4-point star flares -->
+            <path d="M52 108 L82 88 L112 114 L92 146" stroke="var(--illus-stroke-2)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.8" />
+            <path d="M352 68 L374 96 L396 82 L384 122" stroke="var(--illus-stroke)" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.8" />
+            <path d="M354 44 L357 53 L366 56 L357 59 L354 68 L351 59 L342 56 L351 53 Z" fill="var(--illus-stroke-2)" />
+            <path d="M72 224 L74.5 231 L82 233.5 L74.5 236 L72 243 L69.5 236 L62 233.5 L69.5 231 Z" fill="var(--illus-stroke)" />
+            <path d="M376 238 L378 244 L384 246 L378 248 L376 254 L374 248 L368 246 L374 244 Z" fill="var(--illus-stroke-2)" opacity="0.85" />
+            <!-- Corner scrollwork -->
+            <path d="M40 278 Q62 278 70 258 Q74 278 96 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
+            <path d="M400 278 Q378 278 370 258 Q366 278 344 282" stroke="var(--illus-stroke)" stroke-width="1" opacity="0.65" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-showcase">
+        <div class="stage-frame">
+          <canvas id="opPlaygroundCanvas" width="768" height="768"></canvas>
+          <div class="stage-cue" id="opCue">🌙 移动鼠标，在白昼古井中照亮午夜银河</div>
+        </div>
+
+        <div>
+          <div class="op-tabs" id="opTabs">
+            <button class="op-tab active" data-key="luma">01 昼夜反相</button>
+            <button class="op-tab" data-key="quad">02 空间重组</button>
+            <button class="op-tab" data-key="rgb">03 光谱轮换</button>
+            <button class="op-tab" data-key="rot180">04 空间倒转</button>
+          </div>
+
+          <h3 id="opTitle" style="font-family:var(--font-serif);font-size:1.65rem;margin-bottom:10px;">《小王子：白昼古井 ↔ 午夜星环神井》</h3>
+          <p id="opPoem" class="gradient-flow" style="font-family:var(--font-serif);font-size:1.06rem;line-height:1.65;margin-bottom:14px;">
+            “沙漠深处的水井在白昼映着金沙，拨开明暗反相，井水便浮现出午夜银河。”
+          </p>
+          <p class="plain-note" id="opPlain">
+            <strong>设计巧思：</strong>只对画面的明暗亮度做正交镜像，完整保留星星和沙岩的原本色相。白天看着是清澈井水，夜晚翻转后依然温润自然，不会出现刺眼的荧光负片色。
+          </p>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-cta" id="opDemoBtn">▶ 自动演示一次</button>
+            <a class="btn-ghost" id="opLink" href="index.html?story=story_little_prince_v5_spatial_tree">进入放映厅体验 →</a>
+          </div>
+          <div class="op-footnote">
+            共内置 <strong>13+1 种可逆算子</strong>：除上述 4 种外，还有内圆转盘、同心圆环、对角翻折、垂直翻折、横向卷轴、4×4 拼图、频域双义与单图三视角复合。
+          </div>
+        </div>
+      </div>
+
+      <div class="split-showcase video-ops-section" id="videoOps">
+        <div class="stage-frame video-op-stage">
+          <div class="video-op-frame">
+            <img id="vidopA" alt="" />
+            <img id="vidopB" alt="" />
+            <div class="video-op-fx" id="vidopFx"></div>
+            <div class="video-op-caption">
+              <span class="cap-k" id="vidopCue">S1 → S2 · inner_circle</span>
+              <span class="cap-t" id="vidopCap"></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="chapter-num">VIDEO MATERIAL · 7 CORE OPERATORS</span>
+          <h3 style="font-family:var(--font-serif);font-size:1.55rem;margin:6px 0 14px;">《零点钟楼》七幕核心算子 · 真实舞台图</h3>
+          <div class="video-op-tabs" id="vidopTabs" role="tablist" aria-label="七幕核心算子"></div>
+          <div class="video-op-pair">
+            <div class="pair-row">
+              <span class="pair-tag">A</span>
+              <div><div class="pair-k" id="vidopKa"></div><p id="vidopPa"></p></div>
+            </div>
+            <div class="pair-row">
+              <span class="pair-tag b">B</span>
+              <div><div class="pair-k" id="vidopKb"></div><p id="vidopPb"></p></div>
+            </div>
+          </div>
+          <p class="plain-note" id="vidopNote"></p>
+          <div class="op-footnote">
+            旧版视频同款素材：7 组来自学校集群 CS172 编译的真实舞台图。点击任意算子名称即可重播 A → B 的像素空间变换。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER V: Rich Style A Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
     <section class="chapter-sec" id="chapter-aesthetics">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER IV · FIVE AESTHETIC CURTAINS</span>
+          <span class="chapter-num">CHAPTER V · FIVE AESTHETIC CURTAINS</span>
           <h2>叙事美学 × 五重梦境帷幕</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">五种绘画语言：纪念碑谷几何、厚涂油画、治愈水彩、浮世绘与东方水墨。悬停展开，点击观映。</p>
@@ -1191,70 +1316,14 @@
       </div>
     </section>
 
-    <!-- CHAPTER V: AI Dream Workshop -->
-    <section class="chapter-sec" id="chapter-workshop">
-      <div class="chapter-banner alt">
-        <div class="chapter-art" aria-hidden="true">
-          <svg viewBox="0 0 440 320" fill="none">
-            <!-- Floating celestial archway & geometric clouds -->
-            <ellipse cx="350" cy="246" rx="54" ry="13" fill="var(--illus-fill-c)" opacity="0.28" />
-            <ellipse cx="88" cy="222" rx="46" ry="11" fill="var(--illus-fill-b)" opacity="0.28" />
-            <!-- Multi-tiered isometric marble terrace + stepped staircase -->
-            <polygon points="74,194 204,119 334,194 204,269" fill="var(--illus-fill-b)" opacity="0.88" />
-            <polygon points="74,194 204,269 204,306 74,231" fill="var(--illus-fill-c)" opacity="0.84" />
-            <polygon points="204,269 334,194 334,231 204,306" fill="var(--illus-arch)" opacity="0.88" />
-            <!-- Stepped terrace stairs -->
-            <polygon points="246,245 304,211 324,223 266,257" fill="var(--illus-fill-d)" opacity="0.9" />
-            <path d="M258 238 L278 250 M272 230 L292 242 M286 222 L306 234" stroke="var(--illus-arch)" stroke-width="1.2" opacity="0.6" />
-            <!-- Split-slit coral-pastel observatory dome with structural rib arcs -->
-            <path d="M142 178 V116 A62 62 0 0 1 266 116 V178 Z" fill="var(--illus-fill-a)" opacity="0.90" />
-            <path d="M168 178 V120 A36 58 0 0 1 204 60" stroke="var(--illus-stroke-2)" stroke-width="1.1" opacity="0.6" />
-            <path d="M240 178 V120 A36 58 0 0 0 204 60" stroke="var(--illus-stroke-2)" stroke-width="1.1" opacity="0.6" />
-            <path d="M142 178 H266" stroke="var(--illus-fill-d)" stroke-width="3" />
-            <!-- Translucent telescope light cone toward ringed miniature planet -->
-            <polygon points="296,62 396,26 410,92" fill="var(--illus-fill-d)" opacity="0.16" />
-            <!-- Brass refractor telescope on tripod mount -->
-            <path d="M204 128 L192 176 M204 128 L216 176 M204 128 L204 178" stroke="var(--illus-arch)" stroke-width="2" />
-            <path d="M188 124 L292 54 L304 72 L198 140 Z" fill="var(--illus-fill-d)" stroke="var(--illus-stroke)" stroke-width="1.2" />
-            <circle cx="298" cy="63" r="9" fill="var(--illus-stroke-2)" />
-            <!-- Tiny ringed target planet & stars -->
-            <circle cx="384" cy="56" r="14" fill="var(--illus-fill-a)" opacity="0.92" />
-            <ellipse cx="384" cy="56" rx="26" ry="7" transform="rotate(-18 384 56)" stroke="var(--illus-stroke-2)" stroke-width="1.4" />
-            <circle cx="110" cy="94" r="4.5" fill="var(--illus-fill-d)" />
-            <path d="M338 112 L341 119 L348 122 L341 125 L338 132 L335 125 L328 122 L335 119 Z" fill="var(--illus-stroke-2)" />
-            <!-- Tiny stargazer silhouette on balcony -->
-            <circle cx="122" cy="184" r="4.2" fill="#ffffff" />
-            <path d="M116 202 L122 188 L128 202 Z" fill="#ffffff" />
-          </svg>
-        </div>
-        <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER V · AI 造梦工坊</span>
-          <h2>写下任意开头，让 AI 补全梦境并生成动画</h2>
-          <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">一句开头、几个模糊意象或一段经典故事都可以——AI 自动补全梦境、编排分镜，再由像素空间视错觉生成一部可交互的 2.5D 电影。</p>
-          <div class="opening-stats" style="margin-bottom:18px;">
-            <span class="opening-stat"><b>6</b> 画风可选</span>
-            <span class="opening-stat"><b>4 / 7 / 13 / 22</b> 幕</span>
-            <span class="opening-stat"><b>C 0.901</b> · Δ +4.95</span>
-            <span class="opening-stat">荧光伪影 <b>59% → 0.02%</b></span>
-          </div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <a class="btn-cta" href="home.html">✨ 前往 AI 造梦工坊</a>
-            <a class="btn-ghost" href="index.html?open=director">🎬 打开全透明故事导演</a>
-            <a class="btn-ghost" href="../docs/DreamWarp_Architecture_Guide.html">📖 阅读技术架构画册</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- CHAPTER VI: Full Archive Catalog -->
     <section class="chapter-sec" id="chapter-catalog">
       <div class="section-subhead" style="margin-bottom:16px;">
         <div>
-          <span class="chapter-num">FULL ARCHIVE · <span id="catalogCountBadge">54</span> EXHIBITS</span>
+          <span class="chapter-num">FULL ARCHIVE · <span id="catalogCountBadge">60</span> EXHIBITS</span>
           <h2 style="font-family:var(--font-serif);font-size:clamp(1.65rem,2.5vw,2.25rem);">全部馆藏片库</h2>
         </div>
-        <p>54 部已生成作品：涵盖视错觉短片、多结局互动树、K=3 三视角复合与 22–66 幕长篇史诗。点击任意展品即可进入放映厅观看。</p>
+        <p><span id="catalogCountLead">60</span> 部已生成作品：涵盖视错觉短片、多结局互动树、K=3 三视角复合与 22–66 幕长篇史诗。点击任意展品即可进入放映厅观看。</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;" id="catalogFilters">
         <button class="act-pill active" data-filter="v5">精选代表作</button>
@@ -1403,6 +1472,198 @@
         opLink.href = d.link;
       }));
       document.getElementById("opDemoBtn").addEventListener("click", () => opPlayground.triggerDemo());
+
+      // 2b. 视频同款素材：《零点钟楼》七幕核心算子（真实舞台图 A → B）
+      const VID_OPS = [
+        { id: "inner_circle", zh: "内圆转盘", glyph: "◉", aS: "1", bS: "2",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_1.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_2.png",
+          subA: "钟楼大厅中央镶嵌着刻满罗马数字的黄铜怀表表盘",
+          subB: "内圆转盘旋动，表盘化作银色齿轮间振翅的猫头鹰徽记",
+          note: "圆形镜头由中心扩张并旋转：钟表内盘直接“转”成另一幅主体。" },
+        { id: "luma_invert", zh: "明暗反相", glyph: "◐", aS: "4", bS: "5",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_4.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_5.png",
+          subA: "白昼阳光照耀着堆满白色卷宗的钟楼调查档案室",
+          subB: "昼夜明暗翻转，档案室化作烛火摇曳的午夜密谋暗室",
+          note: "正交亮度翻转：白昼亮部与暗部对调，色相与暖光仍然保留。" },
+        { id: "quad_swap", zh: "四宫格交换", glyph: "❖", aS: "7", bS: "8",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_7.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_8.png",
+          subA: "四块铭刻齿轮密码的青铜壁板封锁着钟楼密道",
+          subB: "四宫格滑块重组，壁板拼出被撕裂的红衣双生家族肖像",
+          note: "2×2 四宫格滑块重排：四块画面滑动换位，拼出完整构图。" },
+        { id: "transpose", zh: "对角折叠", glyph: "◪", aS: "10", bS: "11",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_10.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_11.png",
+          subA: "斜向延伸的铁艺旋转阶梯通往钟楼顶层机房",
+          subB: "对角折展，阶梯化作藏匿银质密码钥匙的机关蓝图",
+          note: "沿对角线翻折：画面矩阵转置，竖向空间斜向展开。" },
+        { id: "rotate180", zh: "翻转 180°", glyph: "↻", aS: "13", bS: "14",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_13.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_14.png",
+          subA: "钟楼核心悬垂着刻满星象的巨大金色钟摆",
+          subB: "180度倒转，钟摆化作戴着羽饰面具的神秘幕后黑手",
+          note: "整幅画面倒转 180°：上下颠倒的视角揭开另一重真相。" },
+        { id: "rgb_cycle", zh: "色相循环", glyph: "◔", aS: "16", bS: "17",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_16.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_17.png",
+          subA: "幽蓝冷光笼罩着停止运转的冰冷蒸汽机房",
+          subB: "色彩流转，机房化作炽红警铃大作的金色熔炉大厅",
+          note: "色相在色轮上流转：冷绿与炽金互换，工业厂房烧成熔炉。" },
+        { id: "concentric_rings", zh: "同心圆环", glyph: "◎", aS: "19", bS: "20",
+          aImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_19.png",
+          bImg: "../outputs/stories/chronos_clocktower_mystery_22/stage_20.png",
+          subA: "三重同心青铜密码锁紧闭着顶楼最后的真相密室",
+          subB: "三环反向旋开，显露出守护时间源泉的金色星象时间核心",
+          note: "同心圆环逐层旋转锁合：星盘机关开启最后的密室。" },
+      ];
+      (function initVideoOps() {
+        const A = document.getElementById("vidopA"), B = document.getElementById("vidopB");
+        const fxHost = document.getElementById("vidopFx");
+        const cueEl = document.getElementById("vidopCue"), capEl = document.getElementById("vidopCap");
+        const kaEl = document.getElementById("vidopKa"), kbEl = document.getElementById("vidopKb");
+        const paEl = document.getElementById("vidopPa"), pbEl = document.getElementById("vidopPb");
+        const noteEl = document.getElementById("vidopNote");
+        const tabsHost = document.getElementById("vidopTabs");
+        if (!A || !B || !tabsHost) return;
+        const tabs = VID_OPS.map((op, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "video-op-tab";
+          b.setAttribute("role", "tab");
+          b.textContent = op.glyph + " " + op.zh;
+          b.addEventListener("click", () => vSelect(i, true));
+          tabsHost.appendChild(b);
+          return b;
+        });
+        const vClamp = (x) => (x < 0 ? 0 : (x > 1 ? 1 : x));
+        const vLerp = (a, b, t) => a + (b - a) * t;
+        const vSmooth = (p) => { p = vClamp(p); return p * p * (3 - 2 * p); };
+        const vEase = (x) => { x = vClamp(x); return 1 - Math.pow(1 - x, 3); };
+        const vRamp = (p, a, b) => vClamp((p - a) / (b - a));
+        let vCur = -1, vT = 0, vP = 1, vAnim = false, vLast = 0, vFx = [], vCapB = null;
+        function vBuildExtras(op) {
+          fxHost.innerHTML = "";
+          const items = [];
+          const add = (el, upd) => { fxHost.appendChild(el); items.push({ el, upd }); };
+          if (op.id === "inner_circle") {
+            const ring = document.createElement("div"); ring.className = "v-ring";
+            add(ring, (p, ep) => { const R = 76 * ep; ring.style.width = (R * 2) + "%"; ring.style.height = (R * 2) + "%"; ring.style.opacity = ep < 0.97 ? "1" : "0"; });
+          } else if (op.id === "luma_invert") {
+            const sweep = document.createElement("div"); sweep.className = "v-sweep";
+            add(sweep, (p) => { sweep.style.left = vLerp(-15, 110, vClamp(p)) + "%"; sweep.style.opacity = String(Math.sin(vClamp(p) * Math.PI)); });
+          } else if (op.id === "quad_swap") {
+            [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((c) => {
+              const cx = c[0], cy = c[1];
+              const tile = document.createElement("div"); tile.className = "v-tile";
+              tile.style.left = (cx * 50) + "%"; tile.style.top = (cy * 50) + "%";
+              const img = document.createElement("img"); img.src = op.bImg; img.alt = ""; img.draggable = false;
+              img.style.left = (-cx * 100) + "%"; img.style.top = (-cy * 100) + "%";
+              tile.appendChild(img);
+              add(tile, (p) => {
+                const es = vEase(Math.min(1, p / 0.9));
+                tile.style.transform = "translate(" + ((1 - 2 * cx) * 100 * (1 - es)) + "%, " + ((1 - 2 * cy) * 100 * (1 - es)) + "%)";
+              });
+            });
+          } else if (op.id === "transpose") {
+            const diag = document.createElement("div"); diag.className = "v-diag";
+            add(diag, (p) => { diag.style.transform = "translate(-50%, -50%) rotate(-45deg) translateX(" + vLerp(-80, 80, vClamp(p)) + "%)"; diag.style.opacity = String(Math.sin(vClamp(p) * Math.PI)); });
+          } else if (op.id === "concentric_rings") {
+            [0, 0.14, 0.28].forEach((off, k) => {
+              const r = document.createElement("div"); r.className = "v-cring";
+              r.style.borderWidth = (2.5 - k * 0.4) + "px";
+              r.style.borderColor = "rgba(244,223,180," + (0.85 - k * 0.22).toFixed(2) + ")";
+              r.style.boxShadow = "0 0 22px rgba(244,223,180," + (0.5 - k * 0.12).toFixed(2) + ")";
+              add(r, (p) => {
+                const rr = Math.max(0, Math.min(1, p * 1.12 - off));
+                r.style.width = (95 * rr) + "%"; r.style.height = (95 * rr) + "%";
+                r.style.opacity = rr <= 0 ? "0" : String(1 - rr * 0.45);
+              });
+            });
+          }
+          return items;
+        }
+        function vPaint(p) {
+          const op = VID_OPS[vCur]; if (!op) return;
+          const ep = vSmooth(p);
+          A.style.transform = ""; A.style.filter = ""; A.style.opacity = "1"; A.style.clipPath = "none";
+          B.style.transform = ""; B.style.filter = ""; B.style.opacity = "0"; B.style.clipPath = "none";
+          if (op.id === "inner_circle") {
+            const R = 76 * ep;
+            A.style.transform = "scale(" + (1 + 0.1 * ep) + ") rotate(" + (16 * ep) + "deg)";
+            B.style.clipPath = "circle(" + R + "% at 50% 50%)";
+            B.style.transform = "scale(" + (1.16 - 0.16 * ep) + ") rotate(" + (-12 * (1 - ep)) + "deg)";
+            B.style.opacity = "1";
+          } else if (op.id === "luma_invert") {
+            A.style.filter = "invert(" + vLerp(0, 100, vClamp(p / 0.55)) + "%) brightness(" + (1 + 0.08 * ep) + ")";
+            A.style.transform = "scale(" + (1 + 0.05 * ep) + ")";
+            B.style.opacity = String(vRamp(p, 0.38, 0.9));
+            B.style.transform = "scale(" + (1.07 - 0.07 * ep) + ")";
+          } else if (op.id === "quad_swap") {
+            const es = vEase(Math.min(1, p / 0.9));
+            A.style.opacity = String(vLerp(1, 0.12, vRamp(p, 0.35, 1)));
+            A.style.transform = "scale(" + (1.04 - 0.04 * es) + ")";
+            B.style.opacity = "0";
+          } else if (op.id === "transpose") {
+            const sVal = Math.min(200, p * 118);
+            A.style.transform = "scale(" + (1.03 - 0.03 * ep) + ")";
+            B.style.clipPath = "polygon(0% 0%, " + sVal + "% 0%, 0% " + sVal + "%)";
+            B.style.transform = "scale(" + (1.05 - 0.05 * ep) + ")";
+            B.style.opacity = "1";
+          } else if (op.id === "rotate180") {
+            A.style.transform = "rotate(" + (p * 180) + "deg) scale(" + (1 - 0.12 * ep) + ")";
+            A.style.opacity = String(1 - vRamp(p, 0.42, 0.82));
+            B.style.opacity = String(vRamp(p, 0.32, 0.74));
+            B.style.transform = "rotate(" + (-(1 - p) * 180) + "deg) scale(" + (0.86 + 0.14 * ep) + ")";
+          } else if (op.id === "rgb_cycle") {
+            A.style.filter = "hue-rotate(" + (p * 210) + "deg) saturate(" + (1 + 0.15 * ep) + ")";
+            A.style.transform = "scale(" + (1 + 0.05 * ep) + ")";
+            B.style.opacity = String(vRamp(p, 0.34, 0.86));
+            B.style.filter = "hue-rotate(" + ((1 - p) * 150) + "deg)";
+            B.style.transform = "scale(" + (1.06 - 0.06 * ep) + ")";
+          } else if (op.id === "concentric_rings") {
+            const R2 = 78 * ep;
+            A.style.transform = "scale(" + (1 + 0.06 * ep) + ")";
+            B.style.clipPath = "circle(" + R2 + "% at 50% 50%)";
+            B.style.transform = "scale(" + (1.12 - 0.12 * ep) + ")";
+            B.style.opacity = "1";
+          }
+          vFx.forEach((it) => it.upd(p, ep));
+          const showB = p >= 0.5;
+          if (showB !== vCapB) {
+            vCapB = showB;
+            cueEl.textContent = showB ? ("画面 B · S" + op.bS) : ("画面 A · S" + op.aS);
+            capEl.textContent = showB ? op.subB : op.subA;
+          }
+        }
+        function vSelect(i, play) {
+          vCur = ((i % VID_OPS.length) + VID_OPS.length) % VID_OPS.length;
+          const op = VID_OPS[vCur];
+          A.src = op.aImg; A.alt = op.subA;
+          B.src = op.bImg; B.alt = op.subB;
+          tabs.forEach((t, k) => { t.classList.toggle("active", k === vCur); t.setAttribute("aria-selected", k === vCur ? "true" : "false"); });
+          kaEl.textContent = "画面 A · S" + op.aS; paEl.textContent = op.subA;
+          kbEl.textContent = "画面 B · S" + op.bS; pbEl.textContent = op.subB;
+          noteEl.innerHTML = "<strong>设计巧思：</strong>" + op.note;
+          vFx = vBuildExtras(op);
+          vT = 0; vP = play ? 0 : 1; vAnim = !!play; vLast = 0; vCapB = null;
+          vPaint(vP);
+        }
+        function vLoop(now) {
+          if (!vLast) vLast = now;
+          const dt = Math.min(0.1, (now - vLast) / 1000); vLast = now;
+          if (vAnim) {
+            vT += dt;
+            const DUR = 2.4;
+            if (vT >= DUR) { vT = DUR; vAnim = false; vP = 1; } else { vP = vT / DUR; }
+            vPaint(vP);
+          }
+          requestAnimationFrame(vLoop);
+        }
+        vSelect(0, false);
+        requestAnimationFrame(vLoop);
+      })();
 
       // 3. CHAPTER II: Exact Shader-Matched Spatial Zoom & Bidirectional SVG Story Tree
       const spatialStages = [
@@ -1673,13 +1934,51 @@
 
       // 5. Right-Edge Depth Ruler Scroll Sync
       const rulerDots = Array.from(document.querySelectorAll(".ruler-dot"));
-      const sections = ["#act-opening", "#chapter-operators", "#chapter-spatial", "#chapter-25d", "#chapter-aesthetics", "#chapter-workshop", "#chapter-catalog"].map((s) => document.querySelector(s));
+      const sections = ["#act-opening", "#chapter-workshop", "#chapter-25d", "#chapter-spatial", "#chapter-operators", "#chapter-aesthetics", "#chapter-catalog"].map((s) => document.querySelector(s));
       window.addEventListener("scroll", () => {
         const mid = window.scrollY + window.innerHeight * 0.42;
         let idx = 0;
         sections.forEach((sec, i) => { if (sec && (sec.getBoundingClientRect().top + window.scrollY) <= mid) idx = i; });
         rulerDots.forEach((d, i) => d.classList.toggle("active", i === idx));
       }, { passive: true });
+
+      // 5b. 讲解模式（隐藏装饰插画/标注）与章节键盘导航
+      const presentToggle = document.getElementById("presentToggle");
+      function setPresentMode(on) {
+        document.body.classList.toggle("present-mode", on);
+        presentToggle.classList.toggle("active", on);
+        presentToggle.textContent = on ? "🎤 讲解模式 · 开" : "🎤 讲解模式";
+      }
+      if (presentToggle) {
+        presentToggle.addEventListener("click", () => setPresentMode(!document.body.classList.contains("present-mode")));
+      }
+      function currentSectionIdx() {
+        const mid = window.scrollY + window.innerHeight * 0.42;
+        let idx = 0;
+        sections.forEach((sec, i) => { if (sec && (sec.getBoundingClientRect().top + window.scrollY) <= mid) idx = i; });
+        return idx;
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const tag = ((e.target && e.target.tagName) || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "p" || e.key === "P") {
+          e.preventDefault();
+          setPresentMode(!document.body.classList.contains("present-mode"));
+          return;
+        }
+        let dir = 0;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") dir = -1;
+        if (!dir) return;
+        const idx = currentSectionIdx();
+        const next = Math.max(0, Math.min(sections.length - 1, idx + dir));
+        if (next === idx && dir > 0) return;
+        const target = sections[next];
+        if (!target) return;
+        e.preventDefault();
+        window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 64), behavior: "smooth" });
+      }, { passive: false });
 
       // 6. Dynamic Film Catalog
       const catalogGrid = document.getElementById("catalogGrid");
@@ -1710,7 +2009,7 @@
         .then((idx) => {
           allDemos = idx.demos || [];
           const cnt = String(allDemos.length);
-          ["catalogCountHeading", "catalogCountLead", "catalogCountBadge"].forEach((id) => {
+          ["catalogCountHeading", "catalogCountLead", "catalogCountBadge", "openingDemoCount"].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.textContent = cnt;
           });

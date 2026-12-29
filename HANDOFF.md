@@ -112,6 +112,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
 - **项目介绍页（`web/cinema_gallery.html`，导航「📖 项目介绍」）**：定位为设计思路 + 互动展台（算子 / 2.5D / 剧情树 / 五重画风 / 工坊入口 / 典藏片库），冗长的项目总览与说明已删除；粒子彩蛋 12 重场景；顶部为统一 `.site-nav`、背景与主页一致（星空固定全屏）。
+  - 2026-12 汇报向微调（保留原版 B612 星球与互动展台设计，未重写）：章节顺序重排为 工坊 `#chapter-workshop` → 2.5D `#chapter-25d` → 剧情树 `#chapter-spatial` → 算子 `#chapter-operators` → 美学 `#chapter-aesthetics` → 片库 `#chapter-catalog`，CHAPTER 编号、右侧标尺顺序与内联脚本的 `sections` 数组同步更新；算子章节尾部新增 `#videoOps`「《零点钟楼》七幕核心算子 · 真实舞台图」（7 组 chronos 舞台图 A→B，点击 tab 重播 2.4s 变换，14 张字面 `../outputs/...png`）；右侧标尺新增 `#presentToggle`「🎤 讲解模式」（切换 `body.present-mode` 隐藏 `.chapter-art` / `.illus-tag`，快捷键 `P`），并支持方向键 / PageUp/PageDown 按章节平滑滚动（偏移 64px）；剧情树章节补充魔镜透视 / 分叉选择 / 剧情星图说明与《零点钟楼》直达按钮；展品计数改为 60 并由 `outputs/index.json` 动态覆盖。
 - **AI 造梦工坊（主页）**：
   - 入口：`web/home.html`（本地 `http://127.0.0.1:8000/web/home.html`；gh-pages 根 `index.html` 已重定向到它）。
   - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头（输入框 placeholder 每 3.8 秒随机轮换小故事，也可点「🎲 换个灵感」随机填入）→「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；输入内容命中预设且选项一致时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。

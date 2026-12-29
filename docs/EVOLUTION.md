@@ -379,3 +379,21 @@ flowchart LR
   3. **2.5D 定格展演成为主推算子**：`operators` 段 = 1.2s 片头（2.5D 金色主推算子徽章 + 7 算子列队）→ 7.0s 2.5D 定格大画面（真实 Depth Anything V2 景深图 + 扫描线 + 4 条说明）→ 7×1.15s 算子快速演示 → 1.7s 8 宫格回顾；原独立 `featureHold` 段与 `FeatureHoldScene` 取消。修复 `OffthreadVideo` 在 Sequence 中段挂载时帧计数偏移（包进嵌套 `<Sequence from={leadStart}>`），避免 2.5D 片段晚读 1.2s 并在最后 1.2s 读空变黑。
   4. **集群重编译（学校集群 CS172）**：v3 重录 `home` 现场生成新的《九色鹿与莲花铃》7 幕分镜（`rotate180` + `luma_invert` 两个 core · 4:3），提交 CS172 任务 1182273（00:55 启动、约 5.5 分钟 COMPLETED），拉回注册并通过 `verify_phase2`；用新舞台图重录 `story_dream_dunhuang_deer` 2.5D 短篇。文案中的编译来源统一为「学校集群 CS172」。
 - **实测记录**：最终成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，**86.02 秒 / 5,161 帧**，85,454,944 字节（约 85.5 MB，7.95 Mbps），H.264 CRF 16；万花筒加速改为 `video/make_fast_stories.py` 预重定时 1.6× 片段（每部 2.2s，规避 Remotion `playbackRate` 83 帧后黑屏）；逐帧节奏自检、2.5D 主推段修复记录与集群编译表见 `video/README.md`「成片与实测记录（v3）」。
+
+
+---
+
+## Slide 26 · 阶段二十四修订（v6.4 / 演示视频 v4 + 项目介绍页小步微调）
+
+- **当时的问题**：
+  1. v3.5 虽然压到 86s，但造梦工坊被快剪、画风短篇用 1.6× 快放，节奏过快；开头四站旅程议程、算子快速演示、风格万花筒与五步管线占用了时间，而用户希望视频只完整呈现「一个故事的生成过程 + 完整播放与互动流程」，技术细节留到现场讲解；
+  2. 首次尝试把 `web/cinema_gallery.html` 整体重写为简洁汇报页（提交 `fbabbfd` / `cd9439d`）后，用户明确反馈“这次改动不好，撤回。应该参照之前的介绍页，做小的微调和改动”。原版介绍页的 B612 粒子星球、蚀刻插画、互动展台整体气质应保留。
+- **核心改进**：
+  1. **撤回整页重写**：以回退提交 `fbd7d45`（revert `fbabbfd` 页面重写）与 `309ac4b`（revert `cd9439d` 文档）恢复原版 `web/cinema_gallery.html`（B612 粒子星球 + 6 章互动展台 + `cinema_reel.js`），随后在其上做小步微调。
+  2. **演示视频 v4（`9195d13`）**：删除 `AgendaScene`、`OperatorScene`、`StyleScene`、`PipelineScene`；成片 **93.28s / 5,597 帧** = 开场 3.6s → 造梦工坊 打字 14.57s + 真实调用 3.20s + 结果 8.03s → 主推长片海报 4.80s → 2.5D 定格 7.60s → 魔镜×分叉 15.27s → 终章分叉×四重命运 16.90s → 剧情星图 15.52s → 片尾 3.80s，全部 1× 素材（不加速）。`recorder.mjs` 恢复舒适节奏（`delay: 44ms`、滑行 420–520ms）；新增 `ending` 模式与 `driveToFinalFork()`：Shift 魔镜依次预览结局一/二/三 → 悬停结局三 → `depth_peel` → raw CDP 左键在 `#glCanvas` 从 28% 拖至 72% 完成剥离 → 结局回响面板（18.72s 素材）。v4 现场生成新分镜《月牙泉下莲铃归》（敦煌壁画 · 7 幕 · 4:3，`deepseek-chat` Pass1 6.9s + Pass2 11.5s）；提交 CS172 任务 1183283 因分区满载 `scancel`，`outputs/stories/dream_dunhuang_deer/` 恢复为 v3 已编译《九色鹿与莲花铃》并通过 `verify_phase2`。
+  3. **介绍页小步微调（保留原版，改动集中在 `web/cinema_gallery.html`）**：
+     - **按汇报顺序重排章节**：仅移动原有章节块 —— 工坊（原 V→I）→ 2.5D（原 III→II）→ 剧情树（原 II→III）→ 算子（原 I→IV）→ 美学（原 IV→V）→ 片库（VI）；CHAPTER 编号、右侧标尺（00 星河 / 01 工坊 / 02 2.5D / 03 剧情树 / 04 算子 / 05 美学 / 06 片库）与脚本 `sections` 数组同步更新，不改任何展台逻辑；
+     - **把旧视频算子素材并入算子章节**：章节尾部新增 `#videoOps`「《零点钟楼》七幕核心算子 · 真实舞台图」—— 7 组 chronos 真实舞台图（`stage_1/2/4/5/7/8/10/11/13/14/16/17/19/20.png`，字面 `../outputs/...png` 引用，构建时转 WebP），点击 7 个胶囊 tab 重播 2.4s 的 `inner_circle / luma_invert / quad_swap / transpose / rotate180 / rgb_cycle / concentric_rings` 变换（DOM+rAF 逐帧动画，语义 A→B 卡与设计巧思）；默认停在结果帧 B、不自动播放，避免抢讲解；
+     - **讲解友好**：右侧标尺新增「🎤 讲解模式」按钮（`#presentToggle`，快捷键 `P`），切换 `body.present-mode` 隐藏装饰 `.chapter-art` 与 `.illus-tag`；新增 ←→↑↓ / PageUp/PageDown 章节翻页（按 `-64px` 偏移平滑滚动）；章节内补充魔镜透视 / 分叉选择 / 剧情星图一句说明与《零点钟楼》直达按钮；展品计数由 54 更新为 60（开屏、片库标题与说明）并由 `outputs/index.json` 动态同步。
+- **实测记录**：成片 `video/out/dreamwarp_demo.mp4` — 1920×1080 @ 60fps，H.264 CRF 16，**93.28 秒 / 5,597 帧**，77,100,884 字节（约 77.1 MB，6.61 Mbps）；逐帧自检全片 0 暗帧，段内 >8 跳变仅来自真实 UI（结果页 10.4、海报 9.5、拖拽 8.1、星图开/关 26.3/27.7）。介绍页微调经无头 Edge 验证：章节顺序、标尺、7 算子 tab 切换与动画落位、讲解模式（插画 display:none）、方向键翻节（落点 64px）、动态计数 60 全部通过，零外部依赖；历史版本归档 `video/out/archive/`（v2 168s / v3 91s / v3.5 86s）。详见 `video/README.md`「成片与实测记录（v4）」。
+- **在线部署**：`main` 提交后以 `scripts/build_gh_pages.py --out ../gh_pages_site` 重建静态站并推送 `gh-pages`。

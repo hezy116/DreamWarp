@@ -290,6 +290,47 @@ async function wheelScrollSmooth(page, totalPx, { stepPx = 12, intervalMs = 18 }
   await sleep(200);
 }
 
+// Smooth synthetic pointer look (rAF ~60Hz, no Playwright round-trip latency): circle around the
+// canvas centre so the 2.5D POM parallax sways gently. Resolves after durMs.
+async function syntheticPointerLook(page, durMs, rxFrac = 0.215, ryFrac = 0.155) {
+  await page.evaluate(
+    ([durMs, rxFrac, ryFrac]) =>
+      new Promise((resolve) => {
+        const canvas = document.getElementById("glCanvas");
+        const card = document.getElementById("viewportCard");
+        if (!canvas) return resolve(false);
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const rx = rect.width * rxFrac;
+        const ry = rect.height * ryFrac;
+        try {
+          card.dispatchEvent(new PointerEvent("pointerenter", { bubbles: false, pointerType: "mouse" }));
+        } catch (_) {}
+        const start = performance.now();
+        const emit = (x, y) => {
+          canvas.dispatchEvent(
+            new PointerEvent("pointermove", { bubbles: true, cancelable: false, clientX: x, clientY: y, pointerId: 7, pointerType: "mouse", isPrimary: true })
+          );
+        };
+        function step(now) {
+          const u = Math.max(0, Math.min(1, (now - start) / durMs));
+          const ramp = u < 0.12 ? (u / 0.12) * (u / 0.12) * (3 - 2 * (u / 0.12)) : 1;
+          const a = -Math.PI / 2 + u * Math.PI * 2;
+          const rad = u < 0.12 ? ramp : 1;
+          emit(cx + Math.cos(a) * rx * rad, cy + Math.sin(a) * ry * rad);
+          if (u >= 1) {
+            resolve(true);
+            return;
+          }
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }),
+    [durMs, rxFrac, ryFrac]
+  );
+}
+
 /* ---------------- mode: home (real /api/dream) ---------------- */
 async function recordHome(browser, storyId) {
   const spec = specById[storyId];
@@ -311,24 +352,24 @@ async function recordHome(browser, storyId) {
   await page.waitForSelector("#dreamGenerateBtn", { timeout: 20000 });
   const rec = new ScreencastRecorder(page, `home_${storyId}`);
   await rec.start();
-  await sleep(1400);
+  await sleep(1500);
   rec.mark("home_ready");
 
-  // 1) focus textarea and type the seed text (fast but real key events; capture is ~30fps)
+  // 1) focus textarea and type the seed text at a natural human pace (raw-CDP glides stay smooth)
   const inputC = await centerOf(page, "#dreamSeedInput");
-  await glideClick(page, inputC.x, inputC.y, 360, 80);
+  await glideClick(page, inputC.x, inputC.y, 520, 120);
   rec.mark("input_clicked");
-  await sleep(120);
-  await page.keyboard.type(spec.seed_text, { delay: 26 });
+  await sleep(280);
+  await page.keyboard.type(spec.seed_text, { delay: 44 });
   rec.mark("typing_done");
-  await sleep(180);
+  await sleep(380);
 
-  // 2) pick style / length / aspect / tone pills (short, snappy glides)
+  // 2) pick style / length / aspect / tone pills — relaxed, readable pauses
   const clickPill = async (sel, label) => {
     const c = await centerOf(page, sel);
-    await glideClick(page, c.x, c.y, 320, 70);
+    await glideClick(page, c.x, c.y, 480, 110);
     rec.mark(`pill_${label}`);
-    await sleep(170);
+    await sleep(360);
   };
   await clickPill(`#styleOptions .pill[data-style="${spec.style_preset}"]`, "style");
   await clickPill(`#lengthOptions .pill[data-stages="${spec.target_stages}"]`, "length");
@@ -336,19 +377,19 @@ async function recordHome(browser, storyId) {
   await clickPill(`#toneOptions .pill[data-tone="${spec.tone}"]`, "tone");
   if (spec.style_preset === "custom" && spec.custom_style) {
     const sum = await centerOf(page, ".adv-box summary");
-    await glideClick(page, sum.x, sum.y, 280, 70);
-    await sleep(220);
+    await glideClick(page, sum.x, sum.y, 420, 100);
+    await sleep(340);
     const cs = await centerOf(page, "#customStyleInput");
-    await glideClick(page, cs.x, cs.y, 260, 60);
-    await sleep(90);
-    await page.keyboard.type(spec.custom_style, { delay: 26 });
+    await glideClick(page, cs.x, cs.y, 380, 90);
+    await sleep(220);
+    await page.keyboard.type(spec.custom_style, { delay: 44 });
     rec.mark("custom_style_done");
-    await sleep(160);
+    await sleep(300);
   }
 
   // 3) click generate -> REAL /api/dream call
   const genC = await centerOf(page, "#dreamGenerateBtn");
-  await glideClick(page, genC.x, genC.y, 320, 80);
+  await glideClick(page, genC.x, genC.y, 460, 120);
   rec.mark("generate_clicked");
   const outcome = await page.waitForFunction(
     () => {
@@ -389,37 +430,37 @@ async function recordHome(browser, storyId) {
     console.warn("[home] WARNING: did not capture /api/dream response JSON");
   }
 
-  await sleep(700);
-  // 4) smoothly scroll through the result cards with tiny wheel steps
+  await sleep(1100);
+  // 4) smoothly scroll through the result cards with tiny wheel steps (~600 px/s)
   const grid = await page.evaluate(() => {
     const r = document.getElementById("dreamResult").getBoundingClientRect();
     return { x: 960, y: 620 };
   });
-  await glide(page, grid.x, grid.y, 420);
-  await sleep(120);
-  rec.mark("scroll_start");
-  await wheelScrollSmooth(page, 470, { stepPx: 14, intervalMs: 16 });
-  rec.mark("scroll_bible");
+  await glide(page, grid.x, grid.y, 520);
   await sleep(200);
-  await wheelScrollSmooth(page, 560, { stepPx: 14, intervalMs: 16 });
+  rec.mark("scroll_start");
+  await wheelScrollSmooth(page, 470, { stepPx: 12, intervalMs: 18 });
+  rec.mark("scroll_bible");
+  await sleep(320);
+  await wheelScrollSmooth(page, 560, { stepPx: 12, intervalMs: 18 });
   rec.mark("scroll_generate");
-  await sleep(280);
+  await sleep(420);
 
   // 5) glide to the compile button (hover only, no click). Card ③ sits below the tall
   // storyboard card, so bring it on-screen first and only mark the hover when it really is.
   const compileBtn = page.locator("#compileDreamBtn");
   if (await compileBtn.isVisible().catch(() => false)) {
     await compileBtn.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" })).catch(() => {});
-    await sleep(750);
+    await sleep(900);
     const box = await compileBtn.boundingBox();
     if (box && box.y > 70 && box.y + box.height < 1080 - 40) {
       rec.mark("scroll_compile");
-      await glide(page, box.x + box.width / 2, box.y + box.height / 2, 420);
-      await sleep(350);
+      await glide(page, box.x + box.width / 2, box.y + box.height / 2, 500);
+      await sleep(480);
       rec.mark("compile_hover");
     }
   }
-  await sleep(400);
+  await sleep(500);
   rec.mark("home_end");
   await rec.stop();
   await context.close();
@@ -450,42 +491,7 @@ async function recordStoryHold(browser, storyId, opts = {}) {
     await page.waitForSelector("#pomHintBadge:not(.hidden)", { timeout: 25000 });
     rec.mark("hold_hint");
     await sleep(120);
-    // smooth synthetic pointer look (rAF ~60Hz) — no Playwright round-trip latency
-    await page.evaluate(
-      (durMs) =>
-        new Promise((resolve) => {
-          const canvas = document.getElementById("glCanvas");
-          const card = document.getElementById("viewportCard");
-          const rect = canvas.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const rx = rect.width * 0.215;
-          const ry = rect.height * 0.155;
-          try {
-            card.dispatchEvent(new PointerEvent("pointerenter", { bubbles: false, pointerType: "mouse" }));
-          } catch (_) {}
-          const start = performance.now();
-          const emit = (x, y) => {
-            canvas.dispatchEvent(
-              new PointerEvent("pointermove", { bubbles: true, cancelable: false, clientX: x, clientY: y, pointerId: 7, pointerType: "mouse", isPrimary: true })
-            );
-          };
-          function step(now) {
-            const u = Math.max(0, Math.min(1, (now - start) / durMs));
-            const ramp = u < 0.12 ? (u / 0.12) * (u / 0.12) * (3 - 2 * (u / 0.12)) : 1;
-            const a = -Math.PI / 2 + u * Math.PI * 2;
-            const rad = u < 0.12 ? ramp : 1;
-            emit(cx + Math.cos(a) * rx * rad, cy + Math.sin(a) * ry * rad);
-            if (u >= 1) {
-              resolve(true);
-              return;
-            }
-            requestAnimationFrame(step);
-          }
-          requestAnimationFrame(step);
-        }),
-      holdMs
-    );
+    await syntheticPointerLook(page, holdMs);
     rec.mark("pointer_look_done");
     await sleep(260);
     rec.mark("story_end");
@@ -506,14 +512,14 @@ async function recordFeatureLens(browser, storyId) {
     await sleep(1100);
     const rec = new ScreencastRecorder(page, "feature_lens");
     await rec.start();
-    await sleep(500);
+    await sleep(600);
     rec.mark("overlay_ready");
     const startC = await centerOf(page, "#startInteractiveBtn");
-    await glideClick(page, startC.x, startC.y, 360, 80);
+    await glideClick(page, startC.x, startC.y, 460, 100);
     rec.mark("start_clicked");
     await page.waitForSelector("#interactCue:not(.hidden)", { timeout: 20000 });
     rec.mark("fork_ready");
-    await sleep(500);
+    await sleep(750);
 
     const cb = await page.locator("#glCanvas").boundingBox();
     const px = (u, v) => ({ x: cb.x + u * cb.width, y: cb.y + v * cb.height });
@@ -521,28 +527,207 @@ async function recordFeatureLens(browser, storyId) {
     const pB = px(0.74, 0.48);
     const pN = px(0.5, 0.2);
 
-    await glide(page, pN.x, pN.y, 320);
-    await sleep(140);
+    await glide(page, pN.x, pN.y, 420);
+    await sleep(320);
     rec.mark("neutral");
     await page.keyboard.down("Shift");
     rec.mark("shift_down");
-    await sleep(360);
-    await glide(page, pA.x, pA.y, 620);
+    await sleep(480);
+    await glide(page, pA.x, pA.y, 720);
     rec.mark("lens_a");
-    await sleep(420);
-    await glide(page, pB.x, pB.y, 820);
+    await sleep(950);
+    await glide(page, pB.x, pB.y, 950);
     rec.mark("lens_b");
-    await sleep(420);
+    await sleep(950);
     await page.keyboard.up("Shift");
     rec.mark("shift_up");
-    await sleep(240);
-    await glide(page, pA.x, pA.y, 520);
+    await sleep(380);
+    await glide(page, pA.x, pA.y, 620);
     rec.mark("hover_a");
-    await sleep(1500); // ~1.2s hover enters branch A; the portal transition starts
+    await sleep(1750); // ~1.2s dwell enters branch A; portal transition starts
     rec.mark("branch_entered");
-    await sleep(550);
+    await sleep(1500); // portal transition → branch A scene fades in
+    rec.mark("branch_arrived");
+    await sleep(260);
+    await syntheticPointerLook(page, 2400); // gentle 2.5D look on the branch A scene
+    rec.mark("branch_look_done");
+    await sleep(420);
     rec.mark("lens_end");
     await rec.stop();
+  } finally {
+    await context.close();
+  }
+}
+
+/* ---------------- mode: ending (drive to final fork, lens previews, choose ending 3) ---------------- */
+async function driveToFinalFork(page, log) {
+  await page.evaluate(() => {
+    const s = document.getElementById("speedSlider");
+    if (s) {
+      s.value = "1.2";
+      s.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  const s0 = await centerOf(page, "#startInteractiveBtn");
+  await page.mouse.click(s0.x, s0.y);
+  await sleep(160);
+  await page.mouse.move(24, 1052); // park the pointer off-canvas so auto-play can advance
+  const t0 = Date.now();
+  let lastChoiceAt = 0;
+  let choiceCount = 0;
+  let lastLog = 0;
+  for (let iter = 0; iter < 2400; iter++) {
+    await sleep(260);
+    const st = await page.evaluate(() => {
+      const cueEl = document.getElementById("interactCue");
+      const panel = document.getElementById("endingStoryPanel");
+      const playBtn = document.getElementById("playBtn");
+      const top = document.getElementById("topHudPill");
+      const icEl = document.getElementById("interactCanvas");
+      const overlayEl = document.getElementById("dagOverlay");
+      const cueTxt = cueEl && !cueEl.classList.contains("hidden") ? cueEl.textContent || "" : "";
+      const icOpen = Boolean(icEl && !icEl.classList.contains("hidden"));
+      return {
+        cue: cueTxt,
+        ending: Boolean(panel && !panel.classList.contains("hidden")),
+        play: playBtn ? playBtn.textContent : "",
+        top: top ? top.textContent : "",
+        forkLive: Boolean(icOpen || (overlayEl && !overlayEl.classList.contains("hidden"))),
+        atChoicePool: cueTxt.includes("请选择梦境分支"),
+      };
+    });
+    const elapsed = (Date.now() - t0) / 1000;
+    if (elapsed - lastLog > 10) {
+      lastLog = elapsed;
+      log(`[ending] drive t=${elapsed.toFixed(0)}s ${st.top} | cue=${st.cue.slice(0, 20)} | play=${st.play}`);
+    }
+    if (st.ending) {
+      log(`[ending] unexpectedly reached an ending at ${elapsed.toFixed(0)}s`);
+      return { elapsed, choiceCount, atFinalFork: false };
+    }
+    if (st.atChoicePool && st.forkLive && Date.now() - lastChoiceAt > 900) {
+      if (choiceCount === 0) {
+        choiceCount = 1;
+        lastChoiceAt = Date.now();
+        log(`[ending] fork #1: press 1 (支线 A)`);
+        await page.keyboard.press("1");
+        await sleep(700);
+        continue;
+      }
+      // at the final fork: leave the prompt live for the recorded mouse interaction
+      log(`[ending] reached final fork at ${elapsed.toFixed(0)}s`);
+      await sleep(500);
+      return { elapsed, choiceCount, atFinalFork: true };
+    }
+    if (st.play.includes("自动穿行") && !st.atChoicePool) {
+      await page.keyboard.press("Space");
+      await sleep(260);
+    }
+  }
+  throw new Error("drive to final fork did not converge within the loop budget");
+}
+
+async function recordFeatureEnding(browser, storyId) {
+  const { context, page } = await newPage(browser);
+  try {
+    console.log(`[ending] auto-playing to the final fork for ${storyId} ...`);
+    await page.goto(`${BASE}/web/index.html?story=story_${storyId}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForSelector("#startInteractiveBtn", { timeout: 60000 });
+    await sleep(1200);
+    const driven = await driveToFinalFork(page, console.log);
+    if (!driven.atFinalFork) throw new Error("did not reach final fork");
+    await page
+      .waitForFunction(
+        () => {
+          const ic = document.getElementById("interactCanvas");
+          const cue = document.getElementById("interactCue");
+          return ic && !ic.classList.contains("hidden") && cue && !cue.classList.contains("hidden") && (cue.textContent || "").includes("请选择梦境分支");
+        },
+        null,
+        { timeout: 15000 }
+      )
+      .catch(() => {});
+    await sleep(700);
+
+    const rec = new ScreencastRecorder(page, "feature_ending");
+    await rec.start();
+    await sleep(700);
+    rec.mark("ending_rec");
+
+    const cb = await page.locator("#glCanvas").boundingBox();
+    const px = (u, v) => ({ x: cb.x + u * cb.width, y: cb.y + v * cb.height });
+    const p1 = px(0.22, 0.44); // end_1 · 重回猫头鹰齿轮
+    const p2 = px(0.78, 0.44); // end_2 · 封存熔炉警铃
+    const p3 = px(0.34, 0.72); // end_3 · 凭「双生印记」揭露伪装
+    const pN = px(0.5, 0.2);
+
+    await glide(page, pN.x, pN.y, 520);
+    await sleep(320);
+    rec.mark("neutral");
+    await page.keyboard.down("Shift");
+    rec.mark("shift_down");
+    await sleep(500);
+    await glide(page, p1.x, p1.y, 760);
+    rec.mark("lens_end1");
+    await sleep(1000);
+    await glide(page, p2.x, p2.y, 950);
+    rec.mark("lens_end2");
+    await sleep(1000);
+    await glide(page, p3.x, p3.y, 760);
+    rec.mark("lens_end3");
+    await sleep(1000);
+    await page.keyboard.up("Shift");
+    rec.mark("shift_up");
+    await sleep(420);
+    // stay hovering end_3 for ~1.15s dwell → ending 3 portal
+    await glide(page, p3.x, p3.y, 320);
+    rec.mark("hover_end3");
+    await sleep(1800);
+    rec.mark("choice_entered");
+    // ending 3 plays the depth_peel transition: drag left → right on the stage to peel the
+    // depth layer and reveal the ending scene (completes once localU ≥ 0.35)
+    await page
+      .waitForFunction(
+        () => {
+          const cue = document.getElementById("interactCue");
+          const cv = document.getElementById("glCanvas");
+          const r = cv.getBoundingClientRect();
+          if (!cue || cue.classList.contains("hidden") || !(cue.textContent || "").includes("拖拽剥离")) return false;
+          const x = r.left + r.width * 0.5;
+          const y = r.top + r.height * 0.5;
+          const el = document.elementFromPoint(x, y);
+          return Boolean(el && (el.id === "glCanvas" || el.closest("#viewportCard") === null || el.tagName === "CANVAS"));
+        },
+        null,
+        { timeout: 9000 }
+      )
+      .catch(() => {});
+    await sleep(450);
+    rec.mark("peel_ready");
+    const gb = await page.locator("#glCanvas").boundingBox();
+    const yMid = gb.y + gb.height * 0.52;
+    const x0 = gb.x + gb.width * 0.28;
+    const x1 = gb.x + gb.width * 0.72;
+    const cdp = await cdpFor(page);
+    await glide(page, x0, yMid, 420);
+    await sleep(220);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: x0, y: yMid, button: "left", buttons: 1, clickCount: 1 }).catch(() => {});
+    const peelSteps = 30;
+    for (let i = 1; i <= peelSteps; i++) {
+      const x = x0 + ((x1 - x0) * i) / peelSteps;
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: +x.toFixed(1), y: yMid, button: "left", buttons: 1 }).catch(() => {});
+      await sleep(24);
+    }
+    await sleep(220);
+    rec.mark("peel_drag");
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x1, y: yMid, button: "left", buttons: 0, clickCount: 1 }).catch(() => {});
+    rec.mark("peel_done");
+    await page.waitForSelector("#endingStoryPanel:not(.hidden)", { timeout: 15000 });
+    rec.mark("ending_shown");
+    await sleep(3200); // let the epilogue stream + ending panel be read
+    rec.mark("ending_end");
+    await rec.stop();
+    console.log(`[ending] drive summary: ${JSON.stringify(driven)}`);
   } finally {
     await context.close();
   }
@@ -775,7 +960,11 @@ async function main() {
     if (mode === "feature") {
       const fid = argValue("--id", "chronos_clocktower_mystery_22");
       await recordFeatureLens(browser, fid);
+      await recordFeatureEnding(browser, fid);
       await recordFeatureMap(browser, fid);
+    }
+    if (mode === "ending") {
+      await recordFeatureEnding(browser, argValue("--id", "chronos_clocktower_mystery_22"));
     }
     if (mode === "lens") {
       await recordFeatureLens(browser, argValue("--id", "chronos_clocktower_mystery_22"));

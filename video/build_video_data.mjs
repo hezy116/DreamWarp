@@ -281,6 +281,7 @@ function buildFeature() {
     clips: {
       hold: readClip("feature_hold"),
       lens: readClip("feature_lens"),
+      ending: readClip("feature_ending"),
       map: readClip("feature_map"),
     },
   };

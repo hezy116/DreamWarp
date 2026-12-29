@@ -30,9 +30,10 @@
     "stages": 22
   },
   "dream_dunhuang_deer": {
-    "job_id": "1182273",
-    "state": "PULLED",
-    "pulled": true,
-    "stages": 7
+    "job_id": "1183283",
+    "state": "CANCELLED",
+    "pulled": false,
+    "stages": 7,
+    "note": "v4 home re-record generated a new live storyboard (月牙泉下莲铃归); CS172 full (Slurm est. start 21:09), cancelled; previously compiled 九色鹿与莲花铃 remains registered; new live storyboard kept in recordings response"
   }
 }

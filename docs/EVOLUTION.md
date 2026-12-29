@@ -421,3 +421,20 @@ flowchart LR
 - 扩散章用白昼古井、雪山村落与时砂观星台显示真实两视角和三视角结果。评分矩阵读取页面内引用的已归档数值，原始记录来自《小王子》三传送门空间树和《时砂观星台》的 manifest，人体惩罚来自对应 metrics。
 - 外绘章按《小王子》空间树的 2.8× 缩放比例与中心坐标放置内画幅，拖动比较原画范围与全景。画幅展台使用四部作品的原始输出。16:9 标签沿用管线预设，对应 1280×768 样片。
 - 右侧标尺、键盘翻节和讲解模式同步使用新顺序。新增图片通过现有 GitHub Pages 构建脚本转为 WebP。
+
+---
+
+## Slide 29 · 演示视频 v5（60fps + 普通话神经语音 + 片头片尾）与介绍页面向观众改写
+
+- **背景与问题**：v4 之后的深色 30fps 短片（`mirror-dark-mainland-hq.mp4`，71.87s）存在三类硬伤：① 配音依次使用 Piper `zh_CN-huayan-medium` 与临时生成的 Sound 语音，听感生硬、口音不自然；② 整片 30fps，缩放/滚动/转场在 60Hz 屏幕上有明显抖动，且早期真人时间抓屏在 60fps 下九成以上是重复帧；③ 解说文案与画面（如 2.5D 段画面是守钟人而非书架）不完全对应。项目介绍页虽已完成亮点化改造，但大量术语（潜空间 VAE、SDPA、SigLIP、Householder、POM、LRU、manifest 等）对普通观众不友好，缺少清晰主线引导。
+- **视频 v5 修复**：
+  1. **普通话神经语音**：`edge-tts` `zh-CN-YunyangNeural`（新闻播音男声）替换全部旧语音；`video/out/make-narration.py` 逐句合成、裁静音、按画面排程并峰值归一；另生成 `YunjianNeural / YunxiNeural / XiaoxiaoNeural` 三套同时间线候选母带（`video/out/voice-candidates/`）。
+  2. **解说逻辑重写**：6 句解说与画面对应（输入开头 → 生成记录 → 浏览分镜 → 提交任务 → 2.5D 定格 → 魔镜预览并引出完整放映），37 秒后的完整放映段不压解说，只留轻音效与钟摆滴答。
+  3. **60fps 逐帧重录**：`recorder.mjs` 新增 `--capture-fps 60`，虚拟时钟逐帧步进录制 41.32s / 2,479 帧影院段；新写 `record-workshop-dark-60.mjs` / `record-interaction-dark-60.mjs`（`page.clock.runFor(1000/60)` + CDP 截图）分别重录 22.5s（1,350 帧）与 8s（480 帧）；旧 30fps 源备份到 `video/out/archive/dark30/`。
+  4. **科技感包装**：`build-v5-60.py` 加 1.8s 片头卡与 2.4s 片尾卡（深空渐变、青蓝光晕、星点、扫光、Bahnschrift 字体、中文大字），场景保持深色 UI + 推近运镜；`make-effects-v5.py` 重新对齐 tick/sweep/钟摆音效；`mix-v5.py` 两段 loudnorm 混音（−16.7 LUFS / −4.1 dBTP）。
+  5. **成片与验收**：`video/out/dreamwarp-demo-v5-60fps.mp4` — 1920×1080 @ 60fps，75.72s / 4,543 帧，77,376,054 字节（≈77.4 MB），H.264 8.0 Mbps + AAC 48k 双声道；`verify-v5.py` 检查无暗帧、录制段无重复帧；片内字幕与网页脚注标注影院段为“已编译版本”（新提交任务 1183840 仍在排队）。
+- **介绍页面向观众改写（`web/cinema_gallery.html`）**：
+  - 主线顺序保持 00 星河 → 01 全貌（演示视频 + 五步管线）→ 02 故事编排 → 03 剧情分支 → 04 画面生成与质量关卡 → 05 可逆算子 → 06 超分外绘 → 07 2.5D 与交互 → 08 画风与实测 → 09 片库；开头亮点导览扩为 7 个章节胶囊（桌面 4×2 网格）；01 章增加阅读引导和“算子/外绘”对照提示。
+  - 全部专业词汇补充白话解释（故事圣经、因果信物、转场算子、有向无环图、潜空间、VAE、SDPA、SigLIP、隐藏度 C、领先幅度 Δ、HSV、人体护栏、Householder 反射、拉普拉斯金字塔、CIE Lab、MAE、POM、WebGL2、target_texture、LRU、manifest、verify_phase2、硬切、K=3 等）；静态 fallback 与 JS 数据同步；修正 16:9 预设对应 1280×768（5:3）的说明。
+  - 主页 `web/home.html` 的介绍入口计数 54→60；本地预览站（8769）同步新页面、新视频与封面并补齐 24 张缺失作品图，页面 0 个 404。
+- **验证与部署**：`verify_phase2.py` ALL PASSED；内联脚本 `node --check` 通过；1440px 深/浅主题与 390px 移动端零控制台错误、无横向溢出；交互展台（扩散双/三视角、评分矩阵、画幅、四算子、7 视频算子、2.5D 场景、讲解模式）切换正常。详见 `video/README.md`「v5」节与 `HANDOFF.md` §0.9。

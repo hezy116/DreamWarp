@@ -218,7 +218,15 @@ def _on_rm_error(func, path, _exc_info) -> None:
     func(path)
 
 
-def build_site(out_dir: Path) -> None:
+def build_site(out_dir: Path, demo_video: Path | None = None, demo_preview: bool = False) -> None:
+    default_demo_video = ROOT / "web" / "assets" / "dreamwarp-demo.mp4"
+    if demo_video is None and default_demo_video.is_file():
+        demo_video = default_demo_video
+    if demo_video is not None and (not demo_video.is_file() or demo_video.suffix.lower() != ".mp4"):
+        raise ValueError(f"Expected an existing .mp4 demo video: {demo_video}")
+    if demo_video is not None and demo_video.resolve().is_relative_to(out_dir.resolve()):
+        raise ValueError(f"Demo video must be outside the output directory: {demo_video}")
+    demo_poster = demo_video.with_suffix(".jpg") if demo_video is not None else None
     if out_dir.exists():
         # Preserve `.git` when rebuilding into an output dir that was initialized
         # as a gh-pages deploy repo, so repeated publishes keep their history
@@ -303,6 +311,20 @@ def build_site(out_dir: Path) -> None:
             return f"../outputs/{new_rel}"
 
         new_txt = re.sub(r"\.\./outputs/([a-zA-Z0-9_./-]+\.(?:png|jpg|jpeg))", _repl, txt)
+        if demo_video is not None:
+            video_path = "assets/dreamwarp-demo.mp4"
+            if demo_video.resolve() != default_demo_video.resolve():
+                shutil.copy2(demo_video, web_dst / video_path)
+            new_txt = new_txt.replace('id="project-demo" hidden', 'id="project-demo"', 1)
+            if demo_preview:
+                new_txt = new_txt.replace('id="projectDemoPreview" hidden', 'id="projectDemoPreview"', 1)
+            video_attrs = f'id="projectDemoVideo" src="{video_path}"'
+            if demo_poster is not None and demo_poster.is_file():
+                poster_path = "assets/dreamwarp-demo.jpg"
+                if demo_video.resolve() != default_demo_video.resolve():
+                    shutil.copy2(demo_poster, web_dst / poster_path)
+                video_attrs += f' poster="{poster_path}"'
+            new_txt = new_txt.replace('id="projectDemoVideo"', video_attrs, 1)
         hp.write_text(new_txt, encoding="utf-8")
 
     _audit_site(out_dir)
@@ -321,8 +343,10 @@ def main() -> None:
         default=ROOT / "dist_gh_pages",
         help="Output directory for static GitHub Pages bundle",
     )
+    parser.add_argument("--demo-video", type=Path, help="Include an approved MP4 at the top of the project overview")
+    parser.add_argument("--demo-preview", action="store_true", help="Label an edit with earlier, already compiled playback footage")
     args = parser.parse_args()
-    build_site(args.out.resolve())
+    build_site(args.out.resolve(), args.demo_video, args.demo_preview)
 
 
 if __name__ == "__main__":

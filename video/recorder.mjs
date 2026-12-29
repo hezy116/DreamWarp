@@ -6,6 +6,7 @@
  *       Drives web/home.html with a REAL /api/dream call: types the seed, picks the pills,
  *       clicks generate, waits for the live LLM result, then smoothly scrolls the result.
  *       Captures the exact storyboard returned by the API into outputs/stories/<id>/storyboard.json.
+ *       With --submit, records the real GPU submission and saves the matching response and job ID.
  *   node recorder.mjs stories [--ids id1,id2]
  *       Records the 2.5D hold showcase (auto cinema, smooth rAF pointer look) for every story
  *       that has outputs/stories/<id>/manifest.json. Writes public/recordings/story_<id>.mp4.
@@ -28,6 +29,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -35,12 +37,12 @@ const SPECS_PATH = path.join(__dirname, "story_specs.json");
 const REC_DIR = path.join(__dirname, "public", "recordings");
 const RAW_DIR = path.join(REC_DIR, "raw");
 const BASE = process.env.DW_BASE_URL || "http://127.0.0.1:8000";
-const VIEWPORT = { width: 1920, height: 1080 };
 const FPS = 60;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const mode = args[0] || "all";
+const VIEWPORT = { width: 1920, height: 1080 };
 function argValue(name, fallback = "") {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
@@ -110,6 +112,9 @@ async function launch() {
 
 async function newPage(browser) {
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
+  await context.addInitScript((theme) => {
+    localStorage.setItem("dreamwarp_color_mode", theme);
+  }, args.includes("--dark") ? "dark" : "light");
   const page = await context.newPage();
   await page.addInitScript(CURSOR_INIT);
   return { context, page };
@@ -117,16 +122,17 @@ async function newPage(browser) {
 
 /* ---------------- CDP screencast 60fps capture ---------------- */
 class ScreencastRecorder {
-  constructor(page, name) {
+  constructor(page, name, captureRate = 1) {
     this.page = page;
     this.name = name;
+    this.captureRate = captureRate;
     this.events = [];
     this.cdp = null;
     this._onFrame = this._onFrame.bind(this);
   }
   async start() {
     this.cdp = await this.page.context().newCDPSession(this.page);
-    this.packPath = path.join(RAW_DIR, `${this.name}.pack`);
+    this.packPath = path.join(RAW_DIR, `${this.name}.${process.pid}.pack`);
     this.fd = fs.openSync(this.packPath, "w");
     this.off = 0;
     this.frames = [];
@@ -154,7 +160,7 @@ class ScreencastRecorder {
       const buf = Buffer.from(ev.data, "base64");
       if (!this.lastBuf || !buf.equals(this.lastBuf)) {
         fs.writeSync(this.fd, buf, 0, buf.length, this.off);
-        this.frames.push({ t: +(ts - this.t0).toFixed(4), off: this.off, len: buf.length });
+        this.frames.push({ t: +((ts - this.t0) * this.captureRate).toFixed(4), off: this.off, len: buf.length });
         this.off += buf.length;
         this.lastBuf = buf;
       }
@@ -168,7 +174,7 @@ class ScreencastRecorder {
   mark(name, extra = {}) {
     this.events.push({ name, abs: Date.now() / 1000, ...extra });
   }
-  async stop() {
+  async stop({ discard = false } = {}) {
     const endedAbs = Date.now() / 1000;
     try {
       await this.cdp.send("Page.stopScreencast");
@@ -178,6 +184,10 @@ class ScreencastRecorder {
       this.cdp.off("Page.screencastFrame", this._onFrame);
     } catch (_) {}
     fs.closeSync(this.fd);
+    if (discard) {
+      fs.unlinkSync(this.packPath);
+      return;
+    }
     const t0 = this.t0 ?? this.startedAt;
     if (!this.frames.length) throw new Error(`no screencast frames captured for ${this.name}`);
     const meta = {
@@ -187,24 +197,24 @@ class ScreencastRecorder {
       fps: FPS,
       t0,
       t0WallDeltaMs: this.t0WallDeltaMs,
-      endedT: +(endedAbs - t0).toFixed(3),
+      endedT: +((endedAbs - t0) * this.captureRate).toFixed(3),
       pack: this.packPath,
       frames: this.frames,
     };
-    const metaPath = path.join(RAW_DIR, `${this.name}.frames.json`);
+    const metaPath = path.join(RAW_DIR, `${this.name}.${process.pid}.frames.json`);
     fs.writeFileSync(metaPath, JSON.stringify(meta));
     const outPath = path.join(REC_DIR, `${this.name}.mp4`);
     const r = spawnSync("python", [path.join(__dirname, "assemble_clip.py"), metaPath, outPath], { encoding: "utf-8" });
     const msg = (r.stdout || "").trim() || (r.stderr || "").trim();
     if (msg) console.log(msg);
     if (r.status !== 0) throw new Error(`assemble_clip failed for ${this.name}: ${r.stderr}`);
-    const events = this.events.map((e) => ({ name: e.name, t: +Math.max(0, e.abs - t0).toFixed(3) }));
+    const events = this.events.map((e) => ({ name: e.name, t: +(Math.max(0, e.abs - t0) * this.captureRate).toFixed(3) }));
     const timeline = {
       name: this.name,
       viewport: VIEWPORT,
       fps: FPS,
       clip: `recordings/${this.name}.mp4`,
-      duration: +(endedAbs - t0).toFixed(3),
+      duration: meta.endedT,
       capturedFrames: this.frames.length,
       uniqueFrames: this.frames.length,
       events,
@@ -335,7 +345,24 @@ async function syntheticPointerLook(page, durMs, rxFrac = 0.215, ryFrac = 0.155)
 async function recordHome(browser, storyId) {
   const spec = specById[storyId];
   if (!spec) throw new Error(`Unknown story spec: ${storyId}`);
+  const submit = args.includes("--submit");
   const { context, page } = await newPage(browser);
+  if (spec.interactive_endings) {
+    await page.route("**/api/dream", async (route) => {
+      await route.continue({ postData: {
+        ...route.request().postDataJSON(),
+        story_id: storyId,
+        interactive_endings: true,
+      } });
+    });
+  }
+  const gpuSeeds = Number(argValue("--gpu-seeds", "4"));
+  if (submit && gpuSeeds !== 4) {
+    if (!Number.isInteger(gpuSeeds) || gpuSeeds < 1 || gpuSeeds > 6) throw new Error("--gpu-seeds must be between 1 and 6");
+    await page.route("**/api/compile", async (route) => {
+      await route.continue({ postData: { ...route.request().postDataJSON(), seeds: gpuSeeds } });
+    });
+  }
   let resolveDream;
   const dreamResponsePromise = new Promise((resolve) => (resolveDream = resolve));
   page.on("response", async (resp) => {
@@ -412,7 +439,13 @@ async function recordHome(browser, storyId) {
   const dreamData = await Promise.race([dreamResponsePromise, sleep(8000).then(() => null)]);
   if (dreamData && dreamData.ok && dreamData.storyboard) {
     fs.writeFileSync(path.join(REC_DIR, `home_${storyId}.response.json`), JSON.stringify(dreamData, null, 2));
-    const sb = dreamData.storyboard;
+  } else if (submit) {
+    throw new Error("GPU submission requires the exact live /api/dream response");
+  } else {
+    console.warn("[home] WARNING: did not capture /api/dream response JSON");
+  }
+  if (dreamData?.ok && dreamData.storyboard && !submit) {
+    const sb = { ...dreamData.storyboard };
     sb.id = storyId;
     sb.dream_story = dreamData.story || {};
     sb.video_spec = spec;
@@ -426,8 +459,6 @@ async function recordHome(browser, storyId) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "storyboard.json"), JSON.stringify(sb, null, 2) + "\n");
     console.log(`[home] captured live storyboard -> outputs/stories/${storyId}/storyboard.json (${(sb.stages || []).length} stages, title=${sb.title})`);
-  } else {
-    console.warn("[home] WARNING: did not capture /api/dream response JSON");
   }
 
   await sleep(1100);
@@ -446,7 +477,7 @@ async function recordHome(browser, storyId) {
   rec.mark("scroll_generate");
   await sleep(420);
 
-  // 5) glide to the compile button (hover only, no click). Card ③ sits below the tall
+  // 5) Bring the GPU submission button into view.
   // storyboard card, so bring it on-screen first and only mark the hover when it really is.
   const compileBtn = page.locator("#compileDreamBtn");
   if (await compileBtn.isVisible().catch(() => false)) {
@@ -458,7 +489,30 @@ async function recordHome(browser, storyId) {
       await glide(page, box.x + box.width / 2, box.y + box.height / 2, 500);
       await sleep(480);
       rec.mark("compile_hover");
+      if (submit) {
+        const jobResponse = page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/compile" && response.request().method() === "POST",
+          { timeout: 65000 },
+        );
+        rec.mark("compile_clicked");
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        const response = await jobResponse;
+        const job = await response.json();
+        if (!response.ok() || !job.ok || !job.job_id) throw new Error(job.error || "GPU submission failed");
+        const submittedStoryboard = response.request().postDataJSON().storyboard;
+        const jobFile = path.join(REC_DIR, `home_${storyId}.job.json`);
+        fs.writeFileSync(jobFile, JSON.stringify(job, null, 2));
+        if (!isDeepStrictEqual(submittedStoryboard, dreamData.storyboard) || job.story_id !== dreamData.storyboard.id) {
+          throw new Error(`GPU job ${job.job_id} did not use the storyboard shown in the workshop`);
+        }
+        await page.locator("#compileProgress").filter({ hasText: String(job.job_id) }).waitFor();
+        rec.mark("compile_accepted");
+        await sleep(2200);
+      }
     }
+  }
+  if (submit && !rec.events.some((event) => event.name === "compile_accepted")) {
+    throw new Error("The GPU submission button was not available to record");
   }
   await sleep(500);
   rec.mark("home_end");
@@ -937,6 +991,184 @@ async function recordFeatureMap(browser, storyId) {
   }
 }
 
+/* ---------------- short interactive story, from first frame to story map ---------------- */
+async function recordCinema(browser, storyId) {
+  const { context, page } = await newPage(browser);
+  const captureFps = Number(argValue("--capture-fps", "30"));
+  if (!Number.isInteger(captureFps) || captureFps < 1 || captureFps > 60) throw new Error("--capture-fps must be an integer between 1 and 60");
+  const prefix = args.includes("--dark") ? "dark" : "short";
+  const name = `${prefix}_${storyId}_cinema${captureFps === 60 ? "_60fps" : ""}`;
+  const pack = path.join(RAW_DIR, `${name}.${process.pid}.pack`);
+  const metaPath = path.join(RAW_DIR, `${name}.${process.pid}.frames.json`);
+  try {
+    // Drive the player's clock one frame at a time. Screenshot latency never advances the story.
+    await page.addInitScript((fps) => {
+      let time = performance.now();
+      let nextFrame;
+      window.__dreamWarpScheduleFrame = (callback) => { nextFrame = callback; };
+      window.__dreamWarpFrameReady = () => Boolean(nextFrame);
+      window.__dreamWarpStepFrame = () => {
+        const callback = nextFrame;
+        nextFrame = null;
+        time += 1000 / fps;
+        callback(time);
+        return !document.getElementById("endingStoryPanel").classList.contains("hidden");
+      };
+    }, captureFps);
+    await page.route("**/web/app.js?*", (route) => route.fulfill({ path: path.join(ROOT, "web", "app.js"), contentType: "text/javascript" }));
+    await page.goto(`${BASE}/web/index.html?story=story_${storyId}`, { waitUntil: "domcontentloaded" });
+    const start = page.locator("#startCinemaBtn");
+    await start.waitFor();
+    await page.locator("#speedSlider").evaluate((slider) => {
+      slider.value = slider.max;
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.addStyleTag({ content: "#__demo_cursor, .__demo_ripple { display: none !important }" });
+    await start.click();
+    await page.mouse.move(8, VIEWPORT.height - 8);
+    await page.waitForFunction(() => window.__dreamWarpFrameReady(), null, { timeout: 30000 });
+    const cdp = await page.context().newCDPSession(page);
+    const frames = [];
+    let offset = 0;
+    let endingAt = null;
+    const fd = fs.openSync(pack, "w");
+    try {
+      for (let index = 0; index < 120 * captureFps; index++) {
+        const state = await page.evaluate(() => window.__dreamWarpFrameReady() ? window.__dreamWarpStepFrame() : null);
+        if (state === null) {
+          await page.waitForFunction(() => window.__dreamWarpFrameReady(), null, { timeout: 30000 });
+          index--;
+          continue;
+        }
+        const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 91 });
+        const frame = Buffer.from(data, "base64");
+        fs.writeSync(fd, frame);
+        frames.push({ t: index / captureFps, off: offset, len: frame.length });
+        offset += frame.length;
+        if (state && endingAt === null) endingAt = index;
+        if (index % (captureFps * 5) === 0) console.log(`[cinema] ${index / captureFps}s captured`);
+        if (endingAt !== null && index - endingAt >= Math.round(1.8 * captureFps)) break;
+      }
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (endingAt === null) throw new Error("The story did not reach an ending within 120 seconds");
+    const duration = frames.length / captureFps;
+    fs.writeFileSync(metaPath, JSON.stringify({ name, ...VIEWPORT, pack, frames, endedT: duration }));
+    const clip = path.join(REC_DIR, `${name}.mp4`);
+    const stagedClip = path.join(REC_DIR, `${name}.${process.pid}.mp4`);
+    const result = spawnSync("python", [path.join(__dirname, "assemble_clip.py"), metaPath, stagedClip, "--fps", String(captureFps)], { stdio: "inherit" });
+    if (result.status !== 0) throw new Error(`assemble_clip failed for ${name}`);
+    fs.renameSync(stagedClip, clip);
+    fs.writeFileSync(path.join(REC_DIR, `${name}.timeline.json`), JSON.stringify({
+      name, viewport: VIEWPORT, fps: captureFps, captureFps, duration, capturedFrames: frames.length,
+      clip: `recordings/${name}.mp4`, events: [{ name: "cinema_start", t: 0 }, { name: "cinema_end", t: duration }],
+    }, null, 2));
+  } finally {
+    await context.close();
+  }
+}
+
+async function recordShortPlayback(browser, storyId) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "outputs", "stories", storyId, "manifest.json"), "utf8"));
+  const nodes = manifest.dag?.nodes || {};
+  const fork = Object.values(nodes).find((node) => (node.choices || []).some((choice) =>
+    manifest.segments[nodes[choice.next]?.segment]?.transition === "depth_peel"
+  ));
+  const peelChoice = fork?.choices.find((choice) => manifest.segments[nodes[choice.next].segment].transition === "depth_peel");
+  if (!peelChoice?.region) throw new Error("A branch with a depth-peel ending and a visible hotspot is required");
+
+  const { context, page } = await newPage(browser);
+  try {
+    await page.goto(`${BASE}/web/index.html?story=story_${storyId}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.locator("#startInteractiveBtn").waitFor({ timeout: 60000 });
+    const hold = new ScreencastRecorder(page, `short_${storyId}_hold`);
+    await hold.start();
+    await sleep(700);
+    const start = await centerOf(page, "#startInteractiveBtn");
+    hold.mark("start_click");
+    await glideClick(page, start.x, start.y, 500);
+    await page.locator("#pomHintBadge:not(.hidden)").waitFor({ timeout: 20000 });
+    hold.mark("hold_hint");
+    await syntheticPointerLook(page, 5600);
+    hold.mark("hold_end");
+    await page.evaluate(() => document.getElementById("viewportCard").dispatchEvent(new PointerEvent("pointerleave")));
+    await page.mouse.move(24, VIEWPORT.height - 28);
+    await sleep(3100);
+    hold.mark("motion_end");
+    await hold.stop();
+
+    const forkReady = page.locator("#interactCanvas:not(.hidden)");
+    for (let i = 0; i < 180 && !(await forkReady.isVisible()); i++) {
+      if ((await page.locator("#playBtn").textContent()).includes("自动穿行")) await page.keyboard.press("Space");
+      await sleep(500);
+    }
+    await forkReady.waitFor({ timeout: 10000 });
+    const playback = new ScreencastRecorder(page, `short_${storyId}_playback`);
+    await playback.start();
+    playback.mark("fork_ready");
+    const canvas = await page.locator("#glCanvas").boundingBox();
+    const point = ([u, v]) => [canvas.x + u * canvas.width, canvas.y + v * canvas.height];
+    await glide(page, ...point([0.5, 0.18]), 480);
+    await page.keyboard.down("Shift");
+    playback.mark("mirror_open");
+    await sleep(560);
+    for (const choice of fork.choices) {
+      await glide(page, ...point(choice.region), 900);
+      await sleep(1600);
+    }
+    await glide(page, ...point(peelChoice.region), 700);
+    await page.keyboard.up("Shift");
+    playback.mark("choose_ending");
+    await page.waitForFunction(() => {
+      const cue = document.getElementById("interactCue");
+      return !cue.classList.contains("hidden") && cue.textContent.includes("拖拽剥离");
+    }, null, { timeout: 15000 });
+    playback.mark("peel_ready");
+    const [x0, y] = point([0.28, 0.52]);
+    const [x1] = point([0.72, 0.52]);
+    const cdp = await cdpFor(page);
+    await glide(page, x0, y, 560);
+    await sleep(620);
+    playback.mark("peel_drag");
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: x0, y, button: "left", buttons: 1, clickCount: 1 });
+    for (let step = 1; step <= 36; step++) {
+      const x = x0 + (x1 - x0) * step / 36;
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "left", buttons: 1 });
+      await sleep(28);
+    }
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x1, y, button: "left", buttons: 0, clickCount: 1 });
+    await page.locator("#endingStoryPanel:not(.hidden)").waitFor({ timeout: 15000 });
+    playback.mark("ending_shown");
+    await sleep(3600);
+    const map = await centerOf(page, "#storyMapBtn");
+    playback.mark("map_open");
+    await glideClick(page, map.x, map.y, 680);
+    await page.locator(".story-map-card").waitFor();
+    playback.mark("map_ready");
+    await sleep(1700);
+    const group = page.locator(".story-map-card .map-chain-pill").first();
+    if (await group.count()) {
+      await group.scrollIntoViewIfNeeded();
+      const box = await group.boundingBox();
+      await glideClick(page, box.x + box.width / 2, box.y + box.height / 2, 540);
+      await sleep(780);
+    }
+    const visited = page.locator(".story-map-card .map-node-past:not(.map-chain-pill)").last();
+    if (await visited.count()) {
+      await visited.scrollIntoViewIfNeeded();
+      const box = await visited.boundingBox();
+      await glideClick(page, box.x + box.width / 2, box.y + box.height / 2, 620);
+      playback.mark("rewind");
+    }
+    await sleep(4200);
+    playback.mark("map_end");
+    await playback.stop();
+  } finally {
+    await context.close();
+  }
+}
+
 /* ---------------- main ---------------- */
 async function main() {
   const browser = await launch();
@@ -971,6 +1203,14 @@ async function main() {
     }
     if (mode === "map") {
       await recordFeatureMap(browser, argValue("--id", "chronos_clocktower_mystery_22"));
+    }
+    if (mode === "short") {
+      const storyId = argValue("--id", "mirror_clock_labyrinth_demo");
+      await recordCinema(browser, storyId);
+      await recordShortPlayback(browser, storyId);
+    }
+    if (mode === "cinema") {
+      await recordCinema(browser, argValue("--id", "mirror_clock_labyrinth"));
     }
   } finally {
     await browser.close();

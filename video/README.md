@@ -1,4 +1,59 @@
-# DreamWarp 演示视频管线 v4（60fps 真帧录制 + Remotion 合成）
+# DreamWarp 演示视频管线（v4 长片 · v5 60fps 深色短片）
+
+
+## v5 · 《镜钟迷宫》60fps 深色短片（2026-12-30，当前展示成片）
+
+> **成片**：`video/out/dreamwarp-demo-v5-60fps.mp4`（约 77.4 MB，gitignored）+ 封面 `video/out/dreamwarp-demo-v5-60fps.jpg`。
+> **规格**：1920×1080 @ **60 fps** CFR，**75.72 秒 / 4,543 帧**；H.264 High（libx264 `veryfast` CRF 16，maxrate 20M，约 8.0 Mbps）；AAC 48 kHz 立体声（目标 256 kbps）；整体响度 **−16.7 LUFS**、真峰值 **−4.1 dBTP**。
+> **结构**：片头卡 1.8s（DREAMWARP · 幻梦空间 / 《镜钟迷宫》· 从一句话到交互放映）→ 造梦工坊 22.5s（输入开头 6s →《镜钟迷宫》生成记录 6s → 浏览分镜与三条结局 6s → 查看后台任务 4.5s）→ 2.5D 景深 3s → Shift 魔镜预览 5s → 《镜钟迷宫》完整放映 · 已编译版本 41.02s → 片尾卡 2.4s。全部为 60fps 逐帧录制后 1:1 剪辑，无快放；运镜在每个工坊/交互段落对当前操作区域做 1.23–1.36× 平滑推近。
+
+### 相对上一版深色 30fps 版（`video/out/mirror-dark-mainland-hq.mp4`，2026-12-30 02:06）修复了什么
+1. **配音（替换为普通话神经语音包）**：旧版依次使用 Piper `zh_CN-huayan-medium` 与临时生成的「Sound」语音，听感生硬、带有不自然口音。v5 使用 Microsoft Edge TTS 神经语音（`edge-tts`），成片选用 `zh-CN-YunyangNeural`（普通话新闻播音男声，沉稳自然）。`video/out/make-narration.py` 负责逐句合成、裁静音、按画面节奏摆放并峰值归一；`video/out/voice-candidates/` 另备三套可直接替换的完整母带（`YunjianNeural` 宣传片男声 / `YunxiNeural` 年轻男声 / `XiaoxiaoNeural` 温暖女声，均为 `narration-v5.wav`，同为 75.72s 时间线）。
+2. **解说逻辑（与画面逐段对应）**：
+   | 时间（含 1.8s 片头） | 画面 | 解说 |
+   | --- | --- | --- |
+   | 2.25–7.71s | 输入故事开头 | 在造梦工坊写下《镜钟迷宫》的开头：守钟人转动迷宫钟，白昼书房翻成星海。 |
+   | 8.00–12.94s | 生成记录 | 大模型把它补全成故事，拆成分镜，还设计了三条不同的结局。 |
+   | 14.00–19.19s | 浏览分镜与结局 | 沿着分镜往下看，每一幕的画面，以及三条结局的走向，都已经写好。 |
+   | 19.80–23.86s | 查看后台任务 | 点击提交，后台就会按分镜为每一幕生成画面。 |
+   | 24.35–27.56s | 2.5D 定格 | 定格时移动鼠标，前景和背景立刻错开。 |
+   | 27.60–33.14s | 魔镜预览 → 接完整放映 | 按住 Shift 打开魔镜，预览另一条支线。现在，让故事自己往下走。 |
+   32.3–73.3s 的完整放映段不再压解说，只保留轻音效与钟摆滴答，让观众专心看故事。
+3. **卡顿修复（30fps → 60fps 逐帧重录）**：旧版整片 30fps，在 60Hz 屏幕上缩放/滚动/转场时有明显抖动；且原始工坊录屏（`home_mirror_clock_labyrinth_demo.mp4`）按真实时间抓屏，60fps 下 91% 是重复帧。v5 全部改为虚拟时钟逐帧步进：
+   - `video/recorder.mjs cinema --id mirror_clock_labyrinth --dark --capture-fps 60`：驱动播放器时钟逐帧前进 1/60s 再截图，输出 `video/public/recordings/dark_mirror_clock_labyrinth_cinema_60fps.mp4`（41.32s / 2,479 帧；成片取 0–41.02s，该区间无重复帧）。`--capture-fps` 为新增参数（默认 30）。
+   - `video/out/record-workshop-dark-60.mjs` 与 `record-interaction-dark-60.mjs`：Playwright `page.clock.runFor(1000/60)` 步进 + CDP `Page.captureScreenshot`，分别输出 `video/out/workshop-dark-60.mp4`（1,350 帧 / 22.5s）与 `interaction-dark-60.mp4`（480 帧 / 8s）。
+   - 旧 30fps 源片段已备份在 `video/out/archive/dark30/`。
+4. **科技感片头/片尾与声音设计**：`video/out/build-v5-60.py` 统一渲染 — 片头/片尾卡为 1920×1080 深空渐变 + 青蓝光晕 + 星点微闪 + 扫光带 + Bahnschrift 技术字体；场景间保留深色 UI 录制 + 顶部青色细线字幕条 + 推近运镜。`video/out/make-effects-v5.py` 生成与新时间线对齐的音效床（键入/点击 tick；7.8s / 24.25s / 27.22s / 32.22s 及影院 7 个转场时刻的 airy sweep；38.5s 起每 1.2s 一次的柔和钟摆 tick），`video/out/mix-v5.py` 用两段 `loudnorm`（语音 I=−16 → 总混音 I=−13.5 / TP=−1.2）混音。
+5. **诚实标注**：造梦工坊段是对已保存的真实生成记录（含真实 `/api/dream` 响应与 GPU 提交 1183840）的逐帧回放；完整放映段采用已编译的 `mirror_clock_labyrinth` 版本，片内字幕标注「已编译版本」，介绍页视频下方脚注同步说明。新分镜 `mirror_clock_labyrinth_demo` 的集群任务 1183840 仍在排队（`video/auto_pipeline.py --short-story mirror_clock_labyrinth_demo --interval 60 --timeout-hours 40` 仍在轮询）；拉回产物后可按流程重录影院段替换。
+
+### 客观验收（`python video/out/verify-v5.py video/out/dreamwarp-demo-v5-60fps.mp4`）
+- 视频：H.264 1920×1080 @ 60fps，4,543 帧 / 75.72s，8.0 Mbps；全片无亮度 <5 的暗帧；平均帧间差 1.22。仅有重复帧出现在片头淡入/片尾字卡（星点微闪与淡出，属静态设计）和 1 帧剪切边界，实际录制段落无冻结、无丢帧式跳变；动效 2s 窗口均值为 0.16–3.74，分布连续。
+- 音频：AAC 48 kHz 双声道，−16.7 LUFS，真峰值 −4.1 dBTP，无削波；语音 6 句分别落在 2.2–7.7 / 8.0–12.9 / 14.0–19.2 / 19.8–23.8 / 24.3–27.5 / 27.6–33.1s，与画面对应。
+- 网页：介绍页（`web/cinema_gallery.html`）在 1440px 深/浅主题与 390px 移动端零报错、无横向溢出；视频组件在本地预览页（`http://127.0.0.1:8769/web/cinema_gallery.html#project-demo`，`video/out/mirror-preview-web`）元数据为 1920×1080 / 75.72s，交互展台（扩散揭示、评分矩阵、算子、2.5D、画幅、讲解模式）全部可切换。
+
+### 复现命令（仓库根目录）
+```powershell
+python scripts/serve_web.py --port 8000        # 供 recorder.mjs 使用（index.html + outputs）
+python video/out/record-workshop-dark-60.mjs   # 依赖 8769 预览服务上的 web/home.html
+node video/recorder.mjs cinema --id mirror_clock_labyrinth --dark --capture-fps 60
+python video/out/record-interaction-dark-60.mjs
+python video/out/build-v5-60.py video/out/mirror-v5-1080p60-video.mp4
+python video/out/make-effects-v5.py
+# 生成语音（需 edge-tts；本机装在 job tmp 的 tts/ 目录，PYTHONPATH 指向它）
+python video/out/make-narration.py zh-CN-YunyangNeural video/out/voice-candidates/YunyangNeural/narration-v5.wav 1.8 75.72
+python video/out/mix-v5.py video/out/mirror-v5-1080p60-video.mp4 video/out/voice-candidates/YunyangNeural/narration-v5.wav video/out/mirror-effects-v5.wav video/out/dreamwarp-demo-v5-60fps.mp4
+python video/out/verify-v5.py video/out/dreamwarp-demo-v5-60fps.mp4
+```
+- 更换配音：把上面 `mix-v5.py` 里的语音换为 `video/out/voice-candidates/<另一音色>/narration-v5.wav` 重新混音即可（视频流直接 copy，数秒完成）。
+- 同步本地预览页：`python video/out/update-preview-web.py dreamwarp-demo-v5-60fps.mp4`（把仓库 `web/cinema_gallery.html` 复制到 `video/out/mirror-preview-web/web/` 并启用 `#project-demo` 视频）。
+
+## 下一版录制与网页接入
+
+- v4 及之前的录制默认启用象牙纸浅色主题；v5 展示短片按「深色主题 + 科技感」要求，用 `--dark`（`recorder.mjs` / 两个 `record-*-dark-60.mjs`）在打开网页前写入 `dreamwarp_color_mode=dark`。
+- 工坊录制的 `home --story <id> --submit` 会真实点击「提交集群 GPU 生成」，核对提交的故事板和工坊的实时响应，并保存响应和任务编号到 `public/recordings/`。后续放映素材应从该任务的产物录制。
+- 项目介绍页的第一个内容区可嵌入成片。用 `python scripts/build_gh_pages.py --demo-video <成片路径.mp4>` 构建预览，或把发布版放在 `web/assets/dreamwarp-demo.mp4` 后按常规命令构建。没有成片时，页面隐藏播放器。
+- 《镜钟迷宫》首版的实录分镜包含 7 幕主线和「归还时间、留在书库、驶入星海」三条结局。录制并提交用 `node video/recorder.mjs home --story mirror_clock_labyrinth_demo --submit --gpu-seeds 2`，完成后用 `python video/auto_pipeline.py --short-story mirror_clock_labyrinth_demo` 拉回本任务、录制放映并构建最终网页。
+- 排队时可录制入库版做预览：`node video/recorder.mjs short --id mirror_clock_labyrinth`。合成时传 `python video/render_short_demo.py --preview-playback mirror_clock_labyrinth --out video/out/mirror-clock-preview.mp4`，构建网页时加 `--demo-preview`。视频和网页都会标明使用已编译样片。正式成片需对应实录提交的 manifest。
 
 本目录用于生成 DreamWarp 演示视频：**放慢节奏，只完整呈现“一个故事的生成过程 + 完整播放与互动流程”**——真实调用 DeepSeek `/api/dream` 录制造梦工坊，再以 22 幕分支长片 **《零点钟楼：逆流时砂与双生真凶》** 为主推，依次展示 **2.5D 定格展演 → 魔镜透视 × 分叉选择 → 终章分叉 × 四重命运 → 剧情星图**。v4 成片 **93.28 秒 / 5,597 帧 @ 60fps**，全部使用 1× 真实录制素材（不加速、不预重定时）。
 

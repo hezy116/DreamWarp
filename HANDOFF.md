@@ -1,8 +1,8 @@
 # DreamWarp Agent Handoff Document
 
 > **新 Agent 工作目录**：`~\Desktop\CS172\Project\DreamWarp`（即 `C:\Users\T14\Desktop\CS172\Project\DreamWarp`）  
-> **当前版本**：v6.5（含 v4 演示视频、恢复原版并微调的项目介绍页、全站浅色模式） · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
-> **交接时间**：2026-12-29（新增「项目介绍页亮点化改造」设计，见 §0，下一 Agent 优先阅读）
+> **当前版本**：v6.6（含 v5 60fps 深色演示短片、介绍页亮点化与面向观众改写、全站浅色模式） · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
+> **交接时间**：2026-12-30（新增 §0.9：演示视频 v5 与介绍页面向观众改写；§0 设计已由后续提交实现，见 §0.9）
 
 ---
 
@@ -203,14 +203,38 @@ npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 -
 6. **集群约束**：只取消/轮询自己提交的 `dw-` 演示任务，绝不碰用户自己的集群任务；恒源云 3090 已关机，不再使用（其密码从未写入仓库，也不要在文档/命令中出现）。
 
 
+
+### 0.9 演示视频 v5 与介绍页面向观众改写（2026-12-30 已完成并接入本地预览）
+
+> 用户最新反馈：前一版新视频“中文配音像汉奸”，要求“正常的高质量汉语配音，像宣传视频语音包、自然像真人”，并检查修复卡顿；随后设定目标：视频清晰、分辨率高、流畅无卡顿，普通话高质量语音有“活人感”，有科技感（参考何同学、3Blue1Brown），完整流畅地展示和解说一个完整故事的生成与演示环节；网页项目介绍板块按清晰主线和逻辑排序，面向观众而非软件工程师，专业词汇必须解释；以观众视角反复审视视频与网页配合。  
+> **注意**：上一 Agent（Codex）曾声称已把视频工作写入 `HANDOFF.md`，但该文件当时实际没有“镜钟/视频 v5”相关记录（只留下 `video/README.md` 的「下一版录制与网页接入」小节与工作区未提交改动）。视频与网页现状以 `video/README.md` 的「v5」节和本节为准。
+
+- **最终成片**：`video/out/dreamwarp-demo-v5-60fps.mp4`（**77,376,054 字节 ≈ 77.4 MB**，gitignored）+ 封面 `video/out/dreamwarp-demo-v5-60fps.jpg`（28.6s 魔镜画面）；中间无音轨母版 `video/out/mirror-v5-1080p60-video.mp4`。规格：**1920×1080 @ 60 fps CFR / 4,543 帧 / 75.72 s**，H.264 High（libx264 `veryfast` CRF 16，maxrate 20M，视频 8.0 Mbps），AAC 48 kHz 立体声，整体 **−16.7 LUFS / 真峰值 −4.1 dBTP**。
+- **结构**：片头卡 1.8s → 造梦工坊 22.5s（输入故事开头 6s / 《镜钟迷宫》生成记录 6s / 浏览分镜与三条结局 6s / 查看后台任务 4.5s）→ 2.5D 景深 3s → 按住 Shift 魔镜预览 5s → 《镜钟迷宫》完整放映 · 已编译版本 41.02s → 片尾卡 2.4s。工坊与交互段每个镜头对当前操作区域做 1.23–1.36× 平滑推近（科技感运镜）。
+- **配音（替换旧 TTS）**：旧版用 Piper `zh_CN-huayan-medium` 与临时生成的 Sound 语音，听感生硬、口音不自然。v5 改用 **Microsoft Edge TTS 神经语音**（`edge-tts`，`zh-CN-YunyangNeural` 普通话新闻播音男声），`video/out/make-narration.py` 逐句生成、裁静音、按画面时间摆放、峰值归一；另备 3 套可直接替换的完整母带：`video/out/voice-candidates/{YunjianNeural,YunxiNeural,XiaoxiaoNeural}/narration-v5.wav`（与成片同时间线，换配音只需替换 `mix-v5.py` 的语音参数重混，视频流 copy）。解说词 6 句（含 1.8s 片头偏移）：2.25–7.71s 输入开头；8.00–12.94s 生成记录；14.00–19.19s 浏览分镜；19.80–23.86s 提交任务；24.35–27.56s 2.5D 定格；27.60–33.14s 魔镜预览并引出完整放映。完整放映段（32.3–73.3s）不压解说，只留轻音效与钟摆滴答。
+- **流畅度修复（30fps → 60fps 逐帧重录）**：旧版整片 30fps，缩放/滚动/转场在 60Hz 屏幕上有明显抖动；更早的真人时间抓屏 `home_mirror_clock_labyrinth_demo.mp4` 在 60fps 下 91% 是重复帧。v5 全部用虚拟时钟逐帧步进重录：
+  - `node video/recorder.mjs cinema --id mirror_clock_labyrinth --dark --capture-fps 60` → `video/public/recordings/dark_mirror_clock_labyrinth_cinema_60fps.mp4`（41.32s / 2,479 帧；成片取 0–41.02s，无重复帧）。`--capture-fps` 是本次给 `recorder.mjs` 新增的参数（默认 30，向后兼容）。
+  - `video/out/record-workshop-dark-60.mjs`、`record-interaction-dark-60.mjs`：Playwright `page.clock.runFor(1000/60)` + CDP `Page.captureScreenshot` 逐帧截图 → `video/out/workshop-dark-60.mp4`（1,350 帧 / 22.5s）、`interaction-dark-60.mp4`（480 帧 / 8s）。旧 30fps 深色源备份于 `video/out/archive/dark30/`。
+  - `video/out/build-v5-60.py` 统一渲染（含片头/片尾深空星点+青蓝光晕+扫光卡，Bahnschrift 技术字体），`video/out/make-effects-v5.py` 生成与新时间线对齐的音效（键入/点击 tick、7 个转场与 4 个段落切换的 sweep、影院段每 1.2s 柔和 tick），`video/out/mix-v5.py` 两段 `loudnorm` 混音。
+- **客观验收**（`python video/out/verify-v5.py video/out/dreamwarp-demo-v5-60fps.mp4`）：H.264 1920×1080 @60fps / 4,543 帧 / 75.72s / 8.0 Mbps；无亮度 <5 的暗帧；除片头淡入与片尾字卡（星点微闪的静态段）及 1 帧剪切边界外无重复帧，录制段落无冻结/跳帧；音频 −16.7 LUFS / −4.1 dBTP / 无削波；语音 6 句落在预定时间窗，与画面对应。
+- **真实性与待办**：工坊段是对已保存的真实 `/api/dream` 记录与 GPU 提交（任务 **1183840**）的逐帧回放；完整放映段采用已编译的 `mirror_clock_labyrinth`，片内字幕与网页脚注均标明「已编译版本」。新分镜 `mirror_clock_labyrinth_demo` 的集群任务 1183840 仍在排队（`video/auto_pipeline.py --short-story mirror_clock_labyrinth_demo --interval 60 --timeout-hours 40` 轮询中）；拉回产物后可按 `video/README.md` 正式流程重录影院段替换。
+- **网页视频接入**：`web/cinema_gallery.html` 的 `#chapter-overview` 顶部有 `#project-demo`（默认 `hidden`，`scripts/build_gh_pages.py --demo-video <mp4>` 或 `web/assets/dreamwarp-demo.mp4` 存在时启用）；本地预览服务（`video/out/serve-mirror-preview.py`，端口 8769）的 `video/out/mirror-preview-web` 已同步最新页面 + 视频 + 封面，并补齐 24 张缺失作品图（页面 0 个 404）。预览：`http://127.0.0.1:8769/web/cinema_gallery.html#project-demo`。
+- **介绍页面向观众改写（`web/cinema_gallery.html`）**：
+  - 主线顺序：00 星河 → 01 全貌（演示视频 + 五步管线）→ 02 大模型故事编排 → 03 剧情分支与空间树 → 04 画面生成与质量关卡 → 05 12+1 可逆算子 → 06 超分、外绘与场景变换 → 07 2.5D 交互放映厅 → 08 五重美学与实测 → 09 片库。开头亮点导览扩为 7 个胶囊（桌面 4×2 网格）。01 章新增阅读引导与“第五章算子 / 第六章外绘”对照提示。
+  - 文案改为“白话解释在前、术语在后”：故事圣经/因果信物/转场算子/有向无环图/Prompt 互斥/JSON 校验/潜空间 VAE/SDPA/SigLIP/隐藏度 C/领先幅度 Δ/HSV/人体护栏/Householder 反射/拉普拉斯金字塔/CIE Lab/MAE/POM/WebGL2/target_texture/LRU/manifest/verify_phase2/硬切/K=3 等全部补充了直白解释；修正 16:9 预设（1280×768 实为 5:3 接近 16:10）说明；海报/标题/按钮与静态 fallback（`opPlain`、`depth25dPlain`）与 JS 数据同步。
+  - `web/home.html` 介绍入口的“54 部展品”更新为 60；`#project-demo` 脚注明示“真实生成记录逐帧回放 + 已编译版本放映 + 新 GPU 任务排队”。
+  - 验证：1440px 深/浅主题 0 控制台错误、390px `scrollWidth == clientWidth == 390`；所有交互（扩散双/三视角切换、评分矩阵、画幅切换、四算子、7 视频算子、2.5D 四场景、讲解模式）切换正常；`verify_phase2.py` ALL PASSED；内联脚本 `node --check` 通过。
+- **后续可选**：把成片随 gh-pages 发布（`python scripts/build_gh_pages.py --out ../gh_pages_site --demo-video video/out/dreamwarp-demo-v5-60fps.mp4 --demo-preview`，成片 77.4 MB 低于 GitHub 100 MB 单文件限制）；若只想改配音，用 `voice-candidates` 中另一音色重跑 `mix-v5.py` 并复制到预览目录即可。
+
+
 ---
 
 ## 1. 仓库与服务当前状态
 
-- **Git 分支与最新提交**（以 `git log` 为准；以下为 2026-12-29 交接时状态）：
-  - `main`：最新提交以 `git log` 为准；2026-12-29 已落库的近期节点：`2d2f555`（§0 介绍页亮点化设计落库）、`59a69bb`（全站浅色模式）、`ae68202`（v4 README 对齐）、`d2dea3b`（恢复原版介绍页 + 小步微调）、`fbd7d45` / `309ac4b`（回退整页重写）、`9195d13`（演示视频 v4 93.28s）
-  - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（419 文件 / `21.37 MB`，最新 `7df33ba`），每次 `main` 的 `web/` 或 `docs/DreamWarp_Architecture_Guide.html` 改动后必须重建并推送
-- **本地 Web 服务**：**端口 `8000` 已主动关闭**（释放给新会话按需启动）。
+- **Git 分支与最新提交**（以 `git log` 为准；以下为 2026-12-30 交接时状态）：
+  - `main`：已落库节点包括 `77e2fc9`（介绍页亮点化：00–09 标尺、五步管线、扩散/评分/外绘/画幅展台）、`2d2f555` / `e40773f`（HANDOFF 交接设计 + v4 视频管线）、`59a69bb`（全站浅色模式）、`d2dea3b`（恢复原版介绍页 + 小步微调）等；2026-12-30 视频 v5 + 网页面向观众改写 + 文档更新的提交见 `git log` 最新一条。
+  - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（基线 419 文件 / `21.37 MB`，上次发布 `7df33ba`），每次 `main` 的 `web/` 或 `docs/DreamWarp_Architecture_Guide.html` 改动后必须重建并推送；是否已把 v5 视频与亮点页发布以 `gh-pages` 最新提交为准。
+- **本地 Web 服务**：2026-12-30 交接时 `serve_web.py --port 8000`（仓库根）与 `video/out/serve-mirror-preview.py --port 8769`（`video/out/mirror-preview-web`）仍在运行；新会话可按需停止/重启。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：
   ```powershell
   git -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 push origin main
@@ -311,7 +335,8 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 
 ## 6. 交班状态、已知小项与后续待办
 
-- **亮点功能与技术改造**：`web/cinema_gallery.html` 已加入 00–09 标尺、五步管线、两遍 DeepSeek 编排、两／三视角揭示、真实 SigLIP 矩阵、算子导览、2.8× 外绘对比、四画幅切换与实测数据板。保留原有 B612、剧情树、四算子与七组钟楼素材、2.5D 展台、帷幕和片库。评分展示已归档的指标，画幅使用四部作品的真实输出。
+- **亮点功能与技术改造**：`web/cinema_gallery.html` 已加入 00–09 标尺、五步管线、两遍 DeepSeek 编排、两／三视角揭示、真实 SigLIP 矩阵、算子导览、2.8× 外绘对比、四画幅切换与实测数据板；2026-12-30 进一步把全页文案改为面向观众的白话解释（详见 §0.9），并在演示视频下方加真实性脚注。保留原有 B612、剧情树、四算子与七组钟楼素材、2.5D 展台、帷幕和片库。评分展示已归档的指标，画幅使用四部作品的真实输出。
+- **演示视频 v5（2026-12-30）**：`video/out/dreamwarp-demo-v5-60fps.mp4` — 1920×1080 @ 60fps，75.72s / 4,543 帧，77.4 MB；Edge TTS `zh-CN-YunyangNeural` 普通话解说（另 3 套候选音色可秒换）+ 全新片头/片尾卡 + 对齐音效，−16.7 LUFS。替代旧的 30fps 深色版 `mirror-dark-mainland-hq.mp4`。新分镜 GPU 任务 1183840 仍排队，影院段暂用已编译版本并已标注。详见 §0.9 与 `video/README.md`「v5」。
 - **验证与发布**：本地 `verify_phase2.py`、内联 JS 语法检查、Edge 交互及 390px 深浅色检查通过。GitHub Pages 静态产物已在忽略目录 `dist_gh_pages/` 完成构建与审计，包含 17 部作品、419 个文件，约 21.40 MB。在线站点由 `gh-pages` 分支发布。
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。

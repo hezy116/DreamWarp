@@ -1,16 +1,161 @@
 # DreamWarp Agent Handoff Document
 
 > **新 Agent 工作目录**：`~\Desktop\CS172\Project\DreamWarp`（即 `C:\Users\T14\Desktop\CS172\Project\DreamWarp`）  
-> **当前版本**：v6.2 · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
-> **交接时间**：2026-12-28
+> **当前版本**：v6.5（含 v4 演示视频、恢复原版并微调的项目介绍页、全站浅色模式） · **在线展厅**：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)  
+> **交接时间**：2026-12-29（新增「项目介绍页亮点化改造」设计，见 §0，下一 Agent 优先阅读）
+
+---
+
+
+## 0. 【当前最高优先级任务】项目介绍页「亮点功能与技术」改造（设计已定，待实施）
+
+> 用户原话（2026-12-29）：  
+> “项目介绍栏目，我主要想介绍项目的亮点功能及其技术，例如 2.5D、不同算子、大模型故事编排/剧情分支、diffusion 生图/扩图、场景变换等等。若我有遗漏帮我补充，然后先设计一份讲解顺序和网页设计计划。”  
+> 用户随后要求：“将这个设计写入交接文档，确保另一个 agent 阅读后能准确把握项目要求和实施方式。”  
+> **状态：本计划尚未写码（截至 `59a69bb` 的工作区仅包含上一轮的恢复原版介绍页微调 + 全站浅色模式）。下一 Agent 以本节为实施依据；若用户有新反馈以用户为准。**
+
+### 0.1 当前基线（改之前先理解，避免重复踩坑）
+
+- **视频 v4**：`video/out/dreamwarp_demo.mp4` 已是 93.28s / 5,597 帧，只呈现「造梦工坊真实生成 + 完整交互流程（2.5D → 魔镜×分叉 → 终章分叉×四结局 → 剧情星图）」。**视频已展示操作效果；介绍页用于随后深入讲亮点与技术**，不要把页面做成第二个播放器。
+- **用户最在意“保留原版介绍页气质”**：此前将 `web/cinema_gallery.html` 整页重写为简洁汇报页（`fbabbfd` / `cd9439d`）被用户明确否决（“这次改动不好，撤回。应该参照之前的介绍页，做小的微调和改动”）。现已恢复原版 B612 粒子星球 + 蚀刻/纪念碑谷插画 + 互动展台页面，并做过如下小步微调（`d2dea3b`）：
+  - 章节顺序已重排为 **工坊 `#chapter-workshop`（CHAPTER I）→ 2.5D `#chapter-25d`（II）→ 剧情树 `#chapter-spatial`（III）→ 算子 `#chapter-operators`（IV）→ 美学 `#chapter-aesthetics`（V）→ 片库 `#chapter-catalog`**；右侧标尺 `00 星河 / 01 工坊 / 02 2.5D / 03 剧情树 / 04 算子 / 05 美学 / 06 片库`，内联脚本 `sections` 数组顺序与之一致。
+  - 算子章尾部新增 `#videoOps`「《零点钟楼》七幕核心算子 · 真实舞台图」（7 组 chronos 舞台图 A→B，点击 tab 重播 2.4s DOM+rAF 变换）。
+  - 右侧标尺新增 `#presentToggle`「🎤 讲解模式」（快捷键 `P`，切 `body.present-mode` 隐藏 `.chapter-art` / `.illus-tag`）；新增 ← → ↑ ↓ / PageUp / PageDown 章节翻页（落点偏移 64px）。
+  - 展品计数 60（开屏/片库）并由 `../outputs/index.json` 动态覆盖。
+  - 浅色模式（`59a69bb`）：`home.html` / `cinema_gallery.html` / `index.html` 共享 `localStorage["dreamwarp_color_mode"] = "light" | "dark"`，`<body>` 后紧邻内联脚本首帧前把 `data-theme` 设为 `ivory-atelier`（浅色）或 `obsidian-louvre`（深色）；导航新增 `.mode-toggle#colorModeToggle`；切换时 gallery 调用 `particlePlanet.syncThemeColors()` 与 `skyCtrl.syncThemeColors()`。**所有新增章节/组件必须同时适配浅色与深色**。
+- **硬约束**：
+  - **不得改动主页 `web/home.html`**（及其 `home.css / home.js`），也不改放映厅 `web/index.html` 的行为（本任务范围内）。
+  - 保持原版视觉语言：B612 粒子星球、两种插画风（`chapter-banner` / `chapter-banner.alt` 交错）、`.split-showcase`、`.stage-frame`、`.op-tabs` / `.op-tab`、`.plain-note`、`.op-footnote`、`.opening-stats` 数字胶囊；**不要引入新配色体系、不要整页重写**。
+  - 零外部 CDN；新图片一律在 `web/cinema_gallery.html` 中写**字面** `../outputs/...png`（`scripts/build_gh_pages.py` 的正则只识别字面 `../outputs/*.png|jpg|jpeg` 并转 WebP；动态拼接 `CB + "stage.png"` 会漏转并在审计 404）；新增引用前确认 `web/../outputs/...` 源文件存在。
+  - 页面为单文件内联 CSS/JS，解锁缓存靠刷新（无 `?v=`）；若改 `home.css/home.js/style.css/app.js/storymap.js` 才需按 §5 递增版本号。
+  - 所有新数据/指标必须来自仓库真实记录（`README.md`、`video/README.md`、`docs/EVOLUTION.md`、`docs/color_invert_improvement_report.md`、`outputs/**/metrics.json`、`outputs/stories/chronos_clocktower_mystery_22/storyboard.json` 等），**禁止编造分数**；若某候选算子级别的打分数据找不到，就退回展示汇总指标卡。
+
+### 0.2 亮点清单（用户列的 + 补充的，页面内容依据）
+
+用户已列：2.5D、不同算子、大模型故事编排/剧情分支、Diffusion 生图/扩图、场景变换。  
+需补充并纳入页面的亮点（均有现成素材/指标）：
+
+| 板块 | 亮点 | 技术要点 / 可展示素材 | 真实数据（可用于页面数字胶囊/卡片） |
+| --- | --- | --- | --- |
+| 生成核心 | 像素空间多视角扩散 | DeepFloyd IF Stage I 64p → Stage II 256p；像素空间对 K≥2 视图同步去噪（避免潜空间 VAE 非等变导致副视角糊）；K=3 单图三视角 `rot180_luma`；原生 SDPA 真 Batch | Stage I 提速 2.19×；样本：白昼古井↔午夜银河（`little_prince_v5_spatial_tree/branch_well_stage_0/1.png`）、雪山村落↔白须老者（`stage2_v3/scale_3.png` 与 `stage2_v3/stage_4_rot180.png`）、三视角 `tri_view_chronos_observatory_v5`（先确认文件存在） |
+| 自研算子 | `luma_invert` + 12+1 可逆算子家族 | Householder 正交亮度反相（‖HᵀH−I‖∞ < 10⁻⁷），只翻明暗保留色相；双射 T / T⁻¹ 可逆；其余：`inner_circle`、`quad_swap`、`transpose`、`rotate180`、`rgb_cycle`、`concentric_rings`、`roll_x_half`、`flip_v`、`hybrid`、`jigsaw`、K=3 `rot180_luma` 等（准确名单以 `README.md` / `docs/color_invert_improvement_report.md` 为准） | 《枕中记》荧光伪影 **59.32% → 0.02%**，CLIP **23.15 → 28.49**；chronos 7 幕真实舞台图已在 `#videoOps` |
+| 质量裁判 | SigLIP-384 赛马 + 四层护栏 | K×K 交叉相似度矩阵、隐藏度 C、交叉 Margin Δ、负 Margin ×3.5 强惩罚、HSV 防荧光惩罚、四层防残缺人体护栏、同故事算子防重复正则 | 三传送门空间树 **C=0.901 / Δ=+4.95**（13 幕 anatomy_penalty 全 0）；hybrid 瀑布骷髅 **C=0.967 / Margin +10.97**；最高 CLIP **32.2** |
+| 图像质量 | Swin2SR 4× 对称超分 + SDXL 零退化精修 | 双向/K 向对称超分；SDXL 域对齐 strength=0.16 | 超分后再外绘，细节不糊 |
+| 场景变换 | 2.6–2.8× 偏心无边框外绘 + 多传送门空间树 | 释放约 85% 外围画布；6 层拉普拉斯金字塔 + 局部径向 CIE Lab 对齐；同一全景嵌入多个传送门，零切屏空间分叉；`zoom_in / zoom_out / dual_portal_out / dual_portal_in / rotate180 / depth_peel` 等转场 | 外绘跳变 MAE **20.65 → 0.22**；《小王子》**66 段 · 66 节点 · 6 结局 · 0 处硬切** |
+| 画幅 | 多分辨率画幅 | `1:1` 1024 / `16:9` 1280×768 / `4:3` 1024×768 / `3:4` 768×1024 | 多分辨率四重奏最高 **CLIP 32.2**（京都电车） |
+| 2.5D 底层 | Depth Anything V2 + WebGL2 8 步 POM | 离线深度估计 + 缩放深度连续对齐；8 步视差遮挡；权重驱动 1.6% 过采样消边框扭曲；`target_texture` 终态零跳变；纪念碑谷法线浮雕打光 | 本地首帧 **8.1s → 1.6s**；稳定 60fps；放映厅现有 4 场景展台可复用 |
+| 交互细节 | 魔镜透视 / 分叉 / 剧情星图 / depth_peel | 仅在分叉口按住 Shift（或右键）开圆形水波魔镜实时预览支线；悬停 1.15s 或点击 / 数字键 1·2·3 选择；线索道具解锁隐藏结局；星图点击已探索节点逆变换回溯，未解锁严格锁定；终章 `depth_peel` 拖拽剥离 2.5D 景深层；结局自回归流式“结局回响” | 《零点钟楼》**25 节点 · 2 分叉 · 4 结局**；支线 A 得「双生印记」解锁结局三，支线 B 得「天鹅绒假面」解锁结局四 |
+| 故事导演 | 两遍 DeepSeek 编排 + 审计重试 + 透明工作台 | Pass 1 故事圣经（`visual_bible` / 因果信物）；Pass 2 动态分镜 4–22 幕（或分片组装 56 幕 DAG）+ 转场算子选择；主体名词重叠、JSON 校验、失败自动重试；中文自定义画风自动英文化；网页端透明可改 | 真实调用《月牙泉下莲铃归》：Pass 1 **6.9s** + Pass 2 **11.5s**，一次通过（`video/public/recordings/home_dream_dunhuang_deer.response.json`，gitignored） |
+| 工程落地 | Slurm CS172 自动编译 + 纯静态零 CDN | submit / poll / pull / `verify_phase2` 全自动；17 部精选 WebP 静态站约 21 MB；shader 分 bundle 懒链接、纹理渐进加载、LRU 96 显存回收 | 22 幕长片约 2h19m；7 幕约 5.5 分钟；gh-pages 419 文件 / 21.37 MB |
+
+### 0.3 讲解顺序（建议 15 分钟；8–10 分钟精简版见下）
+
+主线：**“一句话 → 一部可交互 2.5D 电影”**；先总览，再按「故事层 → 画面层 → 质量层 → 场景层 → 交互层 → 落地数据」展开。视频已经演过操作，讲解重点讲“技术为什么成立”。
+
+| 序 | 时间 | 主题 | 关键话术 / 要点 | 网页章节 |
+| --- | --- | --- | --- | --- |
+| 0 | 0:00–0:40 | 开场定位 | 视频看效果，下面拆技术：两大关键词「像素空间可逆」「连续无切屏」 | 00 星河 |
+| 1 | 0:40–1:30 | 五步全景 | 故事导演 → 像素扩散 → 赛马护栏 → 超分外绘 → 2.5D 交付 | 01 全貌 |
+| 2 | 1:30–3:30 | 大模型故事编排 | 两遍 LLM：故事圣经 → 动态分镜与算子选择；因果信物、Prompt 互斥审计、自动重试；真实耗时 6.9+11.5s | 02 故事 |
+| 3 | 3:30–5:00 | 剧情分支 | 小王子 66 段/6 结局；《零点钟楼》25 节点/2 分叉/4 结局；线索解锁、多传送门空间树、零切屏 | 03 分支 |
+| 4 | 5:00–7:00 | 像素空间多视角扩散 | 为什么在像素空间而非潜空间；K≥2 同步去噪；K=3 三视角；现场揭示 2–3 组真实双视图 | 04 扩散 |
+| 5 | 7:00–9:00 | 12+1 算子 × luma_invert | 算子=双射可逆（T 与 T⁻¹）；现场玩 4 原生展台 + 7 组 chronos；重点讲 luma_invert 为何不产生荧光伪影 | 05 算子 |
+| 6 | 9:00–10:00 | 质量裁判与护栏 | SigLIP-384 赛马矩阵、隐藏度 C、负 Margin、防荧光/人体护栏；59.32%→0.02%、CLIP 23.15→28.49 | 04 下半（或 05 末尾） |
+| 7 | 10:00–12:00 | 超分 · 外绘 · 场景变换 | Swin2SR 4× → SDXL 精修 → 2.8× 偏心外绘 → 6 层金字塔 + Lab 消接缝；多传送门；多画幅；MAE 20.65→0.22 | 06 外绘 |
+| 8 | 12:00–14:00 | 2.5D 与交互放映厅 | Depth Anything V2 + 8 步 POM；2.5D 定格；魔镜、悬停分叉、星图回溯、depth_peel、结局回响 | 07 2.5D |
+| 9 | 14:00–15:00 | 实测与落地 | CS172 编译表、17 部精选静态站、性能 8.1s→1.6s、60fps；收尾回扣主线 | 08 数据 / 09 片库 |
+
+**8–10 分钟精简版**：0 → 1 → 2（精简）→ 4 → 5（重点 luma_invert）→ 7（只讲外绘 + 多画幅）→ 8 → 9 收尾；剧情分支与护栏留给提问展开。
+
+### 0.4 网页目标结构（建议 9 章 + 片库；默认实施口径）
+
+> 用户尚未逐条批准以下默认项，但交接时以“按此默认实施”为准；若用户临时改动以用户为准：  
+> **默认 A**：新增两章各自独立成章 ——「04 像素空间扩散 × 质量护栏」「06 超分 · 外绘 · 场景变换」。  
+> **默认 B**：原 `#spatialCanvas`（空间 zoom + 传送门演示）与 SVG 剧情树**留在 03 剧情分支**；06 另做独立外绘滑块与画幅切换，避免重复大画布。
+
+| 章 | anchor（建议 id） | 来源 | 核心内容 | 互动 / 组件 |
+| --- | --- | --- | --- | --- |
+| 00 星河 | `#act-opening` | 保留原 B612 开场 | 原版视觉；统计更新为 60 部展品 · 12+1 可逆算子 · 4 结局 · 0 硬切；增加 3 个“亮点导览”胶囊（故事编排 / 像素扩散 / 2.5D 放映）直达章节 | 原 `b612ParticleCanvas` 不动 |
+| 01 全貌 · 五步管线 | `#chapter-overview`（新增） | **新增（短章）** | 5 张步骤卡：故事导演 → 像素空间扩散 → 赛马与护栏 → 超分·外绘·多画幅 → 2.5D / WebGL2；每卡一句原理 + 一个数字 | 点击步骤卡平滑滚动到对应章节；使用 `.chapter-num` + 自定义轻量卡片，沿用旧风格与浅/深色变量 |
+| 02 大模型故事编排 | `#chapter-workshop` | 扩充原“工坊”章（原 CHAPTER I → 新 CHAPTER II） | 保留原 banner / 统计 / 三个入口按钮；新增两遍 LLM 流程图（Pass 1 圣经 / Pass 2 分镜）、真实调用《月牙泉下莲铃归》卡片（6.9s + 11.5s、7 幕节拍）、`因果信物 / 互斥审计 / 自动重试 / 自定义画风英文化` 标签 | 静态卡片 + 保留按钮（去造梦工坊 / 打开故事导演 / 架构画册） |
+| 03 剧情分支 × 空间树 | `#chapter-spatial` | 扩充原“剧情树”章（→ CHAPTER III） | 保留原 SVG 树 + `#spatialCanvas` 空间 zoom；改/补文案：DAG 分支、25 节点 2 分叉 4 结局、66 段 6 结局、线索解锁、多传送门零切屏、魔镜/星图一句串联 | 保留原 tree/scrubber/portals；补《零点钟楼》链接按钮 |
+| 04 像素空间扩散 × 质量护栏 | `#chapter-diffusion`（新增） | **新增章（→ CHAPTER IV）** | 上半：DeepFloyd IF Stage I/II、像素空间同步去噪 K=2/K=3、为何不用潜空间；下半：SigLIP-384 赛马、C/Δ、负 Margin ×3.5、防荧光/人体护栏、算子防重；实测指标卡 | ① 双视图揭示滑块（3 组 tab，拖动/自动演示 A→B）；② 赛马打分矩阵（2–4 个候选按钮切换显示 C、Δ、惩罚；数据来自真实 metrics，缺则用汇总卡） |
+| 05 12+1 算子 × luma_invert | `#chapter-operators` | 扩充原“算子”章（→ CHAPTER V） | 保留原 4 算子原生展台 + `#videoOps` 7 组 chronos 舞台图；新增 12+1 算子全景胶囊条（几何/色彩/频域分组）与 luma_invert 原理小图（正交亮度反相 vs 通道反相）；补可逆性 T/T⁻¹ 与防重复说明 | 保留原 canvas 与 `#videoOps`；胶囊点击可高亮对应 op（如 luma / quad / rgb / rot180 可直接切原 tab） |
+| 06 超分 · 外绘 · 场景变换 | `#chapter-outpaint`（新增） | **新增章（→ CHAPTER VI）** | Swin2SR 4× 对称超分 → SDXL 0.16 精修 → 2.6–2.8× 偏心外绘（6 层拉普拉斯 + 局部 CIE Lab，MAE 20.65→0.22）→ 多传送门全景（零切屏）→ 多画幅 1:1/16:9/4:3/3:4；多传送门与 `zoom/dual_portal/rotate180` 转场族说明 | ① 外绘揭示滑块：拖动中线对比“中心原画幅 ↔ 2.8× 外绘全景”（用真实舞台图/外绘图，先确认素材存在）；② 画幅胶囊切换同一场景（四个 frame 比例） |
+| 07 2.5D 景深 × 交互放映厅 | `#chapter-25d` | 扩充原“2.5D”章（→ CHAPTER VII） | 保留 4 场景 tab、自动/互动视角、转盘、景深对比、浮雕打光；新增技术条：Depth Anything V2 → 8 步 POM → 1.6% 权重过采样 → `target_texture` 零跳变；新增交互说明卡：2.5D 定格 / depth_peel / 魔镜透视 / 悬停分叉 / 星图逆变换回溯 / 结局回响；加放映厅直达 | 保留原 `#depth25dCanvas` 全部控件 |
+| 08 五重美学 × 实测数据 | `#chapter-aesthetics` | 原“美学”章保留（→ CHAPTER VIII）+ 内嵌数据板 | 保留 5 重画风帷幕；章内追加紧凑数据板：CS172 编译表（chronos 2h19m、dunhuang 5.5m 等）、关键实测（luma_invert、小王子 66 段 0 硬切、CLIP 32.2、首帧 8.1→1.6s）、17 部精选静态站 21.37 MB | 静态数据卡/小表；无需新交互（可选保留 hover 自动切帧） |
+| 09 片库 | `#chapter-catalog` | 原样保留 | 60 部作品动态目录 + 筛选 | 原 `outputs/index.json` 逻辑不动 |
+
+**右侧标尺与 `sections` 顺序（必须一致）**：
+```js
+// ruler labels: 00 星河 / 01 全貌 / 02 故事 / 03 分支 / 04 扩散 / 05 算子 / 06 外绘 / 07 2.5D / 08 美学·实测 / 09 片库
+const sections = [
+  "#act-opening", "#chapter-overview", "#chapter-workshop", "#chapter-spatial",
+  "#chapter-diffusion", "#chapter-operators", "#chapter-outpaint", "#chapter-25d",
+  "#chapter-aesthetics", "#chapter-catalog"
+].map((s) => document.querySelector(s));
+```
+- CHAPTER 编号须同步：I 五步管线总览 / II 大模型故事编排 / III 剧情分支 × 空间树 / IV 像素空间扩散 × 质量护栏 / V 12+1 算子 / VI 超分·外绘·场景变换 / VII 2.5D × 交互放映厅 / VIII 五重美学 × 实测数据；`#chapter-catalog` 保持 `FULL ARCHIVE · 60 EXHIBITS`。
+- 现有 `#chapter-workshop` 的 `chapter-banner.alt` 等类名与插画 SVG 保留即可，重排后插画左右交替不必强求严格交替，但尽量保持“左文右图 / 左图右文”的节奏。
+- 原 `#videoOps` 视频同款算子块（7 组 chronos 舞台图 A→B，tab 重播）**必须保留**；新增章节不要破坏其 id / JS。
+- 原 `#presentToggle` 讲解模式、键盘翻节、浅/深色切换、动态计数 60 必须继续工作；`present-mode` 下新增插画/标签同样隐藏（用 `.chapter-art` / `.illus-tag` 类即可自动隐藏）。
+
+### 0.5 新交互组件实现规格（轻量、默认静态、点击演示、零外部库）
+
+1. **五步管线导览（`#chapter-overview`）**
+   - DOM 结构建议：5 个 `<a class="pipe-card" href="#chapter-...">`，卡片含序号、名称、一句原理、关键数字胶囊；点击由浏览器锚点或脚本平滑滚动（`scroll-margin-top` 需匹配旧页 ~64px；可沿用现有 `window.scrollTo` 偏移写法）。
+   - 第 1 步 → `#chapter-workshop`；第 2、3 步 → `#chapter-diffusion`（扩散/护栏）；第 4 步 → `#chapter-outpaint`；第 5 步 → `#chapter-25d`（并附 `index.html?story=story_chronos_clocktower_mystery_22` 按钮）。
+2. **双视图揭示滑块（04 章）**
+   - 复刻旧章 `.split-showcase` / `.stage-frame` 视觉：左侧 `stage-frame` 内叠放 `<img A>`（底）与 `<img B>`（上层用 `clip-path: inset(0 0 0 X%)` 或双 `img` + 可拖动竖线分割），右侧 `.op-tabs` 样式 3 个样本 tab（如 白昼古井↔午夜银河 / 雪山村落↔白须老者 / 三视角或 chronos 样本）＋一句 `plain-note` ＋「▶ 自动演示」按钮。
+   - 交互：拖动分隔线或点击自动演示（B 从 0→100% 揭示再回落，3–4 秒）；tab 切换换图并重置。**默认停在揭示 100%（展示结果）或 50%**，避免停在纯 A 看不出双义。
+   - 图片全部字面 `../outputs/...png`；先用 `ls` / `test -f` 确认输出文件存在（如三视角/瀑布样本不在 outputs 则改用已存在素材）。
+3. **赛马打分矩阵（04 下半）**
+   - 用 `<button>` 行切换 2–4 个候选（例如候选 A/B，或对应不同算子），右侧显示 `隐藏度 C`、`Cross-Margin Δ`、`荧光惩罚`、`人体护栏`、`总分`；底部一句总结（负 Margin ×3.5 强惩罚、同故事算子防重复）。
+   - 真实数据优先从 `outputs/stories/*/metrics.json` 或实验记录中找；若没有逐候选数据，**不要编造**，改为 3–4 个汇总指标卡（C=0.901/Δ=+4.95、C=0.967/+10.97、59.32%→0.02%、CLIP 23.15→28.49）。
+4. **外绘揭示滑块 + 多画幅切换（06 章）**
+   - 外绘滑块：同一容器内「中心画幅局部」vs「2.8× 外绘全景」两层真实图，拖动分隔线揭示；标注 `2.6×–2.8× 偏心外绘 · 6 层拉普拉斯 + 局部 CIE Lab · MAE 20.65 → 0.22`。可用现有舞台图不同景别（如 `stage_0` 与 `stage_3` 全景）或已有外绘素材；确保真实且像素一致可对齐，避免假拉伸。
+   - 多画幅：4 个胶囊 `1:1 / 16:9 / 4:3 / 3:4`，切换容器 `aspect-ratio` 与对应素材（同故事多画幅图或占位说明不得误导；若素材比例不全，至少展示真实 4 种比例各一幅样例并标明出处）。
+   - 场景变换说明区：列 `zoom_in / zoom_out / dual_portal_out / dual_portal_in / rotate180 / depth_peel`，引用 03 章的 `#spatialCanvas` 作为现场演示入口。
+
+### 0.6 视觉 / 文案规范（保持“原版介绍页 + 小步微调”）
+
+- 每章统一节奏：`chapter-num`（CHAPTER X · …）→ `h2`（短标题）→ `chapter-accent-rule` → `chapter-lead` 1–2 句 → 2–3 条 `plain-note` 加粗要点 → 互动展台 / 数字胶囊（`opening-stats` 复用）→ `op-footnote` 来源/补充说明。**禁止大段文字**。
+- 新插画使用同一套内联 SVG（铜版线稿 / 纪念碑谷几何），放在 `.chapter-art` 中（`aria-hidden="true"`）；`讲解模式` 会隐藏它们。
+- 数字胶囊复用 `.opening-stats` / `.opening-stat`；小标签复用 `.op-chip`？旧页无 `.op-chip`，可自建少量 scoped class（前缀如 `.hl-` / `.pipeline-` / `.diff-` / `.outpaint-`），颜色全部用现有 CSS 变量（`var(--ink)`、`var(--muted)`、`var(--accent)`、`var(--accent-2)`、`var(--frame-bg)`、`var(--frame-border)`、`var(--surface)`、`var(--ghost-bg)`）；**不要引入新的全局变量体系**。
+- 浅色适配：新组件尽量只用上述变量；对硬编码颜色添加 `body[data-theme="ivory-atelier"] ...` 覆盖，遵循 `59a69bb` 的象牙纸主题（文字深墨、强调深金 #8f5620/#7a4318、描边加深、禁浅黄浅蓝文字压在浅底）。
+- 交互组件保持“默认静态、点击才动”：不要自动轮播抢讲解；`pair`/tab 点击才播放；按钮/滑杆文字可读，键盘不劫持输入框。
+- 外部链接只用站内相对路径：`index.html?story=...` 仅可使用 `scripts/build_gh_pages.py` 的 `CURATED_STORY_IDS` 中的 id（17 部，如 `story_chronos_clocktower_mystery_22`、`story_little_prince_grand_odyssey_56`、`story_watercolor_floating_garden_16x9` 等）；`dream_dunhuang_deer` **不在** gh-pages 精选清单中，不要做 `index.html?story=story_dream_dunhuang_deer` 链接。`home.html` 与 `../docs/DreamWarp_Architecture_Guide.html` 链接可继续用。
+
+### 0.7 实施批次与验收（务必按顺序）
+
+1. **第 1 批：结构重排 + 总览**
+   - 给现有章节移动 DOM 到 0.4 顺序；插入 `#chapter-overview`；更新 CHAPTER 编号、右侧标尺、`sections` 数组、JS 注释与 `opening` 导览胶囊；更新各章文案与数字胶囊（02/03/05/07/08）。
+   - 验收：10 个标尺项、`sections`、键盘翻页、讲解模式（P）、动态计数 60、原 4 算子 / `#videoOps` / 2.5D / 帷幕 / 片库全部正常；无 JS 语法错误。
+2. **第 2 批：新增 04 扩散×护栏、06 外绘×场景变换两章 + 4 个轻量交互**
+   - 按 0.5 实现；先确认每张新引用图片真实存在；所有 `../outputs/...png` 字面引用。
+   - 验收（无头 Edge 即可，脚本模式参考 `video/` 下 Playwright，需 `channel: "msedge"`）：04/06 章章节号/标尺正确；tab 切换 → 图片加载成功；滑块拖动/自动演示无 JS 错误；赛马矩阵按钮切换数据更新；外绘滑块与画幅切换正常；浅/深色、390px 无横向溢出。
+3. **第 3 批：验收、文档、部署**
+   - 跑：`python scripts/verify_phase2.py`（ALL PASSED）、`node --check` 检查被改 JS、Playwright 截图检查深/浅色 + 移动端 + 讲解模式。
+   - 如只改 `web/cinema_gallery.html` 内联样式/脚本，无需改 `?v=`；若改任何外链 JS/CSS 按 §5 递增版本并同步 `index.html` / `home.html`。
+   - 提交 `main`（代理推送：`git -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 push origin main`）。
+   - 重建 gh-pages：`python scripts/build_gh_pages.py --out ../gh_pages_site`（必须 `[PASS]` 且审计通过；当前基线 17 部 / 419 文件 / 约 21.37 MB）；在 `../gh_pages_site` 提交并推 `gh-pages`；确认线上 `web/cinema_gallery.html` 更新。
+   - 更新 `README.md` / `docs/EVOLUTION.md`（新增 Slide 28 记录本次“亮点化改造”）/ 本 HANDOFF §6 交班状态；`video/README.md` 无需改（视频未变）。
+4. **验收清单（另一 Agent 完成时逐项自查）**
+   - [ ] 页面仍是原版 B612 + 插画 + 互动展台气质，非整页重写；主页 `web/home.html` 未改。
+   - [ ] 章节顺序、CHAPTER 编号、标尺、`sections` 数组、`#presentToggle`、键盘翻页一致。
+   - [ ] 00 星河导览胶囊可跳到 01/02/03/04/05/06/07 对应章节。
+   - [ ] 04 扩散揭示滑块 + 赛马矩阵、06 外绘滑块 + 画幅切换正常，数据真实。
+   - [ ] 原 4 算子展台、`#videoOps` 7 算子、`#spatialCanvas` 剧情树、`#depth25dCanvas` 2.5D、5 重帷幕、片库全部未破坏。
+   - [ ] 深色 / 浅色逐章截图文字、按钮、灯条、星图、浮层不“糊在背景里”；390px 无横向溢出。
+   - [ ] 所有字面 `../outputs/...png` 均存在；gh-pages `build_gh_pages.py` 通过；`verify_phase2.py` 通过；`main` / `gh-pages` 已推送。
 
 ---
 
 ## 1. 仓库与服务当前状态
 
-- **Git 分支与最新提交**：
-  - `main`：最新提交见 `git log`（含 `0f2a0d8` 魔镜/2.5D/边框修复、`319bdc6` 无边框纵向滚动星图与文档同步；含全部 54 部展品清单，工作区干净）
-  - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（419 文件 / `21.33 MB`），每次 `main` 改动后必须重建并推送
+- **Git 分支与最新提交**（以 `git log` 为准；以下为 2026-12-29 交接时状态）：
+  - `main`：最新提交 `59a69bb`（全站浅色模式）；此前依次 `ae68202`（v4 README 对齐）、`d2dea3b`（恢复原版介绍页 + 小步微调）、`fbd7d45` / `309ac4b`（回退整页重写）、`9195d13`（演示视频 v4 93.28s）；工作区干净
+  - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（419 文件 / `21.37 MB`，最新 `7df33ba`），每次 `main` 的 `web/` 或 `docs/DreamWarp_Architecture_Guide.html` 改动后必须重建并推送
 - **本地 Web 服务**：**端口 `8000` 已主动关闭**（释放给新会话按需启动）。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：
   ```powershell

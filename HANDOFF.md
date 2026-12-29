@@ -149,12 +149,66 @@ const sections = [
    - [ ] 深色 / 浅色逐章截图文字、按钮、灯条、星图、浮层不“糊在背景里”；390px 无横向溢出。
    - [ ] 所有字面 `../outputs/...png` 均存在；gh-pages `build_gh_pages.py` 通过；`verify_phase2.py` 通过；`main` / `gh-pages` 已推送。
 
+
+### 0.8 附：演示视频 v4 制作交接（已完成；素材/经验可复用）
+
+> 本节对应 `video/`，完整细节见 `video/README.md`。视频已交付（`main@9195d13`，README 对齐 `ae68202`），**不是当前待办**；但若用户要求改视频、补镜头、重录或用视频素材做介绍页，下一 Agent 按本节即可接手，避免重踩坑。
+
+**成片状态**
+- 最终文件：`video/out/dreamwarp_demo.mp4`（gitignored），**93.28s / 5,597 帧 / 1920×1080 @ 60fps CFR，H.264 High CRF 16，77,100,884 字节（约 77.1 MB）**；全片 1× 真实录制素材，无加速、无预重定时；`verify` 自检 0 暗帧。
+- 归档（均 gitignored，`video/out/archive/`）：v2 `dreamwarp_demo_v2_168s.mp4`（168.70s / 10,122 帧 / 139 MB）、v3 `dreamwarp_demo_v3_91s.mp4`（91.02s / 5,461 帧 / 88.8 MB）、v3.5 `dreamwarp_demo_v35_86s.mp4`（86.02s / 5,161 帧 / 85.5 MB）。
+- **v4 用户定稿口径**（不要擅自加回旧板块）：删去开头“四站旅程”议程；**取消算子展示、画风万花筒、五步管线**；只用 1× 舒适节奏完整呈现 **“一个故事的生成过程 + 完整播放与互动流程”**：真实造梦工坊调用 → 主推 22 幕分支长片《零点钟楼：逆流时砂与双生真凶》的海报 → 2.5D 定格展演 → 魔镜透视×分叉选择 → 终章分叉×四结局 → 剧情星图。旧视频中的 7 种算子舞台图已迁入项目介绍页 `#videoOps`，画风由原版五重帷幕承载，技术讲解由介绍页/汇报人负责。
+- v4 时间线（`timeline.ts` 计算）：开场 3.6s → 工坊·写开头/选规格 14.57s → 工坊·真实调用等待 3.20s → 工坊·结果 8.03s → 主推长片海报 4.80s → 2.5D 定格 7.60s → 魔镜×分叉 15.27s → 终章分叉×结局 16.90s → 剧情星图 15.52s → 片尾 3.80s = 93.28s。
+
+**管线与关键文件（`video/`）**
+| 文件 / 目录 | 作用 |
+| --- | --- |
+| `story_specs.json` · `generate_storyboards.py` | 演示故事规格（4/7/13/22 幕 × 5 大画风 + 自定义敦煌），可经真实 `/api/dream` 批量生成分镜 |
+| `recorder.mjs` | Playwright（`channel: "msedge"`）驱动网页并录制：模式 `home`（真实 `/api/dream` 并保存响应）、`hold`、`lens`、`ending`、`feature`（一次跑 hold→lens→ending→map）、`map`、`stories`；CDP `Page.startScreencast` 抓 1920×1080 JPEG q92 帧并去重+记时戳；`glide()` 用 raw CDP `Input.dispatchMouseEvent` 每 16ms fire-and-forget 保证鼠标平滑；rAF 合成 `pointermove` 做 2.5D 轻晃；v4 `home` 打字 44ms/字、滑行 420–520ms；`ending` 用 raw CDP 左键在 `#glCanvas` 从 28% 拖到 72% 完成 `depth_peel` |
+| `assemble_clip.py` | OpenCV 将捕获帧重采样为 CFR 60fps MP4 到 `video/public/recordings/`，并写同名 `*.timeline.json` 事件时间轴 |
+| `build_video_data.mjs` | 汇总 timeline / storyboard / manifest，复制舞台图/景深图到 `video/public/assets/`，生成 `video/remotion/src/generatedData.ts`（gitignored） |
+| `remotion/src/{index.ts,Root.tsx,timeline.ts,Demo.tsx}` | Remotion 4.0.551 合成工程，composition `DreamWarpDemo`，1920×1080 @ 60fps；v4 只保留开场、造梦工坊（写开头/等待/结果）、交互放映厅（海报/2.5D/魔镜×分叉/终章分叉×结局/星图）、片尾 |
+| `auto_pipeline.py` · `cluster_jobs.py` | 集群提交/轮询/拉回与无人值守“轮询→拉回→录放映厅→生成数据→渲染”；`cluster_jobs.json` 记录各任务状态（含 1183283 `CANCELLED`） |
+| `make_fast_stories.py` · `preview_stills.mjs` | `make_fast_stories.py` 是 v3.5 遗留的 1.6× 预重定时脚本（v4 不用）；`preview_stills.mjs` 渲染预览静帧 |
+
+**v4 录制素材（`video/public/recordings/`，全部 gitignored）**
+- `home_dream_dunhuang_deer.mp4`：47.81s（1,461 捕获帧 → 2,888 CFR 帧），现场真实调用 `deepseek-chat`：Pass 1 6.9s + Pass 2 11.5s 一次通过生成《月牙泉下莲铃归》（7 幕 · 4:3 · 自定义敦煌画风「敦煌壁画 · 鎏金青绿 · 飞天藻井」）；响应存同目录 `home_dream_dunhuang_deer.response.json`。
+- `feature_lens.mp4`（17.25s）：分叉一 Shift 魔镜预览支线 A/B → 悬停 1.15s 入支线 A → 2.5D 轻晃（成片取 15.27s）。
+- `feature_ending.mp4`（18.72s，v4 新录）：自动穿行时按 1 选支线 A 解锁结局三 → Shift 魔镜依次预览结局一/二/三 → 悬停结局三（线索「双生印记」）→ `depth_peel` 拖拽剥离 28%→72% → `#endingStoryPanel` 结局回响（成片取 16.90s）。
+- `feature_hold.mp4`（10.4s，复用）2.5D 定格展演；`feature_map.mp4`（15.98s，复用）剧情星图完整巡览（成片各取 7.60s / 15.52s）。
+
+**集群编译与素材状态**
+- 主推《零点钟楼》`chronos_clocktower_mystery_22`（CS172 约 2h19m，25 节点·2 分叉·4 结局·7 算子）；`dream_bronze_furnace`（22 幕，约 2h19m）；`dream_inverted_sundial`（7 幕，约 1h23m）；`dream_lantern_bridge`（13 幕，约 12min）；`dream_candle_fleet`（13 幕，约 10min，备选未剪入）；`dream_whale_library`（4 幕，约 38min）。
+- **重要未完成项（无碍当前视频，但若重编译需知晓）**：`dream_dunhuang_deer` 在仓库/线上仍是已编译的 v3 分镜《九色鹿与莲花铃》（任务 1182273，约 5.5min，CLIP 23.0–26.6）。v4 重录 `home` 捕获的新《月牙泉下莲铃归》分镜曾提交 1183283，因 CS172 满载（预计排队到 21:09）已 `scancel`，状态记于 `cluster_jobs.json` 为 `CANCELLED`；录屏后已从备份把 `outputs/stories/dream_dunhuang_deer/` 恢复为 v3 编译版并通过 `verify_phase2.py`。**若未来重录 `home`，注意它会写入新 `storyboard.json`，未编译前要恢复备份以保持线上与本地一致，并重跑 `verify_phase2.py`。**
+- 旧视频的 7 种算子舞台图（`chronos` 真实舞台图 A→B）现由 `web/cinema_gallery.html#videoOps` 使用，源文件在 `outputs/stories/chronos_clocktower_mystery_22/`；不要删除。
+- 视频只在本地产出，**不进入 gh-pages**（`build_gh_pages.py` 只复制 `web/` 与架构画册）。
+
+**重新生成命令（PowerShell，从仓库根）**
+```powershell
+python scripts/serve_web.py --port 8000          # 读取 gitignored .env 的 DeepSeek Key / 集群配置
+cd video
+node recorder.mjs feature                        # 或分别 hold / lens / ending / map；工坊真实录制：node recorder.mjs home --story dream_dunhuang_deer
+node build_video_data.mjs --home-story dream_dunhuang_deer
+npx remotion render remotion/src/index.ts DreamWarpDemo out/dreamwarp_demo.mp4 --codec h264 --crf 16 --gl=angle --concurrency=8 --image-format=jpeg --jpeg-quality=90 --x264-preset=veryfast --pixel-format=yuv420p
+```
+- 本机渲染约 19 分钟；可先 `npm run studio` 预览，`node preview_stills.mjs` 出静帧。
+- 环境：Node 18+（`video/` 内 `npm install`，Playwright 1.66.1 + Remotion 4.0.551 + React 18）、Python + OpenCV（`cv2`）、Microsoft Edge（`channel: "msedge"`，无需下载 Chromium）、本地 `serve_web.py`。`.env`、`video/node_modules/`、`video/public/recordings/`、`video/public/assets/`、`video/out/`、`generatedData.ts` 均已 gitignore，**绝不提交密钥/大录屏**。
+
+**踩坑与修复记录（重做时必看）**
+1. **Remotion `OffthreadVideo` 的 `playbackRate` 会在约 83 帧后变黑**：v3.5 万花筒改用 `make_fast_stories.py` 把 1.6× 烘焙进 mp4v 片段；v4 已完全取消快放。不要直接依赖 `playbackRate`。另外避免 `OffthreadVideo` 嵌套 `Sequence` 引起挂载偏移，尽量用绝对时间线与固定帧定位。
+2. **录屏鼠标卡顿**：旧 `glide()` 每步 `await page.mouse.move()` 等 Playwright 往返（40–70ms）导致光标跳、工坊段像卡住；必须用 raw CDP 16ms fire-and-forget。
+3. **终章 `depth_peel` 拖拽**：Playwright 高层的鼠标拖拽可能不生效，需 raw CDP `Input.dispatchMouseEvent` 按住左键在 `#glCanvas` 上从画布 28% 拖到 72%。
+4. **录屏真实性与结果等待**：`home` 必须等真实 `/api/dream` 返回并出现结果页（v4 真实等待约 25s）；等待头尾可在 Remotion 剪辑时裁掉，但不要伪造加载。
+5. **干跑/重跑前检查**：确认 `video/public/recordings/*.mp4` 与 `.timeline.json` 时间戳对应、`outputs/stories/<主推 id>/storyboard.json` 与已编译舞台图一致（必要时从备份恢复）、`generatedData.ts` 重新生成；成片生成后像本轮一样用 OpenCV 做一次暗帧/帧间差自检。
+6. **集群约束**：只取消/轮询自己提交的 `dw-` 演示任务，绝不碰用户自己的集群任务；恒源云 3090 已关机，不再使用（其密码从未写入仓库，也不要在文档/命令中出现）。
+
+
 ---
 
 ## 1. 仓库与服务当前状态
 
 - **Git 分支与最新提交**（以 `git log` 为准；以下为 2026-12-29 交接时状态）：
-  - `main`：最新提交 `59a69bb`（全站浅色模式）；此前依次 `ae68202`（v4 README 对齐）、`d2dea3b`（恢复原版介绍页 + 小步微调）、`fbd7d45` / `309ac4b`（回退整页重写）、`9195d13`（演示视频 v4 93.28s）；工作区干净
+  - `main`：最新提交以 `git log` 为准；2026-12-29 已落库的近期节点：`2d2f555`（§0 介绍页亮点化设计落库）、`59a69bb`（全站浅色模式）、`ae68202`（v4 README 对齐）、`d2dea3b`（恢复原版介绍页 + 小步微调）、`fbd7d45` / `309ac4b`（回退整页重写）、`9195d13`（演示视频 v4 93.28s）
   - `gh-pages`：由 `scripts/build_gh_pages.py` 构建的 17 部精选 WebP 静态展厅（419 文件 / `21.37 MB`，最新 `7df33ba`），每次 `main` 的 `web/` 或 `docs/DreamWarp_Architecture_Guide.html` 改动后必须重建并推送
 - **本地 Web 服务**：**端口 `8000` 已主动关闭**（释放给新会话按需启动）。
 - **GitHub 推送代理**：本机访问 GitHub 需走本地代理 `127.0.0.1:7897`：
@@ -174,6 +228,7 @@ const sections = [
 6. `docs/5min_showcase_plan.md`：5 分钟项目展示脚本（网页为主战场 · 时间轴/选片/操作卡/问答预案）。
 7. `docs/ai_dream_homepage_plan.md`：AI 续梦主页与创作过程展示方案（输入补全故事、固定风格/长短选项、主页信息架构、答辩创作过程脚本、分期实施）。
 8. `web/home.html` + `home.css` + `home.js`：**AI 造梦工坊主页（已实现 P0，gh-pages 根入口）**；预设缓存 `outputs/dream_presets.json` 由 `scripts/build_dream_presets.py` 生成；后端新增 `StoryDirector.complete_dream()` 与 `/api/dream`；`dreamwarp/__init__.py` 自动加载本机 gitignored `.env`（`LLM_API_KEY / LLM_BASE_URL / LLM_MODEL=deepseek-flash`）。
+9. `video/README.md`：**演示视频 v4 管线完整说明**（录制模式、素材清单、实测记录、历史版本；§0.8 为交接摘要）。
 
 ---
 

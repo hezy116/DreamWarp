@@ -128,13 +128,13 @@ DreamWarp/
 │   ├── EVOLUTION.md                   # 项目完整演进史（v1 → v6.0 · 21 阶段）
 │   ├── color_invert_improvement_report.md # luma_invert 正交反相与护栏专题报告
 │   └── long_story_audit_and_improvements.md # 10–22 幕长故事审计与改进报告
-├── outputs/                           # 展品索引 index.json（54 部）与各故事 manifest/metrics
+├── outputs/                           # 展品索引 index.json（60 部）与各故事 manifest/metrics
 ├── .env.example                       # API Key 与远程 Slurm 集群配置模板
 ├── requirements.txt                   # Python 依赖清单
 └── README.md                          # 本文档
 ```
 
-> **双分支说明**：`main` 分支托管源码、文档与全部 54 部展品清单（原始 PNG 体积 730+ MB 由 `.gitignore` 忽略）；`gh-pages` 分支托管压缩打包后的精选在线展厅（17 部代表作 WebP，约 21 MB），供浏览器免安装直接访问。
+> **双分支说明**：`main` 分支托管源码、文档与全部 60 部展品清单（原始 PNG 体积 730+ MB 由 `.gitignore` 忽略）；`gh-pages` 分支托管压缩打包后的精选在线展厅（17 部代表作 WebP，约 21 MB），供浏览器免安装直接访问。
 
 ---
 
@@ -145,7 +145,7 @@ DreamWarp/
 👉 **[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)**  
 可完整体验艺术画廊、36,000 粒子星球、魔术算子展台、66 幕《小王子》6 结局星图与全部 17 部精选展品的 2.5D 交互放映。
 
-### 2. 本地启动完整版（含全部 54 部展品与 AI 故事导演）
+### 2. 本地启动完整版（含全部 60 部展品与 AI 故事导演）
 ```bash
 git clone https://github.com/hezy116/DreamWarp.git
 cd DreamWarp

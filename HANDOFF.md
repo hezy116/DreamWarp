@@ -39,7 +39,7 @@
 python scripts/serve_web.py --port 8000
 # 访问：
 # - AI 造梦工坊主页：http://127.0.0.1:8000/web/home.html
-# - 项目介绍（互动展台）：http://127.0.0.1:8000/web/cinema_gallery.html
+# - 项目介绍（汇报版）：http://127.0.0.1:8000/web/cinema_gallery.html
 # - 交互放映厅：      http://127.0.0.1:8000/web/index.html
 
 # 2. 前端改动后必跑：全量 10 个 JS 语法检查 + Phase 2 契约验收
@@ -72,14 +72,14 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 
 ### 4.2 前端画廊与放映厅（`web/`）
 - **全站统一主题**：除 `docs/DreamWarp_Architecture_Guide.html` 外，造梦工坊主页 / 项目介绍页 / 放映厅全部固定使用 `obsidian-louvre`（与造梦工坊一致的星云渐变 + 星空萤火虫）；项目介绍页底部主题切换条与放映厅「视觉基调」下拉均已移除，`?theme=` 与 localStorage 主题不再生效。
-- **项目介绍页 / 互动展台（`web/cinema_gallery.html` + `web/cinema_reel.js`）**：
-  - 顶部为全站统一的 `.site-nav`（造梦工坊 / 项目介绍 / 交互放映厅 / 架构画册），与主页、放映厅一致；默认背景采用主页同款星云渐变 + 固定全屏星空/萤火虫（`#dreamSkyBg` / `#dreamFirefliesFg` 为 `position: fixed`），仍保留 8 套视觉基调切换（主题切换条）。
-  - 开屏 `36,000` 颗 WebGL2 星尘粒子 + 同步 3D 半透明底图构成 B612 星球，可变形为 **12 重**梦境场景（已隔离 `quadVao` / `particleVao`、使用 `premultipliedAlpha: true` 并带有 3D 微漂浮效果）。
+- **项目介绍页（汇报版，`web/cinema_gallery.html`，2026-12 重设计；单文件内联 CSS/JS，无任何外部 JS/CSS 引用）**：
+  - 顶部为自包含导航（造梦工坊 / 项目介绍 / 交互放映厅 / 架构画册）；`web/home.html` 与 `web/index.html` 未改动，链接仍指向本文件；旧 `cinema_reel.js` 粒子引擎保留为历史版本，新页面不依赖。
+  - 按汇报顺序 8 节：总览 / AI 造梦工坊 / 五步技术管线 / 7 种像素算子 / 6 种画风展示 / 交互放映厅 / 云端编译与实测数据 / 结语；≥1420px 显示固定左侧章节栏 + `IntersectionObserver` 高亮，支持 `← → ↑ ↓ / PageUp / PageDown / Home / End` 翻节；每节 `scroll-margin-top: 62px`。
+  - 7 种算子动画（`inner_circle / luma_invert / quad_swap / transpose / rotate180 / rgb_cycle / concentric_rings`）用《零点钟楼》真实舞台图以 DOM + rAF 移植旧视频逐帧逻辑（3.0s 变换 + 2.0s 停留，自动轮播；点击切换 / 暂停 / 重播；右侧 A→B 语义卡）；6 种画风自动轮播（每 7.4s：1.5s 入场 + 2.7s 变换，支持圆点 / 上一画风 / 下一画风 / 暂停），素材为站内样例作品 S1→S2 或 S4→S5 真实舞台图。
+  - 页面所有图片以字面 `../outputs/...png` 引用（26 张：chronos 14 张 stage 图 + 6 组画风 12 张），`build_gh_pages.py` 自动转为 `.webp` 并通过审计；修改后无需递增 `?v=`，直接刷新即可。
+  - 旧版 B612 粒子星球 / 算子展台 / 5 重帷幕等内容已随重设计移除（旧实现见 git 历史中 `0f1ee0d` 及之前的 `web/cinema_gallery.html` 与 `web/cinema_reel.js`）。
   - 放映厅已移除剧情星图侧栏单独的萤火虫画布（`#mapFirefliesCanvas` / `DreamStoryMap.initFireflies` 已删除），仅保留主页同款背景星空萤火虫。
   - **加载性能（`v60`）**：`shader.js` 拆分为 zoom/warp/tile 三个专用程序（zoom ~0.66s、tile ~0.26s 先/并行链接，warp ~2-3s、transition ~0.4s 后台懒链接）；`app.js` 按段落类型切换 bundle。`selectManifest` 改为渐进加载：先只加载起始幕 + 下一幕贴图立即出首帧/遮罩，其余贴图按播放顺序每批 4 张后台加载（`loadToken` 取消旧队列；`isSegmentLoaded`/`ensureSegmentTextures` 按需补载；`pendingTextureLoads` 去重）。实测本地首帧从 ~8.1s 降到 ~1.6s；切换展品 ~0.7s 并正确回到起始幕 + 开场遮罩。
-  - 内容定位为「设计思路、亮点与互动细节」：CHAPTER I 4 大算子展台、CHAPTER II 空间剧情树、CHAPTER III 2.5D 展台、CHAPTER IV 五重画风帷幕、CHAPTER V AI 造梦工坊入口、CHAPTER VI 典藏片库（不重复主页/架构画册的冗长文字介绍）。
-  - 注意：`.container { position: relative }` 使 `offsetTop` 相对容器而非文档，滚动定位/标尺高亮必须用 `getBoundingClientRect().top + scrollY`。
-  - 注：第三章 2.5D 展品的浮雕打光由 `DEPTH25D_DATA.*.isMonument` 控制，项目介绍页不存在 `#depthLightBtn`。
 - **交互放映厅（`web/index.html` + `app.js` + `style.css` + `shader.js` + `storymap.js` + `mechanisms.js` + `freeform.js` + `particles.js` + `transitions.js` + `monument.js` + `director_studio.js`）**：
   - **开场模式选择遮罩（`#startOverlay`）**：载入作品后先由用户选择「互动探索开始」或「影院连播开始」。
   - **波动魔镜（`canUseMagicLens()`）**：严格限定仅在**剧情分叉路口**可用；提示文案为「按住 Shift 打开魔镜」（右键仍可用），开启后指针靠近分叉点（UV 距离 ≤ 0.17）才实时预览对应分支，远离时提示「靠近分叉点窥探分支」；非分叉片段、结局面板与 ending 节点均隐藏提示灯；自由探索梦境分支同步使用 Shift + 靠近分叉点文案；魔镜通过 `u_aspect` 保持正圆。
@@ -96,8 +96,8 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 3. **DOM 与 Shader 契约**：`verify_phase2.py` 会校验 `web/app.js` 中所有 `document.getElementById(...)` 在 `web/index.html` 中均存在、无 TDZ、所有 54 部 `manifest` 及 12 个 DAG 资产完整，且 `web/shader.js` 中 `applyMagicLens(` 出现次数 `<= 2`。
 4. **敏感信息与大文件**：`.env`（含本地 LLM API Key 与 Slurm 集群 SSH 配置）与大体积原始 PNG 均在 `.gitignore` 中，切勿提交到仓库。
 5. **浏览器缓存版本号（`?v=`）**：
-   - `web/cinema_gallery.html` CSS 为内联，仅引用 `cinema_reel.js?v=v52`（已移除底部 8 套基调切换条）。
-   - 新增 `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
+   - `web/cinema_gallery.html`（汇报版）CSS/JS 全部内联，不引用任何外部 JS/CSS，无 `?v=` 版本号。
+   - `web/home.html` 引用 `home.css?v=3`、`home.js?v=5`、`cinema_reel.js?v=v52`；`web/cinema_gallery.html` 为内联样式/脚本，无 `?v=` 版本号。
    - `web/index.html` 当前为混合版本号：`style.css` 为 `v57`（底部交互提示条改为单行不换行 + 省略号收缩，防止文字变长时把画布顶跳），`cinema_reel.js` 为 `v52`，`shader.js` 为 `v60`，`app.js` 为 `v61`，`storymap.js` 为 `v53`，`mechanisms.js` 为 `v47`，`freeform.js` 为 `v29`，`particles.js` / `transitions.js` / `monument.js` / `director_studio.js` 为 `v28`。
    - 修改任意 `web/*.js` 或 `web/style.css` 后，请把**对应引用标签的 `?v=` 递增**（或统一递增全部引用版本号），防止浏览器命中旧缓存。
 6. **性能契约（2026-12-27 优化，务必不要回退）**：
@@ -111,7 +111,7 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
 ## 6. 交班状态、已知小项与后续待办
 
 - **上次交班进度**：截至 `main@` 最新提交（含 v52 取景一致性修复，`gh-pages` 已同步重建）。Antigravity 阶段的所有需求均已完成；Claude 接手后完成部署脚本两项小修（`88fdad5`）、整站性能优化（`cbb46fb`）、5 分钟展示方案（`76913be`）以及播放衔接/掉帧修复（`0810dde`：《小王子 56 幕》连续播放 58.6–60fps、切幕无长任务、段间边界像素级连续），**无半途中断的未完成代码改动**，等待用户指派下一项新任务。
-- **项目介绍页（`web/cinema_gallery.html`，导航「📖 项目介绍」）**：定位为设计思路 + 互动展台（算子 / 2.5D / 剧情树 / 五重画风 / 工坊入口 / 典藏片库），冗长的项目总览与说明已删除；粒子彩蛋 12 重场景；顶部为统一 `.site-nav`、背景与主页一致（星空固定全屏）。
+- **项目介绍页（`web/cinema_gallery.html`，导航「📖 项目介绍」）**：2026-12 重设计为**汇报版**（8 节按汇报顺序：总览 / AI 造梦工坊 / 五步管线 / 7 算子动画 / 6 画风一幕变换 / 交互放映厅 / 云端编译与实测数据 / 结语；单文件零外部依赖；固定章节栏 + 方向键翻节）；旧版粒子星球 / 互动展台已移除，`web/home.html` 主页未改动。
 - **AI 造梦工坊（主页）**：
   - 入口：`web/home.html`（本地 `http://127.0.0.1:8000/web/home.html`；gh-pages 根 `index.html` 已重定向到它）。
   - 三种结果来源：进入 `web/home.html` → 输入任意故事/残片/开头（输入框 placeholder 每 3.8 秒随机轮换小故事，也可点「🎲 换个灵感」随机填入）→「✨ 自动补全并生成梦境动画」：有 `.env` LLM Key 且本机 `serve_web.py` 运行时走 `/api/dream` 实时生成（`deepseek-flash`，4 幕约 30–40 秒）；输入内容命中预设且选项一致时直接展示与预生成成片一致的缓存分镜；纯静态站/无 Key 时走缓存或提示。
@@ -127,6 +127,6 @@ git -C ..\gh_pages_site -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http:
   7. **2.5D POM 只在静止定格生效（`v53`，消除虚影/错位）**：`app.js` 的 `computePomWeight(seg, localU, easedAlpha)` 在单张贴图静止（段首/段尾停留、identity 段）时权重为 1，在 `localU ∈ [0.06, 0.94]`（任何 zoom 交叉淡化、warp、quad_swap 滑动、lock 淡入期间）权重平滑降为 0；段边界两侧权重都为 1 且共享同一贴图+深度图，边界仍逐像素连续。原因：成对 inner/outer、warp 源/目标贴图的深度图由 Depth Anything 分别估计，深度尺度差异大，交叉淡化时对两层施加不同 POM 位移会产生双边缘虚影与主体平移。另将 POM 位移强度减半（`maxShift` 系数 0.015→0.0075、钳制 ±0.008）降低物体轮廓拖影。
   8. **zoom 过渡（`v55` 已恢复原效果）**：`shader.js` mode 1 保持 `fullFrameLock / boxFeather`（alpha 0.12–0.72 中心核心渐显，0.86–1.0 内框羽化边缘向整幅过渡并锁满全画幅），**不再使用扩张圆形光圈**（v53–v54 曾短暂改为 iris 遮罩，用户反馈会短暂露出完整矩形原图、偏好旧版自然中心过渡）。
   9. **2.5D 定格展演默认开启（`v61` 现行）**：`#parallaxBtn` 位于画面下方 `.utility-hint-strip` 常驻可见（「✨ 2.5D 定格展演: 开/关」，默认开启）。`computePomTarget()` + 平滑 `pomWeightCur` 严格控制：关闭时全程为 0；开启时只在真正静止（段首/段尾停留 `dwellRemaining > 0.3`、`identity` 静止幕、暂停/结局定格、`dwellHeldForPointer` 鼠标停留挂起）时启用，停留结束前 0.3s 提前淡出；推拉/转场/等待互动/分支选择/回溯期间严格为 0。每次定格显示 `#pomHintBadge`「✦ 在画面上移动鼠标观看 2.5D 效果」（与魔镜提示/结局面板互斥）。`#viewportCard` 的 `pointerenter/pointerleave` 维护 `pointerOnCanvas`：定格倒计时归零瞬间若鼠标仍在画布上，倒计时挂在 `0.0001s` 并保持 2.5D，鼠标离开后下一帧才继续进入下一幕（自动影院结局停留不受限）。定格展示为「活照片」微呼吸漂移 `sin(0.42t+φ)*0.92 / sin(0.27t+0.7φ+1.3)*0.55` + 鼠标移动轻晃视角（`pomPointerActive` 优先，±0.95/±0.55），`maxShift` 0.014，过采样边距 0.016。
-  11. **项目介绍页第三章 2.5D 互动视角（`cinema_reel.js v52`）**：`createDepth25DShowcase` 支持 `mode=auto|interactive`；自动模式保持 Lissajous 运镜，互动模式合并鼠标倾斜 `(u*0.55, v*0.45)` 与转盘环绕向量 `(sinθ, -cosθ)*0.9`（clamp ±1.1）；新增 `setMode/getMode/setPointer/setDialAngle/getDialAngle/resetInteractive`。`cinema_gallery.html` 增加 `🎥 自动运镜` / `🖐 互动视角` 切换、右下角纪念碑谷风格 SVG 转盘 `#depth25dDial`（`#depth25dDialRotor` 用 `rotate(deg 48 48)`，拖动旋转/双击复位/方向键微调），场景 tab、深度/透视滑杆、景深图对比在两种模式下均有效。
+  11. **旧版项目介绍页第三章 2.5D 互动视角（历史：`cinema_reel.js v52`，新版汇报页已不再加载）**：`createDepth25DShowcase` 支持 `mode=auto|interactive`；自动模式保持 Lissajous 运镜，互动模式合并鼠标倾斜 `(u*0.55, v*0.45)` 与转盘环绕向量 `(sinθ, -cosθ)*0.9`（clamp ±1.1）；新增 `setMode/getMode/setPointer/setDialAngle/getDialAngle/resetInteractive`。`cinema_gallery.html` 增加 `🎥 自动运镜` / `🖐 互动视角` 切换、右下角纪念碑谷风格 SVG 转盘 `#depth25dDial`（`#depth25dDialRotor` 用 `rotate(deg 48 48)`，拖动旋转/双击复位/方向键微调），场景 tab、深度/透视滑杆、景深图对比在两种模式下均有效。
   10. **底部操作提示按时机显示（`#interactCue`）**：仅在需要操作时出现（互动机关等待操作 `showMech`、互动转场 `isWaiting`、分叉选择 `atChoice`、回溯 `rewindState`）；机关完成收起（`completedInteractSegs`）、自动影院模式、开场遮罩或结局面板显示时调用 `hideCue()` 隐藏，不再常驻「沉浸观赏中 / 可拖拽旋转画面机关」等泛提示。
   10. 协程/合成性能：侧栏 `.map-node-halo` 改为静态（SVG `r` 或 CSS transform 动画会每帧重绘整张星图 SVG，导致核显掉帧）；`lampBreath*` 灯效与 `dreamTextReveal` 只用 opacity/transform（禁止动画 text-shadow/box-shadow/filter blur）；`updateHUD` 仅在交互机关/选项出现时才采样 backdrop（避免切幕时 ~30-50ms `getImageData` 卡顿），seg-pill DOM 更新带缓存。

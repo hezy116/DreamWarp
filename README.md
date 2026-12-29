@@ -1,7 +1,7 @@
 # 幻梦空间 DreamWarp — 故事驱动的交互式多视角视错觉与 2.5D 景深渲染系统
 
 > **CS172 Computer Vision I Final Project** · **在线展厅（GitHub Pages）：[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)**  
-> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，将**像素空间多视角扩散**、**SigLIP-384 多算子赛马**、**Swin2SR 对称超分**、**SDXL 多分辨率无边框外绘与多传送门空间树**、**Depth Anything V2 2.5D POM 景深**与 **WebGL2 电影艺术画廊 / 交互放映厅**融为一体。
+> 受 *Visual Anagrams*（CVPR 2024）、*Factorized Diffusion*（CVPR 2024）与 *LookingGlass*（CVPR 2025）启发，将**像素空间多视角扩散**、**SigLIP-384 多算子赛马**、**Swin2SR 对称超分**、**SDXL 多分辨率无边框外绘与多传送门空间树**、**Depth Anything V2 2.5D POM 景深**与 **WebGL2 2.5D 交互放映厅 / 汇报版项目介绍页**融为一体。
 
 ---
 
@@ -9,9 +9,10 @@
 
 DreamWarp 让传统“只能静态看”的视错觉图像变成**连续可交互的故事电影**。整个项目由四大板块构成：
 
-1. **沉浸式电影艺术画廊（`web/cinema_gallery.html` + `cinema_reel.js`）**：
-   - 开屏即见 **36,000 颗星尘粒子**聚成的 3D B612 星球，鼠标掠过可平滑飞散重组为 **8 重代表性梦境场景**；
-   - 手绘童话感按钮、4 大魔术算子原生互动展台、5 重画风帷幕，以及 **13 星域 · 56 幕 · 6 重结局《小王子》SVG 剧情星图**；全站（除架构画册）统一采用与造梦工坊一致的暗夜星云主题。
+1. **汇报版项目介绍页（`web/cinema_gallery.html`，2026-12 重设计；单文件零外部依赖）**：
+   - 面向课堂讲解的简洁暗色演示页：固定章节侧栏 + 方向键翻节，按汇报顺序 8 节——总览 / AI 造梦工坊 / 五步技术管线 / 7 种像素空间算子 / 6 种画风展示 / 交互放映厅 / 云端编译与实测数据 / 结语；
+   - **7 种算子逐帧动画展台**（`inner_circle`、`luma_invert`、`quad_swap`、`transpose`、`rotate180`、`rgb_cycle`、`concentric_rings`，素材为 22 幕长片《零点钟楼》真实舞台图，自动轮播 + 点击切换）与 **6 种画风依次登场的“一幕变换”**（治愈水彩绘本 / 纪念碑谷 / 古典油画 / 浮世绘 · 新海诚 / 东方水墨青绿 / 敦煌壁画，素材取自站内样例作品）；
+   - 主页 `web/home.html` 保持原样；旧版 `cinema_reel.js` 粒子画廊引擎保留在仓库中作为历史版本。
 2. **60fps WebGL2 2.5D 交互放映厅（`web/index.html` + `app.js` + `shader.js` 等）**：
    - 自适应 `1:1`、`16:9`、`4:3`、`3:4` 多种画幅，搭配星空萤火虫背景、**入场模式选择遮罩**（互动探索 / 影院连播）、画布底端透明渐隐字幕与**无边框呼吸发光交互/魔镜提示灯**；
    - 右侧**无边框纵向滚动剧情星图侧栏**（大号发光星辰徽章 + 清晰标题、星尘/星云底图、直链章节默认折叠并支持展开、点击蓝色已探索星辰快速倒序逆变换回溯、未解锁节点严格锁定、终章自回归流式尾声面板；弹窗版同样纵向滚动）；
@@ -62,12 +63,12 @@ DreamWarp 让传统“只能静态看”的视错觉图像变成**连续可交�
 3. **Swin2SR 对称超分与多分辨率无边框外绘（`pixel_sr.py`、`sdxl_zoom.py`、`color_transfer.py`）**
    - 支持 **`1:1`（1024×1024）、`16:9`（1280×768）、`4:3`（1024×768）、`3:4`（768×1024）** 多种画幅；
    - `2.6×–2.8×` 偏心外绘释放约 85% 外围画布，结合局部径向 CIE Lab 对齐与 6 层拉普拉斯金字塔融合消除方框接缝；`multi_portal_outpaint` 在同一全景图内嵌入多个分支传送门，实现零切屏空间分叉。
-4. **电影艺术画廊、60fps WebGL2 放映厅与剧情星图（`web/`）**
-   - 画廊主视觉由 36,000 颗粒子 + 同步 3D 半透明底图驱动，8 套基调全局自适应配色；精选 4 大代表性算子（`luma_invert`、`quad_swap`、`rgb_cycle`、`rotate180`）与 4 组大场景 2.5D 立体景深展品（含纪念碑谷专属浮雕打光）；
+4. **汇报版项目介绍页、60fps WebGL2 放映厅与剧情星图（`web/`）**
+   - `web/cinema_gallery.html` 为汇报版项目介绍页：固定侧栏章节导航与键盘翻节；7 种像素算子动画展台（真实舞台图 + 语义卡 A→B）、6 种画风“一幕变换”自动轮播、交互放映厅 / 造梦工坊 / 集群实测数据讲解页；
    - 放映厅具备权重驱动过采样 8 步 POM 定格立体视差（无边框扭曲）、`target_texture` 终态零跳变融合、LRU 96 纹理显存回收、Shift/右键分叉口圆形水波魔镜、通用画布物理机关与无边框纵向滚动大字号剧情星图。
 5. **可控故事导演与零门槛在线部署（`director.py`、`scripts/build_gh_pages.py`）**
    - 网页端「故事导演」支持提示词/画风/分辨率透明查看与手动编辑；
-   - `build_gh_pages.py` 一键将精选展品转为 WebP 并生成纯静态站点（17 部精选作品、419 文件、约 21 MB），通过 `gh-pages` 分支直接面向任何人开放浏览。
+   - `build_gh_pages.py` 一键将精选展品与介绍页图片引用转为 WebP 并生成纯静态站点（17 部精选作品、约 416 文件、约 21 MB），通过 `gh-pages` 分支直接面向任何人开放浏览。
 
 ---
 
@@ -100,9 +101,9 @@ DreamWarp/
 │   ├── director.py                    # 双阶段故事架构师、语义路由、因果约束与分镜审计
 │   └── compiler.py                    # 多核/分叉故事编译器、SDXL 零退化精修与算子防重正则
 ├── web/                               # 纯零依赖前端（艺术画廊 + 60fps WebGL2 放映厅）
-│   ├── cinema_gallery.html            # 项目介绍页 & 互动展台（12 重星尘星球彩蛋、项目总览/五步管线/实测指标、4 算子+2.5D+5 帷幕、片库）
+│   ├── cinema_gallery.html            # 汇报版项目介绍页（8 节：总览 / 造梦工坊 / 五步管线 / 7 算子动画 / 6 画风一幕变换 / 交互放映厅 / 集群实测 / 结语）
 │   ├── home.html · home.css · home.js # AI 造梦工坊主页（输入任意故事/意象 → AI 补全梦境并编排分镜）
-│   ├── cinema_reel.js                 # 画廊 3D 粒子星球、星空萤火虫与原生算子展台引擎
+│   ├── cinema_reel.js                 # 旧版画廊引擎（3D 粒子星球 / 算子展台，保留为历史版本，新版介绍页不再依赖）
 │   ├── index.html                     # 60fps WebGL2 2.5D 放映厅主页面（含故事心流侧栏）
 │   ├── app.js · style.css             # 放映厅主控逻辑、多画幅自适应与双模式交互
 │   ├── shader.js · particles.js       # WebGL2 8 步 POM 渲染、target_texture 融合与 65k 粒子
@@ -141,7 +142,7 @@ DreamWarp/
 ### 1. 免安装在线体验（推荐）
 直接访问 GitHub Pages 在线展厅：
 👉 **[`https://hezy116.github.io/DreamWarp/`](https://hezy116.github.io/DreamWarp/)**  
-可完整体验艺术画廊、36,000 粒子星球、魔术算子展台、66 幕《小王子》6 结局星图与全部 17 部精选展品的 2.5D 交互放映。
+可完整体验新版项目介绍页（7 种算子动画 + 6 种画风一幕变换）、66 幕《小王子》6 结局星图与全部 17 部精选展品的 2.5D 交互放映。
 
 ### 2. 本地启动完整版（含全部 54 部展品与 AI 故事导演）
 ```bash
@@ -158,7 +159,7 @@ python scripts/serve_web.py
 启动后在浏览器打开：
 - ✨ AI 造梦工坊主页（新）：`http://localhost:8000/web/home.html`（输入任意开头/意象，AI 补全梦境故事并编排分镜；`.env` 配置 `LLM_API_KEY` / `LLM_MODEL=deepseek-flash` 后实时续梦）
 - 交互放映厅：`http://localhost:8000/web/index.html`
-- 艺术画廊：`http://localhost:8000/web/cinema_gallery.html`
+- 项目介绍页（汇报版）：`http://localhost:8000/web/cinema_gallery.html`
 
 > 造梦预设缓存：`python scripts/build_dream_presets.py` 生成 `outputs/dream_presets.json`（主页示例胶囊与纯静态站兜底）。
 
@@ -189,7 +190,7 @@ python scripts/text_to_dream.py "你的任意中文故事..." --op auto
 
 ### 5. 生成演示视频（真实调用 + 学校集群动画 + Remotion 合成）
 
-`video/` 目录包含演示视频管线（v3：**CDP 60fps 真帧录制 → CFR 60fps MP4 → Remotion 合成**，成片 86 秒 / 5,161 帧，万花筒 5×2.2s 快放）：真实调用 `/api/dream` 录制造梦工坊流程，并以 22 幕分支长片《零点钟楼：逆流时砂与双生真凶》为主推，简要展示 **魔镜透视、剧情星图**，并把 **2.5D 定格展演作为主推算子**重点展示、其余 7 种像素空间算子快速演示，再用 5 部短篇展示水彩 / 纪念碑谷 / 自定义敦煌 / 浮世绘 / 水墨五种画风，最后回到五步造梦管线。视频里出现的每个故事（含第 1 站实时生成的《九色鹿与莲花铃》）都同步提交学校 Slurm 集群 CS172 编译成 2.5D 交互动画。详见 [`video/README.md`](video/README.md)。
+`video/` 目录包含演示视频管线（v4：**CDP 60fps 真帧录制 → CFR 60fps MP4 → Remotion 合成**，成片 **93.28 秒 / 5,597 帧**，全部 1× 真实录制素材、不加速）：放慢节奏，只完整呈现“一个故事的生成过程 + 完整播放与互动流程”——真实调用 `/api/dream` 录制造梦工坊（现场生成新分镜《月牙泉下莲铃归》），再以 22 幕分支长片《零点钟楼：逆流时砂与双生真凶》为主推，依次展示 **2.5D 定格展演 → 魔镜透视 × 分叉选择 → 终章分叉 × 四重命运（魔镜预览三结局、悬停结局三、depth_peel 拖拽剥离、结局回响）→ 剧情星图**。v4 已取消四站旅程开场、算子展示、画风万花筒与五步管线板块，相关素材迁往新版项目介绍页 `web/cinema_gallery.html`。详见 [`video/README.md`](video/README.md)。
 
 ```bash
 python video/generate_storyboards.py --server http://127.0.0.1:8000   # 真实生成分镜

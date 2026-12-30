@@ -569,6 +569,16 @@
     .plain-note { font-size: 0.9rem; line-height: 1.68; color: var(--muted); margin-bottom: 20px; }
     .plain-note strong { color: var(--ink); }
 
+    /* v6: real-playback clip cards moved here from the video (2.5D, mirror lens, story map) */
+    .pair-clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 8px 0 26px; }
+    .demo-clip { margin: 0; border-radius: 16px; overflow: hidden; background: var(--frame-bg); border: 1px solid var(--frame-border); box-shadow: var(--frame-shadow); }
+    .demo-clip video, .demo-clip img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0a1018; }
+    .demo-clip figcaption { padding: 12px 16px 15px; font-size: 0.88rem; line-height: 1.62; color: var(--muted); }
+    .demo-clip figcaption strong { color: var(--ink); }
+    .demo-clip .clip-tag { display: inline-block; margin-right: 8px; font-size: 0.7rem; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--frame-border); color: var(--accent-2); background: var(--surface); }
+    .pair-heading { font-family: var(--font-serif); font-size: clamp(1.35rem, 2.2vw, 1.72rem); margin: 26px 0 10px; }
+    .plain-note kbd { display: inline-block; padding: 0 6px; border-radius: 5px; border: 1px solid var(--frame-border); background: var(--surface); color: var(--ink); font: 0.82em/1.5 ui-monospace, monospace; }
+
     /* CHAPTER III: Story Tree SVG + Exact Shader Zoom */
     .tree-box {
       background: var(--surface); border: 1px solid var(--frame-border); border-radius: 14px;
@@ -768,6 +778,7 @@
     @media (max-width: 1024px) {
       .cinema-opening { height: auto; min-height: calc(100vh - 60px); padding-top: 24px; padding-bottom: 40px; }
       .opening-stage, .split-showcase, .chapter-banner, .chapter-banner.alt { grid-template-columns: 1fr; text-align: center; }
+      .pair-clips { grid-template-columns: 1fr; }
       .chapter-lead { margin: 0 auto 14px; }
       .chapter-art { height: 200px; }
       .opening-rule { margin: 0 auto 18px; }
@@ -925,8 +936,8 @@
         <div class="chapter-banner-copy">
           <h2 id="projectDemoTitle">《镜钟迷宫》从一句话到交互放映</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">先看造梦工坊如何把一句话编排成分镜，再看魔镜与 2.5D 演示，最后连续放映一条完整的故事路线。</p>
-          <p class="op-footnote" id="projectDemoPreview">片中造梦工坊为真实生成记录的逐帧回放（界面上标明了生成耗时）；完整放映段采用《镜钟迷宫》已编译版本，本次新提交的 GPU 任务仍在排队。</p>
+          <p class="chapter-lead">先看造梦工坊如何把一句话编排成分镜、查看三条结局并提交任务，接着一口气放映《镜钟迷宫》的完整故事；2.5D 景深与魔镜的交互演示分别在第七章和第三章「魔镜 × 剧情星图」。</p>
+          <p class="op-footnote" id="projectDemoPreview">片中造梦工坊为真实生成记录的逐帧回放（界面上标明了生成耗时）；完整放映段采用《镜钟迷宫》已编译版本，片内提交的新 GPU 任务显示为排队中。</p>
         </div>
         <div class="stage-frame">
           <video id="projectDemoVideo" controls playsinline preload="none" aria-labelledby="projectDemoTitle"></video>
@@ -1078,10 +1089,10 @@
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER III · 剧情分支与空间树</span>
+          <span class="chapter-num">CHAPTER III · 剧情分支、魔镜与剧情星图</span>
           <h2>一张全景，容纳多条故事线</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">把一幅画向四周延展成一张大全景（无边框外绘），再在全景里藏好几扇通往不同支线的门。镜头先拉远看清全貌，再一路推进你选中的门——全程不切画面，也不会走丢。</p>
+          <p class="chapter-lead">把一幅画向四周延展成一张大全景（无边框外绘），再在全景里藏好几扇通往不同支线的门。镜头先拉远看清全貌，再一路推进你选中的门——全程不切画面，也不会走丢。放映时还能按住 Shift 用「魔镜」偷看别的支线，在「剧情星图」里看清走过的路并随时回退。</p>
           <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
         </div>
       </div>
@@ -1095,7 +1106,7 @@
           <p class="plain-note">
             <strong>分支路线图（有向无环图）</strong> 一张只会向前走、不会绕回起点的路线图，写明每一幕能通向哪里、需要满足什么条件。《小王子》有 66 段连续变换、66 个节点和 6 个结局。<br />
             <strong>零切屏分叉</strong> 多条支线被画进同一张外绘全景，镜头连续推进你选中的传送门，不需要黑屏切换。<br />
-            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉、4 个结局。走支线 A 拿到「双生印记」才能解锁结局三；走支线 B 拿到「天鹅绒假面」才能解锁结局四。按住 Shift 用魔镜可以先偷看支线；走错了，可以在剧情星图上点回已经走过的节点。
+            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉、4 个结局。走支线 A 拿到「双生印记」才能解锁结局三；走支线 B 拿到「天鹅绒假面」才能解锁结局四。按住 Shift 用魔镜可以先偷看支线；走错了，可以在剧情星图上点回已经走过的节点（两件工具的用法见本节下方「魔镜 × 剧情星图」）。
           </p>
 
           <div class="tree-box">
@@ -1145,6 +1156,25 @@
             <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
           </div>
         </div>
+      </div>
+
+      <div class="highlight-anchor" id="mirrorMapDemo">
+        <h3 class="pair-heading">魔镜 × 剧情星图：放映厅里的两件互动工具</h3>
+        <p class="plain-note">
+          <strong>魔镜（偷看别的路）</strong> 故事走到分叉口前，按住 <kbd>Shift</kbd>（或按住鼠标右键）并移动鼠标，画面上会出现一个圆形“魔镜”。镜片里实时显示的是同一时刻另一条支线的画面——像拿起一面能照见另一种命运的镜子，先看看另一条路长什么样，再决定走哪边。松开按键，画面回到当前这条线；看中哪条，就把鼠标悬停在对应的光点上 1.15 秒，或者直接点击（也可以按 1／2／3）做出选择。<br />
+          <strong>剧情星图（看清走过的路）</strong> 放映厅右侧常驻一张不断点亮的地图，把整段故事的路线画成一张“星图”：走过的路连成蓝色光轨，需要线索才能解锁的分支是金色虚线，已经抵达的结局是一颗绿色星辰。点「🗺 剧情星图」可以展开全景；点回任何一颗已经点亮的节点，故事会倒放并撤销刚才的选择，没解锁的节点保持锁定——既能随时回看全貌，也不会误跳进没走过的支线。魔镜负责“向前偷看”，剧情星图负责“向后回看”，两件工具一前一后配合，让多结局的探索既大胆又不会走丢。
+        </p>
+        <div class="pair-clips">
+          <figure class="demo-clip">
+            <video src="assets/interaction-mirror.mp4" poster="assets/interaction-mirror.jpg" muted loop playsinline autoplay preload="metadata" aria-label="魔镜透视真实放映录屏"></video>
+            <figcaption><span class="clip-tag">真实放映录屏</span><strong>按住 Shift · 魔镜透视</strong> 左侧是《镜钟迷宫》当前的画面，圆形魔镜里透出同一时刻另一条支线的书房回廊；右侧是同步点亮的剧情星图（已探索 4 段，分叉口三扇门待选择）。</figcaption>
+          </figure>
+          <figure class="demo-clip">
+            <img src="assets/storymap-mirror.jpg" alt="《镜钟迷宫》展开后的剧情星图：已走过的节点、折叠的未解锁支线与三个结局" loading="lazy" />
+            <figcaption><span class="clip-tag">真实界面截图</span><strong>展开后的剧情星图</strong> 《镜钟迷宫》共 9 幕：走过的路是蓝色光轨，中间折叠着还没解锁的支线，底部三颗星对应三个结局（永动齿轮守望者 / 白昼典籍唤醒者 / 星海穹顶漫步者）。点回已点亮的节点，就会倒放回到那里。</figcaption>
+          </figure>
+        </div>
+        <p class="op-footnote">演示视频不再单独演示 2.5D 景深与魔镜：这两项都在本介绍页体验——2.5D 见第七章，魔镜与剧情星图就在上面这一块。</p>
       </div>
     </section>
 
@@ -1452,6 +1482,12 @@
         </div>
       </div>
 
+      <p class="plain-note"><strong>演示视频只保留“从一句话到连贯放映”的主线，不再单独演示这一节：</strong>2.5D 立体视差在这里直接上手体验（下面的互动展台 + 真实放映录屏）；「魔镜透视」与「剧情星图」两件互动工具已在 <a href="#mirrorMapDemo" style="color:var(--accent-2);">第三章「魔镜 × 剧情星图」</a> 一起介绍。</p>
+      <figure class="demo-clip" style="max-width:860px;margin:0 auto 34px;">
+        <video src="assets/interaction-25d.mp4" poster="assets/interaction-25d.jpg" muted loop playsinline autoplay preload="metadata" aria-label="2.5D 定格景深真实放映录屏"></video>
+        <figcaption><span class="clip-tag">真实放映录屏</span><strong>画面停稳后移动鼠标 · 前景与背景立刻错开</strong> 《镜钟迷宫》放映中镜头停稳时，移动鼠标会让近处的钟面、人物比远处的书房回廊多移动一些，平面画立刻有了前后层次；推拉和转场时自动关闭，不会干扰剧情。</figcaption>
+      </figure>
+
       <div class="split-showcase">
         <div class="stage-frame">
           <canvas id="depth25dCanvas" width="768" height="461"></canvas>
@@ -1531,8 +1567,7 @@
       <p class="plain-note"><strong>从深度图到屏幕</strong> 先用 Depth Anything V2 离线估计每一幕的远近，并把相邻镜头的深度尺度对齐。屏幕上的“8 步景深”（POM，视差遮挡映射）让每个像素沿视线方向走 8 步，判断哪里被前景挡住；同时按视差权重最多放大 1.6% 留出边缘余量，避免画面边缘被拉扯变形。每次转场都以下一幕的目标画面（target_texture）作为最终帧，所以前后两幕接得上、不跳变。</p>
       <div class="highlight-grid highlight-flow">
         <article class="highlight-card"><h3>2.5D 定格与景深剥离</h3><p>画面停稳后移动鼠标，前景和背景会以不同幅度错开。终章可以拖拽一下（depth_peel），像掀开前景幕布一样逐层露出下一幕。</p></article>
-        <article class="highlight-card"><h3>魔镜与分叉选择</h3><p>故事走到分叉口时，按住 Shift 或右键移动鼠标，圆形“魔镜”会实时透出支线画面。悬停光点 1.15 秒、点击或按 1／2／3 选择。</p></article>
-        <article class="highlight-card"><h3>剧情星图与结局回响</h3><p>打开剧情星图，点回已探索的节点会倒放并撤销刚才的选择，未解锁的节点保持锁定。到达结局后，尾声文字会像被讲述一样逐字浮现（结局回响）。</p></article>
+        <article class="highlight-card"><h3>魔镜与剧情星图 · 见第三章</h3><p>按住 Shift 打开魔镜可以偷看另一条支线；在剧情星图里点回走过的节点会倒放并撤销刚才的选择，未解锁的节点保持锁定。两件工具已合并到 <a href="#mirrorMapDemo" style="color:var(--accent-2);">第三章「魔镜 × 剧情星图」</a> 一起介绍。</p></article>
       </div>
       <a class="btn-cta" href="index.html?story=story_chronos_clocktower_mystery_22">进入《零点钟楼》交互放映 →</a>
     </section>

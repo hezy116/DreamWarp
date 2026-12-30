@@ -25,6 +25,9 @@
     .answer p { margin: 0; }
     .answer p + p { margin-top: 10px; }
     code { overflow-wrap: anywhere; }
+    .answer h3 { margin: 14px 0 5px; font-size: 1rem; }
+    .answer ul { margin: 6px 0 12px; padding-left: 1.3rem; }
+    .answer pre { margin: 8px 0 12px; padding: 10px 12px; background: #f1eae0; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .case { background: #fffaf1; border: 1px solid var(--border); padding: 16px 20px; border-radius: 6px; }
   </style>
 </head>
@@ -49,9 +52,34 @@
           <details>
             <summary>自然语言怎样一步步变成脚本？</summary>
             <div class="answer">
-              <p><strong>先写完整故事。</strong> <code>web/home.js</code> 把故事开头、幕数和画风发给 <code>scripts/serve_web.py</code>。服务调用 <code>dreamwarp/director.py</code> 的 <code>complete_dream()</code>，请语言模型写出标题和正文。已有正文时，可以直接开始分镜。</p>
-              <p><strong>再把故事拆成镜头。</strong> 同一文件的 <code>choreograph()</code> 通常先请模型整理关键情节、道具和画面风格，再请它按固定字段写分镜。<code>stages</code> 写每幕的字幕、动作和绘图提示；<code>transitions</code> 写镜头怎么接。例如《镜钟迷宫》的第一条转场是朝画面中心推近 2 倍。</p>
-              <p><strong>最后检查并交给绘图阶段。</strong> 程序补齐缺省参数，检查幕数、转场和分支，有错误就把原因交给模型重试。点击编译后，<code>scripts/text_to_dream.py</code> 把任务送进 GPU 队列，<code>scripts/compile_storyboard.py</code> 读取分镜并开始绘图。</p>
+              <h3>1. 从开头得到故事正文</h3>
+              <p><code>web/home.js</code> 把输入和设置发给 <code>scripts/serve_web.py</code>。如果走「续梦」，<code>dreamwarp/director.py</code> 的 <code>complete_dream()</code> 会把开头和画风等要求一起发给语言模型，取回标题和完整正文。已有正文时，可以直接进入下一步。</p>
+              <h3>2. 把正文变成可执行的分镜</h3>
+              <p><code>choreograph()</code> 是 <code>dreamwarp/director.py</code> 里的分镜规划函数。它接收正文、幕数、画风、画幅和偏好的转场方式，通常分两次请语言模型处理：</p>
+              <ul>
+                <li><strong>先定全片要保持一致的内容。</strong> <code>choreograph_story_bible()</code> 让模型列出主角、常出现的道具、统一的色调和故事起伏，并说明每次变形在情节中为什么发生。这份设定会和正文一起送进下一次请求。</li>
+                <li><strong>再逐幕安排画面。</strong> 程序在提示词里写清幕数及允许的转场顺序。比如七幕可以排成「推近 → 第一次变形 → 拉远到双门 → 推入另一扇门 → 第二次变形 → 拉远」。模型要按这个顺序填每幕的画面描述，以及每两幕之间的镜头动作。</li>
+              </ul>
+              <h3>3. 看一幕画什么、下一幕怎么接</h3>
+              <p>下面是《镜钟迷宫》已保存分镜里的两条记录。JSON 中每行左边是字段名，右边是它的值。<code>stages[1]</code> 是第二幕，因为数组从 0 开始；<code>transitions[1]</code> 紧接这一幕。</p>
+              <pre aria-label="镜钟迷宫第二幕和它的出场转场"><code>{
+  &quot;stages[1]&quot;: {
+    &quot;label&quot;: &quot;S1&quot;,
+    &quot;subtitle&quot;: &quot;雕花黄铜迷宫钟表的精密刻度与指针&quot;,
+    &quot;narrative_role&quot;: &quot;core_trigger&quot;,
+    &quot;action_beat&quot;: &quot;黄铜钟表进入内圆转盘机关&quot;,
+    &quot;prompt&quot;: &quot;a classical oil painting of an ornate antique brass clockwork dial with Roman numerals, cobalt blue and amber&quot;
+  },
+  &quot;transitions[1]&quot;: {
+    &quot;type&quot;: &quot;inner_circle&quot;,
+    &quot;core&quot;: 1,
+    &quot;lock_op&quot;: true
+  }
+}</code></pre>
+              <p><code>label</code> 是幕编号，<code>subtitle</code> 给观众读，<code>narrative_role</code> 标记这幕是变形的起点，<code>action_beat</code> 写这一幕发生的动作。<code>prompt</code> 才是送给画图模型的指令。新生成的分镜还可带 <code>narration_beats</code>，即简短台词或独白。</p>
+              <p>转场的 <code>type</code> 选择内圆旋转，<code>core: 1</code> 标记第一组变形，<code>lock_op: true</code> 要求沿用这个变换。编译器读到它后，把 S1 的表盘描述和 S2 的猫头鹰描述交给 DeepFloyd IF 共同画。缩放转场则用 <code>scale</code> 和 <code>center</code> 指定倍率及镜头中心。</p>
+              <h3>4. 检查后才交给编译器</h3>
+              <p><code>choreograph()</code> 把模型答复解析成 JSON，补缺失的缩放倍率，检查幕数、转场数、变换类型和分支格式。例如七幕主线应有六条相邻转场。发现错误时，它会把原因发给模型重试。点击编译后，<code>scripts/text_to_dream.py</code> 将分镜送进 GPU 队列，<code>scripts/compile_storyboard.py</code> 读入它并启动绘图。</p>
             </div>
           </details>
         </section>
@@ -67,7 +95,8 @@
             <div class="answer">
               <p><strong>T5 负责读文字。</strong> 它把提示词切成小片段，再把这些片段编码为包含上下文的向量。IF 用这些向量知道该往什么方向画。项目缓存向量，方便两级模型共用。</p>
               <p><strong>IF-I 搭构图，IF-II 补细节。</strong> IF-I 从随机噪声开始，反复估计并去掉噪声，画出 64×64 的图。IF-II 同时参考这张低清图和文字，在 256×256 上做同样的逐步去噪。</p>
-              <p><strong>两种视角怎样共用一张图？</strong> 每一步，程序分别从正面和旋转后的视角估计噪声，再把旋转视角的结果转回原位置，一起更新原图。<code>dreamwarp/if_anagrams.py</code> 加载本地权重并运行这套循环，<code>dreamwarp/compiler.py</code> 安排两个阶段。图片推理在编译机上完成，无需调用在线 API。</p>
+              <p><strong>用表盘和猫头鹰跟一轮。</strong> 程序先把同一张噪声图复制成两个视角，一份原样配「表盘」，另一份只把内圆转半圈，配「猫头鹰」。模型为两份图各给一张噪声预测图。程序把第二份预测的内圆转回去，再合并两份预测，由调度器按当前步骤的去噪强度更新共享图。反复执行后，两个视角从这张共享图得到。IF-II 再把低清图放大并稍加噪声，作为 256×256 去噪的参考，保留构图并补细节。</p>
+              <p><strong>在哪里运行？</strong> <code>dreamwarp/if_anagrams.py</code> 通过 Transformers 加载 T5，通过 Diffusers 加载 IF-I、IF-II 的去噪网络和调度器。项目自己写了上面的转动、对齐和合并循环，<code>dreamwarp/compiler.py</code> 安排两个阶段。权重从编译机磁盘读取，图片推理无需调用在线 API。</p>
               <p><a href="https://huggingface.co/DeepFloyd/IF-I-XL-v1.0">IF-I 模型卡</a> · <a href="https://huggingface.co/DeepFloyd/IF-II-M-v1.0">IF-II 模型卡</a></p>
             </div>
           </details>
@@ -82,7 +111,7 @@
           <details>
             <summary>SigLIP 怎么评分？Swin2SR 怎么放大？种子有几个？</summary>
             <div class="answer">
-              <p><strong>SigLIP 判断图和文字有多像。</strong> 它把图和文字分别变成向量，越匹配的组合得分越高。比如表盘图配「表盘」应比配「猫头鹰」得分高，猫头鹰图也做同样的检查。<code>dreamwarp/scorer.py</code> 用本地模型打分，编译器优先选两个视角都配对正确的候选。</p>
+              <p><strong>SigLIP 判断图和文字有多像。</strong> 它把图和文字分别变成向量，越匹配的组合得分越高。比如《镜钟迷宫》的表盘图配「表盘」得 24.93，配「猫头鹰」得 21.96，领先 2.97 分。猫头鹰图也做同样的检查。<code>dreamwarp/scorer.py</code> 用本地模型打分，编译器优先选两个视角的正确描述都领先的候选，再比较综合分。</p>
               <p><strong>种子是生成起始噪声的编号。</strong> 工作坊在 <code>web/home.js</code> 指定 101、202、303、404；直接调用编译接口且未指定数量，或直接运行 <code>scripts/compile_storyboard.py</code> 且未指定列表，默认再加 505、606。种子固定，噪声由程序按种子生成。<code>dreamwarp/compiler.py</code> 默认每组留两张候选进 IF-II，第二阶段用原种子加 1000。SDXL 扩景单独用 701、702 加场景偏移。</p>
               <p><strong>Swin2SR 放大并补细节。</strong> 模型先在小块内分析纹理，再错开分块，让相邻块也能交换信息。<code>dreamwarp/pixel_sr.py</code> 用本地模型把各视角的宽和高放大 4 倍，再把它们转回同一方向合成一张图，从这张图重新生成各视角。</p>
               <p><a href="https://arxiv.org/abs/2303.15343">SigLIP 论文</a> · <a href="https://github.com/mv-lab/swin2sr">Swin2SR 项目</a></p>
@@ -99,7 +128,7 @@
           <details>
             <summary>SDXL 怎样接着画？一张 RGB 图怎样变成深度图？</summary>
             <div class="answer">
-              <p><strong>① 摆好内层画面。</strong> <code>dreamwarp/sdxl_zoom.py</code> 按镜头倍率和中心把小图放进大画布，并做一张同尺寸的灰度遮罩。白色让模型重画，黑色要求保留，灰色让两边平滑过渡。</p>
+              <p><strong>① 摆好内层画面。</strong> 例如要让镜头从书房推近中心的表盘，<code>dreamwarp/sdxl_zoom.py</code> 先把表盘缩到书房画布中央，2 倍缩放时对应约一半宽高。再做一张同尺寸的灰度遮罩：白色让模型重画，黑色要求保留，灰色让两边平滑过渡。外层文字描述指定要在表盘周围画日光书房。</p>
               <p><strong>② 把四周补成全景。</strong> 本地 SDXL Inpaint 接收画布、遮罩和外层的文字描述。它先把图压成更小的数值表示，结合原图和文字逐步去噪，再解码成彩色全景。<code>dreamwarp/color_transfer.py</code> 调整接缝颜色并把内层原画接回去，编译器保存每幕成图。</p>
               <p><strong>③ 从一张图估计远近。</strong> <code>dreamwarp/depth.py</code> 在本地运行 Depth Anything V2。模型先提取画面线索，再把这些线索转成每个位置的相对深度。程序把结果存成默认 512×512 的灰度图，亮处较近，暗处较远。推近或拉远时，还会对齐内外两图重叠位置的深度。</p>
               <p><a href="https://huggingface.co/docs/diffusers/api/pipelines/stable_diffusion/stable_diffusion_xl#diffusers.StableDiffusionXLInpaintPipeline">SDXL Inpaint 文档</a> · <a href="https://huggingface.co/docs/transformers/model_doc/depth_anything_v2">Depth Anything V2 文档</a></p>
@@ -117,7 +146,7 @@
             <summary>WebGL2 怎样画一帧？2.5D 的完整流程是什么？</summary>
             <div class="answer">
               <p><strong>① 每帧把数据交给显卡。</strong> WebGL2 是浏览器调用显卡绘图的接口。<code>web/index.html</code> 提供画布，<code>web/app.js</code> 按播放清单加载图片，把它们存成显卡可读取的纹理。每帧再传入播放进度、镜头位置和指针偏移。</p>
-              <p><strong>② 给屏幕上的每个像素找颜色。</strong> 着色器是运行在显卡上的小程序。它先铺满画布，再由 <code>web/shader.js</code> 算出每个屏幕像素该去原图哪里取色。推近时只取原图的一小块，旋转时就到旋转前的对应位置取色。</p>
+              <p><strong>② 给屏幕上的每个像素找颜色。</strong> 着色器是运行在显卡上的小程序。它先用三角形铺满画布，再由 <code>web/shader.js</code> 算出每个屏幕像素该去原图哪里取色。比如书房推近表盘时，镜头越往前，画布上的像素就集中到原图更小的区域取色，于是表盘在屏幕上变大。</p>
               <p><strong>③ 用深度图做 2.5D。</strong> 定格时，指针移动就像换了一个观察角度。<code>applyPOM()</code> 沿这个方向最多试探 8 次，根据灰度深度找出该取色的位置，再从彩色图取色。近处和远处移动幅度不同，就有了立体感。镜头开始移动时效果淡出；没有深度图时按原位置取色。</p>
               <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext">WebGL2 接口文档</a></p>
             </div>

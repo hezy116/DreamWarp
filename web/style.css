@@ -2546,3 +2546,26 @@ body[data-theme="ivory-atelier"] .chip-btn { background: rgba(166, 108, 56, 0.1)
   .player-toolbar { gap: 8px; }
   .exhibition-select-wrap { max-width: 100%; }
 }
+
+/* ---- v7: cinema fullscreen mode (⛶ 影院全屏 button in the player toolbar) ---- */
+body.cinema-fullscreen { overflow: hidden; }
+body.cinema-fullscreen .top-bar,
+body.cinema-fullscreen .story-chronicle,
+body.cinema-fullscreen .utility-hint-strip,
+body.cinema-fullscreen .director-drawer { display: none !important; }
+body.cinema-fullscreen .app-shell { max-width: none; padding: 0; gap: 0; min-height: 100vh; height: 100vh; }
+body.cinema-fullscreen .stage-area { height: 100vh; min-height: 0; align-items: center; justify-content: center; }
+body.cinema-fullscreen .theater-layout { height: 100vh; gap: 0; align-items: center; justify-content: center; }
+body.cinema-fullscreen .cinema-stage-unit {
+  width: auto; height: 100vh; max-width: 100vw; border: none; border-radius: 0; box-shadow: none; background: transparent;
+}
+body.cinema-fullscreen .canvas-grid { height: 100vh; background: transparent; }
+body.cinema-fullscreen .cinema-stage-unit .viewport-card {
+  height: 100vh; max-height: 100vh; width: auto; aspect-ratio: var(--stage-aspect, 1); border-radius: 0;
+}
+body.cinema-fullscreen .cinema-stage-unit .canvas-grid.compare-mode .viewport-card { width: auto; height: 100vh; }
+body.cinema-fullscreen .top-hud-pill { top: 18px; left: 20px; font-size: 1.04rem; padding: 6px 15px; }
+body.cinema-fullscreen .viewport-card .cinema-bar.cinema-mid { opacity: 0.86; }
+body.cinema-fullscreen .viewport-card .cinema-bar { padding: 52px 36px 20px; }
+body.cinema-fullscreen .viewport-card .cinema-beat { font-size: 0.92rem; margin-bottom: 6px; }
+body.cinema-fullscreen .viewport-card .cinema-text { font-size: 1.42rem; line-height: 1.52; }

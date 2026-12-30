@@ -691,6 +691,7 @@
     #chapter-overview { padding-bottom: 32px; }
     .project-demo { max-width: 1000px; margin: 0 auto 48px; }
     .project-demo .stage-frame { aspect-ratio: auto; max-width: none; }
+    .project-demo:not([hidden]) + .project-demo-fallback { display: none; }
     .project-demo video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--frame-bg); }
     .highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr)); gap: 12px; margin: 16px 0 20px; }
     .highlight-card { min-width: 0; padding: 16px; border: 1px solid var(--frame-border); border-radius: 12px; background: var(--surface); color: var(--ink); line-height: 1.55; }
@@ -738,7 +739,7 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-    /* ===== 第三章 2.5D 互动视角：模式切换 + 纪念碑谷风格转盘 ===== */
+    /* ===== 2.5D 互动视角：模式切换 + 纪念碑谷风格转盘 ===== */
     .depth25d-mode-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .depth25d-mode-lbl { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.08em; }
     .depth25d-mode-hint { font-size: 0.78rem; color: var(--accent-2); margin: -2px 0 12px; line-height: 1.55; }
@@ -872,15 +873,14 @@
 
   <aside class="depth-ruler" aria-label="展台章节标尺">
     <a class="ruler-dot active" href="#act-opening">00 星河</a>
-    <a class="ruler-dot" href="#chapter-overview">01 全貌</a>
-    <a class="ruler-dot" href="#chapter-workshop">02 故事</a>
-    <a class="ruler-dot" href="#chapter-spatial">03 分支</a>
-    <a class="ruler-dot" href="#chapter-diffusion">04 扩散</a>
-    <a class="ruler-dot" href="#chapter-operators">05 算子</a>
-    <a class="ruler-dot" href="#chapter-outpaint">06 外绘</a>
-    <a class="ruler-dot" href="#chapter-25d">07 2.5D</a>
-    <a class="ruler-dot" href="#chapter-aesthetics">08 美学·实测</a>
-    <a class="ruler-dot" href="#chapter-catalog">09 片库</a>
+    <a class="ruler-dot" href="#chapter-workshop">01 故事</a>
+    <a class="ruler-dot" href="#chapter-overview">02 视频</a>
+    <a class="ruler-dot" href="#chapter-diffusion">03 多语义图</a>
+    <a class="ruler-dot" href="#chapter-outpaint">04 全景</a>
+    <a class="ruler-dot" href="#chapter-25d">05 2.5D</a>
+    <a class="ruler-dot" href="#chapter-spatial">06 交互</a>
+    <a class="ruler-dot" href="#chapter-aesthetics">07 美术</a>
+    <a class="ruler-dot" href="#chapter-catalog">08 片库</a>
     <button class="ruler-toggle" id="presentToggle" type="button" aria-pressed="false" title="隐藏装饰插画与标注，专注讲解（快捷键 P）">🎤 讲解模式</button>
   </aside>
 
@@ -909,13 +909,13 @@
           <a class="btn-ghost" href="#chapter-overview">↓ 查看项目演示</a>
         </div>
         <nav class="highlight-actions opening-guide" aria-label="亮点导览">
-          <a class="act-pill" href="#chapter-workshop">故事编排</a>
-          <a class="act-pill" href="#chapter-spatial">剧情分支</a>
-          <a class="act-pill" href="#chapter-diffusion">画面生成</a>
-          <a class="act-pill" href="#chapter-operators">可逆算子</a>
-          <a class="act-pill" href="#chapter-outpaint">超分与全景</a>
-          <a class="act-pill" href="#chapter-25d">2.5D 放映</a>
-          <a class="act-pill" href="#chapter-aesthetics">画风与实测</a>
+          <a class="act-pill" href="#chapter-workshop">自动补全梦境</a>
+          <a class="act-pill" href="#chapter-overview">项目演示</a>
+          <a class="act-pill" href="#chapter-diffusion">中心多语义图</a>
+          <a class="act-pill" href="#chapter-outpaint">补全全景</a>
+          <a class="act-pill" href="#chapter-25d">2.5D 视差</a>
+          <a class="act-pill" href="#chapter-spatial">魔镜与剧情星图</a>
+          <a class="act-pill" href="#chapter-aesthetics">美术风格</a>
         </nav>
         <div class="opening-hint" id="openingHint">✦ 漫游星海 · 轻触星球唤醒隐藏梦境</div>
       </div>
@@ -931,45 +931,6 @@
   </section>
 
   <main class="container">
-    <section class="chapter-sec" id="chapter-overview">
-      <div class="project-demo" id="project-demo">
-        <div class="chapter-banner-copy">
-          <h2 id="projectDemoTitle">《山海长卷》从一句话到交互放映</h2>
-          <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">先看造梦工坊如何把一句话编排成分镜、查看三条结局并提交任务，再走进交互放映厅，全屏连播《山海长卷》：选支线 A，凭「墨龙金鳞」解锁并选择结局三「星夜墨龙腾空」，最后展开剧情星图；2.5D 景深与魔镜的交互演示分别在第七章和第三章「魔镜 × 剧情星图」。</p>
-          <p class="op-footnote" id="projectDemoPreview">片中造梦工坊为真实生成记录的逐帧回放（界面上标明了生成耗时）；完整放映段采用《山海长卷》已编译版本（结局三 · 星夜墨龙腾空，全程 3 倍速实录快放），片内提交的新 GPU 任务显示为排队中。</p>
-        </div>
-        <div class="stage-frame">
-          <video id="projectDemoVideo" src="assets/dreamwarp-demo-v8.mp4" poster="assets/dreamwarp-demo-v8.jpg" controls playsinline preload="none" aria-labelledby="projectDemoTitle"></video>
-        </div>
-      </div>
-      <div class="chapter-banner-copy">
-        <span class="chapter-num">CHAPTER I · 五步管线</span>
-        <h2>从一句话到一部可交互电影</h2>
-        <div class="chapter-accent-rule"></div>
-        <p class="chapter-lead">看完演示，这一章先给出全程地图：一句故事开头，要经过哪五步，才变成一部能走进去的电影。往下按 02 → 08 的顺序，每一步都有可以动手玩的展台。</p>
-      </div>
-      <div class="highlight-grid">
-        <a class="highlight-card" href="#chapter-workshop">
-          <h3>1. 故事与分支</h3><p>AI 先写一份设定集，再把故事拆成分镜；一张“路线图”写明每个选择通向哪个结局。</p><span class="opening-stat"><b>2</b> 遍编排</span>
-        </a>
-        <a class="highlight-card" href="#chapter-diffusion">
-          <h3>2. 画面生成</h3><p>像同时擦净叠在一起的两三张照片，把多个视角画进同一张图。</p><span class="opening-stat"><b>2–3</b> 个视角 · 草图提速 2.19×</span>
-        </a>
-        <a class="highlight-card" href="#diffusion-scoring">
-          <h3>3. 质量关卡</h3><p>让视觉模型给每个视角打分：是否“认得出自己”、颜色是否刺眼、人物是否完整。</p><span class="opening-stat">选错视角 <b>3.5×</b> 重罚</span>
-        </a>
-        <a class="highlight-card" href="#chapter-outpaint">
-          <h3>4. 放大与延展</h3><p>先把小图变清晰，再向画框外补画成大全景；一幅全景里能放下多条支线。</p><span class="opening-stat"><b>4×</b> 放大 · <b>2.8×</b> 外绘</span>
-        </a>
-        <a class="highlight-card" href="#chapter-25d">
-          <h3>5. 2.5D 放映</h3><p>给平面画算出远近层次，鼠标一动，前景和背景就错开；在分叉口用魔镜预览结局。</p><span class="opening-stat"><b>8 步</b> 景深计算</span>
-        </a>
-      </div>
-      <p class="plain-note">画面“怎么变”靠第五章的 <strong>12+1 个可逆算子</strong>——每个变换都能变过去、再原样变回来；“怎么长大”靠第六章的<strong>超分与外绘</strong>。两章可以对照前面的步骤一起看。</p>
-      <a class="btn-ghost" href="index.html?story=story_chronos_clocktower_mystery_22">▶ 放映《零点钟楼》</a>
-    </section>
-    <!-- CHAPTER II: AI Story Director -->
     <section class="chapter-sec" id="chapter-workshop">
       <div class="chapter-banner alt">
         <div class="chapter-art" aria-hidden="true">
@@ -1006,8 +967,8 @@
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER II · 大模型故事编排</span>
-          <h2>先写故事圣经，再把它拆成分镜</h2>
+          <span class="chapter-num">01 · 自动补全梦境</span>
+          <h2>由线索生成梦境</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">你只需要写一句开头，甚至几个模糊的词。AI 会先把故事补完整，再拆成一幕幕分镜：为每一幕写好画面描述，规划转场方式，并设计不同结局。最后，这些画面会变成一部可以走进去的 2.5D 电影。</p>
           <div class="opening-stats" style="margin-bottom:18px;">
@@ -1029,7 +990,7 @@
         </article>
         <article class="highlight-card">
           <h3>Pass 2 · 再拆分镜与转场</h3>
-          <p>把故事拆成 4–22 幕分镜，并为每处场景变化挑选一种画面变换（推近、拉远、翻转、穿门……也就是第五章说的“算子”）。特别长的故事会分段编排，再拼成一条 56 幕的分支路线。</p>
+          <p>把故事拆成 4–22 幕分镜，并为每处场景变化挑选一种画面变换（推近、拉远、翻转、穿门……也就是「中心多语义图」一节介绍的变换规则）。特别长的故事会分段编排，再拼成一条 56 幕的分支路线。</p>
           <span class="opening-stat"><b>11.5 秒</b></span>
         </article>
         <article class="highlight-card">
@@ -1042,147 +1003,40 @@
       <p class="op-footnote">耗时来自演示视频 v4 的 DeepSeek 实际调用，计量范围为故事圣经与分镜生成。</p>
     </section>
 
-    <!-- CHAPTER III: Rich Style B Monument Valley Citadel + Story Tree -->
-    <section class="chapter-sec" id="chapter-spatial">
-      <div class="chapter-banner alt">
-        <div class="chapter-art" aria-hidden="true">
-          <svg viewBox="0 0 440 340" fill="none">
-            <!-- Soft geometric cloud pillows -->
-            <ellipse cx="118" cy="292" rx="68" ry="16" fill="var(--illus-fill-c)" opacity="0.28" />
-            <ellipse cx="328" cy="276" rx="74" ry="18" fill="var(--illus-fill-b)" opacity="0.28" />
-            <!-- Left floating pastel tower + battlements + colonnade -->
-            <polygon points="72,118 134,82 196,118 134,154" fill="var(--illus-fill-a)" opacity="0.94" />
-            <polygon points="72,118 134,154 134,292 72,256" fill="var(--illus-fill-b)" opacity="0.88" />
-            <polygon points="134,154 196,118 196,256 134,292" fill="var(--illus-fill-c)" opacity="0.90" />
-            <polygon points="84,104 98,96 112,104 98,112" fill="var(--illus-fill-d)" />
-            <polygon points="120,83 134,75 148,83 134,91" fill="var(--illus-fill-d)" />
-            <polygon points="156,104 170,96 184,104 170,112" fill="var(--illus-fill-d)" />
-            <!-- Recessed dark archway + colonnade windows -->
-            <path d="M92 268 V196 A22 22 0 0 1 136 196 V291 Z" fill="var(--illus-arch)" opacity="0.9" />
-            <path d="M150 200 V172 A8 8 0 0 1 166 172 V191 Z" fill="var(--illus-arch)" opacity="0.72" />
-            <path d="M174 186 V158 A8 8 0 0 1 190 158 V177 Z" fill="var(--illus-arch)" opacity="0.72" />
-            <!-- Impossible waterfall spilling from aqueduct into mist -->
-            <path d="M104 205 L104 314 M114 208 L114 318 M124 205 L124 312" stroke="var(--illus-fill-b)" stroke-width="4" opacity="0.75" stroke-linecap="round" />
-            <circle cx="114" cy="316" r="14" fill="var(--illus-fill-d)" opacity="0.45" />
-            <!-- Multi-step Escher staircase bridge with individual risers -->
-            <polygon points="134,206 270,127 306,148 170,227" fill="var(--illus-fill-d)" opacity="0.94" />
-            <polygon points="170,227 306,148 306,170 170,249" fill="var(--illus-fill-c)" opacity="0.88" />
-            <path d="M160 202 L180 214 M186 187 L206 199 M212 172 L232 184 M238 157 L258 169 M264 142 L284 154" stroke="var(--illus-arch)" stroke-width="1.3" opacity="0.55" />
-            <!-- Tiny pilgrim silhouette on the stair landing -->
-            <circle cx="216" cy="162" r="4.2" fill="#ffffff" />
-            <path d="M210 180 L216 166 L222 180 Z" fill="#ffffff" />
-            <!-- Right spire with glass-dome rose shrine & geometric cypresses -->
-            <polygon points="274,98 330,66 386,98 330,130" fill="var(--illus-fill-a)" opacity="0.94" />
-            <polygon points="274,98 330,130 330,262 274,230" fill="var(--illus-fill-b)" opacity="0.88" />
-            <polygon points="330,130 386,98 386,230 330,262" fill="var(--illus-fill-c)" opacity="0.90" />
-            <path d="M348 206 V164 A12 12 0 0 1 372 164 V192 Z" fill="var(--illus-arch)" opacity="0.82" />
-            <path d="M306 98 V64 A24 24 0 0 1 354 64 V98 Z" fill="rgba(255,255,255,0.24)" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
-            <circle cx="330" cy="70" r="8.5" fill="#fb7185" />
-            <path d="M330 78 V94 M330 85 L322 80 M330 88 L338 83" stroke="#6ee7b7" stroke-width="1.4" />
-            <!-- Cypress cones & ascending origami cranes -->
-            <polygon points="248,258 262,212 276,258" fill="var(--illus-fill-b)" opacity="0.9" />
-            <polygon points="390,236 402,196 414,236" fill="var(--illus-fill-a)" opacity="0.85" />
-            <path d="M204 68 L242 54 L222 84 Z" fill="var(--illus-fill-d)" />
-            <path d="M248 42 L280 31 L263 55 Z" fill="var(--illus-stroke-2)" />
-            <path d="M168 48 L194 38 L182 59 Z" fill="var(--illus-fill-a)" opacity="0.9" />
-            <path d="M286 24 L308 17 L296 34 Z" fill="var(--illus-fill-d)" opacity="0.85" />
-          </svg>
-        </div>
+    <section class="chapter-sec" id="chapter-overview">
+      <div class="project-demo" id="project-demo">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER III · 剧情分支、魔镜与剧情星图</span>
-          <h2>一张全景，容纳多条故事线</h2>
+          <span class="chapter-num">02 · 视频演示</span>
+          <h2 id="projectDemoTitle">《山海长卷》从一句话到交互放映</h2>
           <div class="chapter-accent-rule"></div>
-          <p class="chapter-lead">把一幅画向四周延展成一张大全景（无边框外绘），再在全景里藏好几扇通往不同支线的门。镜头先拉远看清全貌，再一路推进你选中的门——全程不切画面，也不会走丢。放映时还能按住 Shift 用「魔镜」偷看别的支线，在「剧情星图」里看清走过的路并随时回退。</p>
-          <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
+          <p class="chapter-lead">先看造梦工坊如何把一句话编排成分镜、查看三条结局并提交任务，再走进交互放映厅，全屏连播《山海长卷》：选支线 A，凭「墨龙金鳞」解锁并选择结局三「星夜墨龙腾空」，最后展开剧情星图。</p>
+          <p class="op-footnote" id="projectDemoPreview">片中造梦工坊为真实生成记录的逐帧回放（界面上标明了生成耗时）；完整放映段采用《山海长卷》已编译版本（结局三 · 星夜墨龙腾空，全程 3 倍速实录快放），片内提交的新 GPU 任务显示为排队中。</p>
         </div>
-      </div>
-
-      <div class="split-showcase highlight-anchor" id="spatialDemo">
-        <div>
-          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子 · 十三星域与六重归途》</h3>
-          <p class="gradient-flow" id="spatialPoem" style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.65;margin-bottom:10px;">
-            “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
-          </p>
-          <p class="plain-note">
-            <strong>分支路线图（有向无环图）</strong> 一张只会向前走、不会绕回起点的路线图，写明每一幕能通向哪里、需要满足什么条件。《小王子》有 66 段连续变换、66 个节点和 6 个结局。<br />
-            <strong>零切屏分叉</strong> 多条支线被画进同一张外绘全景，镜头连续推进你选中的传送门，不需要黑屏切换。<br />
-            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉、4 个结局。走支线 A 拿到「双生印记」才能解锁结局三；走支线 B 拿到「天鹅绒假面」才能解锁结局四。按住 Shift 用魔镜可以先偷看支线；走错了，可以在剧情星图上点回已经走过的节点（两件工具的用法见本节下方「魔镜 × 剧情星图」）。
-          </p>
-
-          <div class="tree-box">
-            <svg class="tree-svg" viewBox="0 0 560 248" style="font-size:11.5px;">
-              <g stroke="var(--frame-border)" stroke-width="2" fill="none">
-                <line x1="46" y1="124" x2="146" y2="124" />
-                <line x1="146" y1="124" x2="246" y2="124" />
-                <line x1="246" y1="124" x2="346" y2="124" />
-                <!-- Branch 1: Lamplighter -->
-                <path class="tree-edge" data-branch-t="1" d="M146 124 C172 124, 182 34, 220 34" stroke-dasharray="4 3" />
-                <!-- Branch 2: Wheatfield Fox -->
-                <path class="tree-edge" data-branch-t="2" d="M246 124 C246 168, 246 184, 246 214" stroke-dasharray="4 3" />
-                <!-- Branches 3..6: Express Train + 3 B612 Return Destinies -->
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 34, 424 34" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 94, 424 94" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 154, 424 154" stroke-dasharray="4 3" />
-                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 214, 424 214" stroke-dasharray="4 3" />
-              </g>
-              <g class="tree-node active" data-t="0"><circle cx="46" cy="124" r="13" /><text x="46" y="153" text-anchor="middle">B612 启航</text></g>
-              <g class="tree-node" data-t="1"><circle cx="146" cy="124" r="13" /><text x="146" y="153" text-anchor="middle">六星漫游</text></g>
-              <g class="tree-node" data-t="2"><circle cx="246" cy="124" r="13" /><text x="246" y="153" text-anchor="middle">沙漠麦田</text></g>
-              <g class="tree-node" data-t="3"><circle cx="346" cy="124" r="14" /><text x="346" y="153" text-anchor="middle">雪峰星门</text></g>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="1"><circle cx="220" cy="34" r="10" /><text x="236" y="38">✨ 星海守灯人</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="2"><circle cx="246" cy="214" r="10" /><text x="262" y="218">🦊 金色麦浪之约</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="34" r="10" /><text x="440" y="38">🚂 星际快车漫游</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="94" r="10" /><text x="440" y="98">🥀 枯萎玫瑰与新生</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="154" r="10" /><text x="440" y="158">🌹 永不枯萎的玫瑰</text></g></a>
-              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="214" r="10" /><text x="440" y="218">🔔 五亿星铃双星</text></g></a>
-            </svg>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <input id="spatialScrubber" type="range" min="0" max="3" step="0.01" value="0" style="width:170px;accent-color:var(--accent);" />
-            <button class="btn-ghost" id="spatialPlayBtn">⏸ 暂停演绎</button>
-            <a class="btn-cta" href="index.html?story=story_little_prince_grand_odyssey_56">进入 56 幕完整剧情树 →</a>
-            <a class="btn-ghost" href="index.html?story=story_chronos_clocktower_mystery_22">🎬 《零点钟楼》25 节点 · 4 结局</a>
-          </div>
-        </div>
-
         <div class="stage-frame">
-          <canvas id="spatialCanvas" width="768" height="768"></canvas>
-          <div class="branch-callout" id="spatialBranchCallout"></div>
-          <div class="spatial-hold-bar" id="spatialHoldBar"></div>
-          <div class="shaft-portals" id="spatialPortals">
-            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌾 钻入麦田与赤狐</a>
-            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌟 钻入沙漠星井</a>
-            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
-          </div>
+          <video id="projectDemoVideo" src="assets/dreamwarp-demo-v8.mp4" poster="assets/dreamwarp-demo-v8.jpg" controls playsinline preload="none" aria-labelledby="projectDemoTitle"></video>
         </div>
       </div>
-
-      <div class="highlight-anchor" id="mirrorMapDemo">
-        <h3 class="pair-heading">魔镜 × 剧情星图：放映厅里的两件互动工具</h3>
-        <p class="plain-note">
-          <strong>魔镜（偷看别的路）</strong> 故事走到分叉口前，按住 <kbd>Shift</kbd>（或按住鼠标右键）并移动鼠标，画面上会出现一个圆形“魔镜”。镜片里实时显示的是同一时刻另一条支线的画面——像拿起一面能照见另一种命运的镜子，先看看另一条路长什么样，再决定走哪边。松开按键，画面回到当前这条线；看中哪条，就把鼠标悬停在对应的光点上 1.15 秒，或者直接点击（也可以按 1／2／3）做出选择。<br />
-          <strong>剧情星图（看清走过的路）</strong> 放映厅右侧常驻一张不断点亮的地图，把整段故事的路线画成一张“星图”：走过的路连成蓝色光轨，需要线索才能解锁的分支是金色虚线，已经抵达的结局是一颗绿色星辰。点「🗺 剧情星图」可以展开全景；点回任何一颗已经点亮的节点，故事会倒放并撤销刚才的选择，没解锁的节点保持锁定——既能随时回看全貌，也不会误跳进没走过的支线。魔镜负责“向前偷看”，剧情星图负责“向后回看”，两件工具一前一后配合，让多结局的探索既大胆又不会走丢。
-        </p>
-        <div class="pair-clips">
-          <figure class="demo-clip">
-            <video src="assets/interaction-mirror.mp4" poster="assets/interaction-mirror.jpg" muted loop playsinline autoplay preload="metadata" aria-label="魔镜透视真实放映录屏"></video>
-            <figcaption><span class="clip-tag">真实放映录屏</span><strong>按住 Shift · 魔镜透视</strong> 左侧是《镜钟迷宫》当前的画面，圆形魔镜里透出同一时刻另一条支线的书房回廊；右侧是同步点亮的剧情星图（已探索 4 段，分叉口三扇门待选择）。</figcaption>
-          </figure>
-          <figure class="demo-clip">
-            <img src="assets/storymap-mirror.jpg" alt="《镜钟迷宫》展开后的剧情星图：已走过的节点、折叠的未解锁支线与三个结局" loading="lazy" />
-            <figcaption><span class="clip-tag">真实界面截图</span><strong>展开后的剧情星图</strong> 《镜钟迷宫》共 9 幕：走过的路是蓝色光轨，中间折叠着还没解锁的支线，底部三颗星对应三个结局（永动齿轮守望者 / 白昼典籍唤醒者 / 星海穹顶漫步者）。点回已点亮的节点，就会倒放回到那里。</figcaption>
-          </figure>
-        </div>
-        <p class="op-footnote">演示视频不再单独演示 2.5D 景深与魔镜：这两项都在本介绍页体验——2.5D 见第七章，魔镜与剧情星图就在上面这一块。</p>
+      <div class="chapter-banner-copy project-demo-fallback">
+        <span class="chapter-num">02 · 视频演示</span>
+        <h2>从一句话到交互放映</h2>
+        <p class="chapter-lead">观看完整演示，了解分镜生成、任务提交与已编译作品的连续放映。</p>
+        <a class="btn-ghost" href="https://hezy116.github.io/DreamWarp/web/cinema_gallery.html#project-demo">观看在线演示</a>
       </div>
+      <nav class="highlight-actions" aria-label="核心工具与后续章节">
+        <a class="act-pill" href="#chapter-diffusion">中心多语义图</a>
+        <a class="act-pill" href="#chapter-outpaint">补全全景</a>
+        <a class="act-pill" href="#chapter-25d">2.5D 视差</a>
+        <a class="act-pill" href="#chapter-spatial">交互设计</a>
+        <a class="act-pill" href="#chapter-aesthetics">美术风格</a>
+        <a class="act-pill" href="../docs/DreamWarp_Architecture_Guide.html">架构速读</a>
+      </nav>
     </section>
 
     <section class="chapter-sec" id="chapter-diffusion">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER IV · 画面生成：像素空间扩散与质量护栏</span>
-          <h2>让一张图同时满足多种看法</h2>
+          <span class="chapter-num">03 · 核心工具 · 中心多语义图</span>
+          <h2>一幅画，多种读法</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">“扩散”就是让 AI 从一团噪声里一步步擦出画面。这里有一个特别的设计：同一张图要同时经得起两三种看法——正看是一口古井，翻转或走到最后又变成另一幅画。图像生成模型 DeepFloyd IF 先在 64×64 的草图阶段同时画 2–3 个视角（Stage I），再一起放大到 256×256（Stage II）。</p>
           <p class="plain-note"><strong>为什么直接在“像素空间”里画？</strong> 常见做法是先把图压缩进潜空间再计算，但压缩会打乱翻转、镜像这类精确对应，副视角容易变糊。我们不打这个折扣：每一步都让 2–3 个视角一起去除噪声（去噪），并把各自预测对齐到同一坐标后再合并。把多个视角打成一个批次一起算（SDPA 注意力加速），草图阶段实测提速 2.19 倍。</p>
@@ -1254,12 +1108,11 @@
       </div>
     </section>
 
-    <!-- CHAPTER V: Rich Style A Copperplate Astrolabe + Operator Playground -->
     <section class="chapter-sec" id="chapter-operators">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER V · 12+1 可逆算子</span>
-          <h2>把画面变过去，还能原样变回来</h2>
+          <span class="chapter-num">03 · 变换规则</span>
+          <h2>多语义图的变换方式</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">“算子”就是一套套固定的画面变换规则。它们大多是可逆的：正向变换 T 把画面变成另一个样子，逆向变换 T⁻¹ 又能把它原样变回去。正因为可逆，同一处画面才能在两幕之间来回切换、不留破绽。移动鼠标或左右划过，先体验四种代表作。</p>
           <span class="illus-tag">背景插画风 A · 鎏金蚀刻铜版星盘</span>
@@ -1412,8 +1265,8 @@
           </svg>
         </div>
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER VI · 超分、外绘与场景变换</span>
-          <h2>把一幅小画延伸成可以走进去的全景</h2>
+          <span class="chapter-num">04 · 核心工具 · 补全全景</span>
+          <h2>以全景连接场景</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">先把低分辨率的画面变清晰（超分），再向画框之外补画（外绘）。外绘可以“偏心”：原画放在全景任意一侧，画面能扩展约 2.6–2.8 倍，其中约 85% 都是新画出来的。Swin2SR 负责 4 倍放大，SDXL 再做一次很轻的细节精修（只改动约 16% 的画面，不破坏原构图）。</p>
           <p class="plain-note"><strong>怎么消除接缝？</strong> 把原画与新画的交界拆成 6 层“由粗到细”的轮廓（拉普拉斯金字塔），从大色块到细纹理逐层融合；再在符合人眼感受的颜色空间（CIE Lab）里对齐两侧色调。放映厅里首帧缩放的跳变误差（MAE，平均绝对误差）从 20.65 降到 0.22，肉眼几乎看不出接缝。</p>
@@ -1456,12 +1309,11 @@
       </div>
     </section>
 
-    <!-- CHAPTER VII: 2.5D Depth Parallax & Relief Lighting Showcase -->
     <section class="chapter-sec" id="chapter-25d">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER VII · 2.5D 交互放映厅</span>
-          <h2>让一张平面画，随鼠标动起来</h2>
+          <span class="chapter-num">05 · 核心工具 · 2.5D 视差</span>
+          <h2>定格画面的深度</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">先请深度估计模型 Depth Anything V2 判断画里每样东西离镜头多远，得到一张“深度图”；再让浏览器用 GPU（WebGL2）按远近错开像素：近处的物体移得多，远处的移得少，就有了立体感（视差）。纪念碑谷画风还会额外打开浮雕打光。</p>
           <span class="illus-tag">插画风 A · 2.5D 多层景深雕版</span>
@@ -1482,7 +1334,7 @@
         </div>
       </div>
 
-      <p class="plain-note"><strong>演示视频只保留“从一句话到连贯放映”的主线，不再单独演示这一节：</strong>2.5D 立体视差在这里直接上手体验（下面的互动展台 + 真实放映录屏）；「魔镜透视」与「剧情星图」两件互动工具已在 <a href="#mirrorMapDemo" style="color:var(--accent-2);">第三章「魔镜 × 剧情星图」</a> 一起介绍。</p>
+      <p class="plain-note"><strong>演示视频只保留“从一句话到连贯放映”的主线，不再单独演示这一节：</strong>2.5D 立体视差在这里直接上手体验（下面的互动展台 + 真实放映录屏）；「魔镜透视」与「剧情星图」两件互动工具已在 <a href="#mirrorMapDemo" style="color:var(--accent-2);">「魔镜 × 剧情星图」</a> 一起介绍。</p>
       <figure class="demo-clip" style="max-width:860px;margin:0 auto 34px;">
         <video src="assets/interaction-25d.mp4" poster="assets/interaction-25d.jpg" muted loop playsinline autoplay preload="metadata" aria-label="2.5D 定格景深真实放映录屏"></video>
         <figcaption><span class="clip-tag">真实放映录屏</span><strong>画面停稳后移动鼠标 · 前景与背景立刻错开</strong> 《镜钟迷宫》放映中镜头停稳时，移动鼠标会让近处的钟面、人物比远处的书房回廊多移动一些，平面画立刻有了前后层次；推拉和转场时自动关闭，不会干扰剧情。</figcaption>
@@ -1567,17 +1419,151 @@
       <p class="plain-note"><strong>从深度图到屏幕</strong> 先用 Depth Anything V2 离线估计每一幕的远近，并把相邻镜头的深度尺度对齐。屏幕上的“8 步景深”（POM，视差遮挡映射）让每个像素沿视线方向走 8 步，判断哪里被前景挡住；同时按视差权重最多放大 1.6% 留出边缘余量，避免画面边缘被拉扯变形。每次转场都以下一幕的目标画面（target_texture）作为最终帧，所以前后两幕接得上、不跳变。</p>
       <div class="highlight-grid highlight-flow">
         <article class="highlight-card"><h3>2.5D 定格与景深剥离</h3><p>画面停稳后移动鼠标，前景和背景会以不同幅度错开。终章可以拖拽一下（depth_peel），像掀开前景幕布一样逐层露出下一幕。</p></article>
-        <article class="highlight-card"><h3>魔镜与剧情星图 · 见第三章</h3><p>按住 Shift 打开魔镜可以偷看另一条支线；在剧情星图里点回走过的节点会倒放并撤销刚才的选择，未解锁的节点保持锁定。两件工具已合并到 <a href="#mirrorMapDemo" style="color:var(--accent-2);">第三章「魔镜 × 剧情星图」</a> 一起介绍。</p></article>
+        <article class="highlight-card"><h3>魔镜与剧情星图</h3><p>按住 Shift 打开魔镜可以偷看另一条支线；在剧情星图里点回走过的节点会倒放并撤销刚才的选择，未解锁的节点保持锁定。两件工具已合并到 <a href="#mirrorMapDemo" style="color:var(--accent-2);">「魔镜 × 剧情星图」</a> 一起介绍。</p></article>
       </div>
       <a class="btn-cta" href="index.html?story=story_chronos_clocktower_mystery_22">进入《零点钟楼》交互放映 →</a>
     </section>
 
-    <!-- CHAPTER VIII: Rich Style A Copperplate Book, Lantern & Scissors + 5-Style Curtains -->
+    <section class="chapter-sec" id="chapter-spatial">
+      <div class="chapter-banner alt">
+        <div class="chapter-art" aria-hidden="true">
+          <svg viewBox="0 0 440 340" fill="none">
+            <!-- Soft geometric cloud pillows -->
+            <ellipse cx="118" cy="292" rx="68" ry="16" fill="var(--illus-fill-c)" opacity="0.28" />
+            <ellipse cx="328" cy="276" rx="74" ry="18" fill="var(--illus-fill-b)" opacity="0.28" />
+            <!-- Left floating pastel tower + battlements + colonnade -->
+            <polygon points="72,118 134,82 196,118 134,154" fill="var(--illus-fill-a)" opacity="0.94" />
+            <polygon points="72,118 134,154 134,292 72,256" fill="var(--illus-fill-b)" opacity="0.88" />
+            <polygon points="134,154 196,118 196,256 134,292" fill="var(--illus-fill-c)" opacity="0.90" />
+            <polygon points="84,104 98,96 112,104 98,112" fill="var(--illus-fill-d)" />
+            <polygon points="120,83 134,75 148,83 134,91" fill="var(--illus-fill-d)" />
+            <polygon points="156,104 170,96 184,104 170,112" fill="var(--illus-fill-d)" />
+            <!-- Recessed dark archway + colonnade windows -->
+            <path d="M92 268 V196 A22 22 0 0 1 136 196 V291 Z" fill="var(--illus-arch)" opacity="0.9" />
+            <path d="M150 200 V172 A8 8 0 0 1 166 172 V191 Z" fill="var(--illus-arch)" opacity="0.72" />
+            <path d="M174 186 V158 A8 8 0 0 1 190 158 V177 Z" fill="var(--illus-arch)" opacity="0.72" />
+            <!-- Impossible waterfall spilling from aqueduct into mist -->
+            <path d="M104 205 L104 314 M114 208 L114 318 M124 205 L124 312" stroke="var(--illus-fill-b)" stroke-width="4" opacity="0.75" stroke-linecap="round" />
+            <circle cx="114" cy="316" r="14" fill="var(--illus-fill-d)" opacity="0.45" />
+            <!-- Multi-step Escher staircase bridge with individual risers -->
+            <polygon points="134,206 270,127 306,148 170,227" fill="var(--illus-fill-d)" opacity="0.94" />
+            <polygon points="170,227 306,148 306,170 170,249" fill="var(--illus-fill-c)" opacity="0.88" />
+            <path d="M160 202 L180 214 M186 187 L206 199 M212 172 L232 184 M238 157 L258 169 M264 142 L284 154" stroke="var(--illus-arch)" stroke-width="1.3" opacity="0.55" />
+            <!-- Tiny pilgrim silhouette on the stair landing -->
+            <circle cx="216" cy="162" r="4.2" fill="#ffffff" />
+            <path d="M210 180 L216 166 L222 180 Z" fill="#ffffff" />
+            <!-- Right spire with glass-dome rose shrine & geometric cypresses -->
+            <polygon points="274,98 330,66 386,98 330,130" fill="var(--illus-fill-a)" opacity="0.94" />
+            <polygon points="274,98 330,130 330,262 274,230" fill="var(--illus-fill-b)" opacity="0.88" />
+            <polygon points="330,130 386,98 386,230 330,262" fill="var(--illus-fill-c)" opacity="0.90" />
+            <path d="M348 206 V164 A12 12 0 0 1 372 164 V192 Z" fill="var(--illus-arch)" opacity="0.82" />
+            <path d="M306 98 V64 A24 24 0 0 1 354 64 V98 Z" fill="rgba(255,255,255,0.24)" stroke="var(--illus-stroke-2)" stroke-width="1.5" />
+            <circle cx="330" cy="70" r="8.5" fill="#fb7185" />
+            <path d="M330 78 V94 M330 85 L322 80 M330 88 L338 83" stroke="#6ee7b7" stroke-width="1.4" />
+            <!-- Cypress cones & ascending origami cranes -->
+            <polygon points="248,258 262,212 276,258" fill="var(--illus-fill-b)" opacity="0.9" />
+            <polygon points="390,236 402,196 414,236" fill="var(--illus-fill-a)" opacity="0.85" />
+            <path d="M204 68 L242 54 L222 84 Z" fill="var(--illus-fill-d)" />
+            <path d="M248 42 L280 31 L263 55 Z" fill="var(--illus-stroke-2)" />
+            <path d="M168 48 L194 38 L182 59 Z" fill="var(--illus-fill-a)" opacity="0.9" />
+            <path d="M286 24 L308 17 L296 34 Z" fill="var(--illus-fill-d)" opacity="0.85" />
+          </svg>
+        </div>
+        <div class="chapter-banner-copy">
+          <span class="chapter-num">06 · 交互设计</span>
+          <h2>分支预览与回溯</h2>
+          <div class="chapter-accent-rule"></div>
+          <p class="chapter-lead">在分叉处按住 Shift，用魔镜预览入口后的支线。剧情星图记录已经走过的节点，观众可以回到已探索的路口，选择另一条路线。</p>
+          <span class="illus-tag">插画风 B · 纪念碑谷粉彩几何城堡</span>
+        </div>
+      </div>
+
+      <div class="split-showcase highlight-anchor" id="spatialDemo">
+        <div>
+          <h3 style="font-family:var(--font-serif);font-size:1.72rem;margin-bottom:8px;">《小王子 · 十三星域与六重归途》</h3>
+          <p class="gradient-flow" id="spatialPoem" style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.65;margin-bottom:10px;">
+            “小王子站在 B612 左侧台阶，望向右侧玻璃罩里微微颤动的珊瑚红玫瑰。”
+          </p>
+          <p class="plain-note">
+            <strong>分支路线图（有向无环图）</strong> 一张只会向前走、不会绕回起点的路线图，写明每一幕能通向哪里、需要满足什么条件。《小王子》有 66 段连续变换、66 个节点和 6 个结局。<br />
+            <strong>零切屏分叉</strong> 多条支线被画进同一张外绘全景，镜头连续推进你选中的传送门，不需要黑屏切换。<br />
+            <strong>线索解锁</strong> 《零点钟楼》有 25 个节点、2 处分叉、4 个结局。走支线 A 拿到「双生印记」才能解锁结局三；走支线 B 拿到「天鹅绒假面」才能解锁结局四。按住 Shift 用魔镜可以先偷看支线；走错了，可以在剧情星图上点回已经走过的节点（两件工具的用法见本节下方「魔镜 × 剧情星图」）。
+          </p>
+
+          <div class="tree-box">
+            <svg class="tree-svg" viewBox="0 0 560 248" style="font-size:11.5px;">
+              <g stroke="var(--frame-border)" stroke-width="2" fill="none">
+                <line x1="46" y1="124" x2="146" y2="124" />
+                <line x1="146" y1="124" x2="246" y2="124" />
+                <line x1="246" y1="124" x2="346" y2="124" />
+                <!-- Branch 1: Lamplighter -->
+                <path class="tree-edge" data-branch-t="1" d="M146 124 C172 124, 182 34, 220 34" stroke-dasharray="4 3" />
+                <!-- Branch 2: Wheatfield Fox -->
+                <path class="tree-edge" data-branch-t="2" d="M246 124 C246 168, 246 184, 246 214" stroke-dasharray="4 3" />
+                <!-- Branches 3..6: Express Train + 3 B612 Return Destinies -->
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 34, 424 34" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 94, 424 94" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 154, 424 154" stroke-dasharray="4 3" />
+                <path class="tree-edge" data-branch-t="3" d="M346 124 C382 124, 388 214, 424 214" stroke-dasharray="4 3" />
+              </g>
+              <g class="tree-node active" data-t="0"><circle cx="46" cy="124" r="13" /><text x="46" y="153" text-anchor="middle">B612 启航</text></g>
+              <g class="tree-node" data-t="1"><circle cx="146" cy="124" r="13" /><text x="146" y="153" text-anchor="middle">六星漫游</text></g>
+              <g class="tree-node" data-t="2"><circle cx="246" cy="124" r="13" /><text x="246" y="153" text-anchor="middle">沙漠麦田</text></g>
+              <g class="tree-node" data-t="3"><circle cx="346" cy="124" r="14" /><text x="346" y="153" text-anchor="middle">雪峰星门</text></g>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="1"><circle cx="220" cy="34" r="10" /><text x="236" y="38">✨ 星海守灯人</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="2"><circle cx="246" cy="214" r="10" /><text x="262" y="218">🦊 金色麦浪之约</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="34" r="10" /><text x="440" y="38">🚂 星际快车漫游</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="94" r="10" /><text x="440" y="98">🥀 枯萎玫瑰与新生</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="154" r="10" /><text x="440" y="158">🌹 永不枯萎的玫瑰</text></g></a>
+              <a href="index.html?story=story_little_prince_grand_odyssey_56"><g class="tree-node branch" data-branch-t="3"><circle cx="424" cy="214" r="10" /><text x="440" y="218">🔔 五亿星铃双星</text></g></a>
+            </svg>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <input id="spatialScrubber" type="range" min="0" max="3" step="0.01" value="0" style="width:170px;accent-color:var(--accent);" />
+            <button class="btn-ghost" id="spatialPlayBtn">⏸ 暂停演绎</button>
+            <a class="btn-cta" href="index.html?story=story_little_prince_grand_odyssey_56">进入 56 幕完整剧情树 →</a>
+            <a class="btn-ghost" href="index.html?story=story_chronos_clocktower_mystery_22">🎬 《零点钟楼》25 节点 · 4 结局</a>
+          </div>
+        </div>
+
+        <div class="stage-frame">
+          <canvas id="spatialCanvas" width="768" height="768"></canvas>
+          <div class="branch-callout" id="spatialBranchCallout"></div>
+          <div class="spatial-hold-bar" id="spatialHoldBar"></div>
+          <div class="shaft-portals" id="spatialPortals">
+            <a class="portal-pin" style="left:25%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌾 钻入麦田与赤狐</a>
+            <a class="portal-pin" style="left:75%;top:68%;" href="index.html?story=story_little_prince_grand_odyssey_56">🌟 钻入沙漠星井</a>
+            <a class="portal-pin" style="left:50%;top:25%;" href="index.html?story=story_little_prince_grand_odyssey_56">🕊 重返 B612 玫瑰</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight-anchor" id="mirrorMapDemo">
+        <h3 class="pair-heading">魔镜 × 剧情星图：放映厅里的两件互动工具</h3>
+        <p class="plain-note">
+          <strong>魔镜（偷看别的路）</strong> 故事走到分叉口前，按住 <kbd>Shift</kbd>（或按住鼠标右键）并移动鼠标，画面上会出现一个圆形“魔镜”。镜片里实时显示的是同一时刻另一条支线的画面——像拿起一面能照见另一种命运的镜子，先看看另一条路长什么样，再决定走哪边。松开按键，画面回到当前这条线；看中哪条，就把鼠标悬停在对应的光点上 1.15 秒，或者直接点击（也可以按 1／2／3）做出选择。<br />
+          <strong>剧情星图（看清走过的路）</strong> 放映厅右侧常驻一张不断点亮的地图，把整段故事的路线画成一张“星图”：走过的路连成蓝色光轨，需要线索才能解锁的分支是金色虚线，已经抵达的结局是一颗绿色星辰。点「🗺 剧情星图」可以展开全景；点回任何一颗已经点亮的节点，故事会倒放并撤销刚才的选择，没解锁的节点保持锁定——既能随时回看全貌，也不会误跳进没走过的支线。魔镜负责“向前偷看”，剧情星图负责“向后回看”，两件工具一前一后配合，让多结局的探索既大胆又不会走丢。
+        </p>
+        <div class="pair-clips">
+          <figure class="demo-clip">
+            <video src="assets/interaction-mirror.mp4" poster="assets/interaction-mirror.jpg" muted loop playsinline autoplay preload="metadata" aria-label="魔镜透视真实放映录屏"></video>
+            <figcaption><span class="clip-tag">真实放映录屏</span><strong>按住 Shift · 魔镜透视</strong> 左侧是《镜钟迷宫》当前的画面，圆形魔镜里透出同一时刻另一条支线的书房回廊；右侧是同步点亮的剧情星图（已探索 4 段，分叉口三扇门待选择）。</figcaption>
+          </figure>
+          <figure class="demo-clip">
+            <img src="assets/storymap-mirror.jpg" alt="《镜钟迷宫》展开后的剧情星图：已走过的节点、折叠的未解锁支线与三个结局" loading="lazy" />
+            <figcaption><span class="clip-tag">真实界面截图</span><strong>展开后的剧情星图</strong> 《镜钟迷宫》共 9 幕：走过的路是蓝色光轨，中间折叠着还没解锁的支线，底部三颗星对应三个结局（永动齿轮守望者 / 白昼典籍唤醒者 / 星海穹顶漫步者）。点回已点亮的节点，就会倒放回到那里。</figcaption>
+          </figure>
+        </div>
+        <p class="op-footnote">演示视频不再单独演示 2.5D 景深与魔镜：这两项都在本介绍页体验——景深见 <a href="#chapter-25d">2.5D 视差</a>，魔镜与剧情星图见上方实录。</p>
+      </div>
+    </section>
+
     <section class="chapter-sec" id="chapter-aesthetics">
       <div class="chapter-banner">
         <div class="chapter-banner-copy">
-          <span class="chapter-num">CHAPTER VIII · 五重美学与实测</span>
-          <h2>叙事美学 × 五重梦境帷幕</h2>
+          <span class="chapter-num">07 · 美术风格</span>
+          <h2>梦境的五种画风</h2>
           <div class="chapter-accent-rule"></div>
           <p class="chapter-lead">五种绘画语言：纪念碑谷几何、厚涂油画、治愈水彩、浮世绘与东方水墨。悬停展开，点击观映。</p>
           <span class="illus-tag">插画风 A · 鎏金铜版旧书与煤油灯</span>
@@ -1692,7 +1678,6 @@
       <p class="op-footnote">线上精选展厅共 17 部作品、419 个文件、约 21.37 MB，全部图片使用轻量的 WebP 格式，不依赖任何外部 CDN。渲染耗时取自演示记录，画面与播放数据取自仓库实验记录。</p>
     </section>
 
-    <!-- Full Archive Catalog -->
     <section class="chapter-sec" id="chapter-catalog">
       <div class="section-subhead" style="margin-bottom:16px;">
         <div>

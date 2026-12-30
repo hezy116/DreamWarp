@@ -19,6 +19,12 @@
     .steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; padding: 17px 0; border-bottom: 1px solid var(--border); }
     .number { color: var(--accent); font-weight: 700; }
     .transfer { color: var(--muted); margin-top: 4px; }
+    details { margin-top: 10px; }
+    summary { color: var(--accent); cursor: pointer; font-weight: 650; }
+    .answer { margin-top: 10px; padding: 10px 14px 13px; border-left: 2px solid var(--border); background: #fffaf1; }
+    .answer p { margin: 0; }
+    .answer p + p { margin-top: 10px; }
+    code { overflow-wrap: anywhere; }
     .case { background: #fffaf1; border: 1px solid var(--border); padding: 16px 20px; border-radius: 6px; }
   </style>
 </head>
@@ -40,6 +46,15 @@
           <h2>写故事与分镜</h2>
           <p class="transfer">中文故事开头 → 故事正文、逐幕字幕、英文画面描述和转场参数</p>
           <p>导演用语言模型（默认 DeepSeek）先扩写故事，再规划每一幕画什么、怎样接到下一幕。程序检查幕数和转场结构，将分镜交给 GPU 编译。</p>
+          <details>
+            <summary>自然语言怎样一步步变成脚本？</summary>
+            <div class="answer">
+              <p><strong>① 收集要求。</strong> <code>web/home.js</code> 将故事开头、幕数、画风和画幅等选项送给 <code>scripts/serve_web.py</code> 的 <code>/api/dream</code>。已有完整正文时，也可通过 <code>/api/choreograph</code> 直接规划。</p>
+              <p><strong>② 扩写正文。</strong> <code>dreamwarp/director.py</code> 的 <code>complete_dream()</code> 把输入和要求写进提示词。配置的 Chat Completions 模型逐个生成 token，服务端解析返回的 JSON，取出故事标题和正文。</p>
+              <p><strong>③ 规划画面。</strong> 同一文件的 <code>choreograph()</code> 通常先做故事设定，提取叙事节拍、信物和视觉规则，再用第二次模型调用把这些约束和正文编成 <code>stages[]</code> 与 <code>transitions[]</code>。每幕给字幕、动作、英文绘图提示词；每条转场给算子，缩放时还给倍率和中心。例如《镜钟迷宫》的 <code>transitions[0]</code> 指定从 S0 朝画面中心推近 2 倍，进入 S1。</p>
+              <p><strong>④ 补参数、验收并交接。</strong> 导演代码补齐缺失缩放值、处理画幅不兼容的算子，检查幕数、转场数量和分支结构。校验错误会作为提示发给模型重试。通过后交出分镜 JSON；申请编译时，<code>scripts/text_to_dream.py</code> 提交 Slurm 作业，由 <code>scripts/compile_storyboard.py</code> 读取分镜。</p>
+            </div>
+          </details>
         </section>
       </li>
       <li>
@@ -48,6 +63,15 @@
           <h2>生成能变形的核心图</h2>
           <p class="transfer">两条画面描述、一种像素变换和随机种子 → 同一张图的两个视角</p>
           <p><strong>DeepFloyd IF</strong> 用 T5 把描述编码为向量。IF-I 从噪声开始，两种视角各自按描述预测噪声，再换回原坐标合并。比如转半圈的内圆，预测后就转回去再合并。方形图先做 64×64 构图，再由 IF-II 补到 256×256。</p>
+          <details>
+            <summary>DeepFloyd IF 的组件怎样工作？项目怎样调用？</summary>
+            <div class="answer">
+              <p><strong>DeepFloyd IF 与 T5。</strong> IF 是一套逐级提高分辨率的扩散模型。它的前两级在 RGB 像素空间去噪。T5-XXL 是共享的文字编码器：先将提示词切成 token，再用双向注意力让每个 token 的向量反映上下文。项目把每条文本填充或截断到 77 个 token，并缓存编码结果。</p>
+              <p><strong>IF-I 与 IF-II。</strong> IF-I 的 U-Net 用注意力读取文本向量，在每步预测噪声和方差，DDPM 调度器据此更新噪声图，最后得到 64×64 构图。IF-II 先放大低清图并加条件噪声，把它与独立的 256×256 噪声图拼成六通道；U-Net 再结合文字及噪声等级逐步补细节。</p>
+              <p><strong>项目接法。</strong> <code>dreamwarp/if_anagrams.py</code> 用 Transformers 加载本地 T5 权重，用 Diffusers 加载本地 IF-I-XL、IF-II-M 的 U-Net 和调度器，在编译机运行 Python 推理循环。两个阶段都由项目代码先生成各视角，再对可逆算子把预测转回原坐标合并；没有调用托管推理 API。<code>dreamwarp/compiler.py</code> 调度两级推理，并把后续 4× 放大交给项目的超分步骤。</p>
+              <p><a href="https://huggingface.co/DeepFloyd/IF-I-XL-v1.0">IF-I 模型卡</a> · <a href="https://huggingface.co/DeepFloyd/IF-II-M-v1.0">IF-II 模型卡</a></p>
+            </div>
+          </details>
         </section>
       </li>
       <li>
@@ -56,6 +80,15 @@
           <h2>筛选候选并放大</h2>
           <p class="transfer">多个种子或算子的候选 → 一组定稿的高清视角</p>
           <p><strong>SigLIP</strong> 给每张图和每条描述配对打分，检查各图是否更像自己的描述。质检会在低清阶段先筛一轮。<strong>Swin2SR</strong> 将选中的视角分别放大 4 倍，再对齐融合，保持变换前后的像素对应。</p>
+          <details>
+            <summary>SigLIP 怎么评分？Swin2SR 怎么放大？种子有几个？</summary>
+            <div class="answer">
+              <p><strong>SigLIP。</strong> 图像编码器和文本编码器分别产生向量，通过归一化向量的点积比较匹配度，训练时用 sigmoid 损失独立判断每个图文对。<code>dreamwarp/scorer.py</code> 加载本地 SigLIP Base 384（缺失时用 CLIP），用缩放后的原始分值构建评分矩阵。逐行用「本幕描述分 − 最像的其他描述分」，再取最小值；编译器优先保留这个值为正的候选，再比较综合分。</p>
+              <p><strong>种子配置。</strong> 固定列表为 101、202、303、404、505、606。工作坊按钮在 <code>web/home.js</code> 显式请求前 4 个；<code>scripts/text_to_dream.py</code> 命令行和直接调用 <code>DreamCompiler.compile_batch()</code> 也默认前 4 个。<code>/api/compile</code> 未传数量时取 6 个；直接运行 <code>scripts/compile_storyboard.py</code> 未传 <code>--if-seeds</code> 时也用 6 个。每个待测算子用同一组种子，PyTorch 据此生成伪随机起始噪声。默认每个核心的 64 像素候选池合计保留前 2 个进 IF-II，IF-II 使用对应种子加 1000。SDXL 扩景另用 701、702 两个基础种子，编译器按场景加偏移。</p>
+              <p><strong>Swin2SR。</strong> SwinV2 在小窗口里做注意力，再错开下一层的窗口，让相邻区域交换信息；重建模块把特征还原成 4 倍宽高的 RGB 图。<code>dreamwarp/pixel_sr.py</code> 用 Transformers 加载本地权重，对各视角超分，再逆变换融合到同一坐标，并重新派生各视角。方形输出为 1024×1024。</p>
+              <p><a href="https://arxiv.org/abs/2303.15343">SigLIP 论文</a> · <a href="https://github.com/mv-lab/swin2sr">Swin2SR 项目</a></p>
+            </div>
+          </details>
         </section>
       </li>
       <li>
@@ -64,6 +97,15 @@
           <h2>补全全景并生成深度</h2>
           <p class="transfer">高清核心图、场景描述与镜头参数 → 各幕彩色图、深度图和播放清单</p>
           <p><strong>SDXL Inpaint</strong> 根据遮罩在内层画面周围接着画，让镜头拉远时露出全景。<strong>Depth Anything V2</strong> 为彩色图估算相对远近，存成灰度图。播放清单记录图片路径、缩放位置和剧情分支。</p>
+          <details>
+            <summary>SDXL 怎样接着画？一张 RGB 图怎样变成深度图？</summary>
+            <div class="answer">
+              <p><strong>① 布置外绘输入。</strong> <code>dreamwarp/sdxl_zoom.py</code> 的 <code>outpaint_layer()</code> 接收内层 RGB 图、外层提示词、缩放倍率、中心和目标画幅。它把内层图缩成画布中的小块，生成同尺寸单通道遮罩：白色划给模型重绘，黑色指定保留区域，灰度用于边缘过渡。</p>
+              <p><strong>② 生成外层 RGB。</strong> 同一文件加载本地 Diffusers <code>StableDiffusionXLInpaintPipeline</code>，传入画布、遮罩、正负提示词和种子。VAE 把图像信息压缩为潜空间特征；遮罩及保留区域的特征与文本共同约束 U-Net，由调度器反复更新加噪特征，最终经 VAE 解码回 RGB。项目再用 <code>dreamwarp/color_transfer.py</code> 做边界颜色匹配和多尺度融合，把内层原画柔和接回去。<code>dreamwarp/compiler.py</code> 保存 <code>stage_i.png</code>。</p>
+              <p><strong>③ 生成并对齐深度。</strong> <code>dreamwarp/depth.py</code> 用 Transformers 加载本地 Depth Anything V2 Small。DINOv2 从一张 RGB 图提取不同层的特征，DPT 解码头把它们融合成逐像素相对深度。项目插值到默认 512×512，以第 2 和第 98 百分位裁剪归一化，量化并平滑成灰度 PNG。白近黑远，灰度没有米制单位；缩放片段还把内层深度映射到外层对应区域做融合。</p>
+              <p><a href="https://huggingface.co/docs/diffusers/api/pipelines/stable_diffusion/stable_diffusion_xl#diffusers.StableDiffusionXLInpaintPipeline">SDXL Inpaint 文档</a> · <a href="https://huggingface.co/docs/transformers/model_doc/depth_anything_v2">Depth Anything V2 文档</a></p>
+            </div>
+          </details>
         </section>
       </li>
       <li>
@@ -72,6 +114,15 @@
           <h2>在浏览器合成动画</h2>
           <p class="transfer">播放清单和图片 → 缩放、变形、景深视差与可选结局</p>
           <p><strong>WebGL2</strong> 按播放进度逐帧改变图片采样位置，用深度图让近处和远处随指针移动不同的距离。观众选择结局时，播放器按清单加载对应片段。</p>
+          <details>
+            <summary>WebGL2 怎样画一帧？2.5D 的完整流程是什么？</summary>
+            <div class="answer">
+              <p><strong>① 把素材交给 GPU。</strong> <code>web/index.html</code> 提供画布，<code>web/app.js</code> 读取播放清单、创建 WebGL2 上下文、编译 GLSL 着色器，再将当前镜头的彩色图与灰度图上传为纹理。JavaScript 每帧设置播放进度、缩放中心、指针偏移等参数，并发出绘制命令。</p>
+              <p><strong>② 从片段算到屏幕像素。</strong> 顶点着色器处理覆盖画布的三角形，将纹理坐标传到图形流水线；光栅化时这些坐标在三角形内部插值。<code>web/shader.js</code> 的片元着色器据此为每个片元计算采样位置和颜色。比如推镜时逐步缩小采样窗口，变形时用算子重排采样坐标。</p>
+              <p><strong>③ 静止画面加视差。</strong> <code>web/app.js</code> 将指针偏移和渐变的视差权重传入 GPU。<code>web/shader.js</code> 的 <code>applyPOM()</code> 先收进一点采样边界以免露边，再沿偏移方向最多走 8 步：每步将深度纹理采样值与当前层比较，找到交点后插值，用得到的坐标读取彩色图。不同深度的物体看起来移动不同距离。一到运镜阶段，视差权重通常淡出；缺失深度时直接使用原坐标。输出仍是一帧彩色画面，场景远近来自同一张图的灰度深度。</p>
+              <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext">WebGL2 接口文档</a></p>
+            </div>
+          </details>
         </section>
       </li>
     </ol>
